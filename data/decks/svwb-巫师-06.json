@@ -1,0 +1,252 @@
+{
+  "id": "巫师-06",
+  "name": "漫步的《愚者》·琳库露",
+  "class": "巫师",
+  "archetype": "漫步的《愚者》·琳库露",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 168245,
+      "hash": "1.3.cH1g.cH1g.cH1g.cH3E.cH3E.cH3E.cHIs.cHIs.cHIs.doys.doys.doys.dpCU.dpCU.dpCU.e4Gg.e4Gg.e4Gg.eB7k.eB7k.eB7k.eBpU.eBpU.eBpU.eyOs.eyOs.eyOs.fDXk.fDXk.fDXk.fKZk.fKZk.fKZk.fKsU.fKsU.fKsU.fjDs.fjDs.fjDs.fjTU",
+      "viewCount": 130,
+      "creatorName": "リヴァイアサン",
+      "playerName": "リンクル"
+    },
+    "deckIds": [
+      168245
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "魔爆",
+    "漫步的《愚者》·琳库露",
+    "能量外溢",
+    "甜美存在",
+    "陶醉的才女"
+  ],
+  "costCurve": {
+    "1": 12,
+    "2": 9,
+    "3": 3,
+    "4": 6,
+    "5": 9,
+    "7": 1
+  },
+  "avgCost": 2.88,
+  "decklist": [
+    {
+      "id": "10031210",
+      "name": "魔女的炼金炉",
+      "count": 3
+    },
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3
+    },
+    {
+      "id": "10032310",
+      "name": "魔爆",
+      "count": 3
+    },
+    {
+      "id": "10432310",
+      "name": "能量外溢",
+      "count": 3
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10531310",
+      "name": "明越花的转变",
+      "count": 3
+    },
+    {
+      "id": "10534110",
+      "name": "漫步的《愚者》·琳库露",
+      "count": 3
+    },
+    {
+      "id": "10733110",
+      "name": "甜美存在",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3
+    },
+    {
+      "id": "10933110",
+      "name": "陶醉的才女",
+      "count": 3
+    },
+    {
+      "id": "10934110",
+      "name": "万术的罪人·赛菲",
+      "count": 1
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10031210",
+      "name": "魔女的炼金炉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10534110",
+      "name": "漫步的《愚者》·琳库露",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10531310",
+      "name": "明越花的转变",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10032310",
+      "name": "魔爆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10432310",
+      "name": "能量外溢",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10733110",
+      "name": "甜美存在",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10933110",
+      "name": "陶醉的才女",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10934110",
+      "name": "万术的罪人·赛菲",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "id": "龙-15",
+  "name": "跳费龙1",
+  "nameJa": "ユーザー提供ドラゴン06",
+  "class": "龙",
+  "archetype": "理想国弑神龙",
+  "source": {
+    "sampleDecks": 1,
+    "representative": null,
+    "decklist": "user-screenshot",
+    "transcribedAt": "2026-11-01",
+    "imageFile": "img_06.png",
+    "note": "用户提供截图转录（对手卡组第6张），15种/40张"
+  },
+  "signature": [],
+  "prior": 0.0015,
+  "winCondition": null,
+  "counterplay": [],
+  "costCurve": {
+    "1": 6,
+    "2": 6,
+    "3": 7,
+    "4": 4,
+    "7": 6,
+    "8": 5,
+    "10": 6
+  },
+  "avgCost": 4.92,
+  "numSpell": 9,
+  "numMinion": 27,
+  "numAmulet": 4,
+  "decklist": [
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 2
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 3
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 1
+    },
+    {
+      "id": "10644110",
+      "name": "断头的斩姬·相枛津",
+      "count": 3
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 3
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3
+    },
+    {
+      "id": "11001110",
+      "name": "爱意天使·艾克夏丝",
+      "count": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "count": 1
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "count": 3
+    },
+    {
+      "id": "11041110",
+      "name": "天噬暴行者",
+      "count": 3
+    },
+    {
+      "id": "11043110",
+      "name": "天噬抢劫犯",
+      "count": 3
+    },
+    {
+      "id": "11043310",
+      "name": "俯瞰的目光",
+      "count": 3
+    },
+    {
+      "id": "11044110",
+      "name": "天噬三恶·莱特欧芙",
+      "count": 3
+    }
+  ],
+  "cards": [
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "nameJa": "竜の啓示",
+      "cls": "龙",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "nameJa": "八界花・ゲテンオウ",
+      "cls": "中立",
+      "cost": 8,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "nameJa": "怠惰なる波揺花",
+      "cls": "龙",
+      "cost": 2,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "nameJa": "律する《正義》・イランツァ",
+      "cls": "龙",
+      "cost": 10,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "nameJa": "暗黒次元",
+      "cls": "中立",
+      "cost": 4,
+      "type": "amulet",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "id": "10644110",
+      "name": "断头的斩姬·相枛津",
+      "nameJa": "断頭の斬姫・サガツマツ",
+      "cls": "龙",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "nameJa": "金銀絢爛・リュミオール＆アルジャンテ",
+      "cls": "龙",
+      "cost": 8,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "nameJa": "禁牙の変貌・ノマグダラ",
+      "cls": "龙",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11001110",
+      "name": "爱意天使·艾克夏丝",
+      "nameJa": "愛の天使・エクシアス",
+      "cls": "中立",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "nameJa": "信心の天使・デュナメス",
+      "cls": "中立",
+      "cost": 3,
+      "type": "minion",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "nameJa": "理想郷・ニーゲルヘリア",
+      "cls": "中立",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11041110",
+      "name": "天噬暴行者",
+      "nameJa": "天喰の暴行者",
+      "cls": "龙",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11043110",
+      "name": "天噬抢劫犯",
+      "nameJa": "天喰の強奪犯",
+      "cls": "龙",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11043310",
+      "name": "俯瞰的目光",
+      "nameJa": "俯瞰の眼差し",
+      "cls": "龙",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11044110",
+      "name": "天噬三恶·莱特欧芙",
+      "nameJa": "天喰の三悪・ライトオフ",
+      "cls": "龙",
+      "cost": 10,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ]
+}

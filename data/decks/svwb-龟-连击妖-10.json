@@ -1,0 +1,240 @@
+{
+  "id": "svwb-custom-comboelf-01",
+  "name": "连击妖1",
+  "nameJa": "コンボエルフ（鹿王改・連撃弾保護）",
+  "class": "精灵",
+  "archetype": "combo",
+  "variant": "combo-3hits-fuel-cbp",
+  "prior": 0.007692307692307693,
+  "source": "custom",
+  "derivedFrom": "svwb-tour-12",
+  "guide": {
+    "plan": "在 svwb-tour-12 基础上为「安娜提玛纹章 + 连击」让路：提高 0 费弹药密度（鹿王 1→2、虫風花の飛翔）并加入抽牌法术（優雅なる虫風花 = 抽 X 张，X 为当前连击数），削掉与连击不相干的 4 费橙酔与 1 费天槍。超进化鹿王额外给『纹章：冰界鹿王』（吟唱3，回合末连击≥3 加 1 张 0 费『森林的奥秘』）作为第二条弹药来源。",
+    "changes": {
+      "旧き天槍・ササニド": "3 -> 2",
+      "氷界の鹿王": "1 -> 2",
+      "緋岸橙酔": "3 -> 1",
+      "優雅なる虫風花": "+1 (10513310, 3费抽X)",
+      "虫風花の飛翔": "+1 (10511310, 2费分配3伤+1妖精)"
+    },
+    "notes": "T5 只要求安娜提玛自己落地就够 1 连击（アナテマ本体自带 1 连击），不再苛求 T5 三连击。"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "发芽组员",
+      "nameJa": "発芽の組員",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "古旧天枪·萨莎妮德",
+      "nameJa": "旧き天槍・ササニド",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "nameJa": "グルーミーガール・モエル",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "爱意天使·艾克夏丝",
+      "nameJa": "愛の天使・エクシアス",
+      "cls": "中立",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "虫风花的飞翔",
+      "nameJa": "虫風花の飛翔",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "根延潜伏者",
+      "nameJa": "根差の刺客",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "绿风细剑师",
+      "nameJa": "緑風のレイピア使い",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "枝叶大姐大",
+      "nameJa": "枝葉の舎弟頭",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "虫风花·魅禄",
+      "nameJa": "虫風花・ミロク",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "优雅的虫风花",
+      "nameJa": "優雅なる虫風花",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "nameJa": "煙管の咎人・マガチヨ",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "nameJa": "操嵩のアナテマ・ダストデイズ",
+      "cls": "精灵",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "绯岸橙醉",
+      "nameJa": "緋岸橙酔",
+      "cls": "精灵",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "冰界鹿王",
+      "nameJa": "氷界の鹿王",
+      "cls": "精灵",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "nameJa": "離合の有終・セタス＆メイシア",
+      "cls": "精灵",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "离合有终·赛德斯&梅希亚",
+    "冰界鹿王",
+    "操量的安纳提玛·达斯特迪兹",
+    "虫风花的飞翔",
+    "优雅的虫风花"
+  ],
+  "costCurve": {
+    "1": 11,
+    "2": 13,
+    "3": 7,
+    "4": 4,
+    "6": 2,
+    "7": 3
+  },
+  "avgCost": 2.68,
+  "winCondition": null,
+  "counterplay": [],
+  "actionTuning": {
+    "evolveKeyCards": [
+      "10714120",
+      "10914110"
+    ],
+    "superKeyBias": 10,
+    "innerComboBias": 60,
+    "comboFiredBias": 12,
+    "earlyAtkTradeWeight": 0,
+    "endTurnBiasPerAtk": -8,
+    "comboGateDrawWait": 25,
+    "comboGateDrawWaitSource": "卡面自带【连击_3】门槛的过牌牌（発芽の組員 抽1、枝葉の舎弟頭 抽2）打早了抽牌段整段不发动，等于白扔手牌。deck130 的净赚过牌只有这 6 张＋亡语慢牌 大遊戯世界，所以白打直接导致「过牌很多却缺牌」。诊断（tools/train/tmp_draw_log.mjs，12 局）：这类牌打出 25 次、16 次没触发（64%），应抽 39 张实抽 14 张；t1 PP1/1 打 発芽の組員 连击必为 1，属物理上必白打。罚分只在本回合按 PP 预算还垫得起缺口时生效（付不起＝唯一选择，罚它等于禁牌）。48 seed 配对 bench vs 77.29% 基线：D=12 79.82%（+2.54，SE 0.50）、D=25 80.35%（+3.06，SE 0.58，t=5.32）、D=40 80.47%（+3.19，SE 0.58）、D=70 80.51%（+3.22，SE 0.58），四档 CI 全不含 0，而档间两两配对 CI 全跨 0（D=40 vs 70：+0.04，SE 0.15）⇒ 二值机制、无剂量斜率，取已验证的 25。注意该键必须登记在 deck-phi.js 的 ACTION_TUNING_NUM 白名单里，否则会被静默丢弃。",
+    "anathemaCards": [
+      "10714110"
+    ],
+    "anathemaPlayAnaBias": 20,
+    "anathemaEvoMissingBias": 20,
+    "moelReturnPreferBias": 5,
+    "moelReturnPreferMaxTurn": 2,
+    "moelReturnTierPenalty": 8,
+    "moelReturnHighCostGap": -1,
+    "moelReturnTierUntilEvolve": 1,
+    "moelReturnTierCards": [
+      "10814110"
+    ],
+    "moelReturnForceUnbuffedCards": [
+      "10814110"
+    ],
+    "moelReturnForceCards": [
+      "10513310"
+    ],
+    "moelReturnForceMaxTurn": 5,
+    "moelReturnTierSource": "塞牌**优先序**（组内相对降分，rollout.js 的 applyMoelReturnTiers）。用户最终口径：「进化回合前优先塞德斯（セタス＆メイシア 10814110），然后其它疾驰，吸血。优雅的虫风花本质 8t 以后出，进化回合前抽到也可以塞回去」。落地方式：moelReturnTierCards 有序表 [セタス, 優雅なる虫風花] ⇒ tier3 / tier2；未被减费过的疾驰・虹吸 ⇒ tier1；其余 tier0。窗口 moelReturnTierUntilEvolve=1 ⇒ 只在**进化回合之前**（先手 T1–T4 / 后手 T1–T3，门槛读 ruleset evolution.evolve.fromTurn[seat]）。moelReturnHighCostGap=-1 ⇒ 关掉旧的高费判据 cost > maxPP + 3。**为什么换掉旧判据**：旧口径 gap=3 在 T≥4 后恒不触发（牌库最高 7 费，T4 门槛已 ≥8），且抓不到用户点名的 3 费「优雅的虫风花」（T1 门槛 5 / T2 门槛 6）——字面阈值与用户举例自相矛盾；旧的 T≤2 窗口也够不到 T3–T4 那批塞错（16 局实测 19 次塞牌，T3+ 的 17 次里 11 次塞错、6 次把核心牌冰界鹿王塞回牌库）。机制仍是**组内相对**：tier 最高的候选分数不变 ⇒ 该动作最高分不变 ⇒ 不改变「打不打莫埃尔」，只改写「塞哪张」（旧 +5 绝对加分无条件生效实测 −1.31pp，就是因为抬高了整体分）。",
+    "moelReturnPreferSource": "「选择自己的 1 张手牌，使其返回牌组」的目标选择（忧郁少女·莫埃尔 10811130，入场曲：选自己 1 张手牌返回牌组 + 抽 1）。用户口径：「莫埃尔优先塞疾驰，吸血回去」「1t 决策错误，天枪有吸血，不该卖，应该莫埃尔把天枪塞回牌库。找安娜」。**先说引擎侧**：这条在此之前根本不可表达——core/legality.js 从不枚举手牌目标，adapter/mock-game.js 的 resolveReturnHandOps 一律用 ctx.rng 随机抽一张。已补：legality.js 新增 returnHandChoicesOf 并把 {targetHandIndex} 拼进 PLAY_CARD 变体，mock-game.js 的 resolveReturnHandOps 接受 chosenHandIndex（与 resolveSummonHandCopyOps 同一条「下标 > handIndex 就减一」的偏移规则）。**再说不等式**：补上枚举后候选从 5 个变 11 个，但浅模拟看不到牌库内容，塞回与抽牌都不结算，手牌张数净不变 ⇒ 同一张莫埃尔的 6 个目标变体在叶值上**完全同分**（seed 20394724 T1 实测全是 −113.26），而天枪 −109.60，所以「塞哪张」只能像 anathema* 那样在动作层定价。剂量标定（48-seed × 60 局配对，--opp-deck 11，锚点 a=81.95 / b=81.98）：无条件 +5 → 80.64（Δ −1.31、CI[−2.94,+0.32]）、+12 → 80.36（Δ −1.60、CI[−3.09,−0.11]、**显著负**）⇒ 中期会拿「换牌」换掉「发展场面」。加 --moel-return-prefer-max-opp-board 0（对面空场）→ 80.64，与无条件**逐位相同** ⇒ 打莫埃尔本来就只发生在对面空场，负作用不来自「有场面还换牌」。加 --moel-return-prefer-max-turn 2 → a 82.04（Δ +0.08、CI[−1.41,+1.57]）、b 82.01（Δ +0.03、CI[−0.60,+0.65]）、合并 96 seed Δ **+0.06**（CI[−0.75,+0.86]）⇒ 胜率上**不可测**。**采纳理由是行为与用户口径对齐且代价为零，不是胜率改进**——按既定标准（CI 跨 0 ⇒ 不可采纳为胜率改进）这条只能记成行为修正。窗口只能开到 2 回合的根因：莫埃尔 1 费，48×60 局里落在窗口内的决策点太少。单点复核 seed 20394724 T1：由「打出 古旧天枪·萨莎妮德 −109.60」变为「打出 忧郁少女·莫埃尔 −108.26」，且 T1#2 手牌由 天枪/发芽组员/莫埃尔 变为 发芽组员/莫埃尔/爱意天使·艾克夏丝——天枪确实被塞回牌库并抽到了艾克夏丝。",
+    "anathemaCardsSource": "操嵩のアナテマ・ダストデイズ（10714110，4费3/3）的纹章链：本体只是身材，全部价值在 onEvolve 给的纹章『操量的安纳提玛·达斯特迪兹』（吟唱3，【连击_3】兑现）。rollout.js 的叶值里这条链**完全不可见** —— 32 维 Φ 没有纹章/吟唱维，12 步 rollout 跨不出回合边界，学出来的 V 也没有这一维。所以必须按规则在动作层定价，两个旋钮缺一不可：anathemaPlayAnaBias 管「4 费本体怎么落地」（没有本体就没有进化目标），anathemaEvoMissingBias 管「落地后进化谁」。门控只有 anathemaCards 非空（=有纹章链时才执行）+ 纹章不在场（anaEmb.count===0），与第几张、场上几个 3/3 无关（纹章是 stacking:ignore，已有则不叠加）。**根因诊断**：deck130 的 actionTuning 之前从未配 anathemaCards ⇒ `anathemaOn=false` ⇒ 这 8 个旋钮一行都没执行过；复盘点 seed 20307615（130 vs 10，负局）t4 首决把「安娜→传调联络兵（解 3/3 并留 3/3）」打成 −102.299，输给 combo0 无疾驰的「绿风细剑师」−86.293，差 16.0 分；t5 该进化安娜时去打妖精，差 1.2 分；结果 0 换被清场。48 seed 配对 bench（seed 组 a 20260101-48，锚点 80.35）：只开 anathemaCards 而两个 bias 都留 0 = 80.35 **逐位相同**（开箱零成本）；只加 play=+20 → 80.97（+0.62）；只加 evo=+20 → 81.54（+1.19）；两者都加 → 81.95（+1.60）；剂量 20/20=81.95、40/40=81.94（平台）、80/80=81.48（回落）⇒ 单峰、峰在 20~40，取保守的 20。换 seed 组 b（20260201-48，锚点 80.72）→ 82.13（**+1.41**），两组同号同量级。单点复核：seed 20307615 由「负 28 步」变为「胜 52 步」，t4 打安娜转身、t5 打安娜→进化安娜拿纹章。",
+    "comboBlankPenalty": 150,
+    "emblemComboBias": 0,
+    "emblemComboBiasSource": "用户 20260101 复盘（vs 神纹的罪人·艾尔拉德）T7：「T7，对方没场面，可以不超进化鹿王，但是不能斩杀，必须打3连击，大世界 天使 虫风花」——即不需要斩杀时，该把 6 费拿去凑满 3 连击让纹章付钱。落地：rollout 叶面项，当回合末 combo >= 3 时，我方每有 1 个安娜/鹿王纹章加 dose 分（`rollout.js` 的 emblemComboBonus）。为什么不能用现成的 comboFiredBias：那个要求场上有 COMBO_GATE 兑现随从，而纹章的付款条件只有「回合末 combo>=3 且纹章在场」，不需要任何兑现卡，覆盖不到。**踩坑一**：投影里 `state.me.emblems[i].grantCardId` 存的是**卡牌本体 id**（安娜 10714110 / 鹿王 10714120），不是 emblems.json 的 effectId（10714112/10714122）；第一版按 effectId 写，32 seed × 120 局 = 3840 局**逐位相同**（Δ 0.00±0.00），实测 814 叶面里 364 个有纹章但 id 全对不上 ⇒ hit 恒 0。**踩坑二**：`actionTuning` 的键必须在 `deck-phi.js` 的 `ACTION_TUNING_NUM` 白名单里才会透传，否则写进卡组 JSON 也被静默丢弃。**剂量实测（同 run 配对，`--games 120 --k 36 --opp heur`，mirror 口径）**：32 seed r12mix1=88.98，ec20=89.67（+0.69±0.30）、ec50=89.77（+0.79±0.39）、ec120=89.70（+0.71±0.39）；64 seed ec50 = 90.56 vs 基线 89.71，Δ +0.85±0.23（CI 不含 0）。**但 mirror 上的胜利被 8 个真实对位的配对测试全面否决**：用 `--arms r12mix1,r12mix1ec0`（ec0 = 从臂上把 dose 压回 0）在 32 seeds × 120 局下，Δ = ec0 − ec50 全部 ≥ 0：打脸龙 +2.77±0.42、玛尔斯 +0.85±0.39、组合妖 +0.91±0.36、144 +1.14±0.29、141 +1.14±0.29、129 +0.32±0.17、140 +0.17±0.33、143 +0.17±0.33 ⇒ **8/8 一致有害，均值约 +0.93**。结论：dose 50 只对「同卡组的启发式对手」有利，对真实对位一律有害，属于 mirror 口径过拟合，故置 0（代码与 bench 臂 `r12mix1ec0/20/50/120`、CLI `--emblem-combo-bias` 全部保留，方便以后再验）。",
+    "anathemaPlayAnaMinTurn": 5,
+    "anathemaPlayAnaMinTurnSecond": 4,
+    "anathemaPlayAnaMinTurnSecondSource": "后手专用的落地下限（rollout.js 的 anathemaPlayAnaMinTurnSecond，0 = 退回上一项的单一值）。用户对卡组 142 的口述：「后手留额外 pp，进化回合 4+1 触发。先手 5t」。进化开放回合本来就按座位不同（ruleset.evolve.fromTurn：先手 T4、后手 T3），后手还有 2 次额外 PP 透支 ⇒ 后手该比先手早一回合落地（先手 5 / 后手 4）。原实现只有一个统一值 5，等于把「后手多 1 PP」这半张牌白送掉。**本条是新增假设，写入时尚未跑全量 bench 验证**，若 8-seed 全量低于 83.22 就回退到单一值。",
+    "anathemaPlayAnaMinTurnSource": "用户 20260101 复盘（vs 神纹的罪人·艾尔拉德）T4：「T4，对方4血随从，应该出飞翔+天使」——即 4 费不该裸出安娜提玛（4费3/3 只是身材），而应先用 虫风花的飞翔(2费,全场打3) + 爱意天使·艾克夏丝(2费) 解掉 纪律间谍(1/4)。落地：anathemaPlayAnaBias 的加分只在 turn >= anathemaPlayAnaMinTurn 时生效（角色不改、剂量不改，只加时间门）。**剂量实测**：8 seed × 120 局全局 r12mix1am4 = 90.34 与基线**逐位相同**（T4 之前的安娜本来就打不出去，门抬到 4 零成本），r12mix1am5 = 90.25（Δ −0.09±0.61，不可测）；**32 seed × 120 局全局 r12mix1am5 = 88.98 vs 基线 88.27，Δ +0.71±0.29（se，t≈2.45，CI≈[+0.14,+1.28] 不含 0）⇒ 显著正向，采纳**。最弱对局定向：--opp-deck 19 8 seed × 120 局 74.39 → 75.54（Δ +1.15±0.46，t≈2.50，CI 不含 0）。机制：安娜在 T1–T4 裸出把 3 个 1 费连击子弹吃干，到进化回合凑不到连击3 ⇒ 纹章虽有吟唱_3 却只兑现 1–2 次；留子弹到进化回合则 T5 一次进化就拿到纹章并立刻兑现。",
+    "comboBlankPenaltySource": "用户口径「即使空过也不要卖枝叶，枝叶是2费13，不触发连击纯亏」「t1对方没场面打发芽等于白板，解不了场等于扣分」。落地：当 comboDrawGateInfoOf 判定本回合凑不到门槛（fillNow < missDraw）时，对带抽牌/门槛效果的连击牌按 drawWeight 罚 150。实测 deck 130 32 seed × 120 局：0 → 85.88，150 → 88.27（+2.39pp，se 0.48，显著）；8 seed 剂量扫描 150/250/400/800 完全饱和于 90.34。"
+  },
+  "phiKeyCards": [
+    "10714120",
+    "10814110",
+    "10914110"
+  ],
+  "phiKeyCardsSource": "制胜牌（Φ 两维 x.keyInHand / x.keyReady）：10714120 冰界鹿王（6 费，回合结束打 8，超进化优先）、10814110 离合有终·赛德斯&梅希亚（7 费疾驰/守护，大连击数的终结点）、10914110 烟管的罪人·曲千代（3 费疾驰，超进化即可打脸）。引擎件（大遊戯世界、枝葉の舎弟頭、根延潜伏者等过牌/连击供给）不进 key 两维，避免稀释「终结牌在手」语义——同 svwb-巫师-16.json 的取舍",
+  "phiMixLambda": 1,
+  "phiMixLambdaSource": "Φ+V 混合系数。【2026-11-19 改 3→1】旧值 3 来自 deck 130 + data/phi-learned-d130-pw.json 的扫描（12 seed × 60 局：λ=0.1 +1.41±0.84、λ=0.3 +5.25±1.24、λ=1 +5.35±1.38、λ=3 +5.76±1.50、λ=10 +3.73±1.29、λ=30 +1.43±1.65，峰 1~3）。但本卡组不再用 d130 专属表（改用默认 data/phi-learned-d11-blend-pw.json），旧峰位失效。在当前口径（deck 142 + 默认 d11 表 + vs heur 镜像 + 64 seeds × 120 局，同 run 配对）重扫：λ=0.1 → 86.00、λ=0.3 → 86.99、λ=1 → **89.71**、λ=3 → 87.89（Δ −1.82±0.44，CI 不含 0）。⇒ λ=3 显著更差，取 1。更重要：bench 里 λ 由臂写死（bench.mjs L1362/L1688 `arm.mixLambda ?? MIX_LAMBDA`），卡组这个字段在 bench 中不参与，只有生产 deploy.js L81-86 会读 ⇒ 之前生产跑 3、bench 测 1，口径分叉 1.82pp。注意 pointwise 表（非 pairwise）在这套牌上完全无效，见 docs/train-route-phi-to-v.md §4.2",
+  "notes": " ｜ 本变体 = 130 + actionTuning.comboBlankPenalty 150（连击牌凑不到门槛时别裸出）。"
+}

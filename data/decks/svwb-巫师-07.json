@@ -1,0 +1,313 @@
+{
+  "id": "巫师-07",
+  "name": "破式的变貌·菲绫",
+  "class": "巫师",
+  "archetype": "破式的变貌·菲绫",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 164246,
+      "hash": "1.3.dogG.dogG.dpO-.dpO-.eB4m.eB4m.eBKO.eBKO.eBpe.eBpe.eSAM.eSAM.eZku.eZku.fDkE.fKK6.fKK6.fKKG.fKKG.fKKG.fKNE.fKNE.fKNE.fKcs.fKcs.fKpM.fKpM.fKpM.fL2-.fL2-.fL38.fL38.fikm.fikm.fikm.fink.fink.fjTe.fjTe.fjTe",
+      "viewCount": 136,
+      "creatorName": "ninf",
+      "playerName": "スペルウィッチv9"
+    },
+    "deckIds": [
+      164246
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "流浪的家庭教师·斯芙拉玛尔",
+    "浑浊之民",
+    "森绿的恩惠·喵鲁&圆滚滚2号&吉娜",
+    "水之法则·瓦姆杜斯",
+    "冒险魔导书"
+  ],
+  "costCurve": {
+    "1": 7,
+    "2": 9,
+    "3": 7,
+    "6": 6,
+    "7": 5,
+    "9": 1,
+    "10": 5
+  },
+  "avgCost": 4.4,
+  "decklist": [
+    {
+      "id": "10431120",
+      "name": "流浪的家庭教师·斯芙拉玛尔",
+      "count": 2
+    },
+    {
+      "id": "10434110",
+      "name": "水之法则·瓦姆杜斯",
+      "count": 2
+    },
+    {
+      "id": "10531120",
+      "name": "流动控符师",
+      "count": 2
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 2
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 2
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 2
+    },
+    {
+      "id": "10632120",
+      "name": "冒险魔导书",
+      "count": 2
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10831110",
+      "name": "森绿的恩惠·喵鲁&圆滚滚2号&吉娜",
+      "count": 2
+    },
+    {
+      "id": "10831120",
+      "name": "玛纳利亚书记官·波比",
+      "count": 3
+    },
+    {
+      "id": "10831310",
+      "name": "暴风破",
+      "count": 3
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 2
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 2
+    },
+    {
+      "id": "10834120",
+      "name": "灾难言灵·洋荷",
+      "count": 2
+    },
+    {
+      "id": "10931120",
+      "name": "钥灵",
+      "count": 3
+    },
+    {
+      "id": "10931310",
+      "name": "过度反应",
+      "count": 2
+    },
+    {
+      "id": "10934120",
+      "name": "破式的变貌·菲绫",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10431120",
+      "name": "流浪的家庭教师·斯芙拉玛尔",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10831310",
+      "name": "暴风破",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10931310",
+      "name": "过度反应",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10831110",
+      "name": "森绿的恩惠·喵鲁&圆滚滚2号&吉娜",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10831120",
+      "name": "玛纳利亚书记官·波比",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10434110",
+      "name": "水之法则·瓦姆杜斯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10632120",
+      "name": "冒险魔导书",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10531120",
+      "name": "流动控符师",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10834120",
+      "name": "灾难言灵·洋荷",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10931120",
+      "name": "钥灵",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    },
+    {
+      "id": "10934120",
+      "name": "破式的变貌·菲绫",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

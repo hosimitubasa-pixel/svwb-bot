@@ -1,0 +1,282 @@
+{
+  "id": "精灵-10",
+  "name": "八界花·下天央",
+  "class": "精灵",
+  "archetype": "八界花·下天央",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 39586,
+      "hash": "1.1.e3ls.e3ls.e3ls.e3_U.e3_U.e3_e.e3_e.e4Gg.e4Gg.e4Gg.e4IE.e4IE.e4Uk.e4Uk.e4Uk.e6C6.e6C6.e6C6.e6CG.e6CG.e6FE.e6FE.e6FE.e6Rk.e6Rk.e6Rk.e6Ru.e6Ru.e6Us.e6Us.e6hM.e6hM.e6kU.e6kU.e6w-.e6w-.e6w-.e6x8.e6x8.e6x8",
+      "viewCount": 102,
+      "creatorName": "Bartlebee",
+      "playerName": "Blossoming Fate"
+    },
+    "deckIds": [
+      39586
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "挥毫的怪物",
+    "熟虑的狸猫",
+    "新晋搭档",
+    "脚踩天穹的《倒吊人》·罗弗拉德",
+    "寂静的助力"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 12,
+    "3": 7,
+    "4": 2,
+    "5": 10,
+    "8": 3
+  },
+  "avgCost": 3.33,
+  "decklist": [
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3
+    },
+    {
+      "id": "10502110",
+      "name": "星辉女神",
+      "count": 2
+    },
+    {
+      "id": "10502120",
+      "name": "手持军配团扇的伟丈夫",
+      "count": 2
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 2
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3
+    },
+    {
+      "id": "10511110",
+      "name": "熟虑的狸猫",
+      "count": 3
+    },
+    {
+      "id": "10511120",
+      "name": "森林羽子板工匠",
+      "count": 2
+    },
+    {
+      "id": "10511310",
+      "name": "虫风花的飞翔",
+      "count": 3
+    },
+    {
+      "id": "10512110",
+      "name": "新晋搭档",
+      "count": 3
+    },
+    {
+      "id": "10512120",
+      "name": "和气蔼蔼的妖精",
+      "count": 2
+    },
+    {
+      "id": "10512310",
+      "name": "寂静的助力",
+      "count": 2
+    },
+    {
+      "id": "10513110",
+      "name": "引路船工",
+      "count": 2
+    },
+    {
+      "id": "10513310",
+      "name": "优雅的虫风花",
+      "count": 2
+    },
+    {
+      "id": "10514110",
+      "name": "脚踩天穹的《倒吊人》·罗弗拉德",
+      "count": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10511110",
+      "name": "熟虑的狸猫",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10511310",
+      "name": "虫风花的飞翔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10512110",
+      "name": "新晋搭档",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10514110",
+      "name": "脚踩天穹的《倒吊人》·罗弗拉德",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10512310",
+      "name": "寂静的助力",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10513310",
+      "name": "优雅的虫风花",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10502120",
+      "name": "手持军配团扇的伟丈夫",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10502110",
+      "name": "星辉女神",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10511120",
+      "name": "森林羽子板工匠",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10512120",
+      "name": "和气蔼蔼的妖精",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10513110",
+      "name": "引路船工",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

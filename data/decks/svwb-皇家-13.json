@@ -1,0 +1,259 @@
+{
+  "id": "皇家-13",
+  "name": "海盗皇1",
+  "nameJa": "海賊ロイヤル",
+  "class": "皇家",
+  "archetype": "海賊ロイヤル",
+  "prior": 0.012,
+  "source": {
+    "site": "game8",
+    "url": "https://game8.jp/shadowverse-beyond/811814",
+    "note": "第10弹「涅格尔赫亚弑神事件」环境轮换卡组"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "nameJa": "刹那のクイックブレイダー",
+      "cls": "皇家",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "nameJa": "旧き天剣・イドメタ",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "nameJa": "聴略の諜報兵",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "nameJa": "海域の斥候",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10823310",
+      "name": "相伴相随的日常",
+      "nameJa": "二等分の日常",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10922110",
+      "name": "漩涡炮手",
+      "nameJa": "渦潮の砲手",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11024120",
+      "name": "千金大参谋·阿尔梅莉洁",
+      "nameJa": "千金の大参謀・アルメリゼ",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "nameJa": "栄耀なる麗金花",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10922310",
+      "name": "燃尽之缘",
+      "nameJa": "燃え落ちる縁",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "nameJa": "アージュドール",
+      "cls": "皇家",
+      "cost": 4,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10524120",
+      "name": "丽金花·云庆",
+      "nameJa": "麗金花・ウンケイ",
+      "cls": "皇家",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10923110",
+      "name": "波涛副船长",
+      "nameJa": "波濤の副船長",
+      "cls": "皇家",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "nameJa": "逆行の咎人・バルバロス",
+      "cls": "皇家",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10924120",
+      "name": "武皇的变貌·贝尔铁佐",
+      "nameJa": "武皇の変貌・ベルテゾール",
+      "cls": "皇家",
+      "cost": 10,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ],
+  "decklist": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 3
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 3
+    },
+    {
+      "id": "10823310",
+      "name": "相伴相随的日常",
+      "count": 3
+    },
+    {
+      "id": "10922110",
+      "name": "漩涡炮手",
+      "count": 3
+    },
+    {
+      "id": "11024120",
+      "name": "千金大参谋·阿尔梅莉洁",
+      "count": 3
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "count": 3
+    },
+    {
+      "id": "10922310",
+      "name": "燃尽之缘",
+      "count": 3
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "count": 3
+    },
+    {
+      "id": "10524120",
+      "name": "丽金花·云庆",
+      "count": 3
+    },
+    {
+      "id": "10923110",
+      "name": "波涛副船长",
+      "count": 3
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 3
+    },
+    {
+      "id": "10924120",
+      "name": "武皇的变貌·贝尔铁佐",
+      "count": 2
+    }
+  ],
+  "signature": [
+    "武皇的变貌·贝尔铁佐",
+    "逆行的罪人·巴巴洛丝",
+    "丽金花·云庆"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 11,
+    "3": 12,
+    "4": 3,
+    "5": 6,
+    "7": 3,
+    "10": 2
+  },
+  "avgCost": 3.6,
+  "winCondition": null,
+  "counterplay": []
+}

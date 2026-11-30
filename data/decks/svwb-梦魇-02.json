@@ -1,0 +1,391 @@
+{
+  "id": "梦魇-02",
+  "name": "伽罗塔德 对 泽特",
+  "class": "梦魇",
+  "archetype": "伽罗塔德 对 泽特",
+  "source": {
+    "sampleDecks": 9,
+    "representative": {
+      "deckId": 152311,
+      "hash": "1.5.cM8E.cM8E.cM8E.dtoY.dtoY.dtoY.eGCk.eGCk.eGCk.eGFs.eGFs.eeNc.eeNc.eeNc.ef6e.ef6e.ef6e.f0oG.f0oG.f0oG.f11k.f11k.f11k.f1KU.f1KU.f1KU.fPCm.fPCm.fPCm.fPCw.fPCw.fPCw.fnd6.fnd6.fnd6.fo6M.fo6M.foM8.foM8.foM8",
+      "viewCount": 264,
+      "creatorName": "Nero",
+      "playerName": "Aggro Abyss"
+    },
+    "deckIds": [
+      152311,
+      159332,
+      172174,
+      165807,
+      126077,
+      163310,
+      165136,
+      166086,
+      163066
+    ]
+  },
+  "prior": 0.0131,
+  "signature": [
+    "残虐的炸裂",
+    "强袭的特攻队长",
+    "诚实的诅咒师·丝姬",
+    "激烈的副总长",
+    "恶毒的小木乃伊"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 14,
+    "3": 9,
+    "4": 3,
+    "5": 3,
+    "6": 2,
+    "8": 3
+  },
+  "avgCost": 3.1,
+  "decklist": [
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10452130",
+      "name": "元素共鸣·巴尔",
+      "count": 3
+    },
+    {
+      "id": "10552110",
+      "name": "制造麻烦的唤灵师",
+      "count": 3
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 3
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 3
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 3
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 3
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "count": 3
+    },
+    {
+      "id": "10951110",
+      "name": "强袭的特攻队长",
+      "count": 3
+    },
+    {
+      "id": "10953110",
+      "name": "激烈的副总长",
+      "count": 2
+    },
+    {
+      "id": "10954120",
+      "name": "伽罗塔德 对 泽特",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3,
+      "avgCount": 1.78,
+      "presence": 0.667,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 0,
+      "avgCount": 1.33,
+      "presence": 0.444,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.111,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 2,
+      "avgCount": 2.89,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951110",
+      "name": "强袭的特攻队长",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "count": 3,
+      "avgCount": 1.89,
+      "presence": 0.778,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10051130",
+      "name": "恶毒的小木乃伊",
+      "count": 0,
+      "avgCount": 1.78,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10952310",
+      "name": "锁链相连",
+      "count": 0,
+      "avgCount": 1.89,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 3,
+      "avgCount": 1.56,
+      "presence": 0.556,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 3,
+      "avgCount": 1.33,
+      "presence": 0.444,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.222,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.111,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 3,
+      "avgCount": 2.89,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10452130",
+      "name": "元素共鸣·巴尔",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 0.778,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10651120",
+      "name": "逃避幽灵者",
+      "count": 0,
+      "avgCount": 1.11,
+      "presence": 0.444,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10552110",
+      "name": "制造麻烦的唤灵师",
+      "count": 3,
+      "avgCount": 0.67,
+      "presence": 0.222,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10853110",
+      "name": "诚实的诅咒师·丝姬",
+      "count": 0,
+      "avgCount": 2.11,
+      "presence": 0.778,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10851110",
+      "name": "通透的信念·安瑟珠",
+      "count": 0,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 3,
+      "avgCount": 0.67,
+      "presence": 0.222,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10652120",
+      "name": "失恋恶魔",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.222,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3,
+      "avgCount": 0.67,
+      "presence": 0.222,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10453310",
+      "name": "堕落",
+      "count": 0,
+      "avgCount": 0.11,
+      "presence": 0.111,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10953110",
+      "name": "激烈的副总长",
+      "count": 2,
+      "avgCount": 2.22,
+      "presence": 0.889,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10451120",
+      "name": "不屈利刃·巴萨拉卡",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.111,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10753110",
+      "name": "骸骨驯兽师",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.111,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10954120",
+      "name": "伽罗塔德 对 泽特",
+      "count": 3,
+      "avgCount": 2.78,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

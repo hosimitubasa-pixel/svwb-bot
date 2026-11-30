@@ -1,0 +1,314 @@
+{
+  "id": "复仇者-11",
+  "name": "刀线客·遗忘的纯真·爱卡",
+  "class": "复仇者",
+  "archetype": "刀线客·遗忘的纯真·爱卡",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 151826,
+      "hash": "1.7.cQnG.cQnG.cQnG.cR2I.cR2I.cR2I.dhqc.dhqm.dhqm.dygu.dyjs.dyjs.dzA8.dzA8.e4Gg.e4Gg.e4Gg.eKrc.eKrc.eKrc.eLKs.eLKs.ejG6.ejVk.ejVk.ejVk.ejYs.ej--.ej--.ej_8.ej_8.ej_8.fDUc.fDUc.fDUc.fDXk.fDXk.fslO.fslO.fslO",
+      "viewCount": 108,
+      "creatorName": "輪廻紫遊",
+      "playerName": "アズヴォルト人形"
+    },
+    "deckIds": [
+      151826
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "遗忘的纯真·爱卡",
+    "舞台缔造者",
+    "神经遮蔽者",
+    "人偶长矛手",
+    "人偶剧场"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 16,
+    "3": 2,
+    "4": 4,
+    "5": 5,
+    "6": 5,
+    "7": 3,
+    "9": 2
+  },
+  "avgCost": 3.77,
+  "decklist": [
+    {
+      "id": "10071120",
+      "name": "人偶长矛手",
+      "count": 3
+    },
+    {
+      "id": "10072210",
+      "name": "人偶剧场",
+      "count": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2
+    },
+    {
+      "id": "10472120",
+      "name": "严厉的教官·伊尔莎",
+      "count": 1
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 2
+    },
+    {
+      "id": "10474120",
+      "name": "唯一王者·别西卜",
+      "count": 2
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10571110",
+      "name": "舞台缔造者",
+      "count": 3
+    },
+    {
+      "id": "10573110",
+      "name": "神经遮蔽者",
+      "count": 2
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 1
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 1
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2
+    },
+    {
+      "id": "10972120",
+      "name": "刀线客",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10071120",
+      "name": "人偶长矛手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10072210",
+      "name": "人偶剧场",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10571110",
+      "name": "舞台缔造者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10573110",
+      "name": "神经遮蔽者",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10972120",
+      "name": "刀线客",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10472120",
+      "name": "严厉的教官·伊尔莎",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10474120",
+      "name": "唯一王者·别西卜",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

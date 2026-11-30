@@ -1,0 +1,190 @@
+{
+  "id": "svwb-tour-11",
+  "name": "连携皇1",
+  "nameJa": "連携ロイヤル",
+  "class": "皇家",
+  "archetype": "midrange",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 559138,
+    "url": "https://gamewith.jp/shadowverse-wb/559138"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "无音的包围",
+      "nameJa": "無音の包囲",
+      "cls": "皇家",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "古旧天剑·伊德梅塔",
+      "nameJa": "旧き天剣・イドメタ",
+      "cls": "皇家",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "听略谍报兵",
+      "nameJa": "聴略の諜報兵",
+      "cls": "皇家",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "掌握天空命运的少女·露莉亚",
+      "nameJa": "空の命運を握る少女・ルリア",
+      "cls": "中立",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "冲田总司",
+      "nameJa": "沖田総司",
+      "cls": "皇家",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "传调联络兵",
+      "nameJa": "調伝の連絡兵",
+      "cls": "皇家",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "神话记者",
+      "nameJa": "ゴッズレポーター",
+      "cls": "中立",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "十天众统领·希耶提",
+      "nameJa": "十天衆の頭目・シエテ",
+      "cls": "皇家",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "nameJa": "統音のアナテマ・ギルダリア",
+      "cls": "皇家",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "天命的子弹·巴妮&巴隆",
+      "nameJa": "天命の弾丸・バニー＆バロン",
+      "cls": "皇家",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "响爪分队长",
+      "nameJa": "響爪の分班長",
+      "cls": "皇家",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "斩奏医护兵",
+      "nameJa": "斬奏の衛生兵",
+      "cls": "皇家",
+      "cost": 5,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "nameJa": "凄烈の剣王・ロードノエル四世",
+      "cls": "皇家",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "天司长的继承者·圣德芬",
+      "nameJa": "天司長の後継・サンダルフォン",
+      "cls": "中立",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "真王之刃·黄金骑士",
+      "nameJa": "真王の刃・黄金の騎士",
+      "cls": "皇家",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "宽严的音帅·塞扎尔",
+      "nameJa": "寛厳の音帥・セザール",
+      "cls": "皇家",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "武皇的变貌·贝尔铁佐",
+      "nameJa": "武皇の変貌・ベルテゾール",
+      "cls": "皇家",
+      "cost": 10,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    }
+  ],
+  "signature": [
+    "宽严的音帅·塞扎尔",
+    "惨烈的剑王·罗德诺艾尔四世",
+    "天命的子弹·巴妮&巴隆",
+    "响爪分队长",
+    "斩奏医护兵"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 7,
+    "3": 7,
+    "4": 6,
+    "5": 8,
+    "6": 5,
+    "7": 3,
+    "10": 1
+  },
+  "avgCost": 4.08,
+  "winCondition": null,
+  "counterplay": []
+}

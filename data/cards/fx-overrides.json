@@ -1,0 +1,95 @@
+{
+  "_note": "手写 effects 覆盖（与 alt-modes.json 同一套机制）。sv-cards.json 是构建产物，extractAll 提取不到自由文本卡的效果，这里按卡面手工补齐。只写引擎 core/effects.js 已支持、且 core/damage.js 已有结算分支的写法；语义有降级的在 _degraded 里明说。",
+  "_schema": "cards[id] = 顶层 phase 片段，与现有 effects 浅合并；__keywords 会把关键词追加进卡库顶层 keywords。",
+  "_degraded": {
+    "90014310": "卡面是「1个随从或主战者」，动作协议只给一个目标，这里只做随从 —— 丢掉了打脸选项。",
+    "10151310": "卡面要选「自己的1个」和「对手的1个」两个目标，动作协议只有一个 chosenTarget，两条 destroy 会各自按挑法选，可能不是玩家想的那两个。"
+  },
+  "cards": {
+    "90004310": {
+      "onPlay": { "leaderMaxHealth": [{ "to": "enemyLeader", "set": 1 }] }
+    },
+    "10351310": {
+      "onPlay": {
+        "damage": [
+          { "to": "enemyFollowerRandom", "count": 2, "amount": 2 },
+          { "to": "enemyLeader", "amount": 2 }
+        ]
+      }
+    },
+    "10201310": {
+      "onPlay": {
+        "buff": [{ "to": "boardCardChosen", "deltaAttack": 2, "deltaHealth": -2, "count": 1 }]
+      }
+    },
+    "10251310": {
+      "onPlay": {
+        "toHand": [
+          { "cardId": "90051130", "name": "怨灵", "type": "minion", "cost": 1, "attack": 1, "health": 1, "keywords": ["疾驰"], "count": 1 },
+          { "cardId": "90051110", "name": "骸骨士兵", "type": "minion", "cost": 0, "attack": 1, "health": 1, "keywords": [], "count": 1 },
+          { "cardId": "90051140", "name": "腐臭的僵尸", "type": "minion", "cost": 3, "attack": 2, "health": 2, "keywords": [], "count": 1 }
+        ]
+      }
+    },
+    "90034310": {
+      "onPlay": {
+        "handCost": [{ "delta": 1, "type": "follower" }],
+        "destroy": [{ "to": "enemyFollowerAll", "count": 1 }]
+      }
+    },
+    "10311120": {
+      "onUnitEnter": {
+        "allyOther": { "buff": [{ "to": "selfUnit", "deltaAttack": 1, "deltaHealth": 0 }] }
+      }
+    },
+    "10402110": {
+      "onTurnEnd": {
+        "heal": [{ "to": "selfFollowerAll", "amount": 1 }, { "to": "selfLeader", "amount": 1 }]
+      }
+    },
+    "10464110": {
+      "__keywords": ["无法攻击随从或主战者"],
+      "onTurnEnd": {
+        "evolveBoard": [
+          { "to": "selfBoardUnevolved", "count": 1, "mode": "normal", "gate": { "src": "superEvolveUnlocked" } }
+        ]
+      }
+    },
+    "10161140": {
+      "onAllyActivate": {
+        "allyOther": { "buff": [{ "to": "selfUnit", "deltaAttack": 1, "deltaHealth": 0, "until": "endOfTurn" }] }
+      }
+    },
+    "11032110": {
+      "onAllyActivate": {
+        "ally": { "heal": [{ "to": "selfLeader", "amount": 1 }] }
+      }
+    },
+    "11034110": {
+      "onAllyActivate": {
+        "ally": { "damage": [{ "to": "enemyFollowerRandom", "count": 1, "amount": 3 }] }
+      }
+    },
+    "10833310": {
+      "onPlay": {
+        "draw": [{ "count": 2 }],
+        "heal": [{ "to": "selfLeader", "amount": 2, "gate": { "src": "counter", "key": "spellboost", "min": 5 } }],
+        "restore": [{ "what": "pp", "amount": 2, "gate": { "src": "counter", "key": "spellboost", "min": 5 } }]
+      }
+    },
+    "90014310": {
+      "onPlay": { "damage": [{ "to": "boardCardChosen", "amount": 3 }] }
+    },
+    "10151310": {
+      "onPlay": {
+        "destroy": [{ "to": "selfFollowerChosen", "count": 1 }, { "to": "enemyFollowerChosen", "count": 1 }]
+      }
+    },
+    "10442310": {
+      "onPlay": {
+        "damage": [{ "to": "enemyFollowerChosen", "amount": 3 }],
+        "grant": [{ "to": "enemyFollowerChosen", "keyword": "无法攻击随从或主战者", "until": "opponentTurnEnd", "count": 1 }]
+      }
+    }
+  }
+}

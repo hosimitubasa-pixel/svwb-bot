@@ -1,0 +1,161 @@
+{
+  "id": "svwb-tour-06",
+  "name": "法术巫师",
+  "nameJa": "スペルウィッチ",
+  "class": "巫师",
+  "archetype": "control",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 527318,
+    "url": "https://gamewith.jp/shadowverse-wb/527318"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "暴风破",
+      "nameJa": "ストームブラスト",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "漫步的《愚者》·琳库露",
+      "nameJa": "歩む《愚者》・リンクル",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "智慧光辉",
+      "nameJa": "知恵の輝き",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "传承的意志",
+      "nameJa": "相承の意思",
+      "cls": "中立",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "明越花的转变",
+      "nameJa": "明越花の転変",
+      "cls": "巫师",
+      "cost": 2,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "其乐融融的团聚",
+      "nameJa": "睦まやかな団欒",
+      "cls": "巫师",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "钢铁的小憩",
+      "nameJa": "鋼鉄の微睡み",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "玛纳利亚文书官·琪可",
+      "nameJa": "マナリアスクリプター・ティコ",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "快乐绽花·萨米&玛莉",
+      "nameJa": "ハッピーフラワー・サミー＆マリー",
+      "cls": "巫师",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "nameJa": "恩愛の大地・テトラ＆ラティカ",
+      "cls": "巫师",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "灾难言灵·洋荷",
+      "nameJa": "災いの言霊・ジンジャー",
+      "cls": "巫师",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "明越花·阿罗",
+      "nameJa": "明越花・アラ",
+      "cls": "巫师",
+      "cost": 10,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "破式的变貌·菲绫",
+      "nameJa": "破式の変貌・フィーリン",
+      "cls": "巫师",
+      "cost": 10,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ],
+  "signature": [
+    "破式的变貌·菲绫",
+    "灾难言灵·洋荷",
+    "明越花的转变",
+    "其乐融融的团聚"
+  ],
+  "costCurve": {
+    "1": 12,
+    "2": 8,
+    "3": 6,
+    "5": 3,
+    "6": 3,
+    "7": 3,
+    "10": 5
+  },
+  "avgCost": 3.75,
+  "winCondition": null,
+  "counterplay": []
+}

@@ -1,0 +1,67 @@
+{
+  "_note": "正式比赛与选手使用卡组的对应关系。来源：gamewith 赛事页正文。",
+  "_source": {
+    "RAGE JCS 2026 Season3": "https://gamewith.jp/shadowverse-wb/582611",
+    "プレミアシリーズ第9節前半": "https://gamewith.jp/shadowverse-wb/582630",
+    "選手一覧と参戦チーム": "https://gamewith.jp/shadowverse-wb/567564"
+  },
+  "environment": {
+    "nameZh": "复苏的阿兹弗特（后半）",
+    "nameJa": "アズヴォルトレヴナント(後半)",
+    "setId": 10009,
+    "releasedAt": "2026-07-25",
+    "rotationSets": [10000, 10004, 10005, 10006, 10007, 10008, 10009],
+    "_envNote": "2026-09-29 有 7 张卡能力变更，环境分前半/后半。本清单只收后半（最新）的比赛。"
+  },
+  "tournaments": [
+    {
+      "id": "rage-jcs-2026-s3",
+      "nameJa": "RAGE JCS 2026 Season3",
+      "nameZh": "RAGE Shadowverse Japan Championship 2026 Season 3（预选）",
+      "site": "https://gamewith.jp/shadowverse-wb/582611",
+      "date": "2026-10-03 ~ 2026-10-04",
+      "format": "个人赛 · Day1/Day2 瑞士轮（各带 2 副卡组 BO1）· 前 8 名晋级 Grand Finals",
+      "_rankNote": "gamewith 未标注 1~8 名；下表 order 为页面列出顺序（即 Day2 出线顺序）。Grand Finals 定于 2026-10-25，届时才有最终名次。",
+      "standings": [
+        { "order": 1, "player": "とび", "decks": ["実験体スペルウィッチ", "アミュレットビショップ"] },
+        { "order": 2, "player": "VL｜まっつ", "decks": ["コンボエルフ", "ハイランダーネメシス"] },
+        { "order": 3, "player": "しょーや", "decks": ["コンボエルフ", "ハイランダーネメシス"] },
+        { "order": 4, "player": "maya", "decks": ["コンボエルフ", "ランプドラゴン"] },
+        { "order": 5, "player": "リンド", "decks": ["海賊ロイヤル", "ハイランダーネメシス"] },
+        { "order": 6, "player": "そろばん", "decks": ["コンボエルフ", "海賊ロイヤル"] },
+        { "order": 7, "player": "RC│ぱらちゃん", "decks": ["スペルウィッチ", "アミュレットビショップ"] },
+        { "order": 8, "player": "斉キッカー", "decks": ["コンボエルフ", "ハイランダーネメシス"] }
+      ],
+      "_distributionNote": "8 人携带卡组统计：コンボエルフ5、ハイランダーネメシス4、海賊ロイヤル2、アミュレットビショップ2、実験体スペルウィッチ1、ランプドラゴン1、スペルウィッチ1。"
+    },
+    {
+      "id": "ps-2026-s9-first",
+      "nameJa": "プレミアシリーズ第9節前半",
+      "nameZh": "Shadowverse Premier Series 第9节前半",
+      "site": "https://gamewith.jp/shadowverse-wb/582630",
+      "date": "2026-10-14",
+      "format": "战队联赛 · 5 场对战制（先取 3 分）· 每队提交 7 套不同职业卡组",
+      "_rankNote": "联赛制按累计积分排名（順位表在页面上是图片，无法解析），单场无个人名次。本页给出两场对局结果与双方各 7 套卡组，卡组顺序为页面「選手順」。",
+      "matches": [
+        {
+          "teamA": { "name": "MURASH GAMING", "short": "MRG", "score": 1 },
+          "teamB": { "name": "RIDDLE ORDER", "short": "RID", "score": 3 },
+          "winner": "RIDDLE ORDER",
+          "decks": {
+            "MURASH GAMING": ["海賊ロイヤル", "ランプドラゴン", "ミッドレンジナイトメア", "コンボエルフ", "スペルウィッチ", "アミュレットビショップ", "ハイランダーネメシス"],
+            "RIDDLE ORDER": ["海賊ロイヤル", "ミッドレンジナイトメア", "ハイランダーネメシス", "スペルウィッチ", "アミュレットビショップ", "コンボエルフ", "ランプドラゴン"]
+          }
+        },
+        {
+          "teamA": { "name": "REJECT", "short": "RC", "score": 2 },
+          "teamB": { "name": "DetonatioN FocusMe", "short": "DFM", "score": 3 },
+          "winner": "DetonatioN FocusMe",
+          "decks": {
+            "REJECT": ["海賊ロイヤル", "ランプドラゴン", "アグロナイトメア", "コンボエルフ", "ハイランダーネメシス", "スペルウィッチ", "アミュレットビショップ"],
+            "DetonatioN FocusMe": ["実験体スペルウィッチ", "アグロナイトメア", "アミュレットビショップ", "ランプドラゴン", "ハイランダーネメシス", "コンボエルフ", "海賊ロイヤル"]
+          }
+        }
+      ]
+    }
+  ]
+}

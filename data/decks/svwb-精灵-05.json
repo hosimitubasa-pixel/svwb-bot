@@ -1,0 +1,252 @@
+{
+  "id": "精灵-05",
+  "name": "操量的安纳提玛·达斯特迪兹·昆虫的忠告",
+  "class": "精灵",
+  "archetype": "操量的安纳提玛·达斯特迪兹·昆虫的忠告",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 99945,
+      "hash": "1.1.cCQM.cCQM.cCQM.dkWU.dkWU.dkWU.e6x8.e6x8.e6x8.et1G.et1G.et1G.et4E.et4E.et4E.etGk.etGk.etGk.etWM.etWM.etWM.etZU.etZU.etl-.etl-.etl-.etm8.etm8.etm8.fDE-.fDE-.fDE-.fFRw.fFRw.fFRw.fFws.fFws.fGAU.fGAU.fGAU",
+      "viewCount": 277,
+      "creatorName": "BBChips",
+      "playerName": "BuffStorm"
+    },
+    "deckIds": [
+      99945
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "昆虫的忠告",
+    "冰箭射手",
+    "激动的欢喜·阿尔菲德",
+    "人格切换",
+    "绿风细剑师"
+  ],
+  "costCurve": {
+    "1": 14,
+    "2": 6,
+    "3": 6,
+    "4": 6,
+    "6": 5,
+    "7": 3
+  },
+  "avgCost": 2.98,
+  "decklist": [
+    {
+      "id": "10012310",
+      "name": "昆虫的忠告",
+      "count": 3
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "count": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3
+    },
+    {
+      "id": "10711310",
+      "name": "人格切换",
+      "count": 3
+    },
+    {
+      "id": "10712110",
+      "name": "绿风细剑师",
+      "count": 3
+    },
+    {
+      "id": "10713110",
+      "name": "冰箭射手",
+      "count": 3
+    },
+    {
+      "id": "10713310",
+      "name": "恶意扩大",
+      "count": 2
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 3
+    },
+    {
+      "id": "10802110",
+      "name": "激动的欢喜·阿尔菲德",
+      "count": 3
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "count": 3
+    },
+    {
+      "id": "10813110",
+      "name": "温柔读心者·米榭儿",
+      "count": 2
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10012310",
+      "name": "昆虫的忠告",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10711310",
+      "name": "人格切换",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10713310",
+      "name": "恶意扩大",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10712110",
+      "name": "绿风细剑师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10713110",
+      "name": "冰箭射手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10802110",
+      "name": "激动的欢喜·阿尔菲德",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10813110",
+      "name": "温柔读心者·米榭儿",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

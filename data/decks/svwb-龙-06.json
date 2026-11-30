@@ -1,0 +1,254 @@
+{
+  "id": "龙-06",
+  "name": "破灭屠戮者",
+  "class": "龙",
+  "archetype": "破灭屠戮者",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 76,
+      "hash": "1.4.cJSg.cJSg.cJSg.cJVU.cJVU.cJVU.cJl6.cJl6.cJl6.drrO.drrO.drrO.e4Gg.e4Gg.e4Gg.e4Uk.e4Uk.e4Uk.eDZ-.eDZ-.eDZ-.eE06.eE06.eE06.eEFk.eEFk.eEFk.ecE6.eqqU.eqqU.eqqU.er46.er46.er46.erJk.erJk.erJk.e-O-.e-O-.e-O-",
+      "viewCount": 384,
+      "creatorName": "kaz",
+      "playerName": "ルインジェノサイダー"
+    },
+    "deckIds": [
+      76
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "神话记者",
+    "享乐的上级市民",
+    "波摇花的裁决",
+    "特殊目标·海雷姆哈妮",
+    "凶鲨战士"
+  ],
+  "costCurve": {
+    "1": 7,
+    "3": 12,
+    "4": 3,
+    "5": 3,
+    "6": 3,
+    "7": 3,
+    "8": 6,
+    "10": 3
+  },
+  "avgCost": 4.67,
+  "decklist": [
+    {
+      "id": "10041130",
+      "name": "凶鲨战士",
+      "count": 3
+    },
+    {
+      "id": "10041310",
+      "name": "龙人碎击",
+      "count": 3
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3
+    },
+    {
+      "id": "10541310",
+      "name": "波摇花的裁决",
+      "count": 3
+    },
+    {
+      "id": "10543110",
+      "name": "破灭屠戮者",
+      "count": 3
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 3
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 1
+    },
+    {
+      "id": "10702110",
+      "name": "神话记者",
+      "count": 3
+    },
+    {
+      "id": "10703110",
+      "name": "享乐的上级市民",
+      "count": 3
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 3
+    },
+    {
+      "id": "10741310",
+      "name": "百无聊赖的睥睨",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10041310",
+      "name": "龙人碎击",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10541310",
+      "name": "波摇花的裁决",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10702110",
+      "name": "神话记者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10703110",
+      "name": "享乐的上级市民",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10741310",
+      "name": "百无聊赖的睥睨",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10543110",
+      "name": "破灭屠戮者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10041130",
+      "name": "凶鲨战士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

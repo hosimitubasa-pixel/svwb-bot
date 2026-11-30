@@ -1,0 +1,327 @@
+{
+  "id": "皇家-08",
+  "name": "逆行的罪人·巴巴洛丝",
+  "class": "皇家",
+  "archetype": "逆行的罪人·巴巴洛丝",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 169009,
+      "hash": "1.2.cEc-.cEc-.e8x6.e8x6.e9Ak.e9Ak.e9NO.e9NO.eXY6.eXY6.eXbE.eXbE.eXbE.evWU.evWU.evm6.evm6.ev_k.ev_k.ewCE.ewCE.fDI6.fDI6.fDUc.fDUc.fDXk.fDXk.fHu0.fHu0.fIAc.fIAc.fIN6.fIN6.fgIM.fgIM.fgb6.fgb6.fh1E.fh1E.fh1E",
+      "viewCount": 127,
+      "creatorName": "バルバロス",
+      "playerName": "アムノヴ"
+    },
+    "deckIds": [
+      169009
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "敌我的调律",
+    "救世的英姿",
+    "女仆的礼仪",
+    "遗忘的纯真·爱卡",
+    "寡言的刺客·夏伊莉"
+  ],
+  "costCurve": {
+    "1": 7,
+    "2": 12,
+    "3": 10,
+    "4": 6,
+    "5": 2,
+    "7": 3
+  },
+  "avgCost": 2.9,
+  "decklist": [
+    {
+      "id": "10021310",
+      "name": "女仆的礼仪",
+      "count": 2
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 2
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "count": 2
+    },
+    {
+      "id": "10524120",
+      "name": "丽金花·云庆",
+      "count": 2
+    },
+    {
+      "id": "10623110",
+      "name": "暴烈的参谋",
+      "count": 2
+    },
+    {
+      "id": "10623310",
+      "name": "惨烈的天剑",
+      "count": 3
+    },
+    {
+      "id": "10721310",
+      "name": "敌我的调律",
+      "count": 2
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 2
+    },
+    {
+      "id": "10723310",
+      "name": "带来静寂的拔刀",
+      "count": 2
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 2
+    },
+    {
+      "id": "10802310",
+      "name": "救世的英姿",
+      "count": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2
+    },
+    {
+      "id": "10821120",
+      "name": "寡言的刺客·夏伊莉",
+      "count": 2
+    },
+    {
+      "id": "10822310",
+      "name": "重历新生",
+      "count": 2
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "count": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 2
+    },
+    {
+      "id": "10922310",
+      "name": "燃尽之缘",
+      "count": 2
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10623310",
+      "name": "惨烈的天剑",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10721310",
+      "name": "敌我的调律",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10021310",
+      "name": "女仆的礼仪",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10821120",
+      "name": "寡言的刺客·夏伊莉",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10723310",
+      "name": "带来静寂的拔刀",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10802310",
+      "name": "救世的英姿",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10922310",
+      "name": "燃尽之缘",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10623110",
+      "name": "暴烈的参谋",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10822310",
+      "name": "重历新生",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10524120",
+      "name": "丽金花·云庆",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "id": "巫师-17",
+  "name": "愚者增幅1",
+  "class": "巫师",
+  "archetype": "愚者增幅",
+  "source": {
+    "sampleDecks": 0,
+    "representative": null,
+    "deckIds": [],
+    "note": "用户截图手工确认（2026-02）"
+  },
+  "prior": 0.0015,
+  "signature": [
+    "漫步的《愚者》·琳库露",
+    "解谜旋律",
+    "诺茵华薇儿的审讯",
+    "理想国·涅格尔赫亚",
+    "其乐融融的团聚"
+  ],
+  "costCurve": {
+    "1": 17,
+    "2": 9,
+    "3": 6,
+    "5": 3,
+    "6": 2,
+    "10": 3
+  },
+  "avgCost": 2.75,
+  "phiEndTurnNoApply": true,
+  "phi": {
+    "oppBoardAtkPenalty": 8
+  },
+  "decklist": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "count": 2
+    },
+    {
+      "id": "10534110",
+      "name": "漫步的《愚者》·琳库露",
+      "count": 3
+    },
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3
+    },
+    {
+      "id": "10131320",
+      "name": "暴风破",
+      "count": 3
+    },
+    {
+      "id": "11032310",
+      "name": "解谜旋律",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 2
+    },
+    {
+      "id": "10531310",
+      "name": "明越花的转变",
+      "count": 2
+    },
+    {
+      "id": "11033310",
+      "name": "诺茵华薇儿的审讯",
+      "count": 2
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 2
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10534110",
+      "name": "漫步的《愚者》·琳库露",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10131320",
+      "name": "暴风破",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "11032310",
+      "name": "解谜旋律",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10531310",
+      "name": "明越花的转变",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "11033310",
+      "name": "诺茵华薇儿的审讯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

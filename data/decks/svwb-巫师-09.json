@@ -1,0 +1,253 @@
+{
+  "id": "巫师-09",
+  "name": "天晶魔手·魔醉的教师",
+  "class": "巫师",
+  "archetype": "天晶魔手·魔醉的教师",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 99741,
+      "hash": "1.3.cH3E.cH3E.cH3E.eBKO.eBKO.eBKO.eZV6.eZV6.eZV6.eZYE.eZYE.eZYE.eZns.eZns.eZ-M.eZ-M.eZ-M.ea1U.ea1U.ea1U.eaD-.eaD-.eaD-.eaE8.eaE8.fKNE.fKNE.fKNE.fKZk.fKZk.fKZk.fKcs.fKcs.fKcs.fKsU.fKsU.fKsU.fL2-.fL2-.fL2-",
+      "viewCount": 134,
+      "creatorName": "かしわ",
+      "playerName": "魔手スペル"
+    },
+    "deckIds": [
+      99741
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "魔醉的教师",
+    "正常的侵蚀",
+    "其乐融融的团聚",
+    "快乐绽花·萨米&玛莉",
+    "智慧光辉"
+  ],
+  "costCurve": {
+    "1": 11,
+    "2": 6,
+    "3": 6,
+    "4": 6,
+    "5": 3,
+    "6": 6,
+    "10": 2
+  },
+  "avgCost": 3.4,
+  "decklist": [
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 3
+    },
+    {
+      "id": "10631110",
+      "name": "天晶魔手",
+      "count": 3
+    },
+    {
+      "id": "10631310",
+      "name": "天晶授予",
+      "count": 3
+    },
+    {
+      "id": "10632310",
+      "name": "正常的侵蚀",
+      "count": 2
+    },
+    {
+      "id": "10633110",
+      "name": "魔醉的教师",
+      "count": 3
+    },
+    {
+      "id": "10633310",
+      "name": "魔恋的天晶",
+      "count": 3
+    },
+    {
+      "id": "10634110",
+      "name": "魔恋的爱慕·希姆",
+      "count": 3
+    },
+    {
+      "id": "10634120",
+      "name": "古旧天晶·卡卢基典瑟拉",
+      "count": 2
+    },
+    {
+      "id": "10831310",
+      "name": "暴风破",
+      "count": 3
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10631110",
+      "name": "天晶魔手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10632310",
+      "name": "正常的侵蚀",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10831310",
+      "name": "暴风破",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10631310",
+      "name": "天晶授予",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10634110",
+      "name": "魔恋的爱慕·希姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10633110",
+      "name": "魔醉的教师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10633310",
+      "name": "魔恋的天晶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10634120",
+      "name": "古旧天晶·卡卢基典瑟拉",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

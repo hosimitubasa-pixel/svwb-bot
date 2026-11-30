@@ -1,0 +1,404 @@
+{
+  "id": "皇家-05",
+  "name": "无音的包围·曲行工兵",
+  "class": "皇家",
+  "archetype": "无音的包围·曲行工兵",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 111016,
+      "hash": "1.2.e8u8.e8x6.e97c.eX2s.eX2s.eX30.eX5-.eXIU.eXIe.eXnu.eXnu.eXnu.evTM.evTW.evTW.evTW.evi-.evi-.evi-.evj8.evj8.evj8.evm6.evm6.evm6.evyc.evyc.evyc.ev_k.ewCO.ewCO.fHts.fHu0.fHuA.fI7e.fIAc.fIN6.fIN6.fIcu.fIcu",
+      "viewCount": 151,
+      "creatorName": "yukiyuki",
+      "playerName": "ピックロイヤル　高レート全24種"
+    },
+    "deckIds": [
+      111016
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "曲行工兵",
+    "不动如山的将校",
+    "懒惰女仆",
+    "悠久的骑士·莎夏",
+    "猫人水手"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 10,
+    "3": 8,
+    "4": 4,
+    "5": 7,
+    "7": 4,
+    "8": 3,
+    "10": 1
+  },
+  "avgCost": 4,
+  "decklist": [
+    {
+      "id": "10522120",
+      "name": "吉祥蛙",
+      "count": 1
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 1
+    },
+    {
+      "id": "10523110",
+      "name": "不动如山的将校",
+      "count": 1
+    },
+    {
+      "id": "10621110",
+      "name": "勇烈的士兵",
+      "count": 2
+    },
+    {
+      "id": "10621120",
+      "name": "懒惰女仆",
+      "count": 1
+    },
+    {
+      "id": "10621310",
+      "name": "天剑授予",
+      "count": 1
+    },
+    {
+      "id": "10622110",
+      "name": "忠烈的近卫兵",
+      "count": 1
+    },
+    {
+      "id": "10622120",
+      "name": "猫人水手",
+      "count": 1
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3
+    },
+    {
+      "id": "10721110",
+      "name": "曲行工兵",
+      "count": 1
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "count": 3
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 3
+    },
+    {
+      "id": "10722120",
+      "name": "斩奏医护兵",
+      "count": 3
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 3
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 3
+    },
+    {
+      "id": "10723310",
+      "name": "带来静寂的拔刀",
+      "count": 1
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "count": 2
+    },
+    {
+      "id": "10821110",
+      "name": "武力与治安·娜哈特·娜哈特&宾森特",
+      "count": 1
+    },
+    {
+      "id": "10821120",
+      "name": "寡言的刺客·夏伊莉",
+      "count": 1
+    },
+    {
+      "id": "10821130",
+      "name": "悠久的骑士·莎夏",
+      "count": 1
+    },
+    {
+      "id": "10822120",
+      "name": "织田信长",
+      "count": 1
+    },
+    {
+      "id": "10822310",
+      "name": "重历新生",
+      "count": 1
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "count": 2
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10621110",
+      "name": "勇烈的士兵",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10821120",
+      "name": "寡言的刺客·夏伊莉",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10622110",
+      "name": "忠烈的近卫兵",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10721110",
+      "name": "曲行工兵",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10723310",
+      "name": "带来静寂的拔刀",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10523110",
+      "name": "不动如山的将校",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10621120",
+      "name": "懒惰女仆",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10821130",
+      "name": "悠久的骑士·莎夏",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10822310",
+      "name": "重历新生",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10621310",
+      "name": "天剑授予",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10722120",
+      "name": "斩奏医护兵",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10522120",
+      "name": "吉祥蛙",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10821110",
+      "name": "武力与治安·娜哈特·娜哈特&宾森特",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10622120",
+      "name": "猫人水手",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10822120",
+      "name": "织田信长",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

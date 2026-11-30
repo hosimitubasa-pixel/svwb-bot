@@ -1,0 +1,444 @@
+{
+  "id": "梦魇-05",
+  "name": "大游戏世界·严酷的奥夜花",
+  "class": "梦魇",
+  "archetype": "大游戏世界·严酷的奥夜花",
+  "source": {
+    "sampleDecks": 4,
+    "representative": {
+      "deckId": 167900,
+      "hash": "1.5.dhqm.dhqm.dhqm.dtbk.dtbk.du1s.e4Gg.eGVU.eGVU.eGVU.eGi8.eGi8.eeNc.eeNc.ef6e.f0o6.f0o6.f0o6.f0oG.f11k.f11k.f1KU.f1KU.fDkE.fDkE.fbwg.fbwg.fbwg.fndG.fnsk.fnsk.fnsk.fnvs.fnvs.fnvs.fo9U.fo9U.foL-.foL-.foL-",
+      "viewCount": 121,
+      "creatorName": "騒音のユカイ",
+      "playerName": "Ai"
+    },
+    "deckIds": [
+      167900,
+      116416,
+      167778,
+      163918
+    ]
+  },
+  "prior": 0.0058,
+  "signature": [
+    "严酷的奥夜花",
+    "奥夜花·释藤",
+    "掌握天空命运的少女·露莉亚",
+    "渴望的恶魔",
+    "暗夜键盘手·露露米"
+  ],
+  "costCurve": {
+    "1": 1,
+    "2": 20,
+    "3": 2,
+    "4": 1,
+    "5": 2,
+    "6": 4,
+    "7": 3,
+    "8": 3,
+    "9": 2,
+    "10": 2
+  },
+  "avgCost": 4.2,
+  "decklist": [
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10451310",
+      "name": "妖异利刃",
+      "count": 2
+    },
+    {
+      "id": "10453110",
+      "name": "生与死之技·涅槃",
+      "count": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 1
+    },
+    {
+      "id": "10553310",
+      "name": "严酷的奥夜花",
+      "count": 3
+    },
+    {
+      "id": "10554120",
+      "name": "奥夜花·释藤",
+      "count": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 2
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 1
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 3
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 1
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 2
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 2
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 2
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 1
+    },
+    {
+      "id": "10952110",
+      "name": "渊底上校",
+      "count": 3
+    },
+    {
+      "id": "10952310",
+      "name": "锁链相连",
+      "count": 3
+    },
+    {
+      "id": "10953310",
+      "name": "驱逐死神",
+      "count": 2
+    },
+    {
+      "id": "10954110",
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 1,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 2.75,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10553310",
+      "name": "严酷的奥夜花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 2,
+      "avgCount": 2.5,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 1,
+      "avgCount": 1.75,
+      "presence": 0.75,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 1,
+      "avgCount": 1.5,
+      "presence": 0.75,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10952310",
+      "name": "锁链相连",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10953310",
+      "name": "驱逐死神",
+      "count": 2,
+      "avgCount": 1.75,
+      "presence": 0.75,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10551310",
+      "name": "奥夜花的开战",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10451310",
+      "name": "妖异利刃",
+      "count": 2,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951110",
+      "name": "强袭的特攻队长",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10451110",
+      "name": "憧憬的铁锤·阿尔梅达",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10551110",
+      "name": "鼓舞之狼",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 2,
+      "avgCount": 1.75,
+      "presence": 0.75,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10852310",
+      "name": "启程的退场",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 2,
+      "avgCount": 1,
+      "presence": 0.5,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10952110",
+      "name": "渊底上校",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10453110",
+      "name": "生与死之技·涅槃",
+      "count": 1,
+      "avgCount": 0.5,
+      "presence": 0.5,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10954110",
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.75,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10454110",
+      "name": "暗之法则·菲迪埃尔",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10854110",
+      "name": "出发的憧憬·苇剑&武津御",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.75,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3,
+      "avgCount": 1.25,
+      "presence": 0.5,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10954120",
+      "name": "伽罗塔德 对 泽特",
+      "count": 0,
+      "avgCount": 1.25,
+      "presence": 0.5,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 2,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10754120",
+      "name": "死亡主持人·马克米朗",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10554120",
+      "name": "奥夜花·释藤",
+      "count": 2,
+      "avgCount": 2.5,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

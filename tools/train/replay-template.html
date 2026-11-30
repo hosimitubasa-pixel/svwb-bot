@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>对局回放 · deck 130</title>
+<style>
+  :root{
+    --bg:#0b0f16; --panel:#141b26; --panel2:#1b2534; --line:#2b3a4f;
+    --me:#2b6cb0; --meBg:#10233a; --op:#b04040; --opBg:#2a1418;
+    --gold:#d9b45a; --txt:#e6edf6; --dim:#8598ad; --ok:#4caf82; --bad:#e05252;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+       font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  .topbar{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);
+          border-bottom:1px solid var(--line);flex:0 0 auto}
+  .topbar .title{font-weight:700;color:var(--gold);letter-spacing:1px}
+  .topbar select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+                 border-radius:5px;padding:4px 8px;font-size:12px;max-width:420px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--panel2);color:var(--dim)}
+  .tag.loss{background:#3a1a1d;color:#ff8f8f;border:1px solid #6a2a2e}
+  .tag.win{background:#14301f;color:#7fd6a5;border:1px solid #265c3a}
+  .board{flex:1 1 auto;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+  .side{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel)}
+  .side.op{background:var(--opBg)}
+  .side.me{background:var(--meBg);margin-top:auto}
+  .backs{display:flex;gap:3px;flex-wrap:wrap}
+  .back{width:22px;height:31px;border-radius:4px;flex:0 0 auto;
+        background:repeating-linear-gradient(45deg,#2c3f5c,#2c3f5c 3px,#20314a 3px,#20314a 6px);
+        border:1px solid #46618a}
+  .oplog{font-size:11px;color:#c9a0a4;margin-bottom:5px;line-height:1.35}
+  .sidehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .who{font-weight:700;font-size:13px}
+  .who.op{color:#ff9a9a}
+  .who.me{color:#8ec5ff}
+  .stat{font-size:12px;color:var(--dim)}
+  .stat b{color:var(--txt);font-weight:600}
+  .hp{font-weight:800;font-size:16px}
+  .hp.down{color:var(--bad)}
+  .pp{color:#7fc4ff;font-weight:700}
+  .combo{background:#3a2f10;border:1px solid #6b571d;color:var(--gold);
+         padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700}
+  .row{display:flex;gap:6px;flex-wrap:wrap;min-height:74px;align-items:flex-start}
+  .row.hand{min-height:120px}
+  .empty{color:#4a5a6d;font-size:11px;align-self:center;padding:4px 6px}
+  .card{width:106px;border-radius:7px;background:linear-gradient(180deg,#22304a,#151f2e);
+        border:1px solid #38506e;padding:5px 6px;position:relative;flex:0 0 auto;
+        transition:transform .12s ease, box-shadow .12s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:0 6px 18px #0009;z-index:5}
+  .card .cost{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;
+              background:#1b3a63;border:1px solid #4d86c9;color:#bfe0ff;font-weight:800;
+              font-size:12px;display:flex;align-items:center;justify-content:center}
+  .card .nm{font-size:12px;font-weight:700;line-height:1.22;margin-bottom:3px;min-height:30px}
+  .card .body{font-size:10px;color:#9db0c6;line-height:1.3;max-height:34px;overflow:hidden}
+  .card .foot{display:flex;justify-content:space-between;margin-top:4px;font-weight:800;font-size:12px}
+  .card .atk{color:#ffcf6b}
+  .card .hlt{color:#7fe0a8}
+  .card.unit{width:112px;background:linear-gradient(180deg,#2a2f1c,#1a2013);border-color:#5d6a3a}
+  .card.unit.enemy{background:linear-gradient(180deg,#3a2024,#241316);border-color:#7a3a40}
+  .card.unit.evolved{border-color:var(--gold);box-shadow:0 0 0 1px #d9b45a55 inset}
+  .card.unit.evolved .nm::after{content:" ✦";color:var(--gold)}
+  .card.unit.new{box-shadow:0 0 0 2px #58d68d99, 0 0 14px #58d68d55}
+  .card.handcard{border-color:#4a6b95}
+  .card.fresh{box-shadow:0 0 0 2px #f4d03f88, 0 0 14px #f4d03f44}
+  .card.gone{opacity:.35;filter:grayscale(.7)}
+  .card.amulet{width:96px;background:linear-gradient(180deg,#2b2438,#1a1524);border-color:#5b4a7a}
+  .kw{display:inline-block;font-size:9px;background:#25384f;color:#93b8dd;border-radius:3px;
+      padding:0 3px;margin-right:2px;margin-top:2px}
+  .delta{position:absolute;top:2px;right:4px;font-size:10px;font-weight:800}
+  .delta.bad{color:var(--bad)}
+  .delta.good{color:#7fe0a8}
+  .mid{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel2);
+       border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:0 0 auto}
+  .turnchip{font-weight:800;color:var(--gold);font-size:14px;white-space:nowrap}
+  .actbanner{font-weight:700;font-size:14px;color:#fff;background:#243b55;border:1px solid #3d6a9a;
+             border-radius:8px;padding:5px 12px;flex:1 1 auto}
+  .actbanner.op{background:#4a1f24;border-color:#8a3a42}
+  .actbanner.term{background:#5a1e1e;border-color:#c05050;color:#ffdcdc}
+  .right{flex:0 0 320px;border-left:1px solid var(--line);background:var(--panel);
+         display:flex;flex-direction:column;overflow:hidden}
+  .main{flex:1 1 auto;display:flex;overflow:hidden}
+  .left{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden}
+  .righthead{padding:6px 10px;border-bottom:1px solid var(--line);font-weight:700;color:var(--gold);
+             font-size:12px;display:flex;justify-content:space-between}
+  .actlist{flex:1 1 auto;overflow:auto;font-size:11.5px}
+  .actitem{padding:3px 10px;border-bottom:1px solid #1d2734;cursor:pointer;
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a7b7ca}
+  .actitem:hover{background:#1d2836}
+  .actitem.op{color:#e79aa0}
+  .actitem.cur{background:#2b4a6b;color:#fff;font-weight:700}
+  .actitem .tn{color:var(--gold);font-weight:700;margin-right:5px}
+  .ctrl{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);
+        border-top:1px solid var(--line);flex:0 0 auto}
+  .ctrl button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+               border-radius:6px;padding:5px 11px;cursor:pointer;font-size:13px}
+  .ctrl button:hover{background:#26374d}
+  .ctrl input[type=range]{flex:1 1 auto}
+  .counter{font-size:12px;color:var(--dim);white-space:nowrap;min-width:96px;text-align:right}
+  .hint{font-size:11px;color:#5d6f83;padding:0 14px 6px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="title">对局回放</span>
+  <select id="gsel"></select>
+  <span class="tag" id="gtag"></span>
+  <span class="tag" id="gseed"></span>
+  <span class="tag" id="gmeta"></span>
+  <span style="flex:1"></span>
+  <span class="tag" id="gterm"></span>
+</div>
+
+<div class="main">
+  <div class="left">
+    <div class="board" id="board">
+      <div class="side op" id="opSide"></div>
+      <div class="side me" id="meSide"></div>
+    </div>
+    <div class="mid">
+      <span class="turnchip" id="turnchip"></span>
+      <span class="actbanner" id="banner"></span>
+    </div>
+    <div class="ctrl">
+      <button id="bfirst" title="开局 (Home)">⏮</button>
+      <button id="bprev" title="上一步 (←)">◀</button>
+      <button id="bplay" title="播放/暂停 (空格)">▶ 播放</button>
+      <button id="bnext" title="下一步 (→)">▶</button>
+      <button id="blast" title="终局 (End)">⏭</button>
+      <input type="range" id="slider" min="0" max="0" value="0">
+      <span class="counter" id="counter"></span>
+    </div>
+    <div class="hint">← → 单步 · 空格 播放/暂停 · Home/End 首末帧 · 右侧列表点击可跳帧 · 对手手牌在引擎状态里是 null（真实对局也不可见），只显示张数</div>
+  </div>
+  <div class="right">
+    <div class="righthead"><span>动作流水</span><span id="actcount"></span></div>
+    <div class="actlist" id="actlist"></div>
+  </div>
+</div>
+
+<script>
+window.__REPLAY__ = /*__PAYLOAD__*/null;
+</script>
+<script>
+(function(){
+  var D = window.__REPLAY__;
+  if (!D || !D.games || !D.games.length) {
+    document.body.innerHTML = '<div style="padding:40px;font-size:16px">没有回放数据（games 为空）</div>';
+    return;
+  }
+  var gi = 0, fi = 0, timer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function game(){ return D.games[gi]; }
+  function steps(){ return game().steps; }
+  function cur(){ return steps()[fi]; }
+  function prev(){ return fi > 0 ? steps()[fi-1] : null; }
+
+  // ---------- 卡片渲染 ----------
+  function kwBadges(kws, grants){
+    var seen = {}, out = '';
+    (kws||[]).forEach(function(k){ if(!seen[k]){seen[k]=1; out += '<span class="kw">'+esc(k)+'</span>';} });
+    (grants||[]).forEach(function(g){
+      var map = {rush:'突进', canHitLeader:'可打脸', ward:'守护', barrier:'结界', bane:'必杀', storm:'疾驰'};
+      var t = map[g] || g;
+      if(!seen[t]){ seen[t]=1; out += '<span class="kw">'+esc(t)+'</span>'; }
+    });
+    return out;
+  }
+
+  function handCardHtml(c, isFresh){
+    return '<div class="card handcard'+(isFresh?' fresh':'')+'" title="'+esc(c.name)+'\n费 '+c.cost+'\n'+esc(c.text||'')+'">'
+      + '<div class="cost">'+esc(c.cost)+'</div>'
+      + '<div class="nm">'+esc(c.name)+'</div>'
+      + '<div class="body">'+esc(c.text||'')+'</div>'
+      + '<div class="foot"><span class="atk">'+(c.attack!=null?c.attack:'')+'</span>'
+      + '<span class="hlt">'+(c.health!=null?c.health:'')+'</span></div>'
+      + '<div>'+kwBadges(c.keywords,[])+'</div>'
+      + '</div>';
+  }
+
+  function unitHtml(u, enemy, prevUnit){
+    var cls = 'card unit' + (enemy?' enemy':'') + (u.evolved?' evolved':'') + (prevUnit?'':' new');
+    var dAtk = prevUnit ? (u.attack - prevUnit.attack) : 0;
+    var dHp  = prevUnit ? (u.health - prevUnit.health) : 0;
+    var dl = '';
+    if (prevUnit && (dAtk || dHp)) {
+      var t = (dAtk>0?'+':'')+dAtk+'/'+(dHp>0?'+':'')+dHp;
+      dl = '<div class="delta '+(dHp<0||dAtk<0?'bad':'good')+'">'+esc(t)+'</div>';
+    }
+    return '<div class="'+cls+'" title="'+esc(u.name)+'\n费 '+u.cost+'\n'+esc((u.keywords||[]).join(' '))+'">'
+      + '<div class="nm">'+esc(u.name)+'</div>'
+      + '<div class="foot"><span class="atk" title="攻击力">⚔'+esc(u.attack)+'</span>'
+      // 满血时只显示当前血量（`♥7`），受伤后才显示「当前/上限」（`♥6/7`）。
+      // 旧写法恒为 `♥当前/上限`，于是 5/7 的随从显示成「⚔5 ♥7/7」——
+      // 用户 20260101 据此把米乌误读成「77 身材」，并合理怀疑引擎 bug。
+      // 显示口径改成与卡面一致的「攻 / 血」读法后，`⚔5 ♥7` 就没有歧义了。
+      + '<span class="hlt" title="当前生命/上限">♥'+esc(u.health)
+      + (u.maxHealth != null && u.maxHealth !== u.health
+          ? '<span style="font-style:normal;opacity:.65">/'+esc(u.maxHealth)+'</span>' : '')
+      + '</span></div>'
+      + '<div>'+kwBadges(u.keywords, u.grants)+'</div>'
+      + (u.hasAttacked ? '<div class="kw" style="background:#4a2a2a;color:#ffb0b0">已攻</div>' : '')
+      + dl
+      + '</div>';
+  }
+
+  function amuletHtml(a, isEmblem){
+    var tag = isEmblem ? '纹章' : '护符';
+    var cd = (a && a.countdown != null) ? ('倒数 ' + a.countdown) : (isEmblem ? '永久' : '');
+    var label = cd ? (tag + ' · ' + cd) : tag;
+    return '<div class="card amulet" title="'+esc(a.name)+' ('+esc(label)+')"><div class="nm">'+esc(a.name)+'</div>'
+      + '<div class="body">'+esc(label)+'</div></div>';
+  }
+
+  function pips(n, cls){
+    var s = '';
+    for (var i=0;i<n;i++) s += '<span class="kw">'+esc(cls)+'</span>';
+    return s;
+  }
+
+  // ---------- 主渲染 ----------
+  function render(){
+    var s = cur(), p = prev();
+    var ps = p || {me:{board:[],hand:[]}, op:{board:[],hand:[]}};
+
+    // 上一帧 uid / cardId 集合，用来标记新入场
+    function byUid(arr){ var m={}; (arr||[]).forEach(function(u){ m[u.uid]=u; }); return m; }
+    var pMy = byUid(ps.me.board), pOp = byUid(ps.op.board);
+    var pHandKey = {}; (ps.me.hand||[]).forEach(function(c,i){ pHandKey[c.cardId+'#'+i]=1; });
+
+    // ---- 对手区 ----
+    var hpDown = p && p.op.health > s.op.health;
+    var opHtml = '<div class="sidehead">'
+      + '<span class="who op">对手</span>'
+      + '<span class="hp'+(hpDown?' down':'')+'">'+s.op.health+' / '+s.op.maxHealth+'</span>'
+      + '<span class="stat">PP <b class="pp">'+s.op.resource+'/'+s.op.maxResource+'</b></span>'
+      + '<span class="stat">手牌 <b>'+(s.op.handCount!=null?s.op.handCount:(s.op.hand||[]).length)+'</b> 张</span>'
+      + '<span class="stat">牌堆 <b>'+s.op.deckCount+'</b></span>'
+      + '<span class="stat">EP <b>'+s.op.ep+'</b> SEP <b>'+s.op.sep+'</b></span>'
+      + (s.op.combo ? '<span class="combo">连击 '+s.op.combo+'</span>' : '')
+      + '</div>'
+      + '<div class="row">' + (s.op.board.length
+          ? s.op.board.map(function(u){ return unitHtml(u, true, pOp[u.uid]); }).join('')
+          : '<span class="empty">（空场）</span>') + '</div>'
+      + '<div class="backs" style="margin-top:5px">'
+      + (function(){
+          var n = s.op.handCount != null ? s.op.handCount : (s.op.hand||[]).length;
+          var out = '';
+          for (var i=0;i<n;i++) out += '<div class="back"></div>';
+          return out;
+        })() + '</div>'
+      + (s.opPlayed && s.opPlayed.length
+          ? '<div style="margin-top:6px" class="oplog">对手已打出：' + s.opPlayed.map(esc).join('、') + '</div>' : '')
+      + (s.op.amulets.length ? '<div class="row" style="min-height:0">' + s.op.amulets.map(function(a){ return amuletHtml(a, false); }).join('') + '</div>' : '')
+      + (s.op.emblems && s.op.emblems.length ? '<div class="row" style="min-height:0">' + s.op.emblems.map(function(a){ return amuletHtml(a, true); }).join('') + '</div>' : '');
+    $('opSide').innerHTML = opHtml;
+
+    // ---- 我方区 ----
+    var meHpDown = p && p.me.health > s.me.health;
+    var freshFromPlay = {};
+    if (s.action && s.action.type === 'PLAY_CARD' && s.actor === 'me') {
+      freshFromPlay[String(s.action.cardId)] = 1;
+    }
+    var meHtml = '<div class="sidehead">'
+      + '<span class="who me">我方 (deck '+D.deck+')</span>'
+      + '<span class="hp'+(meHpDown?' down':'')+'">'+s.me.health+' / '+s.me.maxHealth+'</span>'
+      + '<span class="stat">PP <b class="pp">'+s.me.resource+'/'+s.me.maxResource+'</b></span>'
+      + '<span class="stat">手牌 <b>'+s.me.hand.length+'</b> 张</span>'
+      + '<span class="stat">牌堆 <b>'+s.me.deckCount+'</b></span>'
+      + '<span class="stat">EP <b>'+s.me.ep+'</b> SEP <b>'+s.me.sep+'</b></span>'
+      + (s.me.combo ? '<span class="combo">连击 '+s.me.combo+'</span>' : '')
+      + (s.me.superUnlocked ? '<span class="combo">超进化解放</span>' : '')
+      + '</div>'
+      + '<div class="row">' + (s.me.board.length
+          ? s.me.board.map(function(u){ return unitHtml(u, false, pMy[u.uid]); }).join('')
+          : '<span class="empty">（空场）</span>') + '</div>'
+      + (s.me.amulets.length ? '<div class="row" style="min-height:0">' + s.me.amulets.map(function(a){ return amuletHtml(a, false); }).join('') + '</div>' : '')
+      + (s.me.emblems.length ? '<div class="row" style="min-height:0">' + s.me.emblems.map(function(a){ return amuletHtml(a, true); }).join('') + '</div>' : '')
+      + '<div style="margin-top:6px"></div>'
+      + '<div class="row hand">'
+      + (s.me.hand.length
+          ? s.me.hand.map(function(c){
+              var prevHas = (ps.me.hand||[]).some(function(x){ return x.cardId === c.cardId; });
+              return handCardHtml(c, !prevHas);
+            }).join('')
+          : '<span class="empty">（手牌空）</span>')
+      + '</div>'
+      + (s.me.cemeteryNames && s.me.cemeteryNames.length
+          ? '<div class="stat" style="margin-top:4px">墓地近 6 张：'+s.me.cemeteryNames.map(esc).join('、')+'</div>' : '');
+    $('meSide').innerHTML = meHtml;
+
+    // ---- 中栏 ----
+    $('turnchip').textContent = 'T' + (s.turnOf != null ? s.turnOf : s.turn)
+      + ' · ' + (s.activePlayer === 'me' ? '我方' : '对手') + '回合';
+
+    var bannerCls = 'actbanner' + (s.terminal ? ' term' : (s.actor === 'op' ? ' op' : ''));
+    var btxt = '';
+    if (s.terminal) {
+      var ti = s.terminal;
+      btxt = (ti.winner === 'opponent' ? '★ 我方败北' : ti.winner === 'me' ? '★ 我方胜利' : '平局')
+           + '（' + (ti.reason === 'leader_dead' ? '主战者死亡' : (ti.reason||'')) + '）'
+           + '　终局血量 ' + (ti.health ? ti.health.me + ' : ' + ti.health.opponent : '?')
+           + '　—— 最后一手：' + s.actionText;
+    } else if (!s.actor) {
+      btxt = '开局已抽牌 · ' + (s.activePlayer === 'me' ? '我方先手' : '对方先手')
+           + ' · 我方 t1 起手 ' + s.me.hand.length + ' 张（含换牌后补抽）';
+    } else {
+      btxt = (s.actor === 'me' ? '我方 ' : '对手 ') + s.actionText;
+    }
+    var bn = $('banner');
+    bn.className = bannerCls;
+    bn.textContent = btxt;
+
+    // ---- 控制条 ----
+    $('slider').max = String(steps().length - 1);
+    $('slider').value = String(fi);
+    $('counter').textContent = (fi+1) + ' / ' + steps().length + ' 帧';
+
+    // ---- 右侧动作流水 ----
+    var list = steps();
+    var html = '';
+    for (var i=0;i<list.length;i++){
+      var x = list[i];
+      if (i === 0) continue;
+      html += '<div class="actitem '+(x.actor==='op'?'op':'')+(i===fi?' cur':'')+'" data-i="'+i+'">'
+        + '<span class="tn">T'+(x.turnOf!=null?x.turnOf:x.turn)+'</span>'
+        + esc(x.actionText)
+        + (x.terminal ? '　<i style="color:#ff9a9a">终局</i>' : '')
+        + '</div>';
+    }
+    $('actlist').innerHTML = html;
+    $('actcount').textContent = (list.length-1) + ' 手';
+    var curEl = $('actlist').querySelector('.cur');
+    if (curEl) curEl.scrollIntoView({block:'nearest'});
+  }
+
+  // ---------- 帧导航 ----------
+  function goto(i){
+    fi = Math.max(0, Math.min(steps().length - 1, i));
+    render();
+  }
+  function loadGame(i){
+    gi = i; fi = 0;
+    stopPlay();
+    var g = game();
+    $('gtag').className = 'tag ' + (g.result === 'me' ? 'win' : 'loss');
+    $('gtag').textContent = g.result === 'me' ? '胜' : g.result === 'opponent' ? '负' : '平';
+    $('gseed').textContent = 'seed ' + g.seed;
+    var last = g.steps[g.steps.length-1];
+    $('gterm').textContent = last && last.terminal && last.terminal.health
+      ? '终局 ' + last.terminal.health.me + ' : ' + last.terminal.health.opponent : '';
+    render();
+  }
+  function stopPlay(){
+    if (timer) { clearInterval(timer); timer = null; }
+    $('bplay').textContent = '▶ 播放';
+  }
+  function togglePlay(){
+    if (timer) { stopPlay(); return; }
+    if (fi >= steps().length - 1) fi = 0;
+    $('bplay').textContent = '⏸ 暂停';
+    timer = setInterval(function(){
+      if (fi >= steps().length - 1) { stopPlay(); return; }
+      goto(fi + 1);
+    }, 420);
+  }
+
+  // ---------- 事件绑定 ----------
+  var sel = $('gsel');
+  for (var i=0;i<D.games.length;i++){
+    var g = D.games[i];
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = '#' + (i+1) + '  seed ' + g.seed + '  '
+      + (g.label ? g.label + '  ' : '')
+      + (g.result === 'me' ? '胜' : g.result === 'opponent' ? '负' : '平')
+      + '  ' + (g.steps.length-1) + ' 手';
+    sel.appendChild(o);
+  }
+  sel.onchange = function(){ loadGame(Number(sel.value)); };
+  $('bfirst').onclick = function(){ goto(0); stopPlay(); };
+  $('bprev').onclick  = function(){ goto(fi - 1); stopPlay(); };
+  $('bnext').onclick  = function(){ goto(fi + 1); stopPlay(); };
+  $('blast').onclick  = function(){ goto(steps().length - 1); stopPlay(); };
+  $('bplay').onclick  = togglePlay;
+  $('slider').oninput = function(){ goto(Number(this.value)); stopPlay(); };
+  $('actlist').onclick = function(e){
+    var t = e.target.closest ? e.target.closest('.actitem') : null;
+    if (!t) return;
+    goto(Number(t.getAttribute('data-i')));
+    stopPlay();
+  };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight'){ goto(fi+1); stopPlay(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft'){ goto(fi-1); stopPlay(); e.preventDefault(); }
+    else if (e.key === ' '){ togglePlay(); e.preventDefault(); }
+    else if (e.key === 'Home'){ goto(0); stopPlay(); e.preventDefault(); }
+    else if (e.key === 'End'){ goto(steps().length-1); stopPlay(); e.preventDefault(); }
+  });
+
+  $('gmeta').textContent = 'deck ' + D.deck + ' (' + (D.deckName||'') + ') vs deck ' + D.oppDeck + ' (' + (D.oppName||'') + ')';
+
+  // 支持 #g=0&f=25 直接定位到某局某帧（也方便无头截图核对）
+  var hashStart = 0, startGame = 0;
+  (location.hash || '').replace(/^#/, '').split('&').forEach(function(kv){
+    var m = kv.split('=');
+    if (m[0] === 'f') hashStart = Number(m[1]) || 0;
+    if (m[0] === 'g') startGame = Math.max(0, Math.min(D.games.length - 1, Number(m[1]) || 0));
+  });
+  sel.value = String(startGame);
+  loadGame(startGame);
+  if (hashStart) { stopPlay(); goto(hashStart); }
+})();
+</script>
+</body>
+</html>

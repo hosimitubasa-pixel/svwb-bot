@@ -1,0 +1,285 @@
+{
+  "id": "复仇者-08",
+  "name": "高洁的黑翼·奥莉薇",
+  "class": "复仇者",
+  "archetype": "高洁的黑翼·奥莉薇",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 103002,
+      "hash": "1.7.dhqc.dhqc.dhqm.dhqm.dhqm.di4E.di4E.dygk.dygk.dyzU.dyzU.dz9-.eLN-.eLN-.eLN-.eLaU.eLaU.eLaU.eLae.eLae.eLae.ejVk.ejVk.ejVk.ej--.ej--.ej--.f5jk.f5jk.f5jk.f6PU.f6PU.fDkO.fDkO.fUp-.fUp-.fUp-.fUq8.fUq8.fUq8",
+      "viewCount": 192,
+      "creatorName": "ベルフェゴール",
+      "playerName": "進化"
+    },
+    "deckIds": [
+      103002
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "轰雷闪狼·尤斯提斯",
+    "光之法则·龙敖",
+    "转动的《命运之轮》·斯洛士",
+    "混沌军势",
+    "天司长的继承者·圣德芬"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 9,
+    "3": 3,
+    "4": 2,
+    "5": 9,
+    "6": 4,
+    "7": 3,
+    "8": 2,
+    "9": 2
+  },
+  "avgCost": 4.13,
+  "decklist": [
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2
+    },
+    {
+      "id": "10472110",
+      "name": "轰雷闪狼·尤斯提斯",
+      "count": 2
+    },
+    {
+      "id": "10473310",
+      "name": "混沌军势",
+      "count": 2
+    },
+    {
+      "id": "10474110",
+      "name": "光之法则·龙敖",
+      "count": 1
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3
+    },
+    {
+      "id": "10574110",
+      "name": "转动的《命运之轮》·斯洛士",
+      "count": 3
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 3
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3
+    },
+    {
+      "id": "10774110",
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "count": 2
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 3
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10574110",
+      "name": "转动的《命运之轮》·斯洛士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10472110",
+      "name": "轰雷闪狼·尤斯提斯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10474110",
+      "name": "光之法则·龙敖",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10473310",
+      "name": "混沌军势",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10774110",
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

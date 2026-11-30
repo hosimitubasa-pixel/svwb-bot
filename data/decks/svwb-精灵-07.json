@@ -1,0 +1,266 @@
+{
+  "id": "精灵-07",
+  "name": "美妆少女·克洛伊",
+  "class": "精灵",
+  "archetype": "美妆少女·克洛伊",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 169005,
+      "hash": "1.1.djnm.djnm.djnm.dk1E.dk1E.dk1E.dkJ-.dkJ-.dkJ-.dkWU.dkWU.dkWU.e6Ru.e6Ru.eSAM.eSAM.eSAM.eUvM.eqd-.eqd-.eqd-.fC_M.fC_M.fC_M.fDUc.fDUc.fDXk.fDXk.fDXk.fDkO.fDkO.fDkO.fFz-.fFz-.fFz-.fGAe.fGAe.fGAe.fea-.fea-",
+      "viewCount": 191,
+      "creatorName": "バルバロス",
+      "playerName": "デキッー"
+    },
+    "deckIds": [
+      169005
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "美妆少女·克洛伊",
+    "亚尔夫海姆",
+    "自律的圣鸟·汉萨",
+    "遗忘的纯真·爱卡",
+    "传承的意志"
+  ],
+  "costCurve": {
+    "2": 23,
+    "3": 2,
+    "4": 6,
+    "5": 6,
+    "9": 3
+  },
+  "avgCost": 3.33,
+  "decklist": [
+    {
+      "id": "10411120",
+      "name": "可爱如琬似花·玛娜玛尔",
+      "count": 3
+    },
+    {
+      "id": "10412110",
+      "name": "美妆少女·克洛伊",
+      "count": 3
+    },
+    {
+      "id": "10413310",
+      "name": "亚尔夫海姆",
+      "count": 3
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "count": 3
+    },
+    {
+      "id": "10512120",
+      "name": "和气蔼蔼的妖精",
+      "count": 2
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 3
+    },
+    {
+      "id": "10612310",
+      "name": "向女王献花",
+      "count": 1
+    },
+    {
+      "id": "10701310",
+      "name": "颓废之泪",
+      "count": 3
+    },
+    {
+      "id": "10801110",
+      "name": "自律的圣鸟·汉萨",
+      "count": 3
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 3
+    },
+    {
+      "id": "10813310",
+      "name": "水镜的信赖",
+      "count": 3
+    },
+    {
+      "id": "10814120",
+      "name": "永恒冰晶·蒂亚",
+      "count": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10412110",
+      "name": "美妆少女·克洛伊",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10413310",
+      "name": "亚尔夫海姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10801110",
+      "name": "自律的圣鸟·汉萨",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10814120",
+      "name": "永恒冰晶·蒂亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10411120",
+      "name": "可爱如琬似花·玛娜玛尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10701310",
+      "name": "颓废之泪",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10512120",
+      "name": "和气蔼蔼的妖精",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10612310",
+      "name": "向女王献花",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10813310",
+      "name": "水镜的信赖",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

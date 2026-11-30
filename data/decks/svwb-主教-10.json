@@ -1,0 +1,269 @@
+{
+  "id": "主教-10",
+  "name": "翼天的变貌·奥梅里欧·大游戏世界",
+  "class": "主教",
+  "archetype": "翼天的变貌·奥梅里欧·大游戏世界",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 170783,
+      "hash": "1.6.cOc2.cOc2.cOc2.dhqm.dhqm.dv-s.dv-s.dv-s.dw0Q.e4Gg.e4Gg.e4Gg.eh3U.eh3U.eh3U.f3Fw.f3Fw.f3Fw.f3U8.f3U8.f3lA.f3lA.f3lA.fDE-.fDE-.fRes.fRes.fRes.fSNu.fSNu.fSNu.fq4w.fq4w.fq4w.fqJ8.fqJ8.fqJ8.fqoO.fqoO.fqoO",
+      "viewCount": 124,
+      "creatorName": "emperor ",
+      "playerName": "ホーム"
+    },
+    "deckIds": [
+      170783
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "大游戏世界",
+    "激动的欢喜·阿尔菲德",
+    "莉莉艾的鼓舞",
+    "咆哮圣堂",
+    "翼天的变貌·奥梅里欧"
+  ],
+  "costCurve": {
+    "0": 1,
+    "1": 9,
+    "2": 8,
+    "3": 9,
+    "4": 5,
+    "5": 3,
+    "6": 3,
+    "8": 2
+  },
+  "avgCost": 3.02,
+  "decklist": [
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2
+    },
+    {
+      "id": "10461110",
+      "name": "英雄幻视·托路",
+      "count": 3
+    },
+    {
+      "id": "10461210",
+      "name": "莉莉艾的鼓舞",
+      "count": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10662110",
+      "name": "崇敬的涂描者",
+      "count": 3
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3
+    },
+    {
+      "id": "10762120",
+      "name": "传言圣鸟",
+      "count": 2
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10802110",
+      "name": "激动的欢喜·阿尔菲德",
+      "count": 2
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "10961210",
+      "name": "咆哮圣堂",
+      "count": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3
+    },
+    {
+      "id": "10964120",
+      "name": "翼天的变貌·奥梅里欧",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10461210",
+      "name": "莉莉艾的鼓舞",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 0,
+      "type": "amulet",
+      "expectedTurn": 0
+    },
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10961210",
+      "name": "咆哮圣堂",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10461110",
+      "name": "英雄幻视·托路",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10662110",
+      "name": "崇敬的涂描者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10802110",
+      "name": "激动的欢喜·阿尔菲德",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10964120",
+      "name": "翼天的变貌·奥梅里欧",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10762120",
+      "name": "传言圣鸟",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

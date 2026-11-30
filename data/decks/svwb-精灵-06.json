@@ -1,0 +1,252 @@
+{
+  "id": "精灵-06",
+  "name": "可爱如琬似花·玛娜玛尔",
+  "class": "精灵",
+  "archetype": "可爱如琬似花·玛娜玛尔",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 102540,
+      "hash": "1.1.cC7c.cC7c.cC7c.cC9A.cC9A.cC9A.dhLW.dhLW.dhLW.djnm.djnm.djnm.e6CG.e6CG.e6CG.e6FE.e6FE.e6FE.eSAM.eSAM.eSAM.eSAW.eUcc.eUcc.eUcc.eUfk.eUfk.eUfk.eqd-.eqd-.eqd-.et1G.et1G.et1G.fFRc.fFRc.fFRc.fFRm.fFRm.fFRm",
+      "viewCount": 100,
+      "creatorName": "CR猛き《暴走》戦車",
+      "playerName": "ブロンズ　エルフ"
+    },
+    "deckIds": [
+      102540
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "妖精驯服者",
+    "亲爱的搭档·碧",
+    "匍匐的异类",
+    "天枪授予",
+    "缭乱之庭"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 15,
+    "3": 3,
+    "4": 9,
+    "5": 4,
+    "7": 6
+  },
+  "avgCost": 3.5,
+  "decklist": [
+    {
+      "id": "10011110",
+      "name": "妖精驯服者",
+      "count": 3
+    },
+    {
+      "id": "10011210",
+      "name": "缭乱之庭",
+      "count": 3
+    },
+    {
+      "id": "10401120",
+      "name": "亲爱的搭档·碧",
+      "count": 3
+    },
+    {
+      "id": "10411120",
+      "name": "可爱如琬似花·玛娜玛尔",
+      "count": 3
+    },
+    {
+      "id": "10511120",
+      "name": "森林羽子板工匠",
+      "count": 3
+    },
+    {
+      "id": "10511310",
+      "name": "虫风花的飞翔",
+      "count": 3
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 3
+    },
+    {
+      "id": "10601120",
+      "name": "匍匐的异类",
+      "count": 1
+    },
+    {
+      "id": "10611110",
+      "name": "慈育的森民",
+      "count": 3
+    },
+    {
+      "id": "10611310",
+      "name": "天枪授予",
+      "count": 3
+    },
+    {
+      "id": "10701310",
+      "name": "颓废之泪",
+      "count": 3
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3
+    },
+    {
+      "id": "10811110",
+      "name": "昔日的天秤·马龙",
+      "count": 3
+    },
+    {
+      "id": "10811120",
+      "name": "异端隐士·西特拉斯",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10011110",
+      "name": "妖精驯服者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10011210",
+      "name": "缭乱之庭",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10401120",
+      "name": "亲爱的搭档·碧",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10511310",
+      "name": "虫风花的飞翔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10811120",
+      "name": "异端隐士·西特拉斯",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10411120",
+      "name": "可爱如琬似花·玛娜玛尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10611110",
+      "name": "慈育的森民",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10701310",
+      "name": "颓废之泪",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10511120",
+      "name": "森林羽子板工匠",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10601120",
+      "name": "匍匐的异类",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10611310",
+      "name": "天枪授予",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10811110",
+      "name": "昔日的天秤·马龙",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

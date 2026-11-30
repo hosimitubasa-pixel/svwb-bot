@@ -1,0 +1,402 @@
+{
+  "id": "皇家-03",
+  "name": "古旧天剑·伊德梅塔",
+  "class": "皇家",
+  "archetype": "古旧天剑·伊德梅塔",
+  "source": {
+    "sampleDecks": 6,
+    "representative": {
+      "deckId": 101810,
+      "hash": "1.2.cEZs.cEZs.cEZs.dhqm.dhqm.dhqm.dmj6.dmj6.dmj6.dmyk.dmyk.e4Gg.e4Gg.e4Gg.e8x6.e8x6.e8x6.eXIU.eXIU.eXIU.eXLc.eXLc.eXLc.eXY6.eXY6.eXY6.eXbE.eXbE.eXbE.eXnk.eXnk.eXnk.eXnu.eXnu.eXnu.fDkE.fDkO.fIAc.fIAc.fIAc",
+      "viewCount": 306,
+      "creatorName": "그리몰",
+      "playerName": "이드메타 마망 나 쥬지가 아파"
+    },
+    "deckIds": [
+      101810,
+      98072,
+      164417,
+      111017,
+      165440,
+      171777
+    ]
+  },
+  "prior": 0.0087,
+  "signature": [
+    "威风的行军",
+    "暴烈的参谋",
+    "真王之刃·黄金骑士",
+    "忠烈的近卫兵",
+    "骁勇骑士"
+  ],
+  "costCurve": {
+    "1": 12,
+    "2": 9,
+    "3": 3,
+    "4": 8,
+    "6": 6,
+    "9": 2
+  },
+  "avgCost": 3.13,
+  "decklist": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10423110",
+      "name": "真王之刃·黄金骑士",
+      "count": 3
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 2
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 3
+    },
+    {
+      "id": "10622110",
+      "name": "忠烈的近卫兵",
+      "count": 3
+    },
+    {
+      "id": "10622310",
+      "name": "威风的行军",
+      "count": 3
+    },
+    {
+      "id": "10623110",
+      "name": "暴烈的参谋",
+      "count": 3
+    },
+    {
+      "id": "10623310",
+      "name": "惨烈的天剑",
+      "count": 3
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "count": 3
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10822310",
+      "name": "重历新生",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10622310",
+      "name": "威风的行军",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10623310",
+      "name": "惨烈的天剑",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 3,
+      "avgCount": 0.5,
+      "presence": 0.167,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 0.5,
+      "presence": 0.167,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 0.833,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10621110",
+      "name": "勇烈的士兵",
+      "count": 0,
+      "avgCount": 1.83,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.167,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.167,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10021310",
+      "name": "女仆的礼仪",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.167,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10622110",
+      "name": "忠烈的近卫兵",
+      "count": 3,
+      "avgCount": 2.5,
+      "presence": 0.833,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "count": 0,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 2,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10623110",
+      "name": "暴烈的参谋",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10822310",
+      "name": "重历新生",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.667,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.167,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10423310",
+      "name": "骁勇骑士",
+      "count": 0,
+      "avgCount": 1.33,
+      "presence": 0.833,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10922120",
+      "name": "凶猛指挥官",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.167,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.167,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10423110",
+      "name": "真王之刃·黄金骑士",
+      "count": 3,
+      "avgCount": 2.5,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "count": 0,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.167,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.167,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 0.17,
+      "presence": 0.167,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1,
+      "avgCount": 0.17,
+      "presence": 0.167,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.167,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

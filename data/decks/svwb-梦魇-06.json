@@ -1,0 +1,443 @@
+{
+  "id": "梦魇-06",
+  "name": "伊斯坦戴德 对 玛尔奇盖特·最古老的狱卒",
+  "class": "梦魇",
+  "archetype": "伊斯坦戴德 对 玛尔奇盖特·最古老的狱卒",
+  "source": {
+    "sampleDecks": 4,
+    "representative": {
+      "deckId": 163924,
+      "hash": "1.5.c9hW.c9hW.c9hW.cLxk.cLxk.eG0E.eShA.eShA.eev-.eev-.ef6U.eqd-.eqd-.er5g.er5g.er5g.f1KU.f1KU.f1KU.fDXk.fDXk.fPxe.fPxe.fPxe.fbPs.fbPs.fbPs.fbwg.fbwg.fbwg.fc8k.fc8k.fnsk.fnsk.fnsk.fo9U.fo9U.foL-.foL-.foL-",
+      "viewCount": 248,
+      "creatorName": "taigaaaaa325",
+      "playerName": "脱獄"
+    },
+    "deckIds": [
+      163924,
+      169158,
+      146240,
+      170540
+    ]
+  },
+  "prior": 0.0058,
+  "signature": [
+    "最古老的狱卒",
+    "断绝的轮回·泽勒尔",
+    "传承的意志",
+    "枯渴的天眼",
+    "混沌监狱·阿兹弗特"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 10,
+    "3": 5,
+    "4": 4,
+    "5": 3,
+    "6": 6,
+    "7": 3,
+    "8": 3,
+    "9": 3
+  },
+  "avgCost": 4.42,
+  "decklist": [
+    {
+      "id": "10001120",
+      "name": "叮当天使·莉亚",
+      "count": 3
+    },
+    {
+      "id": "10051310",
+      "name": "混沌诅咒",
+      "count": 2
+    },
+    {
+      "id": "10551310",
+      "name": "奥夜花的开战",
+      "count": 1
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 2
+    },
+    {
+      "id": "10653310",
+      "name": "枯渴的天眼",
+      "count": 2
+    },
+    {
+      "id": "10654110",
+      "name": "枯渴的魔神·阿尔弭斯",
+      "count": 1
+    },
+    {
+      "id": "10701310",
+      "name": "颓废之泪",
+      "count": 2
+    },
+    {
+      "id": "10703210",
+      "name": "巴别隆城",
+      "count": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 3
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 2
+    },
+    {
+      "id": "10952110",
+      "name": "渊底上校",
+      "count": 3
+    },
+    {
+      "id": "10953310",
+      "name": "驱逐死神",
+      "count": 2
+    },
+    {
+      "id": "10954110",
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10703210",
+      "name": "巴别隆城",
+      "count": 3,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2,
+      "avgCount": 1.75,
+      "presence": 0.75,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10001120",
+      "name": "叮当天使·莉亚",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10051310",
+      "name": "混沌诅咒",
+      "count": 2,
+      "avgCount": 1.25,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10551310",
+      "name": "奥夜花的开战",
+      "count": 1,
+      "avgCount": 0.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10853310",
+      "name": "改变的流向",
+      "count": 0,
+      "avgCount": 1.25,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10953310",
+      "name": "驱逐死神",
+      "count": 2,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10451310",
+      "name": "妖异利刃",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10653310",
+      "name": "枯渴的天眼",
+      "count": 2,
+      "avgCount": 1.75,
+      "presence": 0.75,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10651310",
+      "name": "天眼授予",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 2,
+      "avgCount": 1.25,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10701310",
+      "name": "颓废之泪",
+      "count": 2,
+      "avgCount": 0.75,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10001130",
+      "name": "激震的歌利亚",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10401110",
+      "name": "驰骋天空的守护者·卡塔莉娜",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10903110",
+      "name": "无我看守",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10952110",
+      "name": "渊底上校",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3,
+      "avgCount": 1.25,
+      "presence": 0.75,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10954110",
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10454110",
+      "name": "暗之法则·菲迪埃尔",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10854110",
+      "name": "出发的憧憬·苇剑&武津御",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10954120",
+      "name": "伽罗塔德 对 泽特",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10654110",
+      "name": "枯渴的魔神·阿尔弭斯",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 0.75,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 2,
+      "avgCount": 1.75,
+      "presence": 0.75,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

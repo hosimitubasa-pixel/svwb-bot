@@ -1,0 +1,170 @@
+{
+  "id": "svwb-tour-13",
+  "name": "进化教1",
+  "nameJa": "進化ビショップ",
+  "class": "主教",
+  "archetype": "midrange",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 565666,
+    "url": "https://gamewith.jp/shadowverse-wb/565666"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "同窗好友",
+      "nameJa": "朋友の学級",
+      "cls": "主教",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "图书室的魔女·莉莉尤姆",
+      "nameJa": "図書室の魔女・リリウム",
+      "cls": "主教",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "掌握天空命运的少女·露莉亚",
+      "nameJa": "空の命運を握る少女・ルリア",
+      "cls": "中立",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "海蚀三叉戟",
+      "nameJa": "海蝕の三叉槍",
+      "cls": "主教",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "蕾·菲耶的宝石",
+      "nameJa": "レ・フィーエの宝石",
+      "cls": "主教",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "英雄幻视·托路",
+      "nameJa": "英雄幻視・トルー",
+      "cls": "主教",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "思念的《力量》·索菲娜",
+      "nameJa": "想う《力》・ソフィーナ",
+      "cls": "主教",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "希望的光彩·莉迪耶尔",
+      "nameJa": "希望の光彩・リテュエル",
+      "cls": "主教",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "深渊探究者·维切",
+      "nameJa": "アビスリサーチャー・ヴィーチェ",
+      "cls": "主教",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "神纹的罪人·艾尔拉德",
+      "nameJa": "神紋の咎人・エルラーデ",
+      "cls": "主教",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "神纹誓言",
+      "nameJa": "神紋ユラティオ",
+      "cls": "主教",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "天司长的继承者·圣德芬",
+      "nameJa": "天司長の後継・サンダルフォン",
+      "cls": "中立",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "nameJa": "飛躍の姉妹・ベルディリア＆カステル",
+      "cls": "主教",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "誓言干部",
+      "nameJa": "誓言の幹部",
+      "cls": "主教",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "高洁的黑翼·奥莉薇",
+      "nameJa": "気高き黒翼・オリヴィエ",
+      "cls": "中立",
+      "cost": 9,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ],
+  "signature": [
+    "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+    "深渊探究者·维切",
+    "思念的《力量》·索菲娜",
+    "图书室的魔女·莉莉尤姆"
+  ],
+  "costCurve": {
+    "2": 9,
+    "3": 7,
+    "4": 3,
+    "5": 3,
+    "6": 10,
+    "7": 6,
+    "9": 2
+  },
+  "avgCost": 4.65,
+  "winCondition": null,
+  "counterplay": []
+}

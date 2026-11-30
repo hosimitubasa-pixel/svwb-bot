@@ -1,0 +1,253 @@
+{
+  "id": "主教-09",
+  "name": "翼天的变貌·奥梅里欧",
+  "class": "主教",
+  "archetype": "翼天的变貌·奥梅里欧",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 163749,
+      "hash": "1.6.cOMQ.cOMQ.cOMQ.cOc2.cOc2.cOc2.dhqm.dhqm.dhqm.dwEe.dwEe.dwEe.eh3U.eh3U.eh3U.eh3e.eh3e.eh3e.ehJ6.ehJ6.ehJ6.fRes.fRes.fRes.fRf0.fRf0.fS86.fS86.fS86.fSNu.fSNu.fSNu.fq4w.fq4w.fq4w.fqJ8.fqJ8.fqJ8.fqoO.fqoO",
+      "viewCount": 134,
+      "creatorName": "さくらニア",
+      "playerName": "疾走ビショップ"
+    },
+    "deckIds": [
+      163749
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "投影鸟像",
+    "飞马骑手",
+    "勤劳的女祭司·泰瑞莎",
+    "咆哮圣堂",
+    "圣洁驱魔人·珂蕾特"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 9,
+    "3": 6,
+    "4": 9,
+    "5": 3,
+    "6": 8,
+    "7": 2
+  },
+  "avgCost": 3.8,
+  "decklist": [
+    {
+      "id": "10061210",
+      "name": "投影鸟像",
+      "count": 3
+    },
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10462120",
+      "name": "赞恩教僧侣·索菲娅",
+      "count": 3
+    },
+    {
+      "id": "10662110",
+      "name": "崇敬的涂描者",
+      "count": 3
+    },
+    {
+      "id": "10662120",
+      "name": "飞马骑手",
+      "count": 3
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 3
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 3
+    },
+    {
+      "id": "10861120",
+      "name": "勤劳的女祭司·泰瑞莎",
+      "count": 2
+    },
+    {
+      "id": "10863110",
+      "name": "圣洁驱魔人·珂蕾特",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "10961210",
+      "name": "咆哮圣堂",
+      "count": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3
+    },
+    {
+      "id": "10964120",
+      "name": "翼天的变貌·奥梅里欧",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10961210",
+      "name": "咆哮圣堂",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10863110",
+      "name": "圣洁驱魔人·珂蕾特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10061210",
+      "name": "投影鸟像",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10462120",
+      "name": "赞恩教僧侣·索菲娅",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10662110",
+      "name": "崇敬的涂描者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10662120",
+      "name": "飞马骑手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964120",
+      "name": "翼天的变貌·奥梅里欧",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10861120",
+      "name": "勤劳的女祭司·泰瑞莎",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

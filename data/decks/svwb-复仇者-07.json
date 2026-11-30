@@ -1,0 +1,255 @@
+{
+  "id": "复仇者-07",
+  "name": "弹哭的变貌·艾兹伊甸",
+  "class": "复仇者",
+  "archetype": "弹哭的变貌·艾兹伊甸",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 163566,
+      "hash": "1.7.cQqE.cQqE.cQqE.dyjs.dyjs.dyjs.e4Gg.e4Gg.e4Gg.e4IE.e4IE.e4IE.eKuk.eKuk.eKuk.ejGG.ejGG.ejGG.ejJE.ejJE.ejJE.f5jk.f5jk.f5jk.fDXk.fDXk.fDXk.fU56.fbwg.fbwg.fbwg.fc8k.fc8k.fc8k.fsYk.fsYk.fsYk.ftEe.ftEe.ftEe",
+      "viewCount": 138,
+      "creatorName": "りりーふ",
+      "playerName": "キルザエルで3体破壊しよう！"
+    },
+    "deckIds": [
+      163566
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "尽小花的临照",
+    "《世界》的呈现",
+    "聪明的创造者",
+    "次元选定",
+    "满溢的幸福·库伦特司"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 6,
+    "3": 3,
+    "4": 3,
+    "5": 3,
+    "6": 6,
+    "7": 4,
+    "8": 3,
+    "9": 3
+  },
+  "avgCost": 4.3,
+  "decklist": [
+    {
+      "id": "10071310",
+      "name": "来自异次元的枪击",
+      "count": 3
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 3
+    },
+    {
+      "id": "10571310",
+      "name": "尽小花的临照",
+      "count": 3
+    },
+    {
+      "id": "10671120",
+      "name": "聪明的创造者",
+      "count": 3
+    },
+    {
+      "id": "10671310",
+      "name": "天斧授予",
+      "count": 3
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10871110",
+      "name": "满溢的幸福·库伦特司",
+      "count": 1
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 3
+    },
+    {
+      "id": "10971310",
+      "name": "次元选定",
+      "count": 3
+    },
+    {
+      "id": "10974120",
+      "name": "弹哭的变貌·艾兹伊甸",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10571310",
+      "name": "尽小花的临照",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10671310",
+      "name": "天斧授予",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10071310",
+      "name": "来自异次元的枪击",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10671120",
+      "name": "聪明的创造者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10971310",
+      "name": "次元选定",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10871110",
+      "name": "满溢的幸福·库伦特司",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10974120",
+      "name": "弹哭的变貌·艾兹伊甸",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

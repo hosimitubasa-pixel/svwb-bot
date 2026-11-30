@@ -1,0 +1,273 @@
+{
+  "id": "巫师-05",
+  "name": "古旧天晶·卡卢基典瑟拉·魔猫戏法",
+  "class": "巫师",
+  "archetype": "古旧天晶·卡卢基典瑟拉·魔猫戏法",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 103130,
+      "hash": "1.3.cH1g.cH1g.cH1g.dpCU.dpCU.dpCU.e4IE.e4IE.eBNM.eBNM.eBNM.eZV6.eZV6.eZV6.eZYE.eZYE.eZYE.eZkk.eZkk.eZkk.eZ-M.eZ-M.eZ-M.ea1U.ea1U.ea1U.eaD-.eaD-.eaD-.eaE8.eaE8.eaE8.ey9E.ey9E.ey9E.eyeU.eyeU.eyeU.fDkE.fDkO",
+      "viewCount": 175,
+      "creatorName": "Offline.",
+      "playerName": "命運典錄_前季_疾馳巫師"
+    },
+    "deckIds": [
+      103130
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "魔猫戏法",
+    "《世界》的呈现",
+    "魔境的学生",
+    "高洁的黑翼·奥莉薇",
+    "迷人怪兽"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 6,
+    "3": 6,
+    "4": 6,
+    "5": 5,
+    "7": 3,
+    "9": 2,
+    "10": 3
+  },
+  "avgCost": 3.92,
+  "decklist": [
+    {
+      "id": "10031210",
+      "name": "魔女的炼金炉",
+      "count": 3
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 3
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 2
+    },
+    {
+      "id": "10532310",
+      "name": "魔猫戏法",
+      "count": 3
+    },
+    {
+      "id": "10631110",
+      "name": "天晶魔手",
+      "count": 3
+    },
+    {
+      "id": "10631310",
+      "name": "天晶授予",
+      "count": 3
+    },
+    {
+      "id": "10632110",
+      "name": "魔境的学生",
+      "count": 3
+    },
+    {
+      "id": "10633110",
+      "name": "魔醉的教师",
+      "count": 3
+    },
+    {
+      "id": "10633310",
+      "name": "魔恋的天晶",
+      "count": 3
+    },
+    {
+      "id": "10634110",
+      "name": "魔恋的爱慕·希姆",
+      "count": 3
+    },
+    {
+      "id": "10634120",
+      "name": "古旧天晶·卡卢基典瑟拉",
+      "count": 3
+    },
+    {
+      "id": "10732110",
+      "name": "迷人怪兽",
+      "count": 3
+    },
+    {
+      "id": "10734110",
+      "name": "万食的安纳提玛·拉拉安瑟姆",
+      "count": 3
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10031210",
+      "name": "魔女的炼金炉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10532310",
+      "name": "魔猫戏法",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10631110",
+      "name": "天晶魔手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10631310",
+      "name": "天晶授予",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10634110",
+      "name": "魔恋的爱慕·希姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10732110",
+      "name": "迷人怪兽",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10633110",
+      "name": "魔醉的教师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10633310",
+      "name": "魔恋的天晶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10632110",
+      "name": "魔境的学生",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10734110",
+      "name": "万食的安纳提玛·拉拉安瑟姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10634120",
+      "name": "古旧天晶·卡卢基典瑟拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ],
+  "phi": {
+    "sigilWeight": 1.5
+  },
+  "phiSource": "土之印产生者 12/40 = 30.0% ≥ 阈值 12 张 ⇒ sigilWeight=1.5"
+}

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cardbot Live 控制台</title>
+<style>
+  :root {
+    --bg: #0f131a;
+    --card: #171d27;
+    --card2: #1e2634;
+    --border: #2a3446;
+    --text: #e6edf5;
+    --muted: #8b9bb4;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    user-select: none;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .title { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.running { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.45); }
+  .badge.idle { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+  .badge.stopped { background: rgba(239,68,68,0.22); color: #f87171; border: 1px solid rgba(239,68,68,0.55); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 0.85fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-start { background: linear-gradient(135deg, #16a34a, #22c55e); }
+  .btn-stop { background: linear-gradient(135deg, #dc2626, #ef4444); box-shadow: 0 0 14px rgba(239,68,68,0.32); }
+  .btn-restart { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+  .btn-ghost {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  select, input[type="text"] {
+    width: 100%;
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  select:focus, input:focus { border-color: var(--blue); }
+  .snap-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .snap-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .snap-box .k { font-size: 11px; color: var(--muted); }
+  .snap-box .v { font-weight: 700; margin-top: 2px; word-break: break-all; }
+  .log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .log-box {
+    background: #090c11;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    height: 310px;
+    overflow-y: auto;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    user-select: text;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .ln-act { color: #4ade80; font-weight: 700; }
+  .ln-res { color: #60a5fa; }
+  .ln-warn { color: #fbbf24; }
+  .ln-err { color: #f87171; font-weight: 700; }
+  .ln-sep { color: #475569; }
+  .tip { font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="title">Cardbot Live 控制台</div>
+      <div class="sub" id="winInfo">正在检测游戏窗口...</div>
+    </div>
+    <div id="statusBadge" class="badge idle">待机</div>
+  </div>
+
+  <div class="card">
+    <div class="btn-row">
+      <button id="btnStart" class="btn-start" onclick="startBot()">▶ 开始对战</button>
+      <button id="btnStop" class="btn-stop" onclick="stopBot()">🛑 急停 (F12)</button>
+      <button id="btnRestart" class="btn-restart" onclick="restartBot()">🔄 重来</button>
+    </div>
+
+    <div>
+      <label>选择卡组（支持关键词筛选）</label>
+      <input id="deckFilter" type="text" placeholder="输入卡组名或编号筛选，如 153 / 拉拉土" oninput="renderDecks()" style="margin-bottom:6px;" />
+      <select id="deckSelect"></select>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>运行模式</label>
+        <select id="modeSelect">
+          <option value="auto" selected>AUTO 全自动对战</option>
+          <option value="hud">HUD 只读参谋（不动鼠标）</option>
+        </select>
+      </div>
+      <div>
+        <label>自动局数</label>
+        <select id="gamesSelect">
+          <option value="1" selected>1 局（单局观察）</option>
+          <option value="3">3 局</option>
+          <option value="10">10 局</option>
+          <option value="0">无限循环采集</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="snap-grid">
+      <div class="snap-box"><div class="k">我方状态</div><div class="v" id="meSnap">-</div></div>
+      <div class="snap-box"><div class="k">敌方状态</div><div class="v" id="opSnap">-</div></div>
+      <div class="snap-box" style="grid-column: span 2;"><div class="k">最新场面 / 纹章 / 动作</div><div class="v" id="boardSnap">-</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0;">
+    <div class="log-head">
+      <span style="font-weight:700;font-size:12px;">实时对战日志</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-ghost" id="btnAutoScroll" onclick="toggleScroll()">自动滚动: 开</button>
+        <button class="btn-ghost" onclick="clearLog()">清空日志</button>
+      </div>
+    </div>
+    <div id="logBox" class="log-box">等待启动...</div>
+    <div class="tip">全局热键 F12 随时立即强杀所有自动操作进程（控制台保持打开，随时可点开始重来）</div>
+  </div>
+
+<script>
+let allDecks = [];
+let autoScroll = true;
+let lastLogText = "";
+let selectedDeck = 153;
+
+function toggleScroll() {
+  autoScroll = !autoScroll;
+  document.getElementById("btnAutoScroll").textContent = "自动滚动: " + (autoScroll ? "开" : "关");
+}
+
+function renderDecks() {
+  const kw = document.getElementById("deckFilter").value.trim().toLowerCase();
+  const sel = document.getElementById("deckSelect");
+  const cur = Number(sel.value || selectedDeck);
+  const filtered = allDecks.filter(d => !kw || (String(d.index) + " " + d.name).toLowerCase().includes(kw));
+  sel.innerHTML = "";
+  for (const d of filtered) {
+    const opt = document.createElement("option");
+    opt.value = d.index;
+    opt.textContent = `[${d.index}] ${d.name}`;
+    if (d.index === cur) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  if (sel.options.length > 0 && !sel.value) sel.selectedIndex = 0;
+}
+
+async function loadDecks() {
+  try {
+    const r = await fetch("/api/decks");
+    const data = await r.json();
+    allDecks = data.decks || [];
+    if (!allDecks.length) allDecks = [{ index: 153, name: "拉拉土3" }];
+    renderDecks();
+    const sel = document.getElementById("deckSelect");
+    sel.value = String(selectedDeck);
+  } catch (e) {
+    allDecks = [{ index: 153, name: "拉拉土3" }];
+    renderDecks();
+  }
+}
+
+function currentCfg() {
+  const deckIndex = Number(document.getElementById("deckSelect").value || 153);
+  selectedDeck = deckIndex;
+  return {
+    deckIndex,
+    mode: document.getElementById("modeSelect").value,
+    maxGames: Number(document.getElementById("gamesSelect").value),
+    backend: "mouse"
+  };
+}
+
+async function startBot() {
+  await fetch("/api/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(currentCfg()) });
+  refreshStatus();
+}
+
+async function stopBot() {
+  await fetch("/api/stop", { method: "POST" });
+  refreshStatus();
+}
+
+async function restartBot() {
+  await fetch("/api/restart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(currentCfg()) });
+  refreshStatus();
+}
+
+async function clearLog() {
+  await fetch("/api/clear_log", { method: "POST" });
+  lastLogText = "";
+  document.getElementById("logBox").textContent = "(日志已清空)";
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderLogs(lines) {
+  const joined = lines.join("\n");
+  if (joined === lastLogText) return;
+  lastLogText = joined;
+  const html = lines.map(ln => {
+    const esc = escapeHtml(ln);
+    if (ln.includes(">> [AUTO] 执行动作") || ln.includes("[MULLIGAN]")) return `<div class="ln-act">${esc}</div>`;
+    if (ln.includes(">> [AUTO] 执行回执") || ln.includes("纹章:")) return `<div class="ln-res">${esc}</div>`;
+    if (ln.includes("[F12]") || ln.includes("失败") || ln.includes("error") || ln.includes("Error")) return `<div class="ln-err">${esc}</div>`;
+    if (ln.includes("[GUARD]") || ln.includes("🏆") || ln.includes("战场:")) return `<div class="ln-warn">${esc}</div>`;
+    if (ln.startsWith("====")) return `<div class="ln-sep">${esc}</div>`;
+    return `<div>${esc}</div>`;
+  }).join("");
+  const box = document.getElementById("logBox");
+  box.innerHTML = html || "(暂无日志)";
+  if (autoScroll) box.scrollTop = box.scrollHeight;
+}
+
+async function refreshStatus() {
+  try {
+    const r = await fetch("/api/status");
+    const st = await r.json();
+    const badge = document.getElementById("statusBadge");
+    if (st.botRunning) {
+      badge.className = "badge running";
+      badge.textContent = `运行中 PID ${st.botPid || ""}`;
+    } else if (st.emergencyStopped) {
+      badge.className = "badge stopped";
+      badge.textContent = "已急停 (F12)";
+    } else {
+      badge.className = "badge idle";
+      badge.textContent = "待机";
+    }
+    const wi = st.gameWindow
+      ? `游戏窗: ${st.gameWindow.w}×${st.gameWindow.h} | ${st.gameWindow.title}`
+      : "未检测到运行中的游戏窗口";
+    document.getElementById("winInfo").textContent = wi;
+    document.getElementById("meSnap").textContent = st.snapshot?.me || "-";
+    document.getElementById("opSnap").textContent = st.snapshot?.op || "-";
+    const bParts = [];
+    if (st.snapshot?.board) bParts.push(st.snapshot.board);
+    if (st.snapshot?.emblem) bParts.push(st.snapshot.emblem);
+    if (st.snapshot?.lastAction) bParts.push("动作: " + st.snapshot.lastAction);
+    document.getElementById("boardSnap").textContent = bParts.join(" | ") || "-";
+    renderLogs(st.logLines || []);
+  } catch (e) {
+    document.getElementById("statusBadge").className = "badge stopped";
+    document.getElementById("statusBadge").textContent = "伴侣已断开";
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "F12") {
+    e.preventDefault();
+    stopBot();
+  }
+});
+
+loadDecks();
+refreshStatus();
+setInterval(refreshStatus, 800);
+</script>
+</body>
+</html>

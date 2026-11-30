@@ -1,0 +1,179 @@
+{
+  "id": "svwb-tour-09",
+  "name": "护符教1",
+  "nameJa": "アミュレットビショップ",
+  "class": "主教",
+  "archetype": "tempo",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 546339,
+    "url": "https://gamewith.jp/shadowverse-wb/546339"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "莉莉艾的鼓舞",
+      "nameJa": "リーリエ・ライツ",
+      "cls": "主教",
+      "cost": 0,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "魔杖傍身的外科医生·缇可",
+      "nameJa": "魔杖の外科医・ティコ",
+      "cls": "主教",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "阳光耳饰",
+      "nameJa": "陽光の耳飾り",
+      "cls": "主教",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "羽翼石像",
+      "nameJa": "有翼の石像",
+      "cls": "主教",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "救赎的圣典",
+      "nameJa": "救済の聖典",
+      "cls": "主教",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "同窗好友",
+      "nameJa": "朋友の学級",
+      "cls": "主教",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "完美的时钟",
+      "nameJa": "無欠の時計",
+      "cls": "主教",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "污浊的圣水",
+      "nameJa": "汚濁の聖水",
+      "cls": "主教",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "海蚀三叉戟",
+      "nameJa": "海蝕の三叉槍",
+      "cls": "主教",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "崇高的天书",
+      "nameJa": "崇高の天書",
+      "cls": "主教",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "崇高的憎恶·康蒂玛",
+      "nameJa": "崇高の憎悪・カンディマ",
+      "cls": "主教",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "黑暗次元",
+      "nameJa": "暗黒次元",
+      "cls": "中立",
+      "cost": 4,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "崇奉的懦者",
+      "nameJa": "崇奉の怯者",
+      "cls": "主教",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "神纹誓言",
+      "nameJa": "神紋ユラティオ",
+      "cls": "主教",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "崇拜经理人·伊尼西雅",
+      "nameJa": "アドアマネージャー・イニシア",
+      "cls": "主教",
+      "cost": 7,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "古旧天书·莲妥丝",
+      "nameJa": "旧き天書・リアントース",
+      "cls": "主教",
+      "cost": 9,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "崇高的憎恶·康蒂玛",
+    "污浊的圣水"
+  ],
+  "costCurve": {
+    "0": 1,
+    "1": 9,
+    "2": 10,
+    "3": 3,
+    "4": 8,
+    "5": 3,
+    "6": 1,
+    "7": 2,
+    "9": 3
+  },
+  "avgCost": 3.3,
+  "winCondition": null,
+  "counterplay": []
+}

@@ -1,0 +1,173 @@
+{
+  "id": "svwb-tour-05",
+  "name": "中速梦魇3",
+  "nameJa": "ミッドレンジナイトメア",
+  "class": "梦魇",
+  "archetype": "midrange",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 503027,
+    "url": "https://gamewith.jp/shadowverse-wb/503027"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "可爱恶魔·莉莉姆",
+      "nameJa": "キュートな悪魔・リリム",
+      "cls": "梦魇",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "魅惑的魅魔·莉莉姆",
+      "nameJa": "魅惑のサキュバス・リリム",
+      "cls": "梦魇",
+      "cost": 1,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "恶魔鼓手·拉兹",
+      "nameJa": "デーモンドラム・ラズ",
+      "cls": "梦魇",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "幽冥中尉",
+      "nameJa": "幽冥の中尉",
+      "cls": "梦魇",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "夜之歌的演唱会",
+      "nameJa": "夜の唱のライブ",
+      "cls": "梦魇",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "元素共鸣·巴尔",
+      "nameJa": "元素の共鳴・バアル",
+      "cls": "梦魇",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "制造麻烦的唤灵师",
+      "nameJa": "トラブルネクロマンサー",
+      "cls": "梦魇",
+      "cost": 3,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "古旧天眼·比芭提",
+      "nameJa": "旧き天眼・ビバティー",
+      "cls": "梦魇",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "猫咪走绳师",
+      "nameJa": "タイトロープキャット",
+      "cls": "梦魇",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "傍死的安纳提玛·徒姬",
+      "nameJa": "傍死のアナテマ・徒姫",
+      "cls": "梦魇",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "生与死之技·涅槃",
+      "nameJa": "生滅の技巧・ネハン",
+      "cls": "梦魇",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "渊底上校",
+      "nameJa": "淵底の大佐",
+      "cls": "梦魇",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "nameJa": "イステンデッドVSマルチルゲート",
+      "cls": "梦魇",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "伽罗塔德 对 泽特",
+      "nameJa": "ガロダートVSゼット",
+      "cls": "梦魇",
+      "cost": 8,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "死亡主持人·马克米朗",
+      "nameJa": "デッドプレゼンター・マクミラン",
+      "cls": "梦魇",
+      "cost": 9,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "死亡主持人·马克米朗",
+    "伊斯坦戴德 对 玛尔奇盖特",
+    "傍死的安纳提玛·徒姬",
+    "生与死之技·涅槃",
+    "渊底上校"
+  ],
+  "costCurve": {
+    "1": 5,
+    "2": 6,
+    "3": 8,
+    "4": 3,
+    "5": 3,
+    "6": 6,
+    "7": 3,
+    "8": 3,
+    "9": 3
+  },
+  "avgCost": 4.4,
+  "winCondition": null,
+  "counterplay": []
+}

@@ -1,0 +1,284 @@
+{
+  "id": "主教-12",
+  "name": "八界花·下天央",
+  "class": "主教",
+  "archetype": "八界花·下天央",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 107173,
+      "hash": "1.6.c9x8.c9x8.c9x8.dwju.dwju.dwju.e4Uk.e4Uk.e4Uk.eIe-.eIe-.eIe-.eSvE.eSvE.egps.egps.egps.eh3U.eh3U.eh3U.ehJ6.ehJ6.ehJ6.ehYu.f3VY.f3VY.f3VY.f3lA.f3lA.f3lA.fDkE.fDkO.fRuU.fRuU.fS9g.fS9g.fS9g.fSNu.fSNu.fSNu",
+      "viewCount": 210,
+      "creatorName": "せれん",
+      "playerName": "博打"
+    },
+    "deckIds": [
+      107173
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "八界花·下天央",
+    "毫不动摇的圣骑士",
+    "恐惧的象征·欧米伽奥提普",
+    "阿尔比昂巴哈姆特",
+    "崇拜的圣骑士"
+  ],
+  "costCurve": {
+    "2": 6,
+    "3": 3,
+    "4": 3,
+    "5": 6,
+    "6": 3,
+    "7": 3,
+    "8": 11,
+    "9": 5
+  },
+  "avgCost": 5.88,
+  "decklist": [
+    {
+      "id": "10002120",
+      "name": "商队猛犸象",
+      "count": 3
+    },
+    {
+      "id": "10464120",
+      "name": "威严的星晶骑士·薇拉",
+      "count": 3
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3
+    },
+    {
+      "id": "10562110",
+      "name": "毫不动摇的圣骑士",
+      "count": 3
+    },
+    {
+      "id": "10604110",
+      "name": "恐惧的象征·欧米伽奥提普",
+      "count": 2
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3
+    },
+    {
+      "id": "10662110",
+      "name": "崇敬的涂描者",
+      "count": 3
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 3
+    },
+    {
+      "id": "10664120",
+      "name": "古旧天书·莲妥丝",
+      "count": 1
+    },
+    {
+      "id": "10762210",
+      "name": "完美的时钟",
+      "count": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10862110",
+      "name": "天阳的使徒·艾迪特",
+      "count": 2
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10762210",
+      "name": "完美的时钟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10662110",
+      "name": "崇敬的涂描者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10002120",
+      "name": "商队猛犸象",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10464120",
+      "name": "威严的星晶骑士·薇拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10562110",
+      "name": "毫不动摇的圣骑士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10862110",
+      "name": "天阳的使徒·艾迪特",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10604110",
+      "name": "恐惧的象征·欧米伽奥提普",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10664120",
+      "name": "古旧天书·莲妥丝",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "id": "复仇者-03",
+  "name": "刀线客",
+  "class": "复仇者",
+  "archetype": "刀线客",
+  "source": {
+    "sampleDecks": 3,
+    "representative": {
+      "deckId": 164707,
+      "hash": "1.7.cR2I.cR2I.cR2I.dhqm.dhqm.dhqm.dyjs.dyjs.dyjs.dzA8.dzA8.e4Gg.e4Gg.e4Gg.eLN-.eLN-.eLN-.eLae.eLae.eLae.ejG6.ejG6.ejG6.ejlM.ejlM.ejlM.ej_8.ej_8.ej_8.f5jk.f5jk.f5jk.fUp-.fUp-.fslO.fslO.fslO.ftEe.ftEe.ftEe",
+      "viewCount": 135,
+      "creatorName": "ネリー",
+      "playerName": "OTK"
+    },
+    "deckIds": [
+      164707,
+      165679,
+      164954
+    ]
+  },
+  "prior": 0.0044,
+  "signature": [
+    "人偶剧场",
+    "刀线客",
+    "唯一王者·别西卜",
+    "人偶长矛手",
+    "弹哭的变貌·艾兹伊甸"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 12,
+    "3": 3,
+    "5": 2,
+    "6": 6,
+    "7": 3,
+    "8": 3,
+    "9": 2
+  },
+  "avgCost": 3.77,
+  "decklist": [
+    {
+      "id": "10072210",
+      "name": "人偶剧场",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3
+    },
+    {
+      "id": "10474120",
+      "name": "唯一王者·别西卜",
+      "count": 2
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 3
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 3
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 2
+    },
+    {
+      "id": "10972120",
+      "name": "刀线客",
+      "count": 3
+    },
+    {
+      "id": "10974120",
+      "name": "弹哭的变貌·艾兹伊甸",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10571310",
+      "name": "尽小花的临照",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10572310",
+      "name": "苏生调律",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10072210",
+      "name": "人偶剧场",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10071120",
+      "name": "人偶长矛手",
+      "count": 0,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 0,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10571110",
+      "name": "舞台缔造者",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10771110",
+      "name": "个性店主",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 2,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10972120",
+      "name": "刀线客",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10971310",
+      "name": "次元选定",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10974120",
+      "name": "弹哭的变貌·艾兹伊甸",
+      "count": 3,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10474120",
+      "name": "唯一王者·别西卜",
+      "count": 2,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

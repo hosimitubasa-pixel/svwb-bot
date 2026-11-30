@@ -1,0 +1,469 @@
+{
+  "id": "主教-02",
+  "name": "裁神的安纳提玛·罗德欧",
+  "class": "主教",
+  "archetype": "裁神的安纳提玛·罗德欧",
+  "source": {
+    "sampleDecks": 15,
+    "representative": {
+      "deckId": 165655,
+      "hash": "1.6.cOae.cOae.dhqm.dhqm.dhqm.egps.egps.egps.egrQ.egrQ.ehJ6.ehJ6.ehYk.ehYk.f3lA.f3lA.f3lA.f3zE.f3zE.f3zE.fDkO.fDkO.fRes.fRes.fRes.fS9g.fS9g.fSNk.fSNk.fSNk.fSNu.fSNu.fSNu.fqM6.fqM6.fqaA.fqaA.fqaA.fqoE.fqoE",
+      "viewCount": 171,
+      "creatorName": "NOVEMBER16",
+      "playerName": "#New Rodeo Bishop"
+    },
+    "deckIds": [
+      165655,
+      113225,
+      165485,
+      169345,
+      144677,
+      163214,
+      107967,
+      80190,
+      124325,
+      165963,
+      165530,
+      164705,
+      165564,
+      166730,
+      171979
+    ]
+  },
+  "prior": 0.0218,
+  "signature": [
+    "圣洁驱魔人·珂蕾特",
+    "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+    "思念的《力量》·索菲娜",
+    "掌握天空命运的少女·露莉亚",
+    "高洁的黑翼·奥莉薇"
+  ],
+  "costCurve": {
+    "1": 2,
+    "2": 10,
+    "3": 3,
+    "4": 2,
+    "5": 6,
+    "6": 7,
+    "7": 3,
+    "8": 5,
+    "9": 2
+  },
+  "avgCost": 4.75,
+  "decklist": [
+    {
+      "id": "10062120",
+      "name": "神圣狮鹫",
+      "count": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3
+    },
+    {
+      "id": "10661210",
+      "name": "污浊的圣水",
+      "count": 2
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 2
+    },
+    {
+      "id": "10664110",
+      "name": "崇高的憎恶·康蒂玛",
+      "count": 2
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10764110",
+      "name": "裁神的安纳提玛·罗德欧",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 3
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 2
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 2
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 3
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 2,
+      "avgCount": 0.93,
+      "presence": 0.4,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 2,
+      "avgCount": 2.4,
+      "presence": 0.867,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 0.8,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 1.93,
+      "presence": 0.733,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 0,
+      "avgCount": 0.73,
+      "presence": 0.267,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10661210",
+      "name": "污浊的圣水",
+      "count": 2,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10961110",
+      "name": "条规成员",
+      "count": 0,
+      "avgCount": 0.47,
+      "presence": 0.2,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10961210",
+      "name": "咆哮圣堂",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.133,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10863110",
+      "name": "圣洁驱魔人·珂蕾特",
+      "count": 0,
+      "avgCount": 1.87,
+      "presence": 0.667,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 1.6,
+      "presence": 0.6,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.4,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10461110",
+      "name": "英雄幻视·托路",
+      "count": 0,
+      "avgCount": 0.87,
+      "presence": 0.333,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.133,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 0,
+      "avgCount": 2.47,
+      "presence": 0.867,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10664110",
+      "name": "崇高的憎恶·康蒂玛",
+      "count": 2,
+      "avgCount": 0.53,
+      "presence": 0.2,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.133,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3,
+      "avgCount": 2.93,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3,
+      "avgCount": 1.13,
+      "presence": 0.4,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 3,
+      "avgCount": 2.07,
+      "presence": 0.867,
+      "cost": 6,
+      "type": "amulet",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 2,
+      "avgCount": 2.53,
+      "presence": 0.867,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 0,
+      "avgCount": 1.13,
+      "presence": 0.667,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10862120",
+      "name": "深渊探究者·维切",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.467,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 2,
+      "avgCount": 0.27,
+      "presence": 0.133,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 0,
+      "avgCount": 0.27,
+      "presence": 0.133,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 0.8,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10963110",
+      "name": "誓言干部",
+      "count": 0,
+      "avgCount": 1.47,
+      "presence": 0.6,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10764120",
+      "name": "崇拜经理人·伊尼西雅",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.133,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10764110",
+      "name": "裁神的安纳提玛·罗德欧",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10464120",
+      "name": "威严的星晶骑士·薇拉",
+      "count": 0,
+      "avgCount": 0.73,
+      "presence": 0.333,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10062120",
+      "name": "神圣狮鹫",
+      "count": 2,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10862110",
+      "name": "天阳的使徒·艾迪特",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.133,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2,
+      "avgCount": 1.8,
+      "presence": 0.933,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "id": "主教-17",
+  "name": "进化兔教1",
+  "nameJa": "ユーザー提供ビショップ13",
+  "class": "主教",
+  "archetype": "地害兽群主教",
+  "source": {
+    "sampleDecks": 1,
+    "representative": null,
+    "decklist": "user-screenshot",
+    "transcribedAt": "2026-11-01",
+    "imageFile": "img_13.png",
+    "note": "用户提供截图转录（对手卡组第13张），14种/40张"
+  },
+  "signature": [],
+  "prior": 0.0015,
+  "winCondition": null,
+  "counterplay": [],
+  "costCurve": {
+    "2": 9,
+    "3": 12,
+    "4": 3,
+    "5": 6,
+    "6": 3,
+    "7": 3,
+    "8": 3,
+    "9": 1
+  },
+  "avgCost": 4.2,
+  "numSpell": 6,
+  "numMinion": 31,
+  "numAmulet": 3,
+  "decklist": [
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 3
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 3
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "count": 3
+    },
+    {
+      "id": "11061110",
+      "name": "地害加工者",
+      "count": 3
+    },
+    {
+      "id": "11062110",
+      "name": "地害驯兽师",
+      "count": 3
+    },
+    {
+      "id": "11062310",
+      "name": "荒废的繁殖",
+      "count": 3
+    },
+    {
+      "id": "11063110",
+      "name": "地害矫正者",
+      "count": 3
+    },
+    {
+      "id": "11063310",
+      "name": "徒然的证言",
+      "count": 3
+    },
+    {
+      "id": "11064110",
+      "name": "地害三恶·拉碧妲赫特",
+      "count": 3
+    }
+  ],
+  "cards": [
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "nameJa": "想う《力》・ソフィーナ",
+      "cls": "主教",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "nameJa": "気高き黒翼・オリヴィエ",
+      "cls": "中立",
+      "cost": 9,
+      "type": "minion",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "nameJa": "図書室の魔女・リリウム",
+      "cls": "主教",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "nameJa": "朋友の学級",
+      "cls": "主教",
+      "cost": 2,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "nameJa": "飛躍の姉妹・ベルディリア＆カステル",
+      "cls": "主教",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "nameJa": "希望の光彩・リテュエル",
+      "cls": "主教",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "nameJa": "ミラクルアルミラージ",
+      "cls": "主教",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "nameJa": "信心の天使・デュナメス",
+      "cls": "中立",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11061110",
+      "name": "地害加工者",
+      "nameJa": "地害の加工人",
+      "cls": "主教",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11062110",
+      "name": "地害驯兽师",
+      "nameJa": "地害の調教師",
+      "cls": "主教",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11062310",
+      "name": "荒废的繁殖",
+      "nameJa": "荒廃の繁殖",
+      "cls": "主教",
+      "cost": 5,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11063110",
+      "name": "地害矫正者",
+      "nameJa": "地害の矯正者",
+      "cls": "主教",
+      "cost": 8,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11063310",
+      "name": "徒然的证言",
+      "nameJa": "不毛の証言",
+      "cls": "主教",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11064110",
+      "name": "地害三恶·拉碧妲赫特",
+      "nameJa": "地害の三悪・ラピッドハット",
+      "cls": "主教",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ]
+}

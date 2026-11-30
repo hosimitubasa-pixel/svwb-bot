@@ -1,0 +1,270 @@
+{
+  "id": "主教-08",
+  "name": "混沌监狱·阿兹弗特",
+  "class": "主教",
+  "archetype": "混沌监狱·阿兹弗特",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 163628,
+      "hash": "1.6.c9x8.c9x8.c9x8.dhLM.dhLM.dhLM.dwEe.dwEe.dwEe.dwVg.dwVg.dwVg.e4IE.e4IE.egrQ.egrQ.egrQ.eh52.eh52.eh52.ehKg.ehKg.ehYu.ehYu.er5g.er5g.er5g.f3Fw.f3Fw.f3Fw.f3lA.f3lA.f3lA.fDkO.fbPs.fbPs.fbPs.fbwg.fbwg.fbwg",
+      "viewCount": 107,
+      "creatorName": "エメラルドの帝王",
+      "playerName": "監獄守護ビショップ"
+    },
+    "deckIds": [
+      163628
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "最古老的狱卒",
+    "巴别隆城",
+    "污浊的圣水",
+    "赞恩教僧侣·索菲娅",
+    "驰骋天空的守护者·卡塔莉娜"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 6,
+    "3": 6,
+    "4": 5,
+    "5": 5,
+    "6": 3,
+    "7": 3,
+    "8": 3,
+    "9": 3
+  },
+  "avgCost": 4.28,
+  "decklist": [
+    {
+      "id": "10002120",
+      "name": "商队猛犸象",
+      "count": 3
+    },
+    {
+      "id": "10401110",
+      "name": "驰骋天空的守护者·卡塔莉娜",
+      "count": 3
+    },
+    {
+      "id": "10462120",
+      "name": "赞恩教僧侣·索菲娅",
+      "count": 3
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 2
+    },
+    {
+      "id": "10661210",
+      "name": "污浊的圣水",
+      "count": 3
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 3
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 2
+    },
+    {
+      "id": "10664120",
+      "name": "古旧天书·莲妥丝",
+      "count": 2
+    },
+    {
+      "id": "10703210",
+      "name": "巴别隆城",
+      "count": 3
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10703210",
+      "name": "巴别隆城",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10661210",
+      "name": "污浊的圣水",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10462120",
+      "name": "赞恩教僧侣·索菲娅",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10401110",
+      "name": "驰骋天空的守护者·卡塔莉娜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10002120",
+      "name": "商队猛犸象",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10664120",
+      "name": "古旧天书·莲妥丝",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

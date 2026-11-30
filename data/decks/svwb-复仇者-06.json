@@ -1,0 +1,285 @@
+{
+  "id": "复仇者-06",
+  "name": "造物仇2",
+  "class": "复仇者",
+  "archetype": "奋厉追赶·米乌",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 50448,
+      "hash": "1.7.dhqm.dhqm.eLN-.eLN-.eLN-.eLaU.eLaU.eLae.eLae.ejYs.ejYs.f5jk.f5jk.f5jk.f6C-.f6C-.f6PU.f6PU.f6PU.f6Pe.f6Pe.f6Pe.fDkE.fU56.fU56.fU5G.fU5G.fU5G.fUaM.fUaM.fUaM.fUdU.fUdU.fUdU.fUp-.fUp-.fUp-.fUq8.fUq8.fUq8",
+      "viewCount": 101,
+      "creatorName": "あくあ",
+      "playerName": "疾走AF"
+    },
+    "deckIds": [
+      50448
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "开辟未来",
+    "知恩图报·米莉亚姆",
+    "阿尔比昂巴哈姆特",
+    "转动的《命运之轮》·斯洛士",
+    "满溢的幸福·库伦特司"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 10,
+    "3": 7,
+    "4": 3,
+    "5": 3,
+    "6": 2,
+    "7": 5,
+    "8": 3,
+    "9": 1
+  },
+  "avgCost": 3.85,
+  "decklist": [
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3
+    },
+    {
+      "id": "10574110",
+      "name": "转动的《命运之轮》·斯洛士",
+      "count": 2
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 2
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 2
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3
+    },
+    {
+      "id": "10773310",
+      "name": "瞬移斩击",
+      "count": 2
+    },
+    {
+      "id": "10774110",
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "count": 3
+    },
+    {
+      "id": "10774120",
+      "name": "奋厉追赶·米乌",
+      "count": 3
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10871110",
+      "name": "满溢的幸福·库伦特司",
+      "count": 2
+    },
+    {
+      "id": "10871120",
+      "name": "过度守护者·莉欧娜",
+      "count": 3
+    },
+    {
+      "id": "10873110",
+      "name": "知恩图报·米莉亚姆",
+      "count": 3
+    },
+    {
+      "id": "10873310",
+      "name": "开辟未来",
+      "count": 3
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 3
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10871120",
+      "name": "过度守护者·莉欧娜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10574110",
+      "name": "转动的《命运之轮》·斯洛士",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10773310",
+      "name": "瞬移斩击",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10873310",
+      "name": "开辟未来",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10774120",
+      "name": "奋厉追赶·米乌",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10871110",
+      "name": "满溢的幸福·库伦特司",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10873110",
+      "name": "知恩图报·米莉亚姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10774110",
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

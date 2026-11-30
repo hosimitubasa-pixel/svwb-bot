@@ -1,0 +1,252 @@
+{
+  "id": "皇家-09",
+  "name": "逆行的罪人·巴巴洛丝·大游戏世界",
+  "class": "皇家",
+  "archetype": "逆行的罪人·巴巴洛丝·大游戏世界",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 163522,
+      "hash": "1.2.cEZs.cEZs.dhqm.dhqm.dhqm.dmyk.dmyk.dmyk.e4Gg.e4Gg.e4Gg.evTW.evTW.evTW.evj8.evj8.evj8.evm6.evm6.evm6.evyc.evyc.fDUc.fDUc.fDUc.fgIM.fgIM.fgIM.fgX-.fgX-.fgX-.fgnc.fgnc.fgnc.fgqk.fgqk.fgqk.fh1E.fh1E.fh1E",
+      "viewCount": 121,
+      "creatorName": "ゆで",
+      "playerName": "ばるば"
+    },
+    "deckIds": [
+      163522
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "大游戏世界",
+    "遗忘的纯真·爱卡",
+    "波涛副船长",
+    "传调联络兵",
+    "黄金时代"
+  ],
+  "costCurve": {
+    "1": 8,
+    "2": 9,
+    "3": 6,
+    "4": 6,
+    "5": 8,
+    "7": 3
+  },
+  "avgCost": 3.23,
+  "decklist": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "count": 3
+    },
+    {
+      "id": "10722120",
+      "name": "斩奏医护兵",
+      "count": 3
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 3
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 3
+    },
+    {
+      "id": "10922110",
+      "name": "漩涡炮手",
+      "count": 3
+    },
+    {
+      "id": "10923110",
+      "name": "波涛副船长",
+      "count": 3
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "count": 3
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10922110",
+      "name": "漩涡炮手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10722120",
+      "name": "斩奏医护兵",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10923110",
+      "name": "波涛副船长",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

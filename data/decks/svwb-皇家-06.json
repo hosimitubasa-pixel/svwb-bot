@@ -1,0 +1,284 @@
+{
+  "id": "皇家-06",
+  "name": "铺场皇1",
+  "class": "皇家",
+  "archetype": "焦灼炎将·玛尔斯",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 102058,
+      "hash": "1.2.cEZs.cEZs.cEZs.cEpU.cEpU.dmyk.dmyk.dmyk.e3ls.e3ls.e3ls.e4Gg.e4Gg.e4Gg.e8x6.e8x6.e8x6.e9NE.eXnk.eXnk.evi-.evi-.evi-.evm6.evm6.evm6.evyc.evyc.evyc.ewCE.ewCE.ewCE.fDXk.fDXk.fHts.fHts.fIck.fIcu.fIcu.fIcu",
+      "viewCount": 124,
+      "creatorName": "Fox Polaris",
+      "playerName": "aggro cod s1"
+    },
+    "deckIds": [
+      102058
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "挥毫的怪物",
+    "王室御用车夫",
+    "大游戏世界",
+    "武力与治安·娜哈特·娜哈特&宾森特",
+    "传承的意志"
+  ],
+  "costCurve": {
+    "1": 12,
+    "2": 10,
+    "4": 6,
+    "5": 4,
+    "6": 2,
+    "7": 2,
+    "8": 3,
+    "9": 1
+  },
+  "avgCost": 3.38,
+  "decklist": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 3
+    },
+    {
+      "id": "10022110",
+      "name": "王室御用车夫",
+      "count": 2
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 3
+    },
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 3
+    },
+    {
+      "id": "10524110",
+      "name": "威猛的《战车》·奥辂昂",
+      "count": 1
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "count": 2
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 3
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 3
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 3
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2
+    },
+    {
+      "id": "10821110",
+      "name": "武力与治安·娜哈特·娜哈特&宾森特",
+      "count": 2
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 1
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10022110",
+      "name": "王室御用车夫",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10821110",
+      "name": "武力与治安·娜哈特·娜哈特&宾森特",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10524110",
+      "name": "威猛的《战车》·奥辂昂",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

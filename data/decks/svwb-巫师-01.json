@@ -1,0 +1,454 @@
+{
+  "id": "巫师-01",
+  "name": "灾难言灵·洋荷",
+  "class": "巫师",
+  "archetype": "灾难言灵·洋荷",
+  "source": {
+    "sampleDecks": 41,
+    "representative": {
+      "deckId": 94070,
+      "hash": "1.3.cH3E.cH3E.cH3E.eB7k.eB7k.eB7k.eBKO.eBKO.eBKO.eBpU.eBpU.eBpe.eBpe.eBpe.ea1U.ea1U.fKK6.fKK6.fKK6.fKNE.fKNE.fKNE.fKZk.fKZk.fKZk.fKcs.fKcs.fKcs.fKpM.fKpM.fKpM.fKsU.fKsU.fKsU.fL2-.fL2-.fL2-.fL38.fL38.fL38",
+      "viewCount": 1777,
+      "creatorName": "ミミ",
+      "playerName": "スペルウィッチ"
+    },
+    "deckIds": [
+      94070,
+      55996,
+      65313,
+      101010,
+      100363,
+      102060,
+      102162,
+      101636,
+      100696,
+      101376,
+      103107,
+      105844,
+      103329,
+      100728,
+      162552,
+      103508,
+      49464,
+      53527,
+      99142,
+      69748,
+      99374,
+      100052,
+      166134,
+      130332,
+      103255,
+      165375,
+      165245,
+      163565,
+      170463,
+      165643,
+      164728,
+      119404,
+      165016,
+      163880,
+      166137,
+      172295,
+      104514,
+      172471,
+      172116,
+      103815,
+      101879
+    ]
+  },
+  "prior": 0.0595,
+  "signature": [
+    "玛纳利亚文书官·琪可",
+    "智慧光辉",
+    "恩爱的大地·坦忒拉&拉缇卡",
+    "灾难言灵·洋荷",
+    "暴风破"
+  ],
+  "costCurve": {
+    "1": 8,
+    "2": 9,
+    "3": 6,
+    "4": 2,
+    "5": 3,
+    "6": 6,
+    "7": 3,
+    "10": 3
+  },
+  "avgCost": 3.85,
+  "decklist": [
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3
+    },
+    {
+      "id": "10531310",
+      "name": "明越花的转变",
+      "count": 3
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 3
+    },
+    {
+      "id": "10534110",
+      "name": "漫步的《愚者》·琳库露",
+      "count": 2
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 3
+    },
+    {
+      "id": "10633310",
+      "name": "魔恋的天晶",
+      "count": 2
+    },
+    {
+      "id": "10831110",
+      "name": "森绿的恩惠·喵鲁&圆滚滚2号&吉娜",
+      "count": 3
+    },
+    {
+      "id": "10831310",
+      "name": "暴风破",
+      "count": 3
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 3
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 3
+    },
+    {
+      "id": "10834120",
+      "name": "灾难言灵·洋荷",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3,
+      "avgCount": 2.95,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10831310",
+      "name": "暴风破",
+      "count": 3,
+      "avgCount": 2.54,
+      "presence": 0.854,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10534110",
+      "name": "漫步的《愚者》·琳库露",
+      "count": 2,
+      "avgCount": 1.12,
+      "presence": 0.39,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 0.95,
+      "presence": 0.341,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10031210",
+      "name": "魔女的炼金炉",
+      "count": 0,
+      "avgCount": 0.56,
+      "presence": 0.22,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10931310",
+      "name": "过度反应",
+      "count": 0,
+      "avgCount": 0.44,
+      "presence": 0.195,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10131320",
+      "name": "暴风破",
+      "count": 0,
+      "avgCount": 0.44,
+      "presence": 0.146,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10632310",
+      "name": "正常的侵蚀",
+      "count": 0,
+      "avgCount": 0.37,
+      "presence": 0.146,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10431120",
+      "name": "流浪的家庭教师·斯芙拉玛尔",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.122,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 3,
+      "avgCount": 1.71,
+      "presence": 0.659,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10531310",
+      "name": "明越花的转变",
+      "count": 3,
+      "avgCount": 1.61,
+      "presence": 0.61,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 0,
+      "avgCount": 1.68,
+      "presence": 0.585,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10831110",
+      "name": "森绿的恩惠·喵鲁&圆滚滚2号&吉娜",
+      "count": 3,
+      "avgCount": 1.27,
+      "presence": 0.439,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 0,
+      "avgCount": 0.9,
+      "presence": 0.317,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10631310",
+      "name": "天晶授予",
+      "count": 0,
+      "avgCount": 0.76,
+      "presence": 0.268,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10831120",
+      "name": "玛纳利亚书记官·波比",
+      "count": 0,
+      "avgCount": 0.41,
+      "presence": 0.171,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 0,
+      "avgCount": 0.46,
+      "presence": 0.171,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3,
+      "avgCount": 2.85,
+      "presence": 0.976,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3,
+      "avgCount": 2.44,
+      "presence": 0.829,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10434110",
+      "name": "水之法则·瓦姆杜斯",
+      "count": 0,
+      "avgCount": 0.68,
+      "presence": 0.293,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10633310",
+      "name": "魔恋的天晶",
+      "count": 2,
+      "avgCount": 0.56,
+      "presence": 0.195,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10432310",
+      "name": "能量外溢",
+      "count": 0,
+      "avgCount": 0.34,
+      "presence": 0.171,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3,
+      "avgCount": 1.83,
+      "presence": 0.707,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 3,
+      "avgCount": 2.46,
+      "presence": 0.927,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 3,
+      "avgCount": 1.61,
+      "presence": 0.561,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10834120",
+      "name": "灾难言灵·洋荷",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.732,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10734110",
+      "name": "万食的安纳提玛·拉拉安瑟姆",
+      "count": 0,
+      "avgCount": 0.49,
+      "presence": 0.22,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 3,
+      "avgCount": 1.54,
+      "presence": 0.585,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    },
+    {
+      "id": "10934120",
+      "name": "破式的变貌·菲绫",
+      "count": 0,
+      "avgCount": 0.76,
+      "presence": 0.268,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    },
+    {
+      "id": "10032120",
+      "name": "魔焰毁灭者",
+      "count": 0,
+      "avgCount": 0.37,
+      "presence": 0.122,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

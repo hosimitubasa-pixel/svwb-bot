@@ -1,0 +1,522 @@
+{
+  "id": "龙-01",
+  "name": "穿孔的罪人·安缇马丽亚",
+  "class": "龙",
+  "archetype": "穿孔的罪人·安缇马丽亚",
+  "source": {
+    "sampleDecks": 44,
+    "representative": {
+      "deckId": 147638,
+      "hash": "1.4.cJSg.cJl6.cJl6.cJl6.drrE.drrE.drrO.drrO.drrO.eDpc.eDpc.eDpc.eE3E.eE3E.eE3E.eEFk.eEFk.eEFk.ecgE.ecgE.ecgE.ecgO.ecgO.ecgO.e-Ls.e-Ls.e-Ls.e_4k.fNVO.fNVO.fNVO.flg6.flg6.flg6.flvk.flvk.flvk.flvu.flvu.flvu",
+      "viewCount": 151,
+      "creatorName": "麻糬",
+      "playerName": "頭破血龍"
+    },
+    "deckIds": [
+      147638,
+      113408,
+      143681,
+      170473,
+      37840,
+      170823,
+      166526,
+      162750,
+      102330,
+      112369,
+      148372,
+      167993,
+      172349,
+      135620,
+      165689,
+      132884,
+      166127,
+      143712,
+      163672,
+      172504,
+      168459,
+      168111,
+      168882,
+      172609,
+      164491,
+      171430,
+      158791,
+      164631,
+      172162,
+      168108,
+      164554,
+      162852,
+      164649,
+      165645,
+      98603,
+      164352,
+      172519,
+      172140,
+      102995,
+      168627,
+      123340,
+      166007,
+      155374,
+      172464
+    ]
+  },
+  "prior": 0.0639,
+  "signature": [
+    "断头的斩姬·相枛津",
+    "世界的伙伴·佐伊",
+    "宣扬的龙人",
+    "古旧天刀·波菈莱",
+    "禁牙的变貌·诺玛格达拉"
+  ],
+  "costCurve": {
+    "2": 9,
+    "3": 3,
+    "4": 3,
+    "5": 6,
+    "7": 11,
+    "8": 4,
+    "9": 1,
+    "10": 3
+  },
+  "avgCost": 5.42,
+  "decklist": [
+    {
+      "id": "10041130",
+      "name": "凶鲨战士",
+      "count": 1
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3
+    },
+    {
+      "id": "10444110",
+      "name": "炎之法则·威尔纳斯",
+      "count": 2
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3
+    },
+    {
+      "id": "10542310",
+      "name": "日珥咆哮",
+      "count": 3
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 3
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 3
+    },
+    {
+      "id": "10644110",
+      "name": "断头的斩姬·相枛津",
+      "count": 3
+    },
+    {
+      "id": "10644120",
+      "name": "古旧天刀·波菈莱",
+      "count": 3
+    },
+    {
+      "id": "10741110",
+      "name": "宣扬的龙人",
+      "count": 3
+    },
+    {
+      "id": "10744110",
+      "name": "焦灰的安纳提玛·班德奈特",
+      "count": 1
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 3
+    },
+    {
+      "id": "10943110",
+      "name": "尘土的不法者",
+      "count": 3
+    },
+    {
+      "id": "10944110",
+      "name": "穿孔的罪人·安缇马丽亚",
+      "count": 3
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 0,
+      "avgCount": 0.57,
+      "presence": 0.273,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.114,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 3,
+      "avgCount": 2.77,
+      "presence": 0.977,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10644120",
+      "name": "古旧天刀·波菈莱",
+      "count": 3,
+      "avgCount": 2.07,
+      "presence": 0.773,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10741110",
+      "name": "宣扬的龙人",
+      "count": 3,
+      "avgCount": 1.8,
+      "presence": 0.659,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 0,
+      "avgCount": 1.66,
+      "presence": 0.591,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10842120",
+      "name": "满面笑容的烹饪·琪米卡",
+      "count": 0,
+      "avgCount": 0.95,
+      "presence": 0.386,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10542120",
+      "name": "水母舞姬",
+      "count": 0,
+      "avgCount": 0.27,
+      "presence": 0.114,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3,
+      "avgCount": 2.84,
+      "presence": 0.977,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10641110",
+      "name": "决断的龙人",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.114,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 0,
+      "avgCount": 0.93,
+      "presence": 0.364,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10542310",
+      "name": "日珥咆哮",
+      "count": 3,
+      "avgCount": 0.7,
+      "presence": 0.318,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10641310",
+      "name": "天刀授予",
+      "count": 0,
+      "avgCount": 0.41,
+      "presence": 0.205,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10741310",
+      "name": "百无聊赖的睥睨",
+      "count": 0,
+      "avgCount": 0.41,
+      "presence": 0.182,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 0,
+      "avgCount": 0.23,
+      "presence": 0.114,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3,
+      "avgCount": 2.59,
+      "presence": 0.932,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 0,
+      "avgCount": 0.8,
+      "presence": 0.386,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10743110",
+      "name": "龙人先驱者",
+      "count": 0,
+      "avgCount": 0.3,
+      "presence": 0.114,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10943110",
+      "name": "尘土的不法者",
+      "count": 3,
+      "avgCount": 0.16,
+      "presence": 0.068,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10843110",
+      "name": "穹顶的战火·杰亚达",
+      "count": 0,
+      "avgCount": 0.39,
+      "presence": 0.182,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 0,
+      "avgCount": 0.39,
+      "presence": 0.159,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10643110",
+      "name": "隔断的龙斗士",
+      "count": 0,
+      "avgCount": 0.27,
+      "presence": 0.136,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3,
+      "avgCount": 2.41,
+      "presence": 0.841,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10644110",
+      "name": "断头的斩姬·相枛津",
+      "count": 3,
+      "avgCount": 2.16,
+      "presence": 0.818,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10444110",
+      "name": "炎之法则·威尔纳斯",
+      "count": 2,
+      "avgCount": 0.59,
+      "presence": 0.273,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10944110",
+      "name": "穿孔的罪人·安缇马丽亚",
+      "count": 3,
+      "avgCount": 0.7,
+      "presence": 0.273,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10643310",
+      "name": "断头的天刀",
+      "count": 0,
+      "avgCount": 0.59,
+      "presence": 0.25,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10743310",
+      "name": "黑炎的奔流",
+      "count": 0,
+      "avgCount": 0.48,
+      "presence": 0.205,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 3,
+      "avgCount": 2.84,
+      "presence": 0.977,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 0,
+      "avgCount": 0.41,
+      "presence": 0.182,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10041130",
+      "name": "凶鲨战士",
+      "count": 1,
+      "avgCount": 0.11,
+      "presence": 0.068,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10744110",
+      "name": "焦灰的安纳提玛·班德奈特",
+      "count": 1,
+      "avgCount": 2.07,
+      "presence": 0.841,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 0,
+      "avgCount": 0.77,
+      "presence": 0.455,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 0,
+      "avgCount": 0.32,
+      "presence": 0.227,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 0,
+      "avgCount": 0.36,
+      "presence": 0.182,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 3,
+      "avgCount": 2.2,
+      "presence": 0.818,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+{
+  "id": "精灵-13",
+  "name": "证据妖1",
+  "class": "精灵",
+  "archetype": "涅格尔赫亚弑神事件",
+  "source": {
+    "sampleDecks": 1,
+    "note": "手工整理：以证据（set 10010）为主体，验证纹章/证据机制进入实战"
+  },
+  "prior": 0.02,
+  "signature": [
+    "好奇的老鼠",
+    "优雅看护者",
+    "传心搭档犬",
+    "理想国·涅格尔赫亚",
+    "兽语侦探·诺榭"
+  ],
+  "costCurve": {
+    "1": 8,
+    "2": 10,
+    "3": 8,
+    "4": 3,
+    "5": 2,
+    "6": 3,
+    "7": 2,
+    "8": 2,
+    "9": 2
+  },
+  "avgCost": 3.5,
+  "decklist": [
+    {
+      "id": "11012110",
+      "name": "好奇的老鼠",
+      "count": 3
+    },
+    {
+      "id": "11011110",
+      "name": "优雅看护者",
+      "count": 3
+    },
+    {
+      "id": "11012310",
+      "name": "鸟兽述怀",
+      "count": 3
+    },
+    {
+      "id": "11011310",
+      "name": "自然的再生",
+      "count": 2
+    },
+    {
+      "id": "11012120",
+      "name": "花园精灵",
+      "count": 2
+    },
+    {
+      "id": "11013310",
+      "name": "诺榭的审讯",
+      "count": 2
+    },
+    {
+      "id": "11013110",
+      "name": "传心搭档犬",
+      "count": 3
+    },
+    {
+      "id": "11014110",
+      "name": "兽语侦探·诺榭",
+      "count": 2
+    },
+    {
+      "id": "11011120",
+      "name": "群狼侍者",
+      "count": 2
+    },
+    {
+      "id": "11014120",
+      "name": "播撒生命的异形",
+      "count": 2
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "count": 3
+    },
+    {
+      "id": "11001110",
+      "name": "爱意天使·艾克夏丝",
+      "count": 2
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "count": 2
+    },
+    {
+      "id": "11003110",
+      "name": "希求天使·丘丽奥丝",
+      "count": 2
+    },
+    {
+      "id": "11002210",
+      "name": "弑神现场",
+      "count": 1
+    },
+    {
+      "id": "11004110",
+      "name": "理想国之神·列加尔",
+      "count": 2
+    },
+    {
+      "id": "10911110",
+      "name": "发芽组员",
+      "count": 2
+    },
+    {
+      "id": "10912110",
+      "name": "根延潜伏者",
+      "count": 2
+    }
+  ],
+  "winCondition": "证据系铺场 + 诺榭的审讯过牌，靠传心搭档犬/群狼侍者压场",
+  "counterplay": [
+    "对快攻留自然的再生",
+    "列加尔吃解牌"
+  ],
+  "cards": [
+    {
+      "id": "11012110",
+      "name": "好奇的老鼠",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "11011110",
+      "name": "优雅看护者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "11012310",
+      "name": "鸟兽述怀",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "11011310",
+      "name": "自然的再生",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "11012120",
+      "name": "花园精灵",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "11013310",
+      "name": "诺榭的审讯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "11013110",
+      "name": "传心搭档犬",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "11014110",
+      "name": "兽语侦探·诺榭",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "11011120",
+      "name": "群狼侍者",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "11014120",
+      "name": "播撒生命的异形",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "11001110",
+      "name": "爱意天使·艾克夏丝",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "11003110",
+      "name": "希求天使·丘丽奥丝",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "11002210",
+      "name": "弑神现场",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 6,
+      "type": "amulet",
+      "expectedTurn": 6
+    },
+    {
+      "id": "11004110",
+      "name": "理想国之神·列加尔",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10911110",
+      "name": "发芽组员",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10912110",
+      "name": "根延潜伏者",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    }
+  ]
+}

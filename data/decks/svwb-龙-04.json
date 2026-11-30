@@ -1,0 +1,387 @@
+{
+  "id": "龙-04",
+  "name": "断绝的轮回·泽勒尔",
+  "class": "龙",
+  "archetype": "断绝的轮回·泽勒尔",
+  "source": {
+    "sampleDecks": 3,
+    "representative": {
+      "deckId": 164601,
+      "hash": "1.4.cJl6.cJl6.cJl6.dhLM.dhLM.drrE.drrE.drrE.e4Gg.eE3E.eE3E.eE3E.eShA.eShA.fMmM.fNIk.fNVE.fNVE.fNVE.fNVO.fNVO.fNVO.fbPs.fbPs.fbPs.fbS-.fbS-.fbS-.fbv6.fbv6.fbv6.fbwg.fbwg.fbwg.fc8k.fc8k.fc8k.flvu.flvu.flvu",
+      "viewCount": 135,
+      "creatorName": "halfsugar",
+      "playerName": "監獄龍"
+    },
+    "deckIds": [
+      164601,
+      165123,
+      167379
+    ]
+  },
+  "prior": 0.0044,
+  "signature": [
+    "无我看守",
+    "最古老的狱卒",
+    "断绝的轮回·泽勒尔",
+    "混沌监狱·阿兹弗特",
+    "黑暗次元"
+  ],
+  "costCurve": {
+    "1": 2,
+    "2": 6,
+    "3": 3,
+    "4": 6,
+    "5": 5,
+    "6": 3,
+    "7": 6,
+    "8": 6,
+    "9": 3
+  },
+  "avgCost": 5.17,
+  "decklist": [
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3
+    },
+    {
+      "id": "10401110",
+      "name": "驰骋天空的守护者·卡塔莉娜",
+      "count": 2
+    },
+    {
+      "id": "10444110",
+      "name": "炎之法则·威尔纳斯",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 1
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 2
+    },
+    {
+      "id": "10841110",
+      "name": "狼人族首领·契特",
+      "count": 1
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 1
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 3
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3
+    },
+    {
+      "id": "10901310",
+      "name": "轮回转冲",
+      "count": 3
+    },
+    {
+      "id": "10903110",
+      "name": "无我看守",
+      "count": 3
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 3
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 1,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 1,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10041310",
+      "name": "龙人碎击",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10941310",
+      "name": "幼龙闹脾气",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 3,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10901310",
+      "name": "轮回转冲",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10943310",
+      "name": "利牙",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10001120",
+      "name": "叮当天使·莉亚",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10742120",
+      "name": "龙族侍者",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 2,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10841110",
+      "name": "狼人族首领·契特",
+      "count": 1,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10542310",
+      "name": "日珥咆哮",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10903110",
+      "name": "无我看守",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10401110",
+      "name": "驰骋天空的守护者·卡塔莉娜",
+      "count": 2,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10643110",
+      "name": "隔断的龙斗士",
+      "count": 0,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10444110",
+      "name": "炎之法则·威尔纳斯",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10742110",
+      "name": "豪龙守门人",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10643310",
+      "name": "断头的天刀",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

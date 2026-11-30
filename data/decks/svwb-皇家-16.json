@@ -1,0 +1,278 @@
+{
+  "id": "皇家-16",
+  "name": "证据皇3",
+  "nameJa": "ユーザー提供ロイヤル04",
+  "class": "皇家",
+  "archetype": "证据护符皇家",
+  "source": {
+    "sampleDecks": 1,
+    "representative": null,
+    "decklist": "user-screenshot",
+    "transcribedAt": "2026-11-01",
+    "imageFile": "img_04.png",
+    "note": "用户提供截图转录（对手卡组第4张），15种/40张"
+  },
+  "signature": [],
+  "prior": 0.0015,
+  "winCondition": null,
+  "counterplay": [],
+  "costCurve": {
+    "1": 10,
+    "2": 6,
+    "3": 3,
+    "4": 3,
+    "5": 5,
+    "6": 5,
+    "7": 3,
+    "8": 2,
+    "9": 3
+  },
+  "avgCost": 4.05,
+  "numSpell": 5,
+  "numMinion": 33,
+  "numAmulet": 2,
+  "decklist": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 3
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "count": 2
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 2
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 2
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 3
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "count": 3
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 3
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 2
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "count": 2
+    },
+    {
+      "id": "11021110",
+      "name": "纯真卖报人",
+      "count": 3
+    },
+    {
+      "id": "11022110",
+      "name": "俏皮设计师",
+      "count": 3
+    },
+    {
+      "id": "11023110",
+      "name": "安逸爱好家",
+      "count": 3
+    },
+    {
+      "id": "11023310",
+      "name": "诺·莱芙的问答",
+      "count": 3
+    },
+    {
+      "id": "11024110",
+      "name": "表里侦探·诺·莱芙",
+      "count": 3
+    }
+  ],
+  "cards": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "nameJa": "刹那のクイックブレイダー",
+      "cls": "皇家",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "nameJa": "凄烈の剣王・ロードノエル四世",
+      "cls": "皇家",
+      "cost": 6,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "nameJa": "旧き天剣・イドメタ",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "nameJa": "無音の包囲",
+      "cls": "皇家",
+      "cost": 1,
+      "type": "spell",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "nameJa": "響爪の分班長",
+      "cls": "皇家",
+      "cost": 5,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "nameJa": "統音のアナテマ・ギルダリア",
+      "cls": "皇家",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "nameJa": "寛厳の音帥・セザール",
+      "cls": "皇家",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "nameJa": "天命の弾丸・バニー＆バロン",
+      "cls": "皇家",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "nameJa": "焦がれし炎将・マーズ",
+      "cls": "皇家",
+      "cost": 8,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "nameJa": "理想郷・ニーゲルヘリア",
+      "cls": "中立",
+      "cost": 1,
+      "type": "amulet",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11021110",
+      "name": "纯真卖报人",
+      "nameJa": "無垢なる新聞売り",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11022110",
+      "name": "俏皮设计师",
+      "nameJa": "チーキーデザイナー",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11023110",
+      "name": "安逸爱好家",
+      "nameJa": "安穏の好事家",
+      "cls": "皇家",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11023310",
+      "name": "诺·莱芙的问答",
+      "nameJa": "ノー・ライフの問答",
+      "cls": "皇家",
+      "cost": 1,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11024110",
+      "name": "表里侦探·诺·莱芙",
+      "nameJa": "表裏探偵・ノー・ライフ",
+      "cls": "皇家",
+      "cost": 9,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ]
+}

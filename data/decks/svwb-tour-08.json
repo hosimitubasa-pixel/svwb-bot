@@ -1,0 +1,177 @@
+{
+  "id": "svwb-tour-08",
+  "name": "进化仇1",
+  "nameJa": "進化ネメシス",
+  "class": "复仇者",
+  "archetype": "midrange",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 544862,
+    "url": "https://gamewith.jp/shadowverse-wb/544862"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "诚心的尽小花",
+      "nameJa": "誠心なる尽小花",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "跑酷",
+      "nameJa": "ストリートラン",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "古旧天斧·尤泽塔",
+      "nameJa": "旧き天斧・ヨグゼンタ",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "尽小花·伊鞠",
+      "nameJa": "尽小花・イマリ",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "你的前辈·欧丝",
+      "nameJa": "アナタの先輩・エース",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "恶劣的天斧",
+      "nameJa": "劣悪の天斧",
+      "cls": "复仇者",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "狂野播报员",
+      "nameJa": "ワイルドキャスター",
+      "cls": "复仇者",
+      "cost": 3,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "nameJa": "決断の交差・アシュレイ＆リディア",
+      "cls": "复仇者",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "低劣的玩具",
+      "nameJa": "低劣の玩具",
+      "cls": "复仇者",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "混沌军势",
+      "nameJa": "ケイオス・レギオン",
+      "cls": "复仇者",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "平庸的制图",
+      "nameJa": "凡百の製図",
+      "cls": "复仇者",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "天司长的继承者·圣德芬",
+      "nameJa": "天司長の後継・サンダルフォン",
+      "cls": "中立",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "弹哭的变貌·艾兹伊甸",
+      "nameJa": "弾哭の変貌・アイズエデン",
+      "cls": "复仇者",
+      "cost": 7,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "恶劣的纯心·卡密希拉",
+      "nameJa": "劣悪の純心・カミシラ",
+      "cls": "复仇者",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "nameJa": "虚刻のアナテマ・スカーレット",
+      "cls": "复仇者",
+      "cost": 8,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "愚劣的兵器",
+      "nameJa": "愚劣の兵器",
+      "cls": "复仇者",
+      "cost": 8,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "平庸的制图",
+    "恶劣的天斧"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 9,
+    "3": 5,
+    "5": 3,
+    "6": 8,
+    "7": 5,
+    "8": 4
+  },
+  "avgCost": 4.22,
+  "winCondition": null,
+  "counterplay": []
+}

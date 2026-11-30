@@ -1,0 +1,311 @@
+{
+  "id": "梦魇-12",
+  "name": "奥夜花·释藤",
+  "class": "梦魇",
+  "archetype": "奥夜花·释藤",
+  "source": {
+    "sampleDecks": 2,
+    "representative": {
+      "deckId": 159708,
+      "hash": "1.5.cLxk.cLxk.cLxk.di4E.du1s.du1s.du1s.eGVU.eGVU.eGVU.eGi8.eGi8.eGi8.f0oG.f0oG.f0oG.f1W-.f1W-.f1W-.fDXk.fDXk.fDXk.fPxe.fPxe.fPxe.fndG.fndG.fndG.fnsk.fnsk.fnsk.fnvs.fnvs.fnvs.fo6M.fo6M.fo6M.fo9U.fo9U.fo9U",
+      "viewCount": 177,
+      "creatorName": "monohe",
+      "playerName": "シャクドウ"
+    },
+    "deckIds": [
+      159708,
+      159304
+    ]
+  },
+  "prior": 0.0029,
+  "signature": [
+    "严酷的奥夜花",
+    "传承的意志",
+    "奥夜花·释藤",
+    "激烈的副总长",
+    "恶魔鼓手·拉兹"
+  ],
+  "costCurve": {
+    "2": 21,
+    "5": 3,
+    "6": 13,
+    "10": 3
+  },
+  "avgCost": 4.13,
+  "decklist": [
+    {
+      "id": "10051310",
+      "name": "混沌诅咒",
+      "count": 3
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 1
+    },
+    {
+      "id": "10453110",
+      "name": "生与死之技·涅槃",
+      "count": 3
+    },
+    {
+      "id": "10553310",
+      "name": "严酷的奥夜花",
+      "count": 3
+    },
+    {
+      "id": "10554120",
+      "name": "奥夜花·释藤",
+      "count": 3
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 3
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 3
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 3
+    },
+    {
+      "id": "10952110",
+      "name": "渊底上校",
+      "count": 3
+    },
+    {
+      "id": "10952310",
+      "name": "锁链相连",
+      "count": 3
+    },
+    {
+      "id": "10953110",
+      "name": "激烈的副总长",
+      "count": 3
+    },
+    {
+      "id": "10953310",
+      "name": "驱逐死神",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10553310",
+      "name": "严酷的奥夜花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 3,
+      "avgCount": 2.5,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10952310",
+      "name": "锁链相连",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10953310",
+      "name": "驱逐死神",
+      "count": 3,
+      "avgCount": 2.5,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10051310",
+      "name": "混沌诅咒",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10551110",
+      "name": "鼓舞之狼",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10853310",
+      "name": "改变的流向",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 3,
+      "avgCount": 2.5,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10952110",
+      "name": "渊底上校",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10953110",
+      "name": "激烈的副总长",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 1,
+      "avgCount": 0.5,
+      "presence": 0.5,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10453110",
+      "name": "生与死之技·涅槃",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10752120",
+      "name": "乌鸦杂耍师",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.5,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10554120",
+      "name": "奥夜花·释藤",
+      "count": 3,
+      "avgCount": 2.5,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

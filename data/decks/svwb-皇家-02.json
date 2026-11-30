@@ -1,0 +1,378 @@
+{
+  "id": "皇家-02",
+  "name": "惨烈的天剑",
+  "class": "皇家",
+  "archetype": "惨烈的天剑",
+  "source": {
+    "sampleDecks": 35,
+    "representative": {
+      "deckId": 163878,
+      "hash": "1.2.dhqm.dhqm.dmj6.dmj6.dmj6.dmyk.e8u8.e9Ak.e9Ak.e9Ak.e9NO.e9NO.eXbE.eXbE.eXbE.eXnu.eXnu.eXnu.fIQE.fIQE.fIQE.fgIM.fgIM.fgIM.fgX-.fgX-.fgX-.fgb6.fgb6.fgb6.fgnc.fgnc.fgnc.fgqk.fgqk.fgqk.fh1E.fh1E.fh1O.fh1O",
+      "viewCount": 1404,
+      "creatorName": "DanDan",
+      "playerName": "控制海盜皇day1版本"
+    },
+    "deckIds": [
+      163878,
+      162972,
+      162460,
+      166135,
+      113374,
+      124675,
+      154281,
+      113518,
+      153766,
+      120028,
+      162339,
+      123344,
+      136360,
+      162775,
+      162668,
+      115306,
+      162717,
+      132788,
+      122353,
+      172483,
+      164409,
+      172588,
+      121683,
+      146820,
+      163339,
+      166771,
+      163011,
+      137782,
+      172518,
+      151429,
+      163408,
+      170396,
+      164966,
+      161401,
+      172377
+    ]
+  },
+  "prior": 0.0508,
+  "signature": [
+    "燃尽之缘",
+    "波涛副船长",
+    "丽金花·云庆",
+    "黄金时代",
+    "漩涡炮手"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 11,
+    "3": 9,
+    "4": 4,
+    "5": 5,
+    "6": 3,
+    "7": 3,
+    "10": 2
+  },
+  "avgCost": 3.8,
+  "decklist": [
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2
+    },
+    {
+      "id": "10423110",
+      "name": "真王之刃·黄金骑士",
+      "count": 3
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 1
+    },
+    {
+      "id": "10522120",
+      "name": "吉祥蛙",
+      "count": 1
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "count": 3
+    },
+    {
+      "id": "10524120",
+      "name": "丽金花·云庆",
+      "count": 2
+    },
+    {
+      "id": "10623310",
+      "name": "惨烈的天剑",
+      "count": 3
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3
+    },
+    {
+      "id": "10823310",
+      "name": "相伴相随的日常",
+      "count": 3
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 3
+    },
+    {
+      "id": "10922110",
+      "name": "漩涡炮手",
+      "count": 3
+    },
+    {
+      "id": "10922310",
+      "name": "燃尽之缘",
+      "count": 3
+    },
+    {
+      "id": "10923110",
+      "name": "波涛副船长",
+      "count": 3
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "count": 3
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 2
+    },
+    {
+      "id": "10924120",
+      "name": "武皇的变貌·贝尔铁佐",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 0,
+      "avgCount": 1.97,
+      "presence": 0.686,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 0,
+      "avgCount": 1.77,
+      "presence": 0.6,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10623310",
+      "name": "惨烈的天剑",
+      "count": 3,
+      "avgCount": 1.57,
+      "presence": 0.571,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3,
+      "avgCount": 2.71,
+      "presence": 0.943,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 3,
+      "avgCount": 2.83,
+      "presence": 0.943,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10823310",
+      "name": "相伴相随的日常",
+      "count": 3,
+      "avgCount": 1.37,
+      "presence": 0.486,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2,
+      "avgCount": 0.31,
+      "presence": 0.143,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10922110",
+      "name": "漩涡炮手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "count": 3,
+      "avgCount": 2.57,
+      "presence": 0.914,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10922310",
+      "name": "燃尽之缘",
+      "count": 3,
+      "avgCount": 2.29,
+      "presence": 0.829,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10421130",
+      "name": "迷茫的狮子·莫德雷德",
+      "count": 0,
+      "avgCount": 0.26,
+      "presence": 0.143,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "count": 3,
+      "avgCount": 2.83,
+      "presence": 0.971,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 1,
+      "avgCount": 2.17,
+      "presence": 0.771,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10923110",
+      "name": "波涛副船长",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10524120",
+      "name": "丽金花·云庆",
+      "count": 2,
+      "avgCount": 2.31,
+      "presence": 0.886,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 0,
+      "avgCount": 0.46,
+      "presence": 0.171,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10423110",
+      "name": "真王之刃·黄金骑士",
+      "count": 3,
+      "avgCount": 0.89,
+      "presence": 0.343,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 2,
+      "avgCount": 2.89,
+      "presence": 0.971,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10522120",
+      "name": "吉祥蛙",
+      "count": 1,
+      "avgCount": 0.43,
+      "presence": 0.229,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 0,
+      "avgCount": 0.51,
+      "presence": 0.229,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10021130",
+      "name": "人马骑士",
+      "count": 0,
+      "avgCount": 0.26,
+      "presence": 0.2,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10924120",
+      "name": "武皇的变貌·贝尔铁佐",
+      "count": 2,
+      "avgCount": 1.06,
+      "presence": 0.657,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "id": "svwb-tour-16",
+  "name": "宇宙仇1",
+  "nameJa": "ハイランダーネメシス",
+  "class": "复仇者",
+  "archetype": "control",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 573928,
+    "url": "https://gamewith.jp/shadowverse-wb/573928"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "诚心的尽小花",
+      "nameJa": "誠心なる尽小花",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "跑酷",
+      "nameJa": "ストリートラン",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "器械操纵者·吉尔克",
+      "nameJa": "デバイスマニピュレーター・ジルク",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "青锈小卒",
+      "nameJa": "青錆の下っ端",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "屈辱流放",
+      "nameJa": "屈辱なる放逐",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "束刃的罪人·卡特斯罗特",
+      "nameJa": "束刃の咎人・カットスロート",
+      "cls": "复仇者",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "报恩工匠·艾萨克",
+      "nameJa": "報恩の技師・アイザック",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "古旧天斧·尤泽塔",
+      "nameJa": "旧き天斧・ヨグゼンタ",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "尽小花·伊鞠",
+      "nameJa": "尽小花・イマリ",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "你的前辈·欧丝",
+      "nameJa": "アナタの先輩・エース",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "人偶剧场",
+      "nameJa": "ドールズシアター",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "人偶长矛手",
+      "nameJa": "マリオネットランサー",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "遗忘的纯真·爱卡",
+      "nameJa": "忘失の無垢・アイカ",
+      "cls": "中立",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "悠然的滑手",
+      "nameJa": "チルスケーター",
+      "cls": "复仇者",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "掌握天空命运的少女·露莉亚",
+      "nameJa": "空の命運を握る少女・ルリア",
+      "cls": "中立",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "白牙燐敛",
+      "nameJa": "ハクガ燐斂",
+      "cls": "复仇者",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "被侵略的世界",
+      "nameJa": "侵略されし世界",
+      "cls": "中立",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "狂野播报员",
+      "nameJa": "ワイルドキャスター",
+      "cls": "复仇者",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "门扉接续者·拉姿莉",
+      "nameJa": "ポータルコネクター・ラズリ",
+      "cls": "复仇者",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "神话记者",
+      "nameJa": "ゴッズレポーター",
+      "cls": "中立",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "夜王再起·翔",
+      "nameJa": "再起の夜王・ショウ",
+      "cls": "复仇者",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "转动的《命运之轮》·斯洛士",
+      "nameJa": "廻る《運命の輪》・スロース",
+      "cls": "复仇者",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "锻磨保镖",
+      "nameJa": "錬磨の用心棒",
+      "cls": "复仇者",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "奋厉追赶·米乌",
+      "nameJa": "奮励の追走・ミュー",
+      "cls": "复仇者",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "个性店主",
+      "nameJa": "エッジーマスター",
+      "cls": "复仇者",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "双子无人机少女",
+      "nameJa": "ツインドローンガール",
+      "cls": "复仇者",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "舞台缔造者",
+      "nameJa": "ステージメーカー",
+      "cls": "复仇者",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "新时代地理学者",
+      "nameJa": "ネオジオグラファー",
+      "cls": "复仇者",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "nameJa": "蒼い空を征く騎空士・グラン＆ジータ",
+      "cls": "中立",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "驰骋天空的守护者·卡塔莉娜",
+      "nameJa": "空駆ける庇護者・カタリナ",
+      "cls": "中立",
+      "cost": 5,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "nameJa": "決断の交差・アシュレイ＆リディア",
+      "cls": "复仇者",
+      "cost": 5,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "铸铁亲信",
+      "nameJa": "鋳鉄の腹心",
+      "cls": "复仇者",
+      "cost": 5,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "混沌军势",
+      "nameJa": "ケイオス・レギオン",
+      "cls": "复仇者",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "天司长的继承者·圣德芬",
+      "nameJa": "天司長の後継・サンダルフォン",
+      "cls": "中立",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "弹哭的变貌·艾兹伊甸",
+      "nameJa": "弾哭の変貌・アイズエデン",
+      "cls": "复仇者",
+      "cost": 7,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "恶劣的纯心·卡密希拉",
+      "nameJa": "劣悪の純心・カミシラ",
+      "cls": "复仇者",
+      "cost": 7,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "nameJa": "虚刻のアナテマ・スカーレット",
+      "cls": "复仇者",
+      "cost": 8,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    }
+  ],
+  "signature": [
+    "铸铁亲信",
+    "锻磨保镖",
+    "双子无人机少女",
+    "舞台缔造者",
+    "新时代地理学者"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 9,
+    "3": 7,
+    "4": 7,
+    "5": 3,
+    "6": 2,
+    "7": 2,
+    "8": 1
+  },
+  "avgCost": 3.13,
+  "winCondition": null,
+  "counterplay": []
+}

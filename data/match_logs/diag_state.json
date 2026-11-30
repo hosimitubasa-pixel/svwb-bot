@@ -1,0 +1,627 @@
+{
+  "seed": 7,
+  "match_id": "20261017T130622978925Z-abde189e",
+  "deck": {
+    "name": "official_qr_evolve_haven_20260727",
+    "display_name": "官方二维码·超进化主教",
+    "sha256": "febde33d54be237cada8df8e361cd9bfa32c1705d563883081629016cb4e3e09",
+    "human": {
+      "name": "official_qr_evolve_haven_20260727",
+      "display_name": "官方二维码·超进化主教",
+      "class_id": 6,
+      "sha256": "c6d0184d738b70c1a3201a124c609d00a47648134d13a2f34c103806aff57fa5"
+    },
+    "ai": {
+      "name": "official_qr_evolve_haven_20260727",
+      "display_name": "官方二维码·超进化主教",
+      "class_id": 6,
+      "sha256": "c6d0184d738b70c1a3201a124c609d00a47648134d13a2f34c103806aff57fa5"
+    }
+  },
+  "human_deck": {
+    "name": "official_qr_evolve_haven_20260727",
+    "display_name": "官方二维码·超进化主教",
+    "class_id": 6,
+    "sha256": "c6d0184d738b70c1a3201a124c609d00a47648134d13a2f34c103806aff57fa5"
+  },
+  "ai_deck": {
+    "name": "official_qr_evolve_haven_20260727",
+    "display_name": "官方二维码·超进化主教",
+    "class_id": 6,
+    "sha256": "c6d0184d738b70c1a3201a124c609d00a47648134d13a2f34c103806aff57fa5"
+  },
+  "specialist_deck": null,
+  "available_decks": [
+    {
+      "name": "official_qr_evolve_haven_20260727",
+      "display_name": "官方二维码·超进化主教",
+      "class_id": 6,
+      "sha256": "c6d0184d738b70c1a3201a124c609d00a47648134d13a2f34c103806aff57fa5"
+    },
+    {
+      "name": "international_qr_dragon_20260728",
+      "display_name": "国际服二维码·龙族",
+      "class_id": 4,
+      "sha256": "78955d8897955478067dc5810ad1eac7224b8a2262ce280d03035fff816d829b"
+    },
+    {
+      "name": "international_qr_forest_20260728",
+      "display_name": "国际服二维码·精灵样本",
+      "class_id": 1,
+      "sha256": "f5a80e15313a78007ce1cadc2850e91d16ffb970d5db82458bc5c05023a75e73"
+    },
+    {
+      "name": "international_qr_nightmare_20260728",
+      "display_name": "国际服二维码·梦魇",
+      "class_id": 5,
+      "sha256": "de69515a9e254f7fbc70f8f4b25cded3932e96f907564bf1ba8ddb3179e92e99"
+    },
+    {
+      "name": "international_qr_portal_lishenna_20260728",
+      "display_name": "国际服二维码·超越者·莉洁纳",
+      "class_id": 7,
+      "sha256": "70f2d30d1561963d7bb609d3d16c7d7ad9ffe3cef2ec31f49f692f4c9945969c"
+    },
+    {
+      "name": "international_qr_portal_myuu_20260728",
+      "display_name": "国际服二维码·超越者·米乌",
+      "class_id": 7,
+      "sha256": "dd7532599594fbedfabc21493282042f61e7267d18a9ade5bdf08c85b87a3b6d"
+    },
+    {
+      "name": "international_qr_runecraft_20260728",
+      "display_name": "国际服二维码·巫师",
+      "class_id": 3,
+      "sha256": "3fd685c474dd608e26a8b7a581928c141d8d68a4d75a5268e6bcf7ad1266edc4"
+    },
+    {
+      "name": "international_qr_sword_20260728",
+      "display_name": "国际服二维码·皇家护卫",
+      "class_id": 2,
+      "sha256": "b7188641763b95c3006eb506bd918ebe0ad42f77ae20a2cc2b839ab6d1451c92"
+    }
+  ],
+  "model": {
+    "id": "ppo_evolving_league/generation_001/seed_20260906/final.pt",
+    "display_name": "ppo_evolving_league · generation_001 · seed_20260906 · final",
+    "group": "ppo_evolving_league/generation_001/seed_20260906",
+    "filename": "final.pt",
+    "size_bytes": 69212721
+  },
+  "available_models": [
+    {
+      "id": "ppo_evolving_league/generation_001/seed_20260906/final.pt",
+      "display_name": "ppo_evolving_league · generation_001 · seed_20260906 · final",
+      "group": "ppo_evolving_league/generation_001/seed_20260906",
+      "filename": "final.pt",
+      "size_bytes": 69212721
+    },
+    {
+      "id": "league_sampler_screen_20260804/hard/train_seed_20261101/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · hard · train_seed_20261101 · final_100k",
+      "group": "league_sampler_screen_20260804/hard/train_seed_20261101",
+      "filename": "final_100k.pt",
+      "size_bytes": 68973681
+    },
+    {
+      "id": "league_sampler_screen_20260804/hard/train_seed_20261102/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · hard · train_seed_20261102 · final_100k",
+      "group": "league_sampler_screen_20260804/hard/train_seed_20261102",
+      "filename": "final_100k.pt",
+      "size_bytes": 68870321
+    },
+    {
+      "id": "league_sampler_screen_20260804/hard/train_seed_20261103/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · hard · train_seed_20261103 · final_100k",
+      "group": "league_sampler_screen_20260804/hard/train_seed_20261103",
+      "filename": "final_100k.pt",
+      "size_bytes": 68931185
+    },
+    {
+      "id": "league_sampler_screen_20260804/uniform/train_seed_20261101/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · uniform · train_seed_20261101 · final_100k",
+      "group": "league_sampler_screen_20260804/uniform/train_seed_20261101",
+      "filename": "final_100k.pt",
+      "size_bytes": 68972913
+    },
+    {
+      "id": "league_sampler_screen_20260804/uniform/train_seed_20261102/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · uniform · train_seed_20261102 · final_100k",
+      "group": "league_sampler_screen_20260804/uniform/train_seed_20261102",
+      "filename": "final_100k.pt",
+      "size_bytes": 68847601
+    },
+    {
+      "id": "league_sampler_screen_20260804/uniform/train_seed_20261103/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · uniform · train_seed_20261103 · final_100k",
+      "group": "league_sampler_screen_20260804/uniform/train_seed_20261103",
+      "filename": "final_100k.pt",
+      "size_bytes": 68931633
+    },
+    {
+      "id": "league_sampler_screen_20260804/variance/train_seed_20261101/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · variance · train_seed_20261101 · final_100k",
+      "group": "league_sampler_screen_20260804/variance/train_seed_20261101",
+      "filename": "final_100k.pt",
+      "size_bytes": 68969201
+    },
+    {
+      "id": "league_sampler_screen_20260804/variance/train_seed_20261102/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · variance · train_seed_20261102 · final_100k",
+      "group": "league_sampler_screen_20260804/variance/train_seed_20261102",
+      "filename": "final_100k.pt",
+      "size_bytes": 68861745
+    },
+    {
+      "id": "league_sampler_screen_20260804/variance/train_seed_20261103/final_100k.pt",
+      "display_name": "league_sampler_screen_20260804 · variance · train_seed_20261103 · final_100k",
+      "group": "league_sampler_screen_20260804/variance/train_seed_20261103",
+      "filename": "final_100k.pt",
+      "size_bytes": 68928945
+    },
+    {
+      "id": "league_smoke/own_history_100k_same_runtime.pt",
+      "display_name": "league_smoke · own_history_100k_same_runtime",
+      "group": "league_smoke",
+      "filename": "own_history_100k_same_runtime.pt",
+      "size_bytes": 68953777
+    },
+    {
+      "id": "league_smoke/uniform_100k_clustered.pt",
+      "display_name": "league_smoke · uniform_100k_clustered",
+      "group": "league_smoke",
+      "filename": "uniform_100k_clustered.pt",
+      "size_bytes": 68911985
+    },
+    {
+      "id": "league_smoke/uniform_10k_clustered_wait1.pt",
+      "display_name": "league_smoke · uniform_10k_clustered_wait1",
+      "group": "league_smoke",
+      "filename": "uniform_10k_clustered_wait1.pt",
+      "size_bytes": 68604913
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260831/final_3m.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260831 · final_3m",
+      "group": "ppo_7x7_scaling_20260801/seed_20260831",
+      "filename": "final_3m.pt",
+      "size_bytes": 68917873
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260901/final_3m.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260901 · final_3m",
+      "group": "ppo_7x7_scaling_20260801/seed_20260901",
+      "filename": "final_3m.pt",
+      "size_bytes": 68948657
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260902/final_3m.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260902 · final_3m",
+      "group": "ppo_7x7_scaling_20260801/seed_20260902",
+      "filename": "final_3m.pt",
+      "size_bytes": 68925681
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260903/final.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260903 · final",
+      "group": "ppo_7x7_scaling_20260801/seed_20260903",
+      "filename": "final.pt",
+      "size_bytes": 68904113
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260904/final.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260904 · final",
+      "group": "ppo_7x7_scaling_20260801/seed_20260904",
+      "filename": "final.pt",
+      "size_bytes": 68933233
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260905/final.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260905 · final",
+      "group": "ppo_7x7_scaling_20260801/seed_20260905",
+      "filename": "final.pt",
+      "size_bytes": 68907121
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260906/final.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260906 · final",
+      "group": "ppo_7x7_scaling_20260801/seed_20260906",
+      "filename": "final.pt",
+      "size_bytes": 68852145
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260907/final.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260907 · final",
+      "group": "ppo_7x7_scaling_20260801/seed_20260907",
+      "filename": "final.pt",
+      "size_bytes": 68933297
+    },
+    {
+      "id": "ppo_7x7_scaling_20260801/seed_20260908/final.pt",
+      "display_name": "ppo_7x7_scaling_20260801 · seed_20260908 · final",
+      "group": "ppo_7x7_scaling_20260801/seed_20260908",
+      "filename": "final.pt",
+      "size_bytes": 68951345
+    },
+    {
+      "id": "ppo_evolving_league/generation_001/seed_20260903/final.pt",
+      "display_name": "ppo_evolving_league · generation_001 · seed_20260903 · final",
+      "group": "ppo_evolving_league/generation_001/seed_20260903",
+      "filename": "final.pt",
+      "size_bytes": 69289457
+    },
+    {
+      "id": "ppo_evolving_league/generation_001/seed_20260904/final.pt",
+      "display_name": "ppo_evolving_league · generation_001 · seed_20260904 · final",
+      "group": "ppo_evolving_league/generation_001/seed_20260904",
+      "filename": "final.pt",
+      "size_bytes": 69357425
+    },
+    {
+      "id": "ppo_evolving_league/generation_001/seed_20260905/final.pt",
+      "display_name": "ppo_evolving_league · generation_001 · seed_20260905 · final",
+      "group": "ppo_evolving_league/generation_001/seed_20260905",
+      "filename": "final.pt",
+      "size_bytes": 69298033
+    },
+    {
+      "id": "ppo_evolving_league/generation_001/seed_20260907/final.pt",
+      "display_name": "ppo_evolving_league · generation_001 · seed_20260907 · final",
+      "group": "ppo_evolving_league/generation_001/seed_20260907",
+      "filename": "final.pt",
+      "size_bytes": 69309937
+    },
+    {
+      "id": "ppo_evolving_league/generation_001/seed_20260908/final.pt",
+      "display_name": "ppo_evolving_league · generation_001 · seed_20260908 · final",
+      "group": "ppo_evolving_league/generation_001/seed_20260908",
+      "filename": "final.pt",
+      "size_bytes": 69326001
+    },
+    {
+      "id": "training_speed/frozen_v3_6_seed_20260801_500k.pt",
+      "display_name": "training_speed · frozen_v3_6_seed_20260801_500k",
+      "group": "training_speed",
+      "filename": "frozen_v3_6_seed_20260801_500k.pt",
+      "size_bytes": 79561701
+    },
+    {
+      "id": "training_speed/frozen_v4_1_seed_20260801_500k.pt",
+      "display_name": "training_speed · frozen_v4_1_seed_20260801_500k",
+      "group": "training_speed",
+      "filename": "frozen_v4_1_seed_20260801_500k.pt",
+      "size_bytes": 68377329
+    }
+  ],
+  "checkpoint": "final.pt",
+  "warnings": [
+    "该模型训练时的规则库与当前 main 不同；动作与观察版本一致，本模拟器允许纯推理加载，但对局结果不能视为原训练环境的严格复现。 checkpoint=449230d69db016ff99fa27de963f89adc9ac9ac5b54e913991ffe3314e4f2017 runtime=e6eab8cbc3dae6d5860db0ef1375c6069dc81a51cb37e61982d33e408f153144"
+  ],
+  "human_player": 0,
+  "ai_player": 1,
+  "current_player": 0,
+  "decision_player": 0,
+  "first_player": 1,
+  "turn": 1,
+  "phase": "mulligan",
+  "terminated": false,
+  "truncated": false,
+  "winner": null,
+  "human_turn": true,
+  "players": [
+    {
+      "player_index": 0,
+      "role": "human",
+      "class_id": 6,
+      "class_name": "主教",
+      "health": 20,
+      "max_health": 20,
+      "mana": 0,
+      "max_mana": 0,
+      "extra_pp_available": true,
+      "extra_pp_uses": 0,
+      "extra_pp_active": false,
+      "extra_pp_pending": false,
+      "evolution_points": 2,
+      "super_evolution_points": 2,
+      "shadows": 0,
+      "cooperation": 0,
+      "cards_played_this_turn": 0,
+      "overflow_active": false,
+      "earth_sigils": 0,
+      "leader_area_used": 0,
+      "leader_area_limit": 5,
+      "deck_count": 36,
+      "hand_count": 4,
+      "graveyard_count": 0,
+      "banished_count": 0,
+      "board": [],
+      "hand": [
+        {
+          "index": 0,
+          "entity_id": 1,
+          "card_id": 10304120,
+          "name": "涸绝的显现·吉尔内莉莎",
+          "type": "随从",
+          "cost": 3,
+          "printed_cost": 3,
+          "attack": 0,
+          "health": 3,
+          "keywords": [
+            "虹吸",
+            "入场曲",
+            "涸绝的甘露",
+            "进化时"
+          ],
+          "spellboost": 0,
+          "union_bursts": [],
+          "image_url": "/api/images/103041200.png",
+          "description": "【入场曲】选择战场上的1个其他随从，使其+2/-2。若自己和对手的能量点最大值为10，则将1张『涸绝的甘露』加入手牌。\n\n【虹吸】\n\n【进化时】选择战场上的1个随从，使其+2/-2。"
+        },
+        {
+          "index": 1,
+          "entity_id": 2,
+          "card_id": 10864120,
+          "name": "希望的光彩·莉迪耶尔",
+          "type": "随从",
+          "cost": 5,
+          "printed_cost": 5,
+          "attack": 2,
+          "health": 4,
+          "keywords": [
+            "入场曲",
+            "吟唱",
+            "希望的光彩·莉迪耶尔",
+            "模式",
+            "纹章",
+            "谢幕曲",
+            "进化时"
+          ],
+          "spellboost": 0,
+          "union_bursts": [],
+          "image_url": "/api/images/108641200.png",
+          "description": "【入场曲】【模式】选择1个能力发动。对本随从造成3点伤害。\n（1）对对手的战场上的所有随从造成3点伤害。\n（2）对对手的主战者造成3点伤害。\n（3）回复自己的主战者3点生命值。\n\n【进化时】使自己获得『纹章：希望的光彩·莉迪耶尔』。"
+        },
+        {
+          "index": 2,
+          "entity_id": 3,
+          "card_id": 10861110,
+          "name": "图书室的魔女·莉莉尤姆",
+          "type": "随从",
+          "cost": 2,
+          "printed_cost": 2,
+          "attack": 2,
+          "health": 1,
+          "keywords": [
+            "谢幕曲",
+            "进化时"
+          ],
+          "spellboost": 0,
+          "union_bursts": [],
+          "image_url": "/api/images/108611100.png",
+          "description": "【谢幕曲】抽取1张卡牌。\n\n【进化时】选择对手的战场上的1个随从，使其失去所有能力，对其造成2点伤害。"
+        },
+        {
+          "index": 3,
+          "entity_id": 4,
+          "card_id": 10861110,
+          "name": "图书室的魔女·莉莉尤姆",
+          "type": "随从",
+          "cost": 2,
+          "printed_cost": 2,
+          "attack": 2,
+          "health": 1,
+          "keywords": [
+            "谢幕曲",
+            "进化时"
+          ],
+          "spellboost": 0,
+          "union_bursts": [],
+          "image_url": "/api/images/108611100.png",
+          "description": "【谢幕曲】抽取1张卡牌。\n\n【进化时】选择对手的战场上的1个随从，使其失去所有能力，对其造成2点伤害。"
+        }
+      ],
+      "faiths": [],
+      "emblems": []
+    },
+    {
+      "player_index": 1,
+      "role": "ai",
+      "class_id": 6,
+      "class_name": "主教",
+      "health": 20,
+      "max_health": 20,
+      "mana": 0,
+      "max_mana": 0,
+      "extra_pp_available": false,
+      "extra_pp_uses": 0,
+      "extra_pp_active": false,
+      "extra_pp_pending": false,
+      "evolution_points": 2,
+      "super_evolution_points": 2,
+      "shadows": 0,
+      "cooperation": 0,
+      "cards_played_this_turn": 0,
+      "overflow_active": false,
+      "earth_sigils": 0,
+      "leader_area_used": 0,
+      "leader_area_limit": 5,
+      "deck_count": 36,
+      "hand_count": 4,
+      "graveyard_count": 0,
+      "banished_count": 0,
+      "board": [],
+      "hand": null,
+      "faiths": [],
+      "emblems": []
+    }
+  ],
+  "actions": [
+    {
+      "id": 45,
+      "kind": "choice",
+      "label": "保留全部",
+      "option_id": "mulligan:0",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 46,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎",
+      "option_id": "mulligan:1",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 47,
+      "kind": "choice",
+      "label": "更换：希望的光彩·莉迪耶尔",
+      "option_id": "mulligan:2",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 48,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎、希望的光彩·莉迪耶尔",
+      "option_id": "mulligan:3",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 49,
+      "kind": "choice",
+      "label": "更换：图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:4",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 50,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:5",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 51,
+      "kind": "choice",
+      "label": "更换：希望的光彩·莉迪耶尔、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:6",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 52,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎、希望的光彩·莉迪耶尔、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:7",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 53,
+      "kind": "choice",
+      "label": "更换：图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:8",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 54,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:9",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 55,
+      "kind": "choice",
+      "label": "更换：希望的光彩·莉迪耶尔、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:10",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 56,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎、希望的光彩·莉迪耶尔、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:11",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 57,
+      "kind": "choice",
+      "label": "更换：图书室的魔女·莉莉尤姆、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:12",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 58,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎、图书室的魔女·莉莉尤姆、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:13",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 59,
+      "kind": "choice",
+      "label": "更换：希望的光彩·莉迪耶尔、图书室的魔女·莉莉尤姆、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:14",
+      "target_entity_id": null,
+      "target_player": null
+    },
+    {
+      "id": 60,
+      "kind": "choice",
+      "label": "更换：涸绝的显现·吉尔内莉莎、希望的光彩·莉迪耶尔、图书室的魔女·莉莉尤姆、图书室的魔女·莉莉尤姆",
+      "option_id": "mulligan:15",
+      "target_entity_id": null,
+      "target_player": null
+    }
+  ],
+  "pending_choice": {
+    "prompt": "选择要重新抽取的起手牌",
+    "kind": "generic",
+    "target_count": 1,
+    "selected_count": 0
+  },
+  "last_ai_actions": [
+    "完成起手换牌"
+  ],
+  "animation_batch_id": "20261017T130622978925Z-abde189e:0",
+  "animation_batch": [
+    {
+      "kind": "action",
+      "title": "完成起手换牌",
+      "detail": null,
+      "actor_player": null,
+      "source_entity_id": null,
+      "source_name": null,
+      "target_entity_id": null,
+      "target_name": null,
+      "amount": 0,
+      "duration_ms": 720,
+      "id": "20261017T130622978925Z-abde189e:1:1",
+      "action_sequence": 1
+    }
+  ],
+  "logs": [
+    "=== 对局开始 ===",
+    "[玩家 1] 职业：主教，牌组 40 张",
+    "[半回合 001][玩家 1] 起手：涸绝的显现·吉尔内莉莎",
+    "[半回合 001][玩家 1] 起手：希望的光彩·莉迪耶尔",
+    "[半回合 001][玩家 1] 起手：图书室的魔女·莉莉尤姆",
+    "[半回合 001][玩家 1] 起手：图书室的魔女·莉莉尤姆",
+    "[半回合 001][玩家 2] 起手：隐藏卡牌",
+    "[半回合 001][玩家 2] 起手：隐藏卡牌",
+    "[半回合 001][玩家 2] 起手：隐藏卡牌",
+    "[半回合 001][玩家 2] 起手：隐藏卡牌"
+  ]
+}

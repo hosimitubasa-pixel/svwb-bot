@@ -1,0 +1,387 @@
+{
+  "id": "龙-03",
+  "name": "宣扬的龙人",
+  "class": "龙",
+  "archetype": "宣扬的龙人",
+  "source": {
+    "sampleDecks": 4,
+    "representative": {
+      "deckId": 98858,
+      "hash": "1.4.cJl6.cJl6.cJl6.dhqc.dhqc.dhqc.di4E.di4E.drL-.drL-.drL-.drrO.drrO.drrO.eEFk.eEFk.ecB8.erJk.erJk.e-Ls.e-Ls.e-Ls.e-O-.e-O-.e-O-.e-be.e-be.e-be.e-r6.e-r6.e-r6.fDkE.fDkO.fDkO.fNVE.fNVE.fNVE.fNVO.fNVO.fNVO",
+      "viewCount": 178,
+      "creatorName": "Offline.",
+      "playerName": "命運典錄_前季_進化龍族"
+    },
+    "deckIds": [
+      98858,
+      107145,
+      169397,
+      169836
+    ]
+  },
+  "prior": 0.0058,
+  "signature": [
+    "龙族侍者",
+    "征服苍空的骑空士·古兰&姬塔",
+    "亲爱的搭档·碧",
+    "天司长的继承者·圣德芬",
+    "冰封的命运·伊什米尔"
+  ],
+  "costCurve": {
+    "2": 6,
+    "3": 3,
+    "4": 9,
+    "5": 9,
+    "6": 4,
+    "8": 4,
+    "9": 3,
+    "10": 2
+  },
+  "avgCost": 5.13,
+  "decklist": [
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2
+    },
+    {
+      "id": "10442110",
+      "name": "冰封的命运·伊什米尔",
+      "count": 3
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 2
+    },
+    {
+      "id": "10642120",
+      "name": "尖刺龙",
+      "count": 1
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 2
+    },
+    {
+      "id": "10741110",
+      "name": "宣扬的龙人",
+      "count": 3
+    },
+    {
+      "id": "10741310",
+      "name": "百无聊赖的睥睨",
+      "count": 3
+    },
+    {
+      "id": "10742120",
+      "name": "龙族侍者",
+      "count": 3
+    },
+    {
+      "id": "10743110",
+      "name": "龙人先驱者",
+      "count": 3
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10742120",
+      "name": "龙族侍者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10401120",
+      "name": "亲爱的搭档·碧",
+      "count": 0,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10741110",
+      "name": "宣扬的龙人",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10443110",
+      "name": "平平无奇的女孩·梅格",
+      "count": 0,
+      "avgCount": 1.75,
+      "presence": 0.75,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3,
+      "avgCount": 2.75,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10741310",
+      "name": "百无聊赖的睥睨",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10442110",
+      "name": "冰封的命运·伊什米尔",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10743110",
+      "name": "龙人先驱者",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10941120",
+      "name": "洞窟龙",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.25,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2,
+      "avgCount": 1.75,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 2,
+      "avgCount": 1,
+      "presence": 0.75,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10944110",
+      "name": "穿孔的罪人·安缇马丽亚",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 3,
+      "avgCount": 2.75,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10442120",
+      "name": "淳朴的钢铁之躯·无限",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.75,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10642120",
+      "name": "尖刺龙",
+      "count": 1,
+      "avgCount": 0.75,
+      "presence": 0.5,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2,
+      "avgCount": 1,
+      "presence": 0.5,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10744110",
+      "name": "焦灰的安纳提玛·班德奈特",
+      "count": 0,
+      "avgCount": 1.25,
+      "presence": 0.5,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 2,
+      "avgCount": 1.25,
+      "presence": 0.75,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    },
+    {
+      "id": "10744120",
+      "name": "龙峪的古龙",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

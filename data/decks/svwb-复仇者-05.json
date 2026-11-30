@@ -1,0 +1,253 @@
+{
+  "id": "复仇者-05",
+  "name": "虚刻的安纳提玛·斯卡雷特·炮击猫兽人",
+  "class": "复仇者",
+  "archetype": "虚刻的安纳提玛·斯卡雷特·炮击猫兽人",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 42726,
+      "hash": "1.7.cQn6.cQn6.cQn6.cQqE.cQqE.cQqE.dywM.dywM.eL5E.eL5E.eL5E.ejoU.ejoU.ej_8.ej_8.ej_8.f5jk.f5jk.f5jk.f5wE.f5wE.f5wE.f5wO.f5wO.f5wO.f5zM.f5zM.f5zM.f69s.f69s.f69s.f6C-.f6C-.f6C-.f6PU.f6PU.f6PU.f6Pe.f6Pe.f6Pe",
+      "viewCount": 120,
+      "creatorName": "対馬忍",
+      "playerName": "AF"
+    },
+    "deckIds": [
+      42726
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "炮击猫兽人",
+    "新时代地理学者",
+    "大胆的涂鸦师",
+    "恶劣的天斧",
+    "瞬移斩击"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 9,
+    "3": 11,
+    "4": 9,
+    "5": 2,
+    "6": 3,
+    "8": 3
+  },
+  "avgCost": 3.55,
+  "decklist": [
+    {
+      "id": "10071110",
+      "name": "炮击猫兽人",
+      "count": 3
+    },
+    {
+      "id": "10071310",
+      "name": "来自异次元的枪击",
+      "count": 3
+    },
+    {
+      "id": "10473110",
+      "name": "向往天空的回归者·卡西乌斯",
+      "count": 2
+    },
+    {
+      "id": "10572110",
+      "name": "新时代地理学者",
+      "count": 3
+    },
+    {
+      "id": "10673310",
+      "name": "恶劣的天斧",
+      "count": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3
+    },
+    {
+      "id": "10772110",
+      "name": "悠然的滑手",
+      "count": 3
+    },
+    {
+      "id": "10772120",
+      "name": "大胆的涂鸦师",
+      "count": 3
+    },
+    {
+      "id": "10772310",
+      "name": "闪光一瞬",
+      "count": 3
+    },
+    {
+      "id": "10773110",
+      "name": "狂野播报员",
+      "count": 3
+    },
+    {
+      "id": "10773310",
+      "name": "瞬移斩击",
+      "count": 3
+    },
+    {
+      "id": "10774110",
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "count": 3
+    },
+    {
+      "id": "10774120",
+      "name": "奋厉追赶·米乌",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10772110",
+      "name": "悠然的滑手",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10772310",
+      "name": "闪光一瞬",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10071110",
+      "name": "炮击猫兽人",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10673310",
+      "name": "恶劣的天斧",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10773110",
+      "name": "狂野播报员",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10773310",
+      "name": "瞬移斩击",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10071310",
+      "name": "来自异次元的枪击",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10572110",
+      "name": "新时代地理学者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10774120",
+      "name": "奋厉追赶·米乌",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10473110",
+      "name": "向往天空的回归者·卡西乌斯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10772120",
+      "name": "大胆的涂鸦师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10774110",
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

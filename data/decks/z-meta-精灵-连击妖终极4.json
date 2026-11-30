@@ -1,0 +1,105 @@
+{
+  "id": "z-meta-精灵-连击妖终极4",
+  "name": "连击妖终极4",
+  "nameJa": "コンボエルフ（理想郷3・セタス3・両面対策）",
+  "class": "精灵",
+  "archetype": "combo",
+  "variant": "combo-3hits-fuel-cbp",
+  "prior": 0.007692307692307693,
+  "source": "custom",
+  "derivedFrom": "z-meta-精灵-连击妖终极3",
+  "guide": {
+    "plan": "针对满血V表证据皇2（塞扎尔三堵守护墙+剑王虹吸）与满血V表泰瑞莎兔教2（高频兔群直伤+5/3疾驰）双向优化：将大游戏世界3->2、绯岸橙醉2->1，换入第3张理想国·涅格尔赫亚（1费垫连击+抽1+回2血抗兔教）与第3张离合有终·赛德斯&梅希亚（入场破坏塞扎尔大墙+疾驰斩杀抗皇家，兼带守护护脸抗兔教），保留冰界鹿王x2+优雅的虫风花x1+吉尔内莉莎x1+咆哮狼人x1。",
+    "changes": {
+      "大遊戯世界": "3 -> 2",
+      "緋岸橙酔": "2 -> 1",
+      "理想郷・ニーゲルヘリア": "2 -> 3",
+      "セタス＆メイシア": "2 -> 3"
+    },
+    "notes": "对抗满血V表双新教师（129证据皇2+145泰瑞莎兔教2）120局实测：全6强敌62.50%（+12.50pp vs 终极3），双新教师均胜72.5%（vs129 75%、vs145 70%、vs33 60%、vs29 60%）。"
+  },
+  "totalCards": 40,
+  "cards": [
+    { "name": "发芽组员", "count": 3 },
+    { "name": "爱意天使·艾克夏丝", "count": 3 },
+    { "name": "根延潜伏者", "count": 3 },
+    { "name": "绿风细剑师", "count": 3 },
+    { "name": "枝叶大姐大", "count": 3 },
+    { "name": "虫风花·魅禄", "count": 3 },
+    { "name": "烟管的罪人·曲千代", "count": 3 },
+    { "name": "操量的安纳提玛·达斯特迪兹", "count": 3 },
+    { "name": "大游戏世界", "count": 2 },
+    { "name": "理想国·涅格尔赫亚", "count": 3 },
+    { "name": "古旧天枪·萨莎妮德", "count": 3 },
+    { "name": "优雅的虫风花", "count": 1 },
+    { "name": "绯岸橙醉", "count": 1 },
+    { "name": "冰界鹿王", "count": 2 },
+    { "name": "咆哮狼人", "count": 1 },
+    { "name": "离合有终·赛德斯&梅希亚", "count": 3 }
+  ],
+  "signature": [
+    "操量的安纳提玛·达斯特迪兹",
+    "冰界鹿王",
+    "优雅的虫风花",
+    "理想国·涅格尔赫亚",
+    "离合有终·赛德斯&梅希亚",
+    "古旧天枪·萨莎妮德",
+    "咆哮狼人"
+  ],
+  "costCurve": {
+    "1": 11,
+    "2": 12,
+    "3": 7,
+    "4": 4,
+    "6": 3,
+    "7": 3
+  },
+  "avgCost": 2.83,
+  "winCondition": "理想国x3+古旧天枪x2+吉尔内莉莎x1稳血过牌抗兔教抢血，4T/5T进化安纳提玛铺纹章，6T+冰界鹿王0费奥秘配优雅的虫风花满手复活，后期离合有终·赛德斯x3破塞扎尔大墙+曲千代/咆哮狼人疾驰终结。",
+  "counterplay": [
+    "前期保持场面压力并防范赛德斯x3破墙斩杀与冰界鹿王+优雅的虫风花续航。"
+  ],
+  "actionTuning": {
+    "evolveKeyCards": [
+      "10714120",
+      "10914110"
+    ],
+    "superKeyBias": 10,
+    "innerComboBias": 60,
+    "comboFiredBias": 12,
+    "earlyAtkTradeWeight": 0,
+    "endTurnBiasPerAtk": -8,
+    "comboGateDrawWait": 25,
+    "anathemaCards": [
+      "10714110"
+    ],
+    "anathemaPlayAnaBias": 20,
+    "anathemaEvoMissingBias": 20,
+    "moelReturnPreferBias": 5,
+    "moelReturnPreferMaxTurn": 2,
+    "moelReturnTierPenalty": 8,
+    "moelReturnHighCostGap": -1,
+    "moelReturnTierUntilEvolve": 1,
+    "moelReturnTierCards": [
+      "10814110"
+    ],
+    "moelReturnForceUnbuffedCards": [
+      "10814110"
+    ],
+    "moelReturnForceCards": [
+      "10513310"
+    ],
+    "moelReturnForceMaxTurn": 5,
+    "comboBlankPenalty": 150,
+    "emblemComboBias": 0,
+    "anathemaPlayAnaMinTurn": 5,
+    "anathemaPlayAnaMinTurnSecond": 4
+  },
+  "phiKeyCards": [
+    "10714120",
+    "10814110",
+    "10914110"
+  ],
+  "phiMixLambda": 1,
+  "notes": "双线通吃终极连击妖（B5）：理想国3+天枪2+吉尔1稳抗满血V表兔教2，赛德斯3+狼人1+曲千代3破墙斩杀满血V表证据皇2，保留鹿王2+优雅1。"
+}

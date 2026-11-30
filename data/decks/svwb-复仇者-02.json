@@ -1,0 +1,381 @@
+{
+  "id": "复仇者-02",
+  "name": "诚心的尽小花",
+  "class": "复仇者",
+  "archetype": "诚心的尽小花",
+  "source": {
+    "sampleDecks": 3,
+    "representative": {
+      "deckId": 101539,
+      "hash": "1.7.dhqc.dhqc.dhqc.di4E.di4E.dz9-.eKrm.eLKs.eLKs.eLKs.eLN-.eLN-.eLN-.eLae.eLae.eLae.ejG6.ejG6.ejG6.ejJE.ejJE.ejJE.ejVk.ejVk.ejVk.ejlM.ejlM.ejlM.ejoU.ejoU.ejoU.ej--.ej--.ej--.ej_8.ej_8.ej_8.fUaM.fUaM.fUaM",
+      "viewCount": 83,
+      "creatorName": "10どら丼",
+      "playerName": "進化"
+    },
+    "deckIds": [
+      101539,
+      39224,
+      99105
+    ]
+  },
+  "prior": 0.0044,
+  "signature": [
+    "清宵玉兔",
+    "恶劣的天斧",
+    "天司长的继承者·圣德芬",
+    "低劣的玩具",
+    "混沌军势"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 9,
+    "3": 3,
+    "4": 3,
+    "5": 8,
+    "6": 5,
+    "7": 6,
+    "8": 3
+  },
+  "avgCost": 4.45,
+  "decklist": [
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2
+    },
+    {
+      "id": "10474110",
+      "name": "光之法则·龙敖",
+      "count": 1
+    },
+    {
+      "id": "10571120",
+      "name": "繁花技师",
+      "count": 1
+    },
+    {
+      "id": "10573110",
+      "name": "神经遮蔽者",
+      "count": 3
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 3
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 3
+    },
+    {
+      "id": "10671310",
+      "name": "天斧授予",
+      "count": 3
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3
+    },
+    {
+      "id": "10673310",
+      "name": "恶劣的天斧",
+      "count": 3
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3
+    },
+    {
+      "id": "10873110",
+      "name": "知恩图报·米莉亚姆",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10572310",
+      "name": "苏生调律",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 3,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10671310",
+      "name": "天斧授予",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10572120",
+      "name": "清宵玉兔",
+      "count": 0,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10673310",
+      "name": "恶劣的天斧",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10574110",
+      "name": "转动的《命运之轮》·斯洛士",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10474110",
+      "name": "光之法则·龙敖",
+      "count": 1,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10571120",
+      "name": "繁花技师",
+      "count": 1,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10573110",
+      "name": "神经遮蔽者",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10472110",
+      "name": "轰雷闪狼·尤斯提斯",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10473310",
+      "name": "混沌军势",
+      "count": 0,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 0,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10873110",
+      "name": "知恩图报·米莉亚姆",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

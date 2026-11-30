@@ -1,0 +1,299 @@
+{
+  "id": "精灵-08",
+  "name": "巨型熊",
+  "class": "精灵",
+  "archetype": "巨型熊",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 165088,
+      "hash": "1.1.cC9A.cC9A.cC9A.dhqm.dhqm.e4Gg.e4Gg.e4Gg.e6FE.e6FE.e6hM.e6hM.e6x8.e6x8.e6x8.eSfc.eVLU.et16.et16.et1G.et1G.etZU.etZU.etl-.etl-.etl-.etm8.etm8.fFRw.fFRw.fFRw.fdsG.fdsG.fdsG.fdtg.fdtg.fdtg.fea-.fea-.fea-",
+      "viewCount": 74,
+      "creatorName": "エメラルドの帝王",
+      "playerName": "威圧守護ダストデイズエルフ"
+    },
+    "deckIds": [
+      165088
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "森林陷阱",
+    "彷徨于黑暗之兽",
+    "金刚伙伴",
+    "缭乱之庭",
+    "掌握天空命运的少女·露莉亚"
+  ],
+  "costCurve": {
+    "1": 10,
+    "2": 7,
+    "3": 9,
+    "4": 3,
+    "5": 2,
+    "6": 3,
+    "7": 3,
+    "8": 3
+  },
+  "avgCost": 3.4,
+  "decklist": [
+    {
+      "id": "10011210",
+      "name": "缭乱之庭",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10511310",
+      "name": "虫风花的飞翔",
+      "count": 2
+    },
+    {
+      "id": "10513110",
+      "name": "引路船工",
+      "count": 2
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "id": "10603110",
+      "name": "彷徨于黑暗之兽",
+      "count": 1
+    },
+    {
+      "id": "10614110",
+      "name": "慈爱的凛华·奥尔提雅",
+      "count": 1
+    },
+    {
+      "id": "10711110",
+      "name": "巨型熊",
+      "count": 2
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 2
+    },
+    {
+      "id": "10713310",
+      "name": "恶意扩大",
+      "count": 2
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 2
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "count": 3
+    },
+    {
+      "id": "10911120",
+      "name": "金刚伙伴",
+      "count": 3
+    },
+    {
+      "id": "10911210",
+      "name": "森林陷阱",
+      "count": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10713310",
+      "name": "恶意扩大",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10011210",
+      "name": "缭乱之庭",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10511310",
+      "name": "虫风花的飞翔",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10911210",
+      "name": "森林陷阱",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10513110",
+      "name": "引路船工",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10603110",
+      "name": "彷徨于黑暗之兽",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10911120",
+      "name": "金刚伙伴",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10614110",
+      "name": "慈爱的凛华·奥尔提雅",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10711110",
+      "name": "巨型熊",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

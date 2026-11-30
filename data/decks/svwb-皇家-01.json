@@ -1,0 +1,438 @@
+{
+  "id": "皇家-01",
+  "name": "无音的包围",
+  "class": "皇家",
+  "archetype": "无音的包围",
+  "source": {
+    "sampleDecks": 45,
+    "representative": {
+      "deckId": 166158,
+      "hash": "1.2.dhqm.dhqm.di4E.dmj6.dmj6.dmyk.dmyk.dmyu.dmyu.dmyu.eXnk.eXnk.eXnk.eXnu.eXnu.eXnu.eqqU.evTW.evTW.evi-.evi-.evi-.evj8.evj8.evm6.evm6.evyc.evyc.evyc.ewCE.ewCE.ewCE.ewCO.ewCO.ewCO.fDkE.fIN6.fIck.fIck.fIck",
+      "viewCount": 927,
+      "creatorName": "DanDan",
+      "playerName": "奧義皇"
+    },
+    "deckIds": [
+      166158,
+      98818,
+      98974,
+      48605,
+      171941,
+      98953,
+      79732,
+      71580,
+      164741,
+      100270,
+      99191,
+      100850,
+      107379,
+      100368,
+      49333,
+      99244,
+      98633,
+      99250,
+      99183,
+      75639,
+      165285,
+      104813,
+      100336,
+      156229,
+      104533,
+      100772,
+      102063,
+      162827,
+      83383,
+      107405,
+      101365,
+      164518,
+      172462,
+      172441,
+      60464,
+      162591,
+      111415,
+      107598,
+      34016,
+      44823,
+      172446,
+      163538,
+      102386,
+      119449,
+      102023
+    ]
+  },
+  "prior": 0.0653,
+  "signature": [
+    "天命的子弹·巴妮&巴隆",
+    "宽严的音帅·塞扎尔",
+    "听略谍报兵",
+    "十天众统领·希耶提",
+    "响爪分队长"
+  ],
+  "costCurve": {
+    "1": 2,
+    "2": 8,
+    "3": 4,
+    "4": 8,
+    "5": 8,
+    "6": 6,
+    "7": 3,
+    "9": 1
+  },
+  "avgCost": 4.2,
+  "decklist": [
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 1
+    },
+    {
+      "id": "10423110",
+      "name": "真王之刃·黄金骑士",
+      "count": 2
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 2
+    },
+    {
+      "id": "10424120",
+      "name": "十天众统领·希耶提",
+      "count": 3
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "count": 3
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3
+    },
+    {
+      "id": "10702110",
+      "name": "神话记者",
+      "count": 1
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "count": 2
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 3
+    },
+    {
+      "id": "10722120",
+      "name": "斩奏医护兵",
+      "count": 2
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 2
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 3
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 3
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "count": 3
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "count": 1
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 2,
+      "avgCount": 2.89,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 0,
+      "avgCount": 1.53,
+      "presence": 0.556,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 3,
+      "avgCount": 2.8,
+      "presence": 0.956,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 3,
+      "avgCount": 1.71,
+      "presence": 0.689,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10522310",
+      "name": "温柔援军",
+      "count": 0,
+      "avgCount": 1.27,
+      "presence": 0.489,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2,
+      "avgCount": 1.11,
+      "presence": 0.467,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "count": 2,
+      "avgCount": 1.73,
+      "presence": 0.622,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10702110",
+      "name": "神话记者",
+      "count": 1,
+      "avgCount": 1.27,
+      "presence": 0.533,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "count": 1,
+      "avgCount": 0.89,
+      "presence": 0.444,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10723310",
+      "name": "带来静寂的拔刀",
+      "count": 0,
+      "avgCount": 0.31,
+      "presence": 0.156,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 3,
+      "avgCount": 2.84,
+      "presence": 0.956,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 2,
+      "avgCount": 1.62,
+      "presence": 0.622,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10424120",
+      "name": "十天众统领·希耶提",
+      "count": 3,
+      "avgCount": 1.8,
+      "presence": 0.6,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10822310",
+      "name": "重历新生",
+      "count": 0,
+      "avgCount": 0.36,
+      "presence": 0.178,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10523110",
+      "name": "不动如山的将校",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.111,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 3,
+      "avgCount": 2.91,
+      "presence": 0.978,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10722120",
+      "name": "斩奏医护兵",
+      "count": 2,
+      "avgCount": 2.58,
+      "presence": 0.956,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 0.911,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10423310",
+      "name": "骁勇骑士",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.111,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 1,
+      "avgCount": 0.64,
+      "presence": 0.511,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "count": 3,
+      "avgCount": 0.73,
+      "presence": 0.378,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10423110",
+      "name": "真王之刃·黄金骑士",
+      "count": 2,
+      "avgCount": 0.49,
+      "presence": 0.222,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "count": 3,
+      "avgCount": 2.73,
+      "presence": 0.978,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10821110",
+      "name": "武力与治安·娜哈特·娜哈特&宾森特",
+      "count": 0,
+      "avgCount": 0.31,
+      "presence": 0.2,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 0,
+      "avgCount": 2.09,
+      "presence": 0.778,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 0.02,
+      "presence": 0.022,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

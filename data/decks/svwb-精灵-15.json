@@ -1,0 +1,276 @@
+{
+  "id": "精灵-15",
+  "name": "进化妖1",
+  "nameJa": "進化エルフ",
+  "class": "精灵",
+  "archetype": "進化エルフ",
+  "prior": 0.012,
+  "source": {
+    "site": "game8",
+    "url": "https://game8.jp/shadowverse-beyond/734200",
+    "note": "第10弹「涅格尔赫亚弑神事件」环境轮换卡组"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "id": "10614120",
+      "name": "古旧天枪·萨莎妮德",
+      "nameJa": "旧き天槍・ササニド",
+      "cls": "精灵",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10401120",
+      "name": "亲爱的搭档·碧",
+      "nameJa": "愛すべき相棒・ビィ",
+      "cls": "中立",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "nameJa": "風の理・イーウィヤ",
+      "cls": "精灵",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10612110",
+      "name": "慈颜的拥趸",
+      "nameJa": "慈顔の担い手",
+      "cls": "精灵",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "nameJa": "虫風花・ミロク",
+      "cls": "精灵",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10613310",
+      "name": "慈爱的天枪",
+      "nameJa": "慈愛の天槍",
+      "cls": "精灵",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "nameJa": "蒼い空を征く騎空士・グラン＆ジータ",
+      "cls": "中立",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10413110",
+      "name": "幻彩弓手·丘比丹",
+      "nameJa": "虹色の弓使い・クピタン",
+      "cls": "精灵",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10611110",
+      "name": "慈育的森民",
+      "nameJa": "慈育の森人",
+      "cls": "精灵",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10613110",
+      "name": "慈惠的心腹",
+      "nameJa": "慈恵の側近",
+      "cls": "精灵",
+      "cost": 5,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10612310",
+      "name": "向女王献花",
+      "nameJa": "大輪への献上",
+      "cls": "精灵",
+      "cost": 5,
+      "type": "spell",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "nameJa": "天司長の後継・サンダルフォン",
+      "cls": "中立",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10614110",
+      "name": "慈爱的凛华·奥尔提雅",
+      "nameJa": "慈愛の凛華・オルテニア",
+      "cls": "精灵",
+      "cost": 8,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "nameJa": "気高き黒翼・オリヴィエ",
+      "cls": "中立",
+      "cost": 9,
+      "type": "minion",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "nameJa": "アルビオンバハムート",
+      "cls": "中立",
+      "cost": 9,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ],
+  "decklist": [
+    {
+      "id": "10614120",
+      "name": "古旧天枪·萨莎妮德",
+      "count": 3
+    },
+    {
+      "id": "10401120",
+      "name": "亲爱的搭档·碧",
+      "count": 3
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "count": 3
+    },
+    {
+      "id": "10612110",
+      "name": "慈颜的拥趸",
+      "count": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "id": "10613310",
+      "name": "慈爱的天枪",
+      "count": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3
+    },
+    {
+      "id": "10413110",
+      "name": "幻彩弓手·丘比丹",
+      "count": 3
+    },
+    {
+      "id": "10611110",
+      "name": "慈育的森民",
+      "count": 3
+    },
+    {
+      "id": "10613110",
+      "name": "慈惠的心腹",
+      "count": 2
+    },
+    {
+      "id": "10612310",
+      "name": "向女王献花",
+      "count": 2
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 3
+    },
+    {
+      "id": "10614110",
+      "name": "慈爱的凛华·奥尔提雅",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 2
+    }
+  ],
+  "signature": [
+    "高洁的黑翼·奥莉薇",
+    "阿尔比昂巴哈姆特",
+    "慈爱的凛华·奥尔提雅"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 9,
+    "3": 6,
+    "4": 9,
+    "5": 4,
+    "6": 3,
+    "8": 3,
+    "9": 3
+  },
+  "avgCost": 4.1,
+  "winCondition": null,
+  "counterplay": []
+}

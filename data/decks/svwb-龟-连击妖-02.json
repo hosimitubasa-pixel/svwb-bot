@@ -1,0 +1,188 @@
+{
+  "id": "svwb-custom-comboelf-02",
+  "name": "连击妖（鹿王改装版·保橙酔）",
+  "nameJa": "コンボエルフ（鹿王改・橙酔残し）",
+  "class": "精灵",
+  "archetype": "combo",
+  "variant": "combo-3hits-fuel-keep-higan",
+  "prior": 0.007692307692307693,
+  "source": "custom",
+  "derivedFrom": "svwb-custom-comboelf-01",
+  "guide": {
+    "plan": "与 -01 同一条线（安娜提玛纹章 + 连击），但把緋岸橙酔从 1 张恢复到 2 张。理由：-01 的时序诊断显示「安娜提玛上场后被解掉」从 2/16 暴涨到 9/20 —— 橙酔 3->1 削掉的 2 张是这套牌唯一的 4 费硬解（onPlay 破坏敌方随从 + 抽 1），安娜提玛落地后没有解场掩护就直接死。恢复的 1 张由 7 费セタス 3->2 让出，同时缓解 5 张高费（2 鹿王 + 3 セタス）的卡手。",
+    "changes": {
+      "旧き天槍・ササニド": "3 -> 2",
+      "氷界の鹿王": "1 -> 2",
+      "緋岸橙酔": "3 -> 2",
+      "優雅なる虫風花": "+1 (10513310, 3费抽X)",
+      "虫風花の飛翔": "+1 (10511310, 2费分配3伤+1妖精)",
+      "離合の有終・セタス＆メイシア": "3 -> 2"
+    },
+    "notes": "T5 只要求安娜提玛自己落地就够 1 连击（アナテマ本体自带 1 连击），不再苛求 T5 三连击。"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "发芽组员",
+      "nameJa": "発芽の組員",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "古旧天枪·萨莎妮德",
+      "nameJa": "旧き天槍・ササニド",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "nameJa": "グルーミーガール・モエル",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "爱意天使·艾克夏丝",
+      "nameJa": "愛の天使・エクシアス",
+      "cls": "中立",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "虫风花的飞翔",
+      "nameJa": "虫風花の飛翔",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "根延潜伏者",
+      "nameJa": "根差の刺客",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "绿风细剑师",
+      "nameJa": "緑風のレイピア使い",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "枝叶大姐大",
+      "nameJa": "枝葉の舎弟頭",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "虫风花·魅禄",
+      "nameJa": "虫風花・ミロク",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "优雅的虫风花",
+      "nameJa": "優雅なる虫風花",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "nameJa": "煙管の咎人・マガチヨ",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "nameJa": "操嵩のアナテマ・ダストデイズ",
+      "cls": "精灵",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "绯岸橙醉",
+      "nameJa": "緋岸橙酔",
+      "cls": "精灵",
+      "cost": 4,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "冰界鹿王",
+      "nameJa": "氷界の鹿王",
+      "cls": "精灵",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "nameJa": "離合の有終・セタス＆メイシア",
+      "cls": "精灵",
+      "cost": 7,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ],
+  "signature": [
+    "离合有终·赛德斯&梅希亚",
+    "冰界鹿王",
+    "操量的安纳提玛·达斯特迪兹",
+    "绯岸橙醉",
+    "优雅的虫风花"
+  ],
+  "costCurve": {
+    "1": 11,
+    "2": 13,
+    "3": 7,
+    "4": 5,
+    "6": 2,
+    "7": 2
+  },
+  "avgCost": 2.6,
+  "winCondition": null,
+  "counterplay": []
+}

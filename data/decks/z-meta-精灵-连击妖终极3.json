@@ -1,0 +1,155 @@
+{
+  "id": "z-meta-精灵-连击妖终极3",
+  "name": "连击妖终极3",
+  "nameJa": "コンボエルフ（高回復・ギルネリーゼ改）",
+  "class": "精灵",
+  "archetype": "combo",
+  "variant": "combo-3hits-fuel-cbp",
+  "prior": 0.007692307692307693,
+  "source": "custom",
+  "derivedFrom": "z-meta-精灵-连击妖终极2",
+  "guide": {
+    "plan": "在连击妖终极2基础上将第3张绯岸橙醉替换为1张3费涸绝的显现·吉尔内莉莎：完整保留大游戏世界x3、理想国x2、古旧天枪x2、绯岸橙醉x2、冰界鹿王x2+优雅的虫风花x1（0费奥秘一次抽卡复活）、咆哮狼人x1与赛德斯x2，兼顾抗兔教铺场、虹吸回血点杀（克制泰瑞莎5/3修女与进化兔群）及对证据皇家高终结压制。",
+    "changes": {
+      "緋岸橙酔": "3 -> 2",
+      "涸絶の顕現・ギルネリーゼ": "0 -> 1"
+    },
+    "notes": "独立seed=20261202 A7-vs-A7决赛（120局）全5核心对手70.00%（W84/L36，比连击妖终极2提升+6.67pp），三兔教+证据皇2均胜率70.83%（vs证据皇2 91.7%、vs泰瑞莎兔教2 70.8%、vs进化兔教1 66.7%）。"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "发芽组员",
+      "count": 3
+    },
+    {
+      "name": "爱意天使·艾克夏丝",
+      "count": 3
+    },
+    {
+      "name": "根延潜伏者",
+      "count": 3
+    },
+    {
+      "name": "绿风细剑师",
+      "count": 3
+    },
+    {
+      "name": "枝叶大姐大",
+      "count": 3
+    },
+    {
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "name": "理想国·涅格尔赫亚",
+      "count": 2
+    },
+    {
+      "name": "古旧天枪·萨莎妮德",
+      "count": 2
+    },
+    {
+      "name": "涸绝的显现·吉尔内莉莎",
+      "count": 1
+    },
+    {
+      "name": "优雅的虫风花",
+      "count": 1
+    },
+    {
+      "name": "绯岸橙醉",
+      "count": 2
+    },
+    {
+      "name": "冰界鹿王",
+      "count": 2
+    },
+    {
+      "name": "咆哮狼人",
+      "count": 1
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 2
+    }
+  ],
+  "signature": [
+    "操量的安纳提玛·达斯特迪兹",
+    "冰界鹿王",
+    "优雅的虫风花",
+    "理想国·涅格尔赫亚",
+    "涸绝的显现·吉尔内莉莎",
+    "绯岸橙醉",
+    "咆哮狼人"
+  ],
+  "costCurve": {
+    "1": 10,
+    "2": 12,
+    "3": 8,
+    "4": 5,
+    "6": 3,
+    "7": 2
+  },
+  "avgCost": 2.75,
+  "winCondition": "4T/5T进化安纳提玛铺纹章，理想国x2+古旧天枪x2+吉尔内莉莎x1稳血反抢节奏，绯岸橙醉x2零费硬解过牌，6T+冰界鹿王0费奥秘配优雅的虫风花满手复活，后期曲千代/咆哮狼人/赛德斯疾驰终结。",
+  "counterplay": [
+    "前期持续压血并优先解冰界鹿王，防备吉尔内莉莎虹吸反抢与绯岸橙醉0费硬解、后期疾驰斩杀。"
+  ],
+  "actionTuning": {
+    "evolveKeyCards": [
+      "10714120",
+      "10914110"
+    ],
+    "superKeyBias": 10,
+    "innerComboBias": 60,
+    "comboFiredBias": 12,
+    "earlyAtkTradeWeight": 0,
+    "endTurnBiasPerAtk": -8,
+    "comboGateDrawWait": 25,
+    "anathemaCards": [
+      "10714110"
+    ],
+    "anathemaPlayAnaBias": 20,
+    "anathemaEvoMissingBias": 20,
+    "moelReturnPreferBias": 5,
+    "moelReturnPreferMaxTurn": 2,
+    "moelReturnTierPenalty": 8,
+    "moelReturnHighCostGap": -1,
+    "moelReturnTierUntilEvolve": 1,
+    "moelReturnTierCards": [
+      "10814110"
+    ],
+    "moelReturnForceUnbuffedCards": [
+      "10814110"
+    ],
+    "moelReturnForceCards": [
+      "10513310"
+    ],
+    "moelReturnForceMaxTurn": 5,
+    "comboBlankPenalty": 150,
+    "emblemComboBias": 0,
+    "anathemaPlayAnaMinTurn": 5,
+    "anathemaPlayAnaMinTurnSecond": 4
+  },
+  "phiKeyCards": [
+    "10714120",
+    "10814110",
+    "10914110"
+  ],
+  "phiMixLambda": 1,
+  "notes": "高回血终极连击妖（H7）：在连击妖终极2基础上绯岸橙醉3->2、加入涸绝的显现·吉尔内莉莎1，A7-vs-A7对三兔教+证据皇2均胜率70.83%（全5核心对手70.00%）。"
+}

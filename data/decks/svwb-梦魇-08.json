@@ -1,0 +1,426 @@
+{
+  "id": "梦魇-08",
+  "name": "狡诈的堕天司·彼列",
+  "class": "梦魇",
+  "archetype": "狡诈的堕天司·彼列",
+  "source": {
+    "sampleDecks": 3,
+    "representative": {
+      "deckId": 105090,
+      "hash": "1.5.cM8E.cM8E.cM8E.dhqm.dhqm.dhqm.dtoO.dtoO.du1s.du1s.duHU.duHU.duHU.duHe.duHe.duHe.eeNc.eeNc.eeNc.eegM.eegM.ef6U.ef6U.ef6e.ef6e.ef6e.f0o6.f0o6.f0o6.f11k.f11k.f11k.f1W-.f1W-.f1W-.fDkO.fPk-.fPk-.fPxe.fPxe",
+      "viewCount": 445,
+      "creatorName": "ベルフェゴール",
+      "playerName": "ゾーイやめて進化ナイトメア"
+    },
+    "deckIds": [
+      105090,
+      90043,
+      165652
+    ]
+  },
+  "prior": 0.0044,
+  "signature": [
+    "“最强”的诱惑",
+    "暗之法则·菲迪埃尔",
+    "高洁的黑翼·奥莉薇",
+    "狡诈的堕天司·彼列",
+    "掌握天空命运的少女·露莉亚"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 11,
+    "3": 2,
+    "4": 3,
+    "5": 5,
+    "6": 5,
+    "7": 8,
+    "9": 3
+  },
+  "avgCost": 4.53,
+  "decklist": [
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10452120",
+      "name": "爱的旅人·萨堤洛斯",
+      "count": 2
+    },
+    {
+      "id": "10453110",
+      "name": "生与死之技·涅槃",
+      "count": 2
+    },
+    {
+      "id": "10454110",
+      "name": "暗之法则·菲迪埃尔",
+      "count": 3
+    },
+    {
+      "id": "10454120",
+      "name": "狡诈的堕天司·彼列",
+      "count": 3
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 3
+    },
+    {
+      "id": "10652310",
+      "name": "“最强”的诱惑",
+      "count": 2
+    },
+    {
+      "id": "10654110",
+      "name": "枯渴的魔神·阿尔弭斯",
+      "count": 2
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 3
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 3
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10853310",
+      "name": "改变的流向",
+      "count": 2
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10853310",
+      "name": "改变的流向",
+      "count": 2,
+      "avgCount": 1,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10451110",
+      "name": "憧憬的铁锤·阿尔梅达",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10451310",
+      "name": "妖异利刃",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10551110",
+      "name": "鼓舞之狼",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10551310",
+      "name": "奥夜花的开战",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 0,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10452120",
+      "name": "爱的旅人·萨堤洛斯",
+      "count": 2,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10452130",
+      "name": "元素共鸣·巴尔",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10653310",
+      "name": "枯渴的天眼",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 3,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 2,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10653110",
+      "name": "渴命的破坏者",
+      "count": 0,
+      "avgCount": 1.67,
+      "presence": 0.667,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 0,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10453110",
+      "name": "生与死之技·涅槃",
+      "count": 2,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10451120",
+      "name": "不屈利刃·巴萨拉卡",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10454110",
+      "name": "暗之法则·菲迪埃尔",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10454120",
+      "name": "狡诈的堕天司·彼列",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10652310",
+      "name": "“最强”的诱惑",
+      "count": 2,
+      "avgCount": 1.33,
+      "presence": 1,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10752310",
+      "name": "讴歌青春",
+      "count": 0,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10654110",
+      "name": "枯渴的魔神·阿尔弭斯",
+      "count": 2,
+      "avgCount": 1,
+      "presence": 0.667,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1,
+      "avgCount": 0.67,
+      "presence": 0.667,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

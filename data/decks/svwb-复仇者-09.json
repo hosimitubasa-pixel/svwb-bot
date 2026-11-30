@@ -1,0 +1,284 @@
+{
+  "id": "复仇者-09",
+  "name": "跑酷",
+  "class": "复仇者",
+  "archetype": "跑酷",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 104632,
+      "hash": "1.7.dhqm.dhqm.dhqm.dyRQ.dyRQ.dywM.dywM.eSvE.eSvE.eSvE.ejVk.ejVk.ejVk.ejYs.ejYs.ej--.ej--.ej--.ej_8.ej_8.ej_8.f5gc.f5jk.f5jk.f5wE.f5wE.f5zM.f5zM.f5zM.f69s.f69s.f69s.f6Pe.f6Pe.f6Pe.fDkO.fDkO.fU5G.fU5G.fU5G",
+      "viewCount": 180,
+      "creatorName": "るてら",
+      "playerName": "潜伏オメガオテプOTKデッキ"
+    },
+    "deckIds": [
+      104632
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "个性店主",
+    "恐惧的象征·欧米伽奥提普",
+    "报恩工匠·艾萨克",
+    "过度守护者·莉欧娜",
+    "向往天空的回归者·卡西乌斯"
+  ],
+  "costCurve": {
+    "1": 2,
+    "2": 16,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 2,
+    "7": 3,
+    "9": 5
+  },
+  "avgCost": 4.05,
+  "decklist": [
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10471130",
+      "name": "报恩工匠·艾萨克",
+      "count": 2
+    },
+    {
+      "id": "10473110",
+      "name": "向往天空的回归者·卡西乌斯",
+      "count": 2
+    },
+    {
+      "id": "10604110",
+      "name": "恐惧的象征·欧米伽奥提普",
+      "count": 3
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 2
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3
+    },
+    {
+      "id": "10771110",
+      "name": "个性店主",
+      "count": 1
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 2
+    },
+    {
+      "id": "10772110",
+      "name": "悠然的滑手",
+      "count": 2
+    },
+    {
+      "id": "10772310",
+      "name": "闪光一瞬",
+      "count": 3
+    },
+    {
+      "id": "10773110",
+      "name": "狂野播报员",
+      "count": 3
+    },
+    {
+      "id": "10774120",
+      "name": "奋厉追赶·米乌",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2
+    },
+    {
+      "id": "10871120",
+      "name": "过度守护者·莉欧娜",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10471130",
+      "name": "报恩工匠·艾萨克",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10772110",
+      "name": "悠然的滑手",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10772310",
+      "name": "闪光一瞬",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10871120",
+      "name": "过度守护者·莉欧娜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10773110",
+      "name": "狂野播报员",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10771110",
+      "name": "个性店主",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10774120",
+      "name": "奋厉追赶·米乌",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10473110",
+      "name": "向往天空的回归者·卡西乌斯",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10604110",
+      "name": "恐惧的象征·欧米伽奥提普",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

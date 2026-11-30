@@ -1,0 +1,31 @@
+{
+  "repo": "jacklee12312/SWB-RL",
+  "branch": "main",
+  "files": {
+    "swb/simulator/card_text.py": {
+      "status": 404,
+      "bytes": 0,
+      "note": "上游不存在该文件"
+    },
+    "swb/engine/resolution.py": {
+      "status": 200,
+      "bytes": 734167,
+      "saved": "E:\\dswork\\cardbot\\data\\upstream\\swb__engine__resolution.py"
+    },
+    "swb/simulator/service.py": {
+      "status": 200,
+      "bytes": 53643,
+      "saved": "E:\\dswork\\cardbot\\data\\upstream\\swb__simulator__service.py"
+    },
+    "swb/rl/ppo.py": {
+      "status": 200,
+      "bytes": 103260,
+      "saved": "E:\\dswork\\cardbot\\data\\upstream\\swb__rl__ppo.py"
+    },
+    "swb/rl/versioning.py": {
+      "status": 200,
+      "bytes": 8762,
+      "saved": "E:\\dswork\\cardbot\\data\\upstream\\swb__rl__versioning.py"
+    }
+  }
+}

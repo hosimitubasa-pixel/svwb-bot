@@ -1,0 +1,255 @@
+{
+  "id": "精灵-09",
+  "name": "断绝的轮回·泽勒尔",
+  "class": "精灵",
+  "archetype": "断绝的轮回·泽勒尔",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 165919,
+      "hash": "1.1.e4Gg.e4Gg.e4Gg.e6x8.e6x8.e6x8.et1G.et1G.et1G.etl-.etl-.etl-.fFRc.fFRc.fFRc.fbPs.fbPs.fbPs.fbv6.fbv6.fbv6.fbwg.fbwg.fbwg.fc8k.fc8k.fc8k.fds6.fds6.fds6.fe5k.fe5k.fe5k.feLM.feLM.feLM.fea-.fea-.fea-.feb8",
+      "viewCount": 85,
+      "creatorName": "ARq51K0",
+      "playerName": "ゼラェル"
+    },
+    "deckIds": [
+      165919
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "无我看守",
+    "最古老的狱卒",
+    "发芽组员",
+    "根延潜伏者",
+    "昔日的天秤·马龙"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 6,
+    "3": 6,
+    "4": 3,
+    "5": 3,
+    "6": 3,
+    "7": 3,
+    "8": 3,
+    "9": 4
+  },
+  "avgCost": 4.13,
+  "decklist": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "id": "10811110",
+      "name": "昔日的天秤·马龙",
+      "count": 3
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3
+    },
+    {
+      "id": "10903110",
+      "name": "无我看守",
+      "count": 3
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 3
+    },
+    {
+      "id": "10911110",
+      "name": "发芽组员",
+      "count": 3
+    },
+    {
+      "id": "10912110",
+      "name": "根延潜伏者",
+      "count": 3
+    },
+    {
+      "id": "10913110",
+      "name": "枝叶大姐大",
+      "count": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    },
+    {
+      "id": "10914120",
+      "name": "香风的变貌·飞燕",
+      "count": 1
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10911110",
+      "name": "发芽组员",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10912110",
+      "name": "根延潜伏者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10913110",
+      "name": "枝叶大姐大",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10903110",
+      "name": "无我看守",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10811110",
+      "name": "昔日的天秤·马龙",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10914120",
+      "name": "香风的变貌·飞燕",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "_note": "激奏 / 结晶 是替代用法（改费用 + 换整张卡的行为），不是触发时点。官方 CardList 接口从不下发这两个字段，每张卡只有一个拼在一起的 skill_text，所以这里的数据是照卡面手写的。上游 swb-rl 的 alt_modes 只覆盖其中 7 张，build-cards.js 会拿它做交叉校验：上游有而这里没有，说明有新卡没补，构建会炸。",
+  "_schema": {
+    "accelerate": "{ cost, onPlay }  — 按法术结算，onPlay 是这一模式的全部行为",
+    "crystallize": "{ cost, amulet: { countdown, lastWords, activate? } } — 按护符进场，amulet 是护符自己的定义"
+  },
+  "cards": {
+    "10661110": {
+      "crystallize": {
+        "cost": 2,
+        "amulet": {
+          "countdown": 3,
+          "lastWords": {
+            "summon": [
+              {
+                "cardId": "10661110",
+                "name": "崇奉的懦者",
+                "attack": 4,
+                "health": 5,
+                "count": 1,
+                "keywords": [
+                  "毁灭",
+                  "守护"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "10662110": {
+      "crystallize": {
+        "cost": 1,
+        "amulet": {
+          "countdown": 3,
+          "lastWords": {
+            "summon": [
+              {
+                "cardId": "10662110",
+                "name": "崇敬的涂描者",
+                "attack": 5,
+                "health": 3,
+                "count": 1,
+                "keywords": [
+                  "突进",
+                  "毁灭"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "10663110": {
+      "crystallize": {
+        "cost": 1,
+        "amulet": {
+          "countdown": 3,
+          "lastWords": {
+            "summon": [
+              {
+                "cardId": "10663110",
+                "name": "崇拜的圣骑士",
+                "attack": 2,
+                "health": 4,
+                "count": 1,
+                "keywords": [
+                  "入场曲",
+                  "毁灭",
+                  "灵气"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "10671110": {
+      "accelerate": {
+        "cost": 2,
+        "onPlay": {
+          "summon": [
+            {
+              "cardId": "10671110",
+              "name": "低劣的玩具",
+              "attack": 1,
+              "health": 3,
+              "count": 1,
+              "keywords": [
+                "入场曲",
+                "守护"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "10672110": {
+      "accelerate": {
+        "cost": 3,
+        "onPlay": {
+          "summon": [
+            {
+              "cardId": "10672110",
+              "name": "拙劣的人偶",
+              "attack": 2,
+              "health": 1,
+              "count": 2,
+              "keywords": [
+                "入场曲"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "10673110": {
+      "accelerate": {
+        "cost": 4,
+        "onPlay": {
+          "summon": [
+            {
+              "cardId": "10673110",
+              "name": "愚劣的兵器",
+              "attack": 3,
+              "health": 4,
+              "count": 1,
+              "keywords": [
+                "入场曲"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "10844120": {
+      "accelerate": {
+        "cost": 3,
+        "onPlay": {
+          "restore": [
+            {
+              "what": "maxPp",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    "10901110": {
+      "accelerate": {
+        "cost": 1,
+        "onPlay": {
+          "damage": [
+            {
+              "to": "enemyFollowerRandom",
+              "count": 1,
+              "amount": 2
+            }
+          ]
+        }
+      }
+    },
+    "10952110": {
+      "crystallize": {
+        "cost": 2,
+        "amulet": {
+          "countdown": 4,
+          "lastWords": {
+            "summon": [
+              {
+                "cardId": "10952110",
+                "name": "渊底上校",
+                "attack": 4,
+                "health": 6,
+                "count": 1,
+                "keywords": [
+                  "守护",
+                  "谢幕曲"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "10962120": {
+      "crystallize": {
+        "cost": 1,
+        "amulet": {
+          "countdown": 3,
+          "lastWords": {
+            "summon": [
+              {
+                "cardId": "10962120",
+                "name": "奇迹独角兔",
+                "attack": 2,
+                "health": 1,
+                "count": 1,
+                "keywords": [
+                  "疾驰"
+                ]
+              }
+            ]
+          },
+          "activate": {
+            "cost": 1
+          }
+        }
+      }
+    }
+  }
+}

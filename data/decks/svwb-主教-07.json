@@ -1,0 +1,315 @@
+{
+  "id": "主教-07",
+  "name": "阳光耳饰",
+  "class": "主教",
+  "archetype": "阳光耳饰",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 164564,
+      "hash": "1.6.di4E.di4E.dv-s.dv-s.dv-s.dwG2.dwG2.dwVg.dwVg.dwVg.eIwA.eIwA.eIwA.eJ8E.eJ8E.eJ8O.eJ8O.egps.egps.egps.f3Fw.f3Fw.f3Fw.f3lA.f3lA.f3lA.fDkO.fRes.fRes.fSNk.fSNk.fSNu.fSNu.fSNu.fbwg.fc8k.fqJ8.fqJ8.fqJ8.fqoE",
+      "viewCount": 119,
+      "creatorName": "7deadlyxin7",
+      "playerName": "Evokuki"
+    },
+    "deckIds": [
+      164564
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "骑驰天空之艇",
+    "雾卷花·茎白",
+    "坚固的雾卷花",
+    "英雄幻视·托路",
+    "奇迹独角兔"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 2,
+    "3": 15,
+    "4": 4,
+    "5": 6,
+    "6": 3,
+    "7": 4,
+    "8": 1,
+    "9": 2
+  },
+  "avgCost": 4.25,
+  "decklist": [
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2
+    },
+    {
+      "id": "10461110",
+      "name": "英雄幻视·托路",
+      "count": 3
+    },
+    {
+      "id": "10462210",
+      "name": "骑驰天空之艇",
+      "count": 2
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "count": 3
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 2
+    },
+    {
+      "id": "10564120",
+      "name": "雾卷花·茎白",
+      "count": 2
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 2
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "count": 2
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 1
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 1
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10461110",
+      "name": "英雄幻视·托路",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10462210",
+      "name": "骑驰天空之艇",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10564120",
+      "name": "雾卷花·茎白",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "id": "主教-13",
+  "name": "兔教1",
+  "nameJa": "兎ビショップ",
+  "class": "主教",
+  "archetype": "兎ビショップ",
+  "prior": 0.012,
+  "source": {
+    "site": "game8",
+    "url": "https://game8.jp/shadowverse-beyond/838001",
+    "note": "第10弹「涅格尔赫亚弑神事件」环境轮换卡组"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "nameJa": "陽光の耳飾り",
+      "cls": "主教",
+      "cost": 1,
+      "type": "amulet",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "nameJa": "理想郷・ニーゲルヘリア",
+      "cls": "中立",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11061110",
+      "name": "地害加工者",
+      "nameJa": "地害の加工人",
+      "cls": "主教",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "nameJa": "相承の意思",
+      "cls": "中立",
+      "cost": 2,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "nameJa": "朋友の学級",
+      "cls": "主教",
+      "cost": 2,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "nameJa": "ミラクルアルミラージ",
+      "cls": "主教",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "nameJa": "信心の天使・デュナメス",
+      "cls": "中立",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11062110",
+      "name": "地害驯兽师",
+      "nameJa": "地害の調教師",
+      "cls": "主教",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11063310",
+      "name": "徒然的证言",
+      "nameJa": "不毛の証言",
+      "cls": "主教",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "nameJa": "堅固なる霧巻花",
+      "cls": "主教",
+      "cost": 3,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "nameJa": "希望の光彩・リテュエル",
+      "cls": "主教",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11062310",
+      "name": "荒废的繁殖",
+      "nameJa": "荒廃の繁殖",
+      "cls": "主教",
+      "cost": 5,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11064110",
+      "name": "地害三恶·拉碧妲赫特",
+      "nameJa": "地害の三悪・ラピッドハット",
+      "cls": "主教",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11063110",
+      "name": "地害矫正者",
+      "nameJa": "地害の矯正者",
+      "cls": "主教",
+      "cost": 8,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "decklist": [
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 1
+    },
+    {
+      "id": "11003210",
+      "name": "理想国·涅格尔赫亚",
+      "count": 3
+    },
+    {
+      "id": "11061110",
+      "name": "地害加工者",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "count": 3
+    },
+    {
+      "id": "11062110",
+      "name": "地害驯兽师",
+      "count": 3
+    },
+    {
+      "id": "11063310",
+      "name": "徒然的证言",
+      "count": 3
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "11062310",
+      "name": "荒废的繁殖",
+      "count": 3
+    },
+    {
+      "id": "11064110",
+      "name": "地害三恶·拉碧妲赫特",
+      "count": 3
+    },
+    {
+      "id": "11063110",
+      "name": "地害矫正者",
+      "count": 3
+    }
+  ],
+  "signature": [
+    "理想国·涅格尔赫亚",
+    "地害加工者",
+    "信仰天使·迪纳梅斯"
+  ],
+  "costCurve": {
+    "1": 4,
+    "2": 9,
+    "3": 15,
+    "5": 6,
+    "6": 3,
+    "8": 3
+  },
+  "avgCost": 3.5,
+  "winCondition": null,
+  "counterplay": []
+}

@@ -1,0 +1,355 @@
+{
+  "id": "巫师-04",
+  "name": "拉拉土2",
+  "class": "巫师",
+  "archetype": "万食的安纳提玛·拉拉安瑟姆",
+  "source": {
+    "sampleDecks": 3,
+    "representative": {
+      "deckId": 102842,
+      "hash": "1.3.cH1g.cH1g.cH1g.di4E.dovu.dovu.dovu.dpCU.dpCU.dpCU.dpP8.dpP8.dpP8.eBZs.eBZs.exvc.exvc.exvc.exvm.exvm.exvm.ey9E.ey9E.ey9E.ey9O.ey9O.eyCM.eyCM.eyCM.eyOs.eyOs.eyOs.eyR-.eyR-.eyR-.eyeU.eyeU.eyeU.eyee.eyee",
+      "viewCount": 172,
+      "creatorName": "でゅある",
+      "playerName": "秘術ウィッチ"
+    },
+    "deckIds": [
+      102842,
+      168391,
+      114550
+    ]
+  },
+  "prior": 0.0044,
+  "signature": [
+    "小型怪兽",
+    "甜蜜猎食者",
+    "天才美少女炼金术士·卡莉奥丝特罗",
+    "小巧捕食者",
+    "饕餮魔咒"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 11,
+    "3": 3,
+    "4": 9,
+    "5": 6,
+    "6": 1,
+    "7": 5,
+    "8": 2
+  },
+  "avgCost": 3.92,
+  "decklist": [
+    {
+      "id": "10031210",
+      "name": "魔女的炼金炉",
+      "count": 3
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 1
+    },
+    {
+      "id": "10432120",
+      "name": "荆棘旅途·米蕾耶&莉赛特",
+      "count": 3
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 3
+    },
+    {
+      "id": "10434120",
+      "name": "天才美少女炼金术士·卡莉奥丝特罗",
+      "count": 3
+    },
+    {
+      "id": "10533110",
+      "name": "元素支配者",
+      "count": 2
+    },
+    {
+      "id": "10731110",
+      "name": "小巧捕食者",
+      "count": 3
+    },
+    {
+      "id": "10731120",
+      "name": "小型怪兽",
+      "count": 3
+    },
+    {
+      "id": "10732110",
+      "name": "迷人怪兽",
+      "count": 3
+    },
+    {
+      "id": "10732120",
+      "name": "甜蜜猎食者",
+      "count": 2
+    },
+    {
+      "id": "10732310",
+      "name": "暴食的零嘴",
+      "count": 3
+    },
+    {
+      "id": "10733110",
+      "name": "甜美存在",
+      "count": 3
+    },
+    {
+      "id": "10733310",
+      "name": "饕餮魔咒",
+      "count": 3
+    },
+    {
+      "id": "10734110",
+      "name": "万食的安纳提玛·拉拉安瑟姆",
+      "count": 3
+    },
+    {
+      "id": "10734120",
+      "name": "可爱杰作",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10031210",
+      "name": "魔女的炼金炉",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10534110",
+      "name": "漫步的《愚者》·琳库露",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10731120",
+      "name": "小型怪兽",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10732120",
+      "name": "甜蜜猎食者",
+      "count": 2,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10732310",
+      "name": "暴食的零嘴",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10732110",
+      "name": "迷人怪兽",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10434120",
+      "name": "天才美少女炼金术士·卡莉奥丝特罗",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10731110",
+      "name": "小巧捕食者",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10733310",
+      "name": "饕餮魔咒",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10731310",
+      "name": "召唤仆从",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10932110",
+      "name": "心醉的研究者",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10432120",
+      "name": "荆棘旅途·米蕾耶&莉赛特",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10733110",
+      "name": "甜美存在",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 1,
+      "avgCount": 1.67,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10734110",
+      "name": "万食的安纳提玛·拉拉安瑟姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10533110",
+      "name": "元素支配者",
+      "count": 2,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10934110",
+      "name": "万术的罪人·赛菲",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10734120",
+      "name": "可爱杰作",
+      "count": 2,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    }
+  ],
+  "phi": {
+    "sigilWeight": 1.5
+  },
+  "phiSource": "土之印产生者 23/40 = 57.5% ≥ 阈值 12 张 ⇒ sigilWeight=1.5"
+}

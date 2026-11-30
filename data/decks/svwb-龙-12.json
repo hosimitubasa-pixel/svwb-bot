@@ -1,0 +1,268 @@
+{
+  "id": "龙-12",
+  "name": "波摇花·夕夜",
+  "class": "龙",
+  "archetype": "波摇花·夕夜",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 105022,
+      "hash": "1.4.cJSM.cJSM.cJSM.di4E.di4E.drM8.drM8.drbc.drbc.drbc.e3ls.e3ls.e3ls.e4Gg.e4Gg.e4Gg.eDme.eDme.eDme.eEFu.eEFu.eEFu.eb-U.eb-U.eb-U.ecE6.e-r6.e-r6.e-r6.fMmM.fMmM.fMmM.fMmg.fMmg.fMmg.fNIk.fNIk.fNVE.fNVE.fNVE",
+      "viewCount": 267,
+      "creatorName": "Haseo",
+      "playerName": "進化丟牌龍"
+    },
+    "deckIds": [
+      105022
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "挥毫的怪物",
+    "烈焰火蜥蜴",
+    "沧海之精",
+    "天刀授予",
+    "淳朴的钢铁之躯·无限"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 9,
+    "3": 6,
+    "4": 9,
+    "5": 3,
+    "6": 2,
+    "8": 2
+  },
+  "avgCost": 3.1,
+  "decklist": [
+    {
+      "id": "10041110",
+      "name": "烈焰火蜥蜴",
+      "count": 3
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2
+    },
+    {
+      "id": "10442120",
+      "name": "淳朴的钢铁之躯·无限",
+      "count": 2
+    },
+    {
+      "id": "10443110",
+      "name": "平平无奇的女孩·梅格",
+      "count": 3
+    },
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10542120",
+      "name": "水母舞姬",
+      "count": 3
+    },
+    {
+      "id": "10544120",
+      "name": "波摇花·夕夜",
+      "count": 3
+    },
+    {
+      "id": "10641310",
+      "name": "天刀授予",
+      "count": 3
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 1
+    },
+    {
+      "id": "10743110",
+      "name": "龙人先驱者",
+      "count": 3
+    },
+    {
+      "id": "10841110",
+      "name": "狼人族首领·契特",
+      "count": 3
+    },
+    {
+      "id": "10841130",
+      "name": "沧海之精",
+      "count": 3
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 2
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10041110",
+      "name": "烈焰火蜥蜴",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10542120",
+      "name": "水母舞姬",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10841130",
+      "name": "沧海之精",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10443110",
+      "name": "平平无奇的女孩·梅格",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10544120",
+      "name": "波摇花·夕夜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10641310",
+      "name": "天刀授予",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10841110",
+      "name": "狼人族首领·契特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10743110",
+      "name": "龙人先驱者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10442120",
+      "name": "淳朴的钢铁之躯·无限",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

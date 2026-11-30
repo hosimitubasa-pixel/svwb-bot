@@ -1,0 +1,359 @@
+{
+  "id": "svwb",
+  "title": "Shadowverse: Worlds Beyond",
+  "version": 1,
+  "_verified": "2025 正式版。主要来源：game8.jp/shadowverse-beyond/696356、gamewith.jp/shadowverse-wb/497248、shadowverse-magazine.com/svwb/superevolve/（引 2025-03 官方 Q&A「みんなで質問！Worlds Beyond」）。「进化也赋予突进」与「两条免疫只在自己回合生效」经前两源交叉确认。",
+  "_note": "本文件是纯规则数据，不含任何引擎实现。core 只认这里声明的具名资源池、数值属性与关键词，不得硬编码。",
+  "_disputes": "① 超进化数值：已确认并无矛盾——game8 对比表与 magazine 一致，进化侧 +2/+2、超进化侧 +3/+3；此前误读的「+2/+2 に統一」指的正是进化侧。② 「后攻 PP 补偿」此前表述有误：并非先攻方 PP 增长，而是【后攻方专属】的额外 PP 透支机制，现已确认并编码为 extraPp。该结论来自 SWB-RL 规则引擎的 _can_use_extra_pp / _commit_extra_pp_for_cost 实现，并由其自对弈日志交叉验证（后攻方在第 1 个自己的回合即启用，日志原文「启用额外PP：1 → 2（实际支付后才消耗）」）。仍属社区实现而非官方原文，若官方后续给出不同数值以官方为准。③ 超进化击杀打脸 1 点、以及两条免疫的持续时长（受伤为 0 是持续状态、免疫破坏只限当回合），来源是 game8 / gamewith 攻略站，未见官方原文，暂采信。",
+  "leader": {
+    "health": 20,
+    "maxHealth": 20
+  },
+  "deck": {
+    "size": 40,
+    "copyLimit": 3
+  },
+  "hand": {
+    "start": 4,
+    "secondPlayerExtra": 1,
+    "max": 9,
+    "mulligan": 3
+  },
+  "board": {
+    "max": 5,
+    "sides": 2
+  },
+  "emblem": {
+    "max": 5,
+    "_note": "纹章区：玩家级持久区，上限 5，**不与场地的 5 格共享**——5 个随从/护符 + 5 个纹章是合法状态。",
+    "_impl": "src/core/emblem.js 的 gainEmblem 判上限，tickEmblems 在自己回合结束时递减倒计数。纹章实例带 cardType:'emblem'，收尸路径据此跳过破坏计数与进墓地，只走【谢幕曲】。",
+    "_implNote": "护符**占用场地**（场地占用 = board.length + amulets.length ≤ board.max）；纹章不占。countdown 为 null 表示永久纹章，永不递减。同名纹章不会获得第二个（官方 FAQ 三处一致）。"
+  },
+  "resource": {
+    "key": "pp",
+    "label": "PP",
+    "start": 0,
+    "perTurn": 1,
+    "max": 10,
+    "resetEachTurn": true,
+    "carryOver": false
+  },
+  "extraPp": {
+    "_note": "后攻方补偿：把本回合的 PP 提前透支 1 点。core 已实现（adapter/mock-game.js 的 applyUseExtraPp / payResource / beginTurn），候选由 legality.js 按 actionTypes 里 requiresExtraPp 的声明枚举，不在 core 硬编码动作名。",
+    "side": "second",
+    "availableAtStart": true,
+    "perTurn": 1,
+    "totalUses": 2,
+    "refreshAtOwnTurn": 6,
+    "grantsResource": 1,
+    "raisesCap": false,
+    "consumedOnlyWhenNeeded": true,
+    "refundIfUnused": true,
+    "_semantics": "启用后只把【本回合当前 PP】+1（例：1/1 → 2/1），PP 上限不变。启用后进入「待支付」态：仅当某次支付的费用超过基础 PP 余额时才真正计入一次使用数；若到回合结束都没用上则退还（PP 减 1、使用数不变）。同一回合最多启用一次；两次用尽后不再刷新。",
+    "_events": [
+      "激活",
+      "消耗",
+      "退还",
+      "刷新"
+    ],
+    "_source": "SWB-RL 引擎 resolution.py 的 _can_use_extra_pp / _commit_extra_pp_for_cost / _refund_pending_extra_pp 与 extra_pp_refresh_turn=6 默认值；社区实现，非官方原文。"
+  },
+  "evolution": {
+    "epStart": 2,
+    "sepStart": 2,
+    "perTurn": 1,
+    "_perTurnNote": "进化与超进化共用同一回合上限：一回合内只能做其中一次。",
+    "_grantsNote": "grants 里写的是 keywords.legality 里的关键词名，不是场面标记；core 须经 ruleset.grantsOf() 取标记，不得直接识别这些字面。",
+    "evolve": {
+      "fromTurn": {
+        "first": 5,
+        "second": 4
+      },
+      "atk": 2,
+      "life": 2,
+      "grants": [
+        "突进"
+      ],
+      "alsoTriggersEvolveAbility": true,
+      "_abilityNote": "普通进化同样赋予【突进】，所以进化后的从者当回合即可攻击，但不能攻击主战者。"
+    },
+    "superEvolve": {
+      "fromTurn": {
+        "first": 7,
+        "second": 6
+      },
+      "atk": 3,
+      "life": 3,
+      "grants": [
+        "突进"
+      ],
+      "leaderDamageOnKill": 1,
+      "immuneToDamage": {
+        "during": "ownTurn",
+        "scope": "permanent"
+      },
+      "immuneToDestroy": {
+        "during": "ownTurn",
+        "scope": "evolveTurn",
+        "against": "ability"
+      },
+      "alsoTriggersEvolveAbility": true,
+      "_abilityNote": "超进化时同时触发【超进化时】与【进化时】能力；但被其它卡的效果代为超进化时，【超进化时】能力不发动。",
+      "_immuneNote": "两条免疫都只在【自己的回合】生效——对方回合里超进化从者照常受伤、照常能被破坏。两者时长不同：受伤为 0 是持续状态（此后每个自己的回合都生效，不只超进化那一回合）；免疫能力破坏只限超进化当回合。"
+    },
+    "byEffect": {
+      "_note": "第三条路径：由卡牌效果造成的进化/超进化（卡面写「本随从进化」「本随从超进化」）。已实现：core 的 dynamic.evolveByEffect 读取本段，由 damage.applySelfEvolveOp 在结算 selfEvolve op 时调用，双引擎同源。",
+      "modes": [
+        "normal",
+        "super"
+      ],
+      "cause": "effect",
+      "mirrors": {
+        "normal": "evolution.evolve",
+        "super": "evolution.superEvolve"
+      },
+      "_mirrorsNote": "数值加成、赋予突进、击杀打脸、两条免疫一律沿用上面两个 spec，此处不重复，避免两处漂移。",
+      "cost": {
+        "ep": 0,
+        "sep": 0
+      },
+      "ignores": [
+        "fromTurn",
+        "perTurn",
+        "pointBalance"
+      ],
+      "_ignoresNote": "不消耗进化点/超进化点，不检查解锁回合，也不受「一回合只能选择其一」的限制。因此同一个回合里可以先用进化点主动进化一次，再靠效果让另一个从者进化。",
+      "setsEvolvedThisTurn": false,
+      "setsSuperEvolvedThisTurn": false,
+      "triggersAbilities": false,
+      "_triggersNote": "【进化时】【超进化时】能力一律不发动——效果造成的进化只改数值与状态，不触发任何能力。",
+      "requiresTargetNotEvolved": true,
+      "countsAsEvolution": true,
+      "_events": {
+        "normal": [
+          {
+            "event": "FOLLOWER_EVOLVED",
+            "countsAsEvolution": true
+          }
+        ],
+        "super": [
+          {
+            "event": "FOLLOWER_SUPER_EVOLVED",
+            "countsAsEvolution": true
+          }
+        ]
+      },
+      "_eventsNote": "反直觉之处在这里：主动超进化发的是【两个】事件——FOLLOWER_EVOLVED(counts_as_evolution=true) 与 FOLLOWER_SUPER_EVOLVED(counts_as_evolution=false)，因为主动超进化同时算作一次进化；被效果超进化只发一个，且算作一次进化。差异会影响统计进化次数的卡。",
+      "recordsSuperEvolvedTurn": true,
+      "_recordsNote": "被效果超进化同样记录超级进化回合，所以当回合的伤害免疫照常生效；玩家层面的 evolved_this_turn / super_evolved_this_turn 则都不置位。",
+      "_source": "SWB-RL 引擎 resolution.py 的 _execute_evolve_unit / _execute_super_evolve_unit（9762–9814）与 _apply_evolution_state（7396–7464）；社区实现，非官方原文。"
+    }
+  },
+  "actionTypes": {
+    "_note": "本规则集认可的动作原语。core 不枚举动作类型，只按这里声明的来处理。",
+    "PLAY_CARD": {
+      "label": "打出卡牌"
+    },
+    "ATTACK": {
+      "label": "攻击"
+    },
+    "EVOLVE": {
+      "label": "进化",
+      "modes": [
+        "normal",
+        "super"
+      ]
+    },
+    "FUSION": {
+      "label": "融合",
+      "materialField": "effects.fusion.material"
+    },
+    "ACTIVATE": {
+      "label": "启动",
+      "costField": "effects.activate.cost"
+    },
+    "USE_EXTRA_PP": {
+      "label": "透支 PP",
+      "requiresExtraPp": true
+    },
+    "END_TURN": {
+      "label": "结束回合",
+      "alwaysLegal": true
+    }
+  },
+  "cardTypes": {
+    "1": "follower",
+    "2": "amulet",
+    "3": "amulet",
+    "4": "spell"
+  },
+  "classes": {
+    "0": "中立",
+    "1": "精灵",
+    "2": "皇家",
+    "3": "巫师",
+    "4": "龙",
+    "5": "梦魇",
+    "6": "主教",
+    "7": "复仇者"
+  },
+  "_classesNote": "二代为 8 职业（中立 + 7）。一代的 死灵(5) 与 吸血鬼(6) 已合并为 梦魇(5)，复仇者由 8 改为 7。",
+  "keywords": {
+    "legality": {
+      "_note": "影响「某动作是否合法」的关键词。adapter 只需按 grants 填场面标记，legality.js 据此判定，不认关键词字面。",
+      "守护": {
+        "grants": "guard",
+        "desc": "对方场上存在此卡时，攻击必须先指向它"
+      },
+      "疾驰": {
+        "grants": "rush",
+        "canHitLeader": true,
+        "desc": "召唤当回合即可攻击，且可直接攻击主战者"
+      },
+      "突进": {
+        "grants": "rush",
+        "canHitLeader": false,
+        "desc": "召唤当回合即可攻击，但不能攻击主战者"
+      },
+      "潜行": {
+        "grants": "stealth",
+        "desc": "无法被对方指定为攻击或能力目标，攻击后解除"
+      },
+      "威慑": {
+        "grants": "ward",
+        "desc": "对方无法主动指定此卡为攻击目标，但被守护/嘲讽等强制指定时仍会命中"
+      },
+      "灵气": {
+        "grants": "aura",
+        "desc": "无法被对方的能力指定为目标"
+      },
+      "屏障": {
+        "grants": "barrier",
+        "desc": "免疫下一次伤害或破坏效果，之后失效"
+      },
+      "毁灭": {
+        "grants": "destroy",
+        "desc": "此卡造成伤害并破坏对方从者时，无论伤害数值"
+      },
+      "虹吸": {
+        "grants": "drain",
+        "desc": "此卡造成伤害时，我方主战者回复等量生命"
+      },
+      "无视守护": {
+        "grants": "ignoreGuard",
+        "desc": "攻击时可无视对方的守护（卡面写作「可以无视【守护】进行攻击」）"
+      },
+      "无法攻击随从或主战者": {
+        "grants": "cannotAttack",
+        "desc": "被此效果指定的随从不能攻击（含主战者与随从），到期时由授予它的时限决定。等价于同时贴 cannotHitFollower 与 cannotHitLeader"
+      },
+      "无法攻击随从": {
+        "grants": "cannotHitFollower",
+        "desc": "被此效果指定的随从不能攻击随从，仍可攻击主战者。攻击限制状态只封住「随从」这一维"
+      },
+      "无法攻击主战者": {
+        "grants": "cannotHitLeader",
+        "desc": "被此效果指定的随从不能攻击主战者，仍可攻击随从。攻击限制状态只封住「主战者」这一维"
+      }
+    },
+    "decisionOnly": {
+      "_note": "只影响「决策质量」的关键词。判断合法性时忽略，但必须以自然语言喂给 LLM，因为它们是威胁评估与节奏判断的主要依据。",
+      "入场曲": "从手牌打出时触发的效果",
+      "进化时": "该从者被进化时触发的效果",
+      "超进化时": "该从者被超进化时触发的效果，仅在真正消耗 SEP 时发动",
+      "谢幕曲": "该从者被破坏时触发的效果",
+      "攻击时": "该从者发起攻击时触发的效果",
+      "交战时": "该从者与对方从者交战（互相造成伤害）时触发的效果",
+      "启动": "消耗 PP 主动发动的能力，一回合可重复发动（除非另有说明）",
+      "爆能强化": "PP 达到指定值时，可以选择支付更多 PP 来强化打出的效果",
+      "连击": "本回合此前已打出的卡牌数量达到指定值时生效",
+      "模式": "打出时可在多个效果中择一",
+      "融合": "可将手牌中的卡作为素材融合，以获得额外效果",
+      "吟唱": "该护符带有倒计时，减到 0 时破坏并触发效果",
+      "土之秘术": "消耗场上的土之印来发动的追加效果",
+      "土之印": "作为土之秘术消耗素材的护符",
+      "唤灵": "消耗墓场中的卡来发动的追加效果",
+      "亡者召还": "从墓场中将指定从者重新召唤到场上",
+      "魔力增幅时": "本局中已使用的法术数量达到指定值时生效",
+      "觉醒": "自身 PP 上限达到 7 以上时生效",
+      "协作": "本局中已登场（召唤）的从者数量达到指定值时生效",
+      "瞬念召唤": "满足条件时无需消耗 PP 直接从卡组召唤到场上",
+      "奥义": "己方主战者生命或场面满足条件时生效的强化形态",
+      "解放奥义": "奥义之上更强力的形态，条件更苛刻"
+    }
+  },
+  "counters": {
+    "_note": "随对局推进而变化的计数器。core 不硬编码任何计数器名，只按 inc 声明在对应动作发生时累加、按 scope 在回合结束时重置；卡牌效果再通过名字引用它们。累加时点在「本卡已离开手牌、单位尚未建出、效果尚未结算」那一刻：spellboost 等 inc.to=hand 的计数遍历打完后的手牌（本卡不给自己 +1），而 combo 这类效果侧计数含本卡（因此入场曲里的动态数值 X 与门槛判定都读到含本卡的值）。",
+    "combo": {
+      "label": "连击",
+      "scope": "turn",
+      "inc": {
+        "on": "PLAY_CARD"
+      },
+      "desc": "本回合中已打出的卡牌数量，**包含正在结算的这张卡**：打出第 3 张时读到的连击就是 3，【连击_3】照常触发。计数器在**建单位之前**累加（见 mock-game.js / legality.js 的 PLAY_CARD 分支），所以「X 为自己的【连击】」这类入场曲数值与【连击_3】这类门槛读到的都已是含本卡的值。"
+    },
+    "spellboost": {
+      "label": "魔力增幅",
+      "scope": "game",
+      "inc": {
+        "on": "PLAY_CARD",
+        "cardType": "spell",
+        "to": "hand"
+      },
+      "desc": "【魔力增幅】是**每张卡各自的计数**：自己每使用一张法术，手牌中每张带【魔力增幅】的卡各自的增幅次数 +1。整局累计不重置。",
+      "_impl": "计数存在每张手牌卡的 counters.spellboost 上（inc.to = 'hand'），不是 player.counters。读取侧靠 spec 的 from:'card' 指向本卡的计数（见 core/dynamic.js resolveValue）。同名卡在手里也各计各的。",
+      "_implNote": "从手牌返回牌组/手牌时计数随卡对象一起走，不再有「全局近似」的偏差。副作用：卡库若漏提取某张卡的【魔力增幅】，该卡就永远不增幅——它不会读到别人的计数。"
+    },
+    "collab": {
+      "label": "协作",
+      "scope": "game",
+      "inc": {
+        "on": "UNIT_ENTER"
+      },
+      "desc": "本局中自己**登场**的从者数量，是皇家【协作_N】的门槛计数。登场 = 随从进入战场，从手牌打出、由卡牌效果召唤、【瞬念召唤】都算。",
+      "_impl": "inc.on 是 UNIT_ENTER 而不是 PLAY_CARD：计数在所有「随从进入自己战场」的落点累加（core/summon.js 的召唤、两个引擎打出随从的那一处）。护符不占这个计数。",
+      "_implNote": "里程碑用「达到」语义（>=），不是「恰好等于」：一次召唤 2 个越过门槛也应触发。判门槛见 core/dynamic.js gatePasses 的 src:'counter' 分支。"
+    },
+    "evolved": {
+      "label": "已进化次数",
+      "scope": "game",
+      "inc": {
+        "on": "EVOLVE"
+      },
+      "desc": "本局中自己进化的次数。它既是【奥义】【解放奥义】的门槛基准（见 ougiSlot 的合成规则），也被「若本次对战中自己的进化次数为 N 次或以上」这类条件句直接读取。",
+      "_impl": "由卡牌效果造成的进化同样计入（ruleset.evolution.byEffect.countsAsEvolution），所以【奥义】门槛不区分「主动进化」与「被效果进化」。",
+      "_limit": "普通进化与超进化各计 1 次；真实规则是否区别对待尚未核实。"
+    },
+    "ougiSlot": {
+      "label": "奥义槽",
+      "scope": "game",
+      "desc": "卡牌效果对【奥义】【解放奥义】门槛的**加值**（「使自己的所有手牌的奥义槽+1」）。门槛判定读 evolved + ougiSlot，因此奥义槽 +1 等价于把所有带【奥义】的卡的门槛提前一次进化。",
+      "_impl": "不声明 inc：只有卡牌效果会写它（op {op:'counter', name:'ougiSlot'}）。为什么不直接把加值并进 counters.evolved：evolved 还被「进化次数为 N 次或以上」这类条件句与【瞬念召唤】的 cond 直接读取，并进去会让那些条件一并虚高。",
+      "_limit": "卡面写的是「自己的所有手牌」——按手牌逐张记账才对，但引擎的手牌在结算期只有费用投影、没有卡对象，因此退化为玩家级计数：效果之后新抽到的卡也会享受这次 +N。全库只有 1 张卡用这条（10471120 爆燃老大·翼），偏差可接受。"
+    },
+    "shadow": {
+      "label": "墓地",
+      "scope": "game",
+      "inc": {
+        "on": "UNIT_DEATH"
+      },
+      "desc": "本局中自己被破坏的从者数量，是梦魇【唤灵_N】的消耗素材。"
+    },
+    "earthRite": {
+      "label": "土之印",
+      "scope": "game",
+      "kind": "amuletStack",
+      "keyword": "土之印",
+      "sigil": {
+        "cardId": "90031210",
+        "name": "大地之魔片",
+        "cost": 1,
+        "keywords": [
+          "土之印",
+          "启动"
+        ]
+      },
+      "desc": "场上土之印护符的**堆叠总和**，是巫师【土之秘术】的消耗素材。土之印住在护符上（每张土之印护符自带 stack=1，「土之印+N」加 stack 而不是多铺 N 张），一张护符无论 stack 多少都只占 1 格场地。读的是当前场面而非历史累计，所以不声明 inc。**场上没有土之印护符时，「土之印+N」会生成一张土之印护符（stack=N）**——用户裁定，`sigil` 就是被生成那张护符的模板（大地之魔片）。此前把它当空操作的实现是错的：那会让没有载体的「土之印+N」整条失效。"
+    }
+  }
+}

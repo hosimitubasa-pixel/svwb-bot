@@ -1,0 +1,32 @@
+﻿规则文件 119 个, play 规则 241 条
+已声明 requires_target 的 play 规则: 36 条
+需选目标但未声明 requires_target、且同规则内有独立效果: 27 条
+------------------------------------------------------------------------------
+batch_basic_real_cards.json                  card 10052310   ops=2 选目标=['own_unit'] 独立效果=['draw']
+batch_basic_real_cards.json                  card 10012310   ops=2 选目标=['own_board'] 独立效果=['target_exists']
+batch_basic_real_cards.json                  card 10172310   ops=2 选目标=['enemy_unit'] 独立效果=['add_card']
+batch_basic_real_cards.json                  card 10442310   ops=2 选目标=['enemy_unit'] 独立效果=['add_attack_restriction']
+batch_basic_real_cards.json                  card 10021310   ops=2 选目标=['own_hand'] 独立效果=['draw_filtered']
+batch_basic_real_cards.json                  card 10711310   ops=3 选目标=['own_hand', 'own_hand'] 独立效果=['draw']
+batch_basic_real_cards.json                  card 10411310   ops=2 选目标=['enemy_unit'] 独立效果=['draw']
+batch_basic_real_cards.json                  card 10671310   ops=2 选目标=['enemy_unit'] 独立效果=['draw']
+batch_basic_real_cards.json                  card 10531310   ops=2 选目标=['own_hand'] 独立效果=['draw']
+batch_basic_real_cards.json                  card 10521310   ops=3 选目标=['own_hand'] 独立效果=['damage_unit', 'damage_unit']
+cooperation_demo.json                        card 10721310   ops=2 选目标=['enemy_unit'] 独立效果=['add_attack_restriction']
+real_activate_followup_batch.json            card 10312210   ops=2 选目标=['own_hand'] 独立效果=['draw']
+real_activate_followup_batch.json            card 10761210   ops=2 选目标=['own_hand'] 独立效果=['draw']
+real_basic_spells_batch.json                 card 10123310   ops=2 选目标=['enemy_unit_or_leader'] 独立效果=['heal_leader']
+real_destroyed_amulet_bulk_zone_eighteenth_batch.json card 10663210   ops=3 选目标=['any_board'] 独立效果=['destroy', 'conditional']
+real_destroyed_history_source_cost_batch.json card 10572310   ops=2 选目标=['own_hand'] 独立效果=['copy_destroyed_followers_to_hand']
+real_evolve_and_burst_direct_batch.json      card 10231310   ops=2 选目标=['enemy_unit'] 独立效果=['earth_rite']
+real_existing_condition_direct_batch.json    card 10433310   ops=2 选目标=['enemy_unit'] 独立效果=['add_earth_sigils']
+real_generated_damage_countdown_batch.json   card 90034320   ops=2 选目标=['enemy_unit_or_leader'] 独立效果=['heal_leader']
+real_portal_artifact_listener_followup_batch.json card 10372210   ops=2 选目标=['own_board'] 独立效果=['draw']
+real_spell_modes_and_earth_listener_batch.json card 10733310   ops=2 选目标=['enemy_unit'] 独立效果=['add_earth_sigils']
+real_spellboost_recycle_listener_batch.json  card 10843310   ops=3 选目标=['enemy_unit_or_leader'] 独立效果=['add_card_to_deck', 'draw']
+real_token_producer_completion_batch.json    card 10371310   ops=3 选目标=['enemy_unit'] 独立效果=['add_card', 'add_card']
+real_token_producer_completion_batch.json    card 10373310   ops=2 选目标=['own_board'] 独立效果=['summon']
+restrictions_demo.json                       card 10132320   ops=2 选目标=['enemy_unit'] 独立效果=['add_attack_restriction']
+runtime_modifiers.json                       card 10321310   ops=2 选目标=['own_unit'] 独立效果=['damage_unit']
+runtime_modifiers.json                       card 10243310   ops=2 选目标=['own_hand'] 独立效果=['damage_unit']
+

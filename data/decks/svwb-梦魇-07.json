@@ -1,0 +1,346 @@
+{
+  "id": "梦魇-07",
+  "name": "充实的《恋人与节制》·米路缇欧&卢泽",
+  "class": "梦魇",
+  "archetype": "充实的《恋人与节制》·米路缇欧&卢泽",
+  "source": {
+    "sampleDecks": 4,
+    "representative": {
+      "deckId": 99486,
+      "hash": "1.5.cM8E.cM8E.cM8E.dtoY.dtoY.dtoY.e3ls.e3ls.e3ls.e4Gg.e4Gg.e4Gg.eGCk.eGCk.eGCk.eGFs.eGFs.eGFs.eGh-.eGh-.eGh-.eeNm.eeNm.eeNm.ef6e.ef6e.ef6e.f11k.f11k.f11k.fC_M.fC_M.fC_M.fDkE.fPCm.fPCm.fPCm.fPCw.fPCw.fPCw",
+      "viewCount": 231,
+      "creatorName": "nqnjyu",
+      "playerName": "アグメア"
+    },
+    "deckIds": [
+      99486,
+      111897,
+      107816,
+      103582
+    ]
+  },
+  "prior": 0.0058,
+  "signature": [
+    "挥毫的怪物",
+    "逃避幽灵者",
+    "残虐的炸裂",
+    "元素共鸣·巴尔",
+    "制造麻烦的唤灵师"
+  ],
+  "costCurve": {
+    "1": 12,
+    "2": 9,
+    "3": 9,
+    "4": 3,
+    "5": 3,
+    "7": 3,
+    "9": 1
+  },
+  "avgCost": 2.85,
+  "decklist": [
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10452130",
+      "name": "元素共鸣·巴尔",
+      "count": 3
+    },
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10552110",
+      "name": "制造麻烦的唤灵师",
+      "count": 3
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 3
+    },
+    {
+      "id": "10554110",
+      "name": "充实的《恋人与节制》·米路缇欧&卢泽",
+      "count": 3
+    },
+    {
+      "id": "10651120",
+      "name": "逃避幽灵者",
+      "count": 3
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 3
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3
+    },
+    {
+      "id": "10801110",
+      "name": "自律的圣鸟·汉萨",
+      "count": 3
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.75,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10051130",
+      "name": "恶毒的小木乃伊",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10801110",
+      "name": "自律的圣鸟·汉萨",
+      "count": 3,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 0,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10452130",
+      "name": "元素共鸣·巴尔",
+      "count": 3,
+      "avgCount": 2.25,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10552110",
+      "name": "制造麻烦的唤灵师",
+      "count": 3,
+      "avgCount": 2.75,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10651120",
+      "name": "逃避幽灵者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10851110",
+      "name": "通透的信念·安瑟珠",
+      "count": 0,
+      "avgCount": 2.25,
+      "presence": 0.75,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10853110",
+      "name": "诚实的诅咒师·丝姬",
+      "count": 0,
+      "avgCount": 2,
+      "presence": 0.75,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10652120",
+      "name": "失恋恶魔",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3,
+      "avgCount": 0.75,
+      "presence": 0.25,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10554110",
+      "name": "充实的《恋人与节制》·米路缇欧&卢泽",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 1,
+      "avgCount": 0.25,
+      "presence": 0.25,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

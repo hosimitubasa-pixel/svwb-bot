@@ -1,0 +1,254 @@
+{
+  "id": "龙-07",
+  "name": "破灭屠戮者·传承的意志",
+  "class": "龙",
+  "archetype": "破灭屠戮者·传承的意志",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 166899,
+      "hash": "1.4.c9yY.c9yY.c9yY.e4Gg.e4Gg.e4Gg.e4IE.e4IE.e4IE.eDZ-.eDZ-.eDZ-.eE06.eE06.eE06.ecE6.ecE6.ecE6.ecQc.ecQc.ecQc.ecTk.ecTk.e-ec.e-ec.e-ec.fDUc.fDUc.fDUc.fDXk.fDXk.fDXk.fNIk.fNIk.fNIk.fNVE.fNVE.fNVE.fbwg.fbwg",
+      "viewCount": 107,
+      "creatorName": "ハフマン符号化",
+      "playerName": "アズヴォルトドラゴン"
+    },
+    "deckIds": [
+      166899
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "传承的意志",
+    "冒险者公会",
+    "《世界》的呈现",
+    "波摇花的裁决",
+    "焦龙的午睡"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 6,
+    "3": 9,
+    "4": 3,
+    "5": 3,
+    "6": 3,
+    "7": 5,
+    "8": 2
+  },
+  "avgCost": 3.6,
+  "decklist": [
+    {
+      "id": "10002210",
+      "name": "冒险者公会",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 3
+    },
+    {
+      "id": "10541310",
+      "name": "波摇花的裁决",
+      "count": 3
+    },
+    {
+      "id": "10543110",
+      "name": "破灭屠戮者",
+      "count": 3
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 3
+    },
+    {
+      "id": "10643110",
+      "name": "隔断的龙斗士",
+      "count": 3
+    },
+    {
+      "id": "10643310",
+      "name": "断头的天刀",
+      "count": 2
+    },
+    {
+      "id": "10742310",
+      "name": "焦龙的午睡",
+      "count": 3
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 3
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10002210",
+      "name": "冒险者公会",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10541310",
+      "name": "波摇花的裁决",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10742310",
+      "name": "焦龙的午睡",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10643110",
+      "name": "隔断的龙斗士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10543110",
+      "name": "破灭屠戮者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10643310",
+      "name": "断头的天刀",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    }
+  ]
+}

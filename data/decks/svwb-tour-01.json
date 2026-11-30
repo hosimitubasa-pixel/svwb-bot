@@ -1,0 +1,170 @@
+{
+  "id": "svwb-tour-01",
+  "name": "快攻梦魇2",
+  "nameJa": "アグロナイトメア",
+  "class": "梦魇",
+  "archetype": "aggro",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 503018,
+    "url": "https://gamewith.jp/shadowverse-wb/503018"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "挥毫的怪物",
+      "nameJa": "達筆の怪異",
+      "cls": "中立",
+      "cost": 1,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "可爱恶魔·莉莉姆",
+      "nameJa": "キュートな悪魔・リリム",
+      "cls": "梦魇",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "魅惑的魅魔·莉莉姆",
+      "nameJa": "魅惑のサキュバス・リリム",
+      "cls": "梦魇",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "残虐的炸裂",
+      "nameJa": "残虐の炸裂",
+      "cls": "梦魇",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "恶毒的小木乃伊",
+      "nameJa": "悪辣のレッサーマミー",
+      "cls": "梦魇",
+      "cost": 2,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "渴望的恶魔",
+      "nameJa": "渇仰の悪魔",
+      "cls": "梦魇",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "强袭的特攻队长",
+      "nameJa": "強襲の特攻隊長",
+      "cls": "梦魇",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "兔耳恶魔·莉蜜儿",
+      "nameJa": "バニーな悪魔・リミル",
+      "cls": "梦魇",
+      "cost": 2,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "逃避幽灵者",
+      "nameJa": "ゴーストエスケーパー",
+      "cls": "梦魇",
+      "cost": 3,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "夜之歌的演唱会",
+      "nameJa": "夜の唱のライブ",
+      "cls": "梦魇",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "元素共鸣·巴尔",
+      "nameJa": "元素の共鳴・バアル",
+      "cls": "梦魇",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "诚实的诅咒师·丝姬",
+      "nameJa": "誠実なる呪い屋・スージー",
+      "cls": "梦魇",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "通透的信念·安瑟珠",
+      "nameJa": "透き通る信念・アンサージュ",
+      "cls": "梦魇",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "激烈的副总长",
+      "nameJa": "激烈の副総長",
+      "cls": "梦魇",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "伽罗塔德 对 泽特",
+      "nameJa": "ガロダートVSゼット",
+      "cls": "梦魇",
+      "cost": 8,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ],
+  "signature": [
+    "激烈的副总长",
+    "诚实的诅咒师·丝姬",
+    "通透的信念·安瑟珠",
+    "逃避幽灵者",
+    "残虐的炸裂"
+  ],
+  "costCurve": {
+    "1": 8,
+    "2": 13,
+    "3": 8,
+    "4": 6,
+    "6": 3,
+    "8": 2
+  },
+  "avgCost": 2.9,
+  "winCondition": null,
+  "counterplay": []
+}

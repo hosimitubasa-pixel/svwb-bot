@@ -1,0 +1,270 @@
+{
+  "id": "复仇者-10",
+  "name": "恐惧的象征·欧米伽奥提普",
+  "class": "复仇者",
+  "archetype": "恐惧的象征·欧米伽奥提普",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 33001,
+      "hash": "1.7.dhqc.dhqc.dyRG.dyRG.dyRG.dygu.dyjs.dyjs.dyjs.eLN-.eLN-.eLN-.eSvE.eSvE.eSvE.ejVk.ejVk.ejVk.ejYs.ejYs.ejYs.ejlM.ejlM.ejlM.ej_8.ej_8.ej_8.f69s.f69s.f69s.fDkO.fU5G.fU5G.fU5G.fUp-.fUp-.fUp-.fUq8.fUq8.fUq8",
+      "viewCount": 164,
+      "creatorName": "サイロ527",
+      "playerName": "オメガオテプ潜伏ほぼOTK"
+    },
+    "deckIds": [
+      33001
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "爆燃老大·翼",
+    "严厉的教官·伊尔莎",
+    "恐惧的象征·欧米伽奥提普",
+    "过度守护者·莉欧娜",
+    "高洁的黑翼·奥莉薇"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 12,
+    "3": 6,
+    "4": 2,
+    "5": 6,
+    "6": 3,
+    "7": 1,
+    "8": 3,
+    "9": 4
+  },
+  "avgCost": 4.2,
+  "decklist": [
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 2
+    },
+    {
+      "id": "10471120",
+      "name": "爆燃老大·翼",
+      "count": 3
+    },
+    {
+      "id": "10472120",
+      "name": "严厉的教官·伊尔莎",
+      "count": 1
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3
+    },
+    {
+      "id": "10604110",
+      "name": "恐惧的象征·欧米伽奥提普",
+      "count": 3
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 3
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3
+    },
+    {
+      "id": "10773110",
+      "name": "狂野播报员",
+      "count": 3
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1
+    },
+    {
+      "id": "10871120",
+      "name": "过度守护者·莉欧娜",
+      "count": 3
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 3
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10471120",
+      "name": "爆燃老大·翼",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10871120",
+      "name": "过度守护者·莉欧娜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10773110",
+      "name": "狂野播报员",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10472120",
+      "name": "严厉的教官·伊尔莎",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10604110",
+      "name": "恐惧的象征·欧米伽奥提普",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

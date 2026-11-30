@@ -1,0 +1,179 @@
+{
+  "id": "svwb-tour-03",
+  "name": "打脸龙2",
+  "nameJa": "フェイスドラゴン",
+  "class": "龙",
+  "archetype": "aggro",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 503021,
+    "url": "https://gamewith.jp/shadowverse-wb/503021"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "碎裂的盗匪",
+      "nameJa": "寸裂の盗人",
+      "cls": "龙",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "幼龙闹脾气",
+      "nameJa": "幼竜の癇癪",
+      "cls": "龙",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "传承的意志",
+      "nameJa": "相承の意思",
+      "cls": "中立",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "古旧天刀·波菈莱",
+      "nameJa": "旧き天刀・ヴォーラライ",
+      "cls": "龙",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "绝倒的袭击者",
+      "nameJa": "絶倒の襲撃者",
+      "cls": "龙",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "利牙",
+      "nameJa": "ウンギア",
+      "cls": "龙",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "烈焰火蜥蜴",
+      "nameJa": "烈火のファイアリザード",
+      "cls": "龙",
+      "cost": 2,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "满面笑容的烹饪·琪米卡",
+      "nameJa": "笑顔の調理・キミカ",
+      "cls": "龙",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "颚口之别",
+      "nameJa": "顎門の別れ",
+      "cls": "龙",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "决断的龙人",
+      "nameJa": "果断のドラゴニュート",
+      "cls": "龙",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "激动的欢喜·阿尔菲德",
+      "nameJa": "早鐘の歓喜・アルフィード",
+      "cls": "中立",
+      "cost": 4,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "天刀授予",
+      "nameJa": "天刀授与",
+      "cls": "龙",
+      "cost": 4,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "载运飞龙",
+      "nameJa": "キャリーワイバーン",
+      "cls": "龙",
+      "cost": 4,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "尘土的不法者",
+      "nameJa": "塵土の無頼漢",
+      "cls": "龙",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "穿孔的罪人·安缇马丽亚",
+      "nameJa": "穿孔の咎人・アンテマリア",
+      "cls": "龙",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "断头的斩姬·相枛津",
+      "nameJa": "断頭の斬姫・サガツマツ",
+      "cls": "龙",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "穿孔的罪人·安缇马丽亚",
+    "尘土的不法者",
+    "天刀授予",
+    "载运飞龙",
+    "颚口之别"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 15,
+    "3": 4,
+    "4": 6,
+    "5": 3,
+    "7": 6
+  },
+  "avgCost": 3.23,
+  "winCondition": null,
+  "counterplay": []
+}

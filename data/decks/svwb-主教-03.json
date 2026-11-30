@@ -1,0 +1,407 @@
+{
+  "id": "主教-03",
+  "name": "神纹的罪人·艾尔拉德",
+  "class": "主教",
+  "archetype": "神纹的罪人·艾尔拉德",
+  "source": {
+    "sampleDecks": 3,
+    "representative": {
+      "deckId": 150274,
+      "hash": "1.6.dwVg.dwVg.dwVg.eJ8E.eJ8E.eJ8E.ehJ6.ehJ6.erJk.f3lA.f3lA.f3lA.fRuU.fRuU.fRuU.fS9g.fS9g.fS9g.fSNu.fSNu.fSNu.fbS-.fbwg.fbwg.fc8k.fqI-.fqI-.fqI-.fqM6.fqM6.fqM6.fqYc.fqYc.fqYc.fqaA.fqaA.fqaA.fqoE.fqoE.fqoE",
+      "viewCount": 130,
+      "creatorName": "十二院まとも",
+      "playerName": "お前を"
+    },
+    "deckIds": [
+      150274,
+      172432,
+      162988
+    ]
+  },
+  "prior": 0.0044,
+  "signature": [
+    "轮回转冲",
+    "誓言干部",
+    "断绝的轮回·泽勒尔",
+    "铭刻之约",
+    "蕾·菲耶的宝石"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 4,
+    "3": 9,
+    "4": 3,
+    "5": 3,
+    "6": 9,
+    "7": 3,
+    "8": 5,
+    "9": 1
+  },
+  "avgCost": 4.72,
+  "decklist": [
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 3
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 2
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 1
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10862110",
+      "name": "天阳的使徒·艾迪特",
+      "count": 3
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "10901310",
+      "name": "轮回转冲",
+      "count": 1
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 2
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1
+    },
+    {
+      "id": "10962110",
+      "name": "纪律间谍",
+      "count": 3
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 3
+    },
+    {
+      "id": "10963110",
+      "name": "誓言干部",
+      "count": 3
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 3
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 0,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 3,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10901310",
+      "name": "轮回转冲",
+      "count": 1,
+      "avgCount": 0.67,
+      "presence": 0.667,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10762210",
+      "name": "完美的时钟",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3,
+      "avgCount": 2.33,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10962110",
+      "name": "纪律间谍",
+      "count": 3,
+      "avgCount": 1,
+      "presence": 0.333,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10462210",
+      "name": "骑驰天空之艇",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10664110",
+      "name": "崇高的憎恶·康蒂玛",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10401110",
+      "name": "驰骋天空的守护者·卡塔莉娜",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.667,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 0,
+      "avgCount": 2,
+      "presence": 0.667,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10903110",
+      "name": "无我看守",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 6,
+      "type": "amulet",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 1,
+      "avgCount": 0.67,
+      "presence": 0.667,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10663110",
+      "name": "崇拜的圣骑士",
+      "count": 2,
+      "avgCount": 0.67,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10963110",
+      "name": "誓言干部",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10764120",
+      "name": "崇拜经理人·伊尼西雅",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.667,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10862110",
+      "name": "天阳的使徒·艾迪特",
+      "count": 3,
+      "avgCount": 1.33,
+      "presence": 0.667,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10464120",
+      "name": "威严的星晶骑士·薇拉",
+      "count": 0,
+      "avgCount": 0.67,
+      "presence": 0.667,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1,
+      "avgCount": 1.33,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.333,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

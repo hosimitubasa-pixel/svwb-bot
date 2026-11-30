@@ -1,0 +1,458 @@
+{
+  "id": "精灵-04",
+  "name": "操量的安纳提玛·达斯特迪兹·巴别隆市长·埃尔塔罗",
+  "class": "精灵",
+  "archetype": "操量的安纳提玛·达斯特迪兹·巴别隆市长·埃尔塔罗",
+  "source": {
+    "sampleDecks": 5,
+    "representative": {
+      "deckId": 108881,
+      "hash": "1.1.dhqc.dhqc.dhqc.dhqm.dhqm.dkWU.dkWe.dkWe.e4Gg.e4Gg.e6x8.e6x8.e6x8.eV8-.eV8-.eVLU.eVLe.eVLe.eVLe.erJu.et1G.et1G.etWM.etWM.etl-.etl-.etl-.etm8.etm8.fFRw.fFRw.fFhE.fFhE.fFhE.fGAU.fGAU.fGAU.fGAe.fGAe.fGAe",
+      "viewCount": 286,
+      "creatorName": "JMK",
+      "playerName": "バフバフエルフ（超高難易度）"
+    },
+    "deckIds": [
+      108881,
+      102731,
+      101254,
+      100656,
+      103495
+    ]
+  },
+  "prior": 0.0073,
+  "signature": [
+    "巴别隆市长·埃尔塔罗",
+    "调和的舞者·尤艾尔&苏丝雅",
+    "掌握天空命运的少女·露莉亚",
+    "大游戏世界",
+    "离合有终·赛德斯&梅希亚"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 9,
+    "3": 8,
+    "4": 6,
+    "5": 2,
+    "6": 2,
+    "7": 3,
+    "8": 1
+  },
+  "avgCost": 3.15,
+  "decklist": [
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "count": 1
+    },
+    {
+      "id": "10414120",
+      "name": "调和的舞者·尤艾尔&苏丝雅",
+      "count": 2
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 2
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "id": "10613310",
+      "name": "慈爱的天枪",
+      "count": 2
+    },
+    {
+      "id": "10614110",
+      "name": "慈爱的凛华·奥尔提雅",
+      "count": 1
+    },
+    {
+      "id": "10614120",
+      "name": "古旧天枪·萨莎妮德",
+      "count": 3
+    },
+    {
+      "id": "10704120",
+      "name": "巴别隆市长·埃尔塔罗",
+      "count": 1
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 2
+    },
+    {
+      "id": "10713110",
+      "name": "冰箭射手",
+      "count": 2
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 2
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "count": 2
+    },
+    {
+      "id": "10812110",
+      "name": "太古的妖精·露芙蕾",
+      "count": 3
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3
+    },
+    {
+      "id": "10814120",
+      "name": "永恒冰晶·蒂亚",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 2,
+      "avgCount": 2.8,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 2,
+      "avgCount": 2.2,
+      "presence": 0.8,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "count": 2,
+      "avgCount": 1.6,
+      "presence": 0.6,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10614120",
+      "name": "古旧天枪·萨莎妮德",
+      "count": 3,
+      "avgCount": 0.6,
+      "presence": 0.2,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10713310",
+      "name": "恶意扩大",
+      "count": 0,
+      "avgCount": 0.6,
+      "presence": 0.2,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10012110",
+      "name": "冒险精灵·小梅",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10711310",
+      "name": "人格切换",
+      "count": 0,
+      "avgCount": 0.6,
+      "presence": 0.2,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10814120",
+      "name": "永恒冰晶·蒂亚",
+      "count": 3,
+      "avgCount": 2.4,
+      "presence": 0.8,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 2,
+      "avgCount": 1.6,
+      "presence": 0.6,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10414110",
+      "name": "风之法则·艾云尼亚",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 0.6,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10812110",
+      "name": "太古的妖精·露芙蕾",
+      "count": 3,
+      "avgCount": 1.8,
+      "presence": 0.6,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10712110",
+      "name": "绿风细剑师",
+      "count": 0,
+      "avgCount": 1,
+      "presence": 0.4,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10512110",
+      "name": "新晋搭档",
+      "count": 0,
+      "avgCount": 0.6,
+      "presence": 0.2,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10612110",
+      "name": "慈颜的拥趸",
+      "count": 0,
+      "avgCount": 0.6,
+      "presence": 0.2,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10801110",
+      "name": "自律的圣鸟·汉萨",
+      "count": 0,
+      "avgCount": 0.2,
+      "presence": 0.2,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10704120",
+      "name": "巴别隆市长·埃尔塔罗",
+      "count": 1,
+      "avgCount": 1.6,
+      "presence": 0.8,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10613310",
+      "name": "慈爱的天枪",
+      "count": 2,
+      "avgCount": 1,
+      "presence": 0.4,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10811120",
+      "name": "异端隐士·西特拉斯",
+      "count": 0,
+      "avgCount": 1.2,
+      "presence": 0.4,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10713110",
+      "name": "冰箭射手",
+      "count": 2,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3,
+      "avgCount": 1.2,
+      "presence": 0.4,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10802110",
+      "name": "激动的欢喜·阿尔菲德",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10413110",
+      "name": "幻彩弓手·丘比丹",
+      "count": 0,
+      "avgCount": 0.6,
+      "presence": 0.2,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10414120",
+      "name": "调和的舞者·尤艾尔&苏丝雅",
+      "count": 2,
+      "avgCount": 1.8,
+      "presence": 0.8,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10813310",
+      "name": "水镜的信赖",
+      "count": 0,
+      "avgCount": 1.2,
+      "presence": 0.4,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 2,
+      "avgCount": 1.6,
+      "presence": 0.8,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10813110",
+      "name": "温柔读心者·米榭儿",
+      "count": 0,
+      "avgCount": 1.2,
+      "presence": 0.4,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10612120",
+      "name": "咆哮狼人",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3,
+      "avgCount": 2.8,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10811110",
+      "name": "昔日的天秤·马龙",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.2,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10614110",
+      "name": "慈爱的凛华·奥尔提雅",
+      "count": 1,
+      "avgCount": 0.2,
+      "presence": 0.2,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

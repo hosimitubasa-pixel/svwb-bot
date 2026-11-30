@@ -1,0 +1,168 @@
+{
+  "id": "svwb-tour-07",
+  "name": "曲奇白主教",
+  "nameJa": "クキシロビショップ",
+  "class": "主教",
+  "archetype": "tempo",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 537754,
+    "url": "https://gamewith.jp/shadowverse-wb/537754"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "铭刻之约",
+      "nameJa": "刻みし約束",
+      "cls": "主教",
+      "cost": 1,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "魔杖傍身的外科医生·缇可",
+      "nameJa": "魔杖の外科医・ティコ",
+      "cls": "主教",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "阳光耳饰",
+      "nameJa": "陽光の耳飾り",
+      "cls": "主教",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "海蚀三叉戟",
+      "nameJa": "海蝕の三叉槍",
+      "cls": "主教",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "坚固的雾卷花",
+      "nameJa": "堅固なる霧巻花",
+      "cls": "主教",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "蕾·菲耶的宝石",
+      "nameJa": "レ・フィーエの宝石",
+      "cls": "主教",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "圣洁驱魔人·珂蕾特",
+      "nameJa": "セイントエクソシスト・コレット",
+      "cls": "主教",
+      "cost": 3,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "雾卷花的激愤",
+      "nameJa": "霧巻花の激憤",
+      "cls": "主教",
+      "cost": 3,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "英雄幻视·托路",
+      "nameJa": "英雄幻視・トルー",
+      "cls": "主教",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "《世界》的呈现",
+      "nameJa": "《世界》の提示",
+      "cls": "中立",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "穷途末路的巫女",
+      "nameJa": "窮鼠の斎女",
+      "cls": "主教",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "希望的光彩·莉迪耶尔",
+      "nameJa": "希望の光彩・リテュエル",
+      "cls": "主教",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "圣剑天使",
+      "nameJa": "ブレードエンジェル",
+      "cls": "中立",
+      "cost": 7,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "雾卷花·茎白",
+      "nameJa": "霧巻花・クキシロ",
+      "cls": "主教",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "雾卷花·茎白",
+    "穷途末路的巫女",
+    "坚固的雾卷花",
+    "圣洁驱魔人·珂蕾特",
+    "雾卷花的激愤"
+  ],
+  "costCurve": {
+    "1": 11,
+    "3": 16,
+    "5": 9,
+    "7": 4
+  },
+  "avgCost": 3.3,
+  "winCondition": null,
+  "counterplay": []
+}

@@ -1,0 +1,249 @@
+{
+  "id": "龙-05",
+  "name": "穿孔的罪人·安缇马丽亚·梅格的挚友·玛丽亲",
+  "class": "龙",
+  "archetype": "穿孔的罪人·安缇马丽亚·梅格的挚友·玛丽亲",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 172305,
+      "hash": "1.4.cJVU.dhqm.dhqm.dhqm.dr6W.dr6W.dr6W.dr9U.dr9U.dr9U.eDWs.eDWs.eDWs.eSAM.eSAM.eSAM.ecE6.ecE6.ecE6.eqas.eqas.eqas.fC_M.fC_M.fC_M.fDUc.fDUc.fDUc.fNIk.fNIk.fNIk.flD-.flD-.flD-.flQU.flQU.flQU.flvk.flvk.flvk",
+      "viewCount": 76,
+      "creatorName": "マグマ",
+      "playerName": "アンテマリア"
+    },
+    "deckIds": [
+      172305
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "梅格的挚友·玛丽亲",
+    "破浪新月",
+    "涌泉打水人",
+    "浑浊之民",
+    "纯真孩童"
+  ],
+  "costCurve": {
+    "1": 10,
+    "2": 27,
+    "7": 3
+  },
+  "avgCost": 2.13,
+  "decklist": [
+    {
+      "id": "10041310",
+      "name": "龙人碎击",
+      "count": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10441120",
+      "name": "梅格的挚友·玛丽亲",
+      "count": 3
+    },
+    {
+      "id": "10441310",
+      "name": "破浪新月",
+      "count": 3
+    },
+    {
+      "id": "10541110",
+      "name": "涌泉打水人",
+      "count": 3
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 3
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 3
+    },
+    {
+      "id": "10701110",
+      "name": "纯真孩童",
+      "count": 3
+    },
+    {
+      "id": "10801110",
+      "name": "自律的圣鸟·汉萨",
+      "count": 3
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 3
+    },
+    {
+      "id": "10941310",
+      "name": "幼龙闹脾气",
+      "count": 3
+    },
+    {
+      "id": "10942110",
+      "name": "绝倒的袭击者",
+      "count": 3
+    },
+    {
+      "id": "10944110",
+      "name": "穿孔的罪人·安缇马丽亚",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10041310",
+      "name": "龙人碎击",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10642310",
+      "name": "赤流",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10941310",
+      "name": "幼龙闹脾气",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10441120",
+      "name": "梅格的挚友·玛丽亲",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10441310",
+      "name": "破浪新月",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10541110",
+      "name": "涌泉打水人",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10601110",
+      "name": "浑浊之民",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10701110",
+      "name": "纯真孩童",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10801110",
+      "name": "自律的圣鸟·汉萨",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803110",
+      "name": "遗忘的纯真·爱卡",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10942110",
+      "name": "绝倒的袭击者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10944110",
+      "name": "穿孔的罪人·安缇马丽亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

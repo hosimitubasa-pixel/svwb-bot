@@ -1,0 +1,508 @@
+{
+  "id": "梦魇-04",
+  "name": "魅惑的魅魔·莉莉姆",
+  "class": "梦魇",
+  "archetype": "魅惑的魅魔·莉莉姆",
+  "source": {
+    "sampleDecks": 7,
+    "representative": {
+      "deckId": 57124,
+      "hash": "1.5.cM8E.cM8E.cM8E.eGCk.eGCk.eGFs.eGFs.eGFs.eeNm.eeNm.eeNm.f0oG.f0oG.f0oG.f11k.f11k.f11k.f1KU.f1KU.f1KU.f1W-.f1W-.f1W-.fDXk.fDXk.fPCc.fPCc.fPCc.fPCm.fPCm.fPCm.fPCw.fPCw.fPVM.fPhs.fPhs.fPk-.fPk-.fPxe.fPxe",
+      "viewCount": 98,
+      "creatorName": "saarzz",
+      "playerName": "メア"
+    },
+    "deckIds": [
+      57124,
+      108922,
+      102917,
+      102943,
+      108813,
+      168868,
+      167657
+    ]
+  },
+  "prior": 0.0102,
+  "signature": [
+    "启程的退场",
+    "恶魔鼓手·拉兹",
+    "魅惑的魅魔·莉莉姆",
+    "傍死的安纳提玛·徒姬",
+    "枯渴的魔神·阿尔弭斯"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 12,
+    "3": 9,
+    "4": 5,
+    "5": 5,
+    "6": 3
+  },
+  "avgCost": 3,
+  "decklist": [
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10552110",
+      "name": "制造麻烦的唤灵师",
+      "count": 2
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 3
+    },
+    {
+      "id": "10651120",
+      "name": "逃避幽灵者",
+      "count": 3
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 3
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 3
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2
+    },
+    {
+      "id": "10851110",
+      "name": "通透的信念·安瑟珠",
+      "count": 3
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "count": 2
+    },
+    {
+      "id": "10852310",
+      "name": "启程的退场",
+      "count": 1
+    },
+    {
+      "id": "10853110",
+      "name": "诚实的诅咒师·丝姬",
+      "count": 2
+    },
+    {
+      "id": "10853310",
+      "name": "改变的流向",
+      "count": 2
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 2
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3,
+      "avgCount": 2.43,
+      "presence": 0.857,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 3,
+      "avgCount": 2.14,
+      "presence": 0.714,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 1.29,
+      "presence": 0.429,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10501110",
+      "name": "挥毫的怪物",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10853310",
+      "name": "改变的流向",
+      "count": 2,
+      "avgCount": 1.86,
+      "presence": 0.714,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "count": 2,
+      "avgCount": 1.57,
+      "presence": 0.571,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 2,
+      "avgCount": 1.14,
+      "presence": 0.429,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 0,
+      "avgCount": 1.29,
+      "presence": 0.429,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 3,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 0,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 0,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10953310",
+      "name": "驱逐死神",
+      "count": 0,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10051310",
+      "name": "混沌诅咒",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10553310",
+      "name": "严酷的奥夜花",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10852310",
+      "name": "启程的退场",
+      "count": 1,
+      "avgCount": 1.86,
+      "presence": 0.714,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10552110",
+      "name": "制造麻烦的唤灵师",
+      "count": 2,
+      "avgCount": 1.57,
+      "presence": 0.571,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10651120",
+      "name": "逃避幽灵者",
+      "count": 3,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 3,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10452130",
+      "name": "元素共鸣·巴尔",
+      "count": 0,
+      "avgCount": 0.71,
+      "presence": 0.286,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10602210",
+      "name": "被侵略的世界",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10652110",
+      "name": "渴欲的唤灵师",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.143,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10653310",
+      "name": "枯渴的天眼",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10851110",
+      "name": "通透的信念·安瑟珠",
+      "count": 3,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10853110",
+      "name": "诚实的诅咒师·丝姬",
+      "count": 2,
+      "avgCount": 0.29,
+      "presence": 0.143,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10551120",
+      "name": "红符的魂魄道士",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.143,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 3,
+      "avgCount": 2.29,
+      "presence": 0.857,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 0.857,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 3,
+      "avgCount": 2.29,
+      "presence": 0.857,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10852110",
+      "name": "母爱恶魔·菲欧蕾",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.143,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10453110",
+      "name": "生与死之技·涅槃",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.143,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10652310",
+      "name": "“最强”的诱惑",
+      "count": 0,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10954110",
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "count": 0,
+      "avgCount": 0.86,
+      "presence": 0.286,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10654110",
+      "name": "枯渴的魔神·阿尔弭斯",
+      "count": 0,
+      "avgCount": 2.43,
+      "presence": 0.857,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10754120",
+      "name": "死亡主持人·马克米朗",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.143,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.143,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "zzz-meta-巫师-愚者增幅4",
+  "name": "愚者增幅4",
+  "nameJa": "愚者スペルウィッチ（余韻俳諧師x3・審問x1・ローテ対応）",
+  "class": "巫师",
+  "archetype": "愚者增幅",
+  "prior": 0.02,
+  "source": {
+    "site": "user-tuned-rotation-104plus",
+    "note": "第10弹指定轮换100%合法（去明越花的转变x2、审讯留1、满编612余韵俳谐师x3）：配v4愚者A7策略（修复legality增幅穿透+双超进全留愚者洗20+阿罗变4/4疾驰混斩+boostWeight=1.0+禁空扔传承+防爆牌+5格防卡死+紧急寻愚者）+纯Φ(λ=0)，跨双独立seed对4大满血A7主力160局41/160(25.63%，Seed A 27.50%/Seed B 23.75%，较初始纯Φ+14.38pp翻2.3倍)，<=9T快杀20次，vs153拉拉土42.5%、vs129证据皇27.5%、vs77梦魇22.5%"
+  },
+  "signature": [
+    "漫步的《愚者》·琳库露",
+    "余韵俳谐师",
+    "玛纳利亚文书官·琪可",
+    "钢铁的小憩",
+    "恩爱的大地·坦忒拉&拉缇卡"
+  ],
+  "totalCards": 40,
+  "costCurve": {
+    "1": 17,
+    "2": 6,
+    "3": 6,
+    "5": 3,
+    "6": 5,
+    "10": 3
+  },
+  "avgCost": 3.05,
+  "winCondition": "起手找琪可+琳库露+大游戏世界+小憩；超进化前用琪可普通进化(0费双魔弹)解场刷增幅，保留刷好增幅的钢铁的小憩/萨米&玛莉/余韵俳谐师与1张琳库露；解禁超进化后立即超进化琳库露随机洗入10张琳库露，同回合及8~9T倾泻0费余韵/0费萨米/1费小憩猛过牌连拍琳库露与传承亡者召还斩杀。",
+  "counterplay": [],
+  "decklist": [
+    { "id": "10503210", "name": "大游戏世界", "count": 3 },
+    { "id": "11003210", "name": "理想国·涅格尔赫亚", "count": 2 },
+    { "id": "10534110", "name": "漫步的《愚者》·琳库露", "count": 3 },
+    { "id": "10031310", "name": "智慧光辉", "count": 3 },
+    { "id": "10831310", "name": "暴风破", "count": 3 },
+    { "id": "11032310", "name": "解谜旋律", "count": 3 },
+    { "id": "10803310", "name": "传承的意志", "count": 3 },
+    { "id": "10832310", "name": "其乐融融的团聚", "count": 2 },
+    { "id": "11033310", "name": "诺茵华薇儿的审讯", "count": 1 },
+    { "id": "10833110", "name": "玛纳利亚文书官·琪可", "count": 3 },
+    { "id": "10833310", "name": "钢铁的小憩", "count": 3 },
+    { "id": "10832110", "name": "快乐绽花·萨米&玛莉", "count": 3 },
+    { "id": "10532120", "name": "余韵俳谐师", "count": 3 },
+    { "id": "10834110", "name": "恩爱的大地·坦忒拉&拉缇卡", "count": 2 },
+    { "id": "10534120", "name": "明越花·阿罗", "count": 3 }
+  ],
+  "cards": [
+    { "id": "10503210", "name": "大游戏世界", "cls": "中立", "cost": 1, "type": "amulet", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "11003210", "name": "理想国·涅格尔赫亚", "cls": "中立", "cost": 1, "type": "amulet", "count": 2, "presence": 1, "avgCount": 2 },
+    { "id": "10534110", "name": "漫步的《愚者》·琳库露", "cls": "巫师", "cost": 1, "type": "minion", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10031310", "name": "智慧光辉", "cls": "巫师", "cost": 1, "type": "spell", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10831310", "name": "暴风破", "cls": "巫师", "cost": 1, "type": "spell", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "11032310", "name": "解谜旋律", "cls": "巫师", "cost": 1, "type": "spell", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10803310", "name": "传承的意志", "cls": "中立", "cost": 2, "type": "spell", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10832310", "name": "其乐融融的团聚", "cls": "巫师", "cost": 2, "type": "spell", "count": 2, "presence": 1, "avgCount": 2 },
+    { "id": "11033310", "name": "诺茵华薇儿的审讯", "cls": "巫师", "cost": 2, "type": "spell", "count": 1, "presence": 1, "avgCount": 1 },
+    { "id": "10833110", "name": "玛纳利亚文书官·琪可", "cls": "巫师", "cost": 3, "type": "minion", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10833310", "name": "钢铁的小憩", "cls": "巫师", "cost": 3, "type": "spell", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10832110", "name": "快乐绽花·萨米&玛莉", "cls": "巫师", "cost": 5, "type": "minion", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10532120", "name": "余韵俳谐师", "cls": "巫师", "cost": 6, "type": "minion", "count": 3, "presence": 1, "avgCount": 3 },
+    { "id": "10834110", "name": "恩爱的大地·坦忒拉&拉缇卡", "cls": "巫师", "cost": 6, "type": "minion", "count": 2, "presence": 1, "avgCount": 2 },
+    { "id": "10534120", "name": "明越花·阿罗", "cls": "巫师", "cost": 10, "type": "minion", "count": 3, "presence": 1, "avgCount": 3 }
+  ],
+  "phi": {
+    "oppBoardAtkPenalty": 8,
+    "oppMaxHpWeight": 2.5,
+    "boostWeight": 1.0
+  },
+  "phiEndTurnNoApply": true,
+  "phiKeyCards": [
+    10534110,
+    10834110
+  ],
+  "phiMixLambda": 0
+}

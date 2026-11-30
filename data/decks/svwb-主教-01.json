@@ -1,0 +1,496 @@
+{
+  "id": "主教-01",
+  "name": "羽翼石像",
+  "class": "主教",
+  "archetype": "羽翼石像",
+  "source": {
+    "sampleDecks": 67,
+    "representative": {
+      "deckId": 165368,
+      "hash": "1.6.cOc2.cOc2.cOc2.dv-s.dv-s.dv-s.dwVg.dwVg.dwVg.egps.egps.egps.egrQ.egrQ.egrQ.eh52.eh52.eh52.ehKg.ehKg.ehKg.ehYk.ehYu.ehYu.ehYu.f3lA.f3lA.f3lA.f3zO.f3zO.fbwg.fbwg.fqJ8.fqJ8.fqJ8.fqaA.fqaA.fqoO.fqoO.fqoO",
+      "viewCount": 503,
+      "creatorName": "猫好き",
+      "playerName": "アズヴォルトビショップ"
+    },
+    "deckIds": [
+      165368,
+      125416,
+      172502,
+      104299,
+      164548,
+      172278,
+      3098,
+      125054,
+      34348,
+      162834,
+      168902,
+      163572,
+      165460,
+      167299,
+      164203,
+      165214,
+      163326,
+      166422,
+      168942,
+      165147,
+      163386,
+      155405,
+      164618,
+      167270,
+      168521,
+      169297,
+      163724,
+      150911,
+      98510,
+      94156,
+      166049,
+      171050,
+      168872,
+      169606,
+      168779,
+      172154,
+      168311,
+      165857,
+      169241,
+      165087,
+      162541,
+      155487,
+      170574,
+      162958,
+      164252,
+      172180,
+      172258,
+      169656,
+      165693,
+      165787,
+      168013,
+      164325,
+      172435,
+      169065,
+      120485,
+      163057,
+      100704,
+      164756,
+      166436,
+      164613,
+      165312,
+      168148,
+      172375,
+      94222,
+      166183,
+      166480,
+      163997
+    ]
+  },
+  "prior": 0.0972,
+  "signature": [
+    "救赎的圣典",
+    "崇高的天书",
+    "古旧天书·莲妥丝",
+    "污浊的圣水",
+    "崇奉的懦者"
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 6,
+    "3": 12,
+    "4": 4,
+    "5": 3,
+    "6": 5,
+    "7": 2,
+    "8": 2,
+    "9": 3
+  },
+  "avgCost": 4.22,
+  "decklist": [
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3
+    },
+    {
+      "id": "10461110",
+      "name": "英雄幻视·托路",
+      "count": 3
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3
+    },
+    {
+      "id": "10661210",
+      "name": "污浊的圣水",
+      "count": 3
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 3
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 3
+    },
+    {
+      "id": "10664110",
+      "name": "崇高的憎恶·康蒂玛",
+      "count": 1
+    },
+    {
+      "id": "10664120",
+      "name": "古旧天书·莲妥丝",
+      "count": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10764120",
+      "name": "崇拜经理人·伊尼西雅",
+      "count": 2
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 2
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 2
+    },
+    {
+      "id": "10964120",
+      "name": "翼天的变貌·奥梅里欧",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10461210",
+      "name": "莉莉艾的鼓舞",
+      "count": 0,
+      "avgCount": 0.15,
+      "presence": 0.104,
+      "cost": 0,
+      "type": "amulet",
+      "expectedTurn": 0
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 0,
+      "avgCount": 2.37,
+      "presence": 0.821,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3,
+      "avgCount": 1.51,
+      "presence": 0.552,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 0,
+      "avgCount": 0.49,
+      "presence": 0.224,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 0.45,
+      "presence": 0.179,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10463110",
+      "name": "魔杖傍身的外科医生·缇可",
+      "count": 0,
+      "avgCount": 0.34,
+      "presence": 0.149,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 3,
+      "avgCount": 2.85,
+      "presence": 0.955,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10661210",
+      "name": "污浊的圣水",
+      "count": 3,
+      "avgCount": 1.7,
+      "presence": 0.642,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 0,
+      "avgCount": 1.58,
+      "presence": 0.612,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10762210",
+      "name": "完美的时钟",
+      "count": 0,
+      "avgCount": 0.76,
+      "presence": 0.313,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10961210",
+      "name": "咆哮圣堂",
+      "count": 0,
+      "avgCount": 0.46,
+      "presence": 0.164,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 2.67,
+      "presence": 0.94,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 3,
+      "avgCount": 0.79,
+      "presence": 0.358,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3,
+      "avgCount": 0.9,
+      "presence": 0.343,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10461110",
+      "name": "英雄幻视·托路",
+      "count": 3,
+      "avgCount": 0.48,
+      "presence": 0.194,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 3,
+      "avgCount": 2.72,
+      "presence": 0.91,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10664110",
+      "name": "崇高的憎恶·康蒂玛",
+      "count": 1,
+      "avgCount": 1.43,
+      "presence": 0.582,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 0,
+      "avgCount": 0.66,
+      "presence": 0.313,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 0,
+      "avgCount": 0.43,
+      "presence": 0.179,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10061210",
+      "name": "投影鸟像",
+      "count": 0,
+      "avgCount": 0.42,
+      "presence": 0.164,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 3,
+      "avgCount": 2.48,
+      "presence": 0.866,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 0,
+      "avgCount": 1.06,
+      "presence": 0.388,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 2,
+      "avgCount": 1.87,
+      "presence": 0.821,
+      "cost": 6,
+      "type": "amulet",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964120",
+      "name": "翼天的变貌·奥梅里欧",
+      "count": 3,
+      "avgCount": 0.88,
+      "presence": 0.343,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 0,
+      "avgCount": 0.66,
+      "presence": 0.313,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10764120",
+      "name": "崇拜经理人·伊尼西雅",
+      "count": 2,
+      "avgCount": 1.75,
+      "presence": 0.731,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10963110",
+      "name": "誓言干部",
+      "count": 0,
+      "avgCount": 0.85,
+      "presence": 0.388,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 2,
+      "avgCount": 1.73,
+      "presence": 0.731,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10862110",
+      "name": "天阳的使徒·艾迪特",
+      "count": 0,
+      "avgCount": 0.31,
+      "presence": 0.179,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10664120",
+      "name": "古旧天书·莲妥丝",
+      "count": 3,
+      "avgCount": 2.07,
+      "presence": 0.836,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 0,
+      "avgCount": 0.34,
+      "presence": 0.224,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

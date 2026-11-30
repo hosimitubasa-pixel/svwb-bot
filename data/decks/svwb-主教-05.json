@@ -1,0 +1,284 @@
+{
+  "id": "主教-05",
+  "name": "裁神的安纳提玛·罗德欧·克己复礼的修女·拉姆蕾达",
+  "class": "主教",
+  "archetype": "裁神的安纳提玛·罗德欧·克己复礼的修女·拉姆蕾达",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 169736,
+      "hash": "1.6.di4E.di4E.dv_0.dv_0.dv_0.eJ8E.eJ8E.eJ8E.eSRY.eSRY.eSRY.f3EM.f3Fw.f3Fw.f3Fw.f3T-.f3T-.f3T-.f3zE.f3zE.f3zE.f3zO.f3zO.fDkO.fDkO.fRue.fRue.fRxc.fRxc.fRxc.fSNk.fSNk.fSNk.fc8k.fqM6.fqM6.fqM6.fqoE.fqoE.fqoE",
+      "viewCount": 112,
+      "creatorName": "なす",
+      "playerName": "ロデオ君に救済を"
+    },
+    "deckIds": [
+      169736
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "克己复礼的修女·拉姆蕾达",
+    "深渊探究者·维切",
+    "神圣策划人",
+    "威胁的残渣",
+    "被侵略的世界"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 9,
+    "3": 3,
+    "4": 4,
+    "6": 7,
+    "7": 5,
+    "8": 3,
+    "9": 3
+  },
+  "avgCost": 4.42,
+  "decklist": [
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2
+    },
+    {
+      "id": "10461120",
+      "name": "克己复礼的修女·拉姆蕾达",
+      "count": 3
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 3
+    },
+    {
+      "id": "10602210",
+      "name": "被侵略的世界",
+      "count": 3
+    },
+    {
+      "id": "10761110",
+      "name": "营利支援者",
+      "count": 1
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3
+    },
+    {
+      "id": "10762110",
+      "name": "神圣策划人",
+      "count": 3
+    },
+    {
+      "id": "10764110",
+      "name": "裁神的安纳提玛·罗德欧",
+      "count": 3
+    },
+    {
+      "id": "10764120",
+      "name": "崇拜经理人·伊尼西雅",
+      "count": 2
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2
+    },
+    {
+      "id": "10862120",
+      "name": "深渊探究者·维切",
+      "count": 2
+    },
+    {
+      "id": "10862310",
+      "name": "威胁的残渣",
+      "count": 3
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "count": 3
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 3
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10461120",
+      "name": "克己复礼的修女·拉姆蕾达",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10762110",
+      "name": "神圣策划人",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10862310",
+      "name": "威胁的残渣",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10602210",
+      "name": "被侵略的世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10564110",
+      "name": "思念的《力量》·索菲娜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10761110",
+      "name": "营利支援者",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10862120",
+      "name": "深渊探究者·维切",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10764120",
+      "name": "崇拜经理人·伊尼西雅",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10864110",
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10764110",
+      "name": "裁神的安纳提玛·罗德欧",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

@@ -1,0 +1,1261 @@
+{
+  "id": "_generic",
+  "name": "通用（无推断时的兜底）",
+  "class": null,
+  "archetype": "generic",
+  "prior": 0,
+  "signature": [
+    "大游戏世界",
+    "掌握天空命运的少女·露莉亚",
+    "天司长的继承者·圣德芬",
+    "传承的意志",
+    "混沌监狱·阿兹弗特"
+  ],
+  "costCurve": null,
+  "avgCost": null,
+  "decklist": [],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10614120",
+      "name": "古旧天枪·萨莎妮德",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.055,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 0,
+      "avgCount": 0.78,
+      "presence": 0.298,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.071,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10911110",
+      "name": "发芽组员",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.058,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10021110",
+      "name": "须臾剑士",
+      "count": 0,
+      "avgCount": 0.23,
+      "presence": 0.081,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "count": 0,
+      "avgCount": 0.32,
+      "presence": 0.11,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 0,
+      "avgCount": 0.3,
+      "presence": 0.102,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10831310",
+      "name": "暴风破",
+      "count": 0,
+      "avgCount": 0.26,
+      "presence": 0.089,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10931310",
+      "name": "过度反应",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.054,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 0,
+      "avgCount": 0.21,
+      "presence": 0.074,
+      "cost": 1,
+      "type": "minion",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 0,
+      "avgCount": 0.16,
+      "presence": 0.058,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 0,
+      "avgCount": 0.28,
+      "presence": 0.099,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.122,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 0,
+      "avgCount": 0.28,
+      "presence": 0.119,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10912110",
+      "name": "根延潜伏者",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.058,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10912310",
+      "name": "绿伞会两大招牌",
+      "count": 0,
+      "avgCount": 0.16,
+      "presence": 0.057,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10913110",
+      "name": "枝叶大姐大",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.064,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 0,
+      "avgCount": 0.65,
+      "presence": 0.283,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10814120",
+      "name": "永恒冰晶·蒂亚",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.051,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 0,
+      "avgCount": 0.51,
+      "presence": 0.193,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "count": 0,
+      "avgCount": 0.3,
+      "presence": 0.109,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.074,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10921110",
+      "name": "海域斥候",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.06,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10531310",
+      "name": "明越花的转变",
+      "count": 0,
+      "avgCount": 0.15,
+      "presence": 0.06,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10832310",
+      "name": "其乐融融的团聚",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.051,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10931110",
+      "name": "沉溺的实验体",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.058,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10433310",
+      "name": "炼金炎爆",
+      "count": 0,
+      "avgCount": 0.15,
+      "presence": 0.052,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.103,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10644120",
+      "name": "古旧天刀·波菈莱",
+      "count": 0,
+      "avgCount": 0.28,
+      "presence": 0.1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10741110",
+      "name": "宣扬的龙人",
+      "count": 0,
+      "avgCount": 0.15,
+      "presence": 0.055,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10842120",
+      "name": "满面笑容的烹饪·琪米卡",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.065,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10651110",
+      "name": "渴望的恶魔",
+      "count": 0,
+      "avgCount": 0.16,
+      "presence": 0.058,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751110",
+      "name": "暗夜键盘手·露露米",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.06,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10751120",
+      "name": "恶魔鼓手·拉兹",
+      "count": 0,
+      "avgCount": 0.24,
+      "presence": 0.087,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.071,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10661210",
+      "name": "污浊的圣水",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.07,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 0,
+      "avgCount": 0.31,
+      "presence": 0.107,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 0,
+      "avgCount": 0.23,
+      "presence": 0.086,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10072210",
+      "name": "人偶剧场",
+      "count": 0,
+      "avgCount": 0.09,
+      "presence": 0.055,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 0,
+      "avgCount": 0.24,
+      "presence": 0.104,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10674120",
+      "name": "古旧天斧·尤泽塔",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.089,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10772110",
+      "name": "悠然的滑手",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.102,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10471130",
+      "name": "报恩工匠·艾萨克",
+      "count": 0,
+      "avgCount": 0.12,
+      "presence": 0.065,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 0,
+      "avgCount": 0.27,
+      "presence": 0.116,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 0,
+      "avgCount": 0.4,
+      "presence": 0.135,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 0,
+      "avgCount": 0.24,
+      "presence": 0.084,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10702110",
+      "name": "神话记者",
+      "count": 0,
+      "avgCount": 0.12,
+      "presence": 0.058,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10523310",
+      "name": "荣耀的丽金花",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.062,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10922110",
+      "name": "漩涡炮手",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.061,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.077,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 0,
+      "avgCount": 0.31,
+      "presence": 0.106,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10932310",
+      "name": "人性的爱",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.061,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.107,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10552110",
+      "name": "制造麻烦的唤灵师",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.054,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10452130",
+      "name": "元素共鸣·巴尔",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.052,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 0,
+      "avgCount": 0.35,
+      "presence": 0.122,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10463210",
+      "name": "蕾·菲耶的宝石",
+      "count": 0,
+      "avgCount": 0.12,
+      "presence": 0.054,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10773110",
+      "name": "狂野播报员",
+      "count": 0,
+      "avgCount": 0.27,
+      "presence": 0.116,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10872120",
+      "name": "门扉接续者·拉姿莉",
+      "count": 0,
+      "avgCount": 0.15,
+      "presence": 0.081,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.084,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 0,
+      "avgCount": 0.28,
+      "presence": 0.138,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10424110",
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "count": 0,
+      "avgCount": 0.26,
+      "presence": 0.096,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.074,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10923310",
+      "name": "黄金时代",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.06,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.06,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10932110",
+      "name": "心醉的研究者",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.064,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10641310",
+      "name": "天刀授予",
+      "count": 0,
+      "avgCount": 0.12,
+      "presence": 0.051,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10654120",
+      "name": "古旧天眼·比芭提",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.062,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 0,
+      "avgCount": 0.28,
+      "presence": 0.096,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10664110",
+      "name": "崇高的憎恶·康蒂玛",
+      "count": 0,
+      "avgCount": 0.16,
+      "presence": 0.065,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10774120",
+      "name": "奋厉追赶·米乌",
+      "count": 0,
+      "avgCount": 0.23,
+      "presence": 0.096,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10771110",
+      "name": "个性店主",
+      "count": 0,
+      "avgCount": 0.09,
+      "presence": 0.06,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 0,
+      "avgCount": 0.15,
+      "presence": 0.084,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10722120",
+      "name": "斩奏医护兵",
+      "count": 0,
+      "avgCount": 0.2,
+      "presence": 0.075,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "count": 0,
+      "avgCount": 0.21,
+      "presence": 0.073,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.077,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10524120",
+      "name": "丽金花·云庆",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.054,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10923110",
+      "name": "波涛副船长",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.057,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.054,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10933110",
+      "name": "陶醉的才女",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.062,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10933310",
+      "name": "乌涅",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.064,
+      "cost": 5,
+      "type": "spell",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 0,
+      "avgCount": 0.24,
+      "presence": 0.086,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10752110",
+      "name": "猫咪走绳师",
+      "count": 0,
+      "avgCount": 0.2,
+      "presence": 0.074,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10854120",
+      "name": "日月的蔷薇·赛蕾丝",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.071,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10661110",
+      "name": "崇奉的懦者",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.102,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 0,
+      "avgCount": 0.21,
+      "presence": 0.074,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 0,
+      "avgCount": 0.24,
+      "presence": 0.109,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 0,
+      "avgCount": 0.33,
+      "presence": 0.205,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 0,
+      "avgCount": 0.2,
+      "presence": 0.086,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10704110",
+      "name": "特殊目标·海雷姆哈妮",
+      "count": 0,
+      "avgCount": 0.08,
+      "presence": 0.064,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 0,
+      "avgCount": 0.12,
+      "presence": 0.057,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10754110",
+      "name": "傍死的安纳提玛·徒姬",
+      "count": 0,
+      "avgCount": 0.21,
+      "presence": 0.078,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10952110",
+      "name": "渊底上校",
+      "count": 0,
+      "avgCount": 0.21,
+      "presence": 0.078,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 0,
+      "avgCount": 0.25,
+      "presence": 0.106,
+      "cost": 6,
+      "type": "amulet",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 0,
+      "avgCount": 0.15,
+      "presence": 0.061,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10473310",
+      "name": "混沌军势",
+      "count": 0,
+      "avgCount": 0.08,
+      "presence": 0.06,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 0,
+      "avgCount": 0.28,
+      "presence": 0.103,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "count": 0,
+      "avgCount": 0.2,
+      "presence": 0.075,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10924110",
+      "name": "逆行的罪人·巴巴洛丝",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.062,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10834120",
+      "name": "灾难言灵·洋荷",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.051,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10934110",
+      "name": "万术的罪人·赛菲",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.065,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10644110",
+      "name": "断头的斩姬·相枛津",
+      "count": 0,
+      "avgCount": 0.29,
+      "presence": 0.106,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10944110",
+      "name": "穿孔的罪人·安缇马丽亚",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.065,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 0,
+      "avgCount": 0.21,
+      "presence": 0.074,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10954110",
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "count": 0,
+      "avgCount": 0.22,
+      "presence": 0.081,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10764120",
+      "name": "崇拜经理人·伊尼西雅",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.084,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10963110",
+      "name": "誓言干部",
+      "count": 0,
+      "avgCount": 0.13,
+      "presence": 0.058,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.084,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10974120",
+      "name": "弹哭的变貌·艾兹伊甸",
+      "count": 0,
+      "avgCount": 0.09,
+      "presence": 0.055,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 0,
+      "avgCount": 0.35,
+      "presence": 0.158,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10824120",
+      "name": "焦灼炎将·玛尔斯",
+      "count": 0,
+      "avgCount": 0.18,
+      "presence": 0.071,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10844120",
+      "name": "金银绚烂·璐米欧儿&雅尔贞特",
+      "count": 0,
+      "avgCount": 0.3,
+      "presence": 0.109,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10954120",
+      "name": "伽罗塔德 对 泽特",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.073,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10774110",
+      "name": "虚刻的安纳提玛·斯卡雷特",
+      "count": 0,
+      "avgCount": 0.26,
+      "presence": 0.113,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 0,
+      "avgCount": 0.14,
+      "presence": 0.073,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10914120",
+      "name": "香风的变貌·飞燕",
+      "count": 0,
+      "avgCount": 0.12,
+      "presence": 0.054,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804120",
+      "name": "高洁的黑翼·奥莉薇",
+      "count": 0,
+      "avgCount": 0.16,
+      "presence": 0.106,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10804110",
+      "name": "阿尔比昂巴哈姆特",
+      "count": 0,
+      "avgCount": 0.12,
+      "presence": 0.087,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 0,
+      "avgCount": 0.17,
+      "presence": 0.104,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10744110",
+      "name": "焦灰的安纳提玛·班德奈特",
+      "count": 0,
+      "avgCount": 0.16,
+      "presence": 0.067,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10664120",
+      "name": "古旧天书·莲妥丝",
+      "count": 0,
+      "avgCount": 0.21,
+      "presence": 0.087,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 0,
+      "avgCount": 0.19,
+      "presence": 0.074,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

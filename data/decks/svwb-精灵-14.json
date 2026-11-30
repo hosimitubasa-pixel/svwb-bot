@@ -1,0 +1,264 @@
+{
+  "id": "精灵-14",
+  "name": "节奏妖1",
+  "nameJa": "テンポエルフ",
+  "class": "精灵",
+  "archetype": "テンポエルフ",
+  "prior": 0.012,
+  "source": {
+    "site": "game8",
+    "url": "https://game8.jp/shadowverse-beyond/698543",
+    "note": "第10弹「涅格尔赫亚弑神事件」环境轮换卡组；game8 卡表计 41 张（源站计数），未删减"
+  },
+  "totalCards": 41,
+  "cards": [
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "nameJa": "エルフトラッパー",
+      "cls": "精灵",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11012110",
+      "name": "好奇的老鼠",
+      "nameJa": "好奇のネズミ",
+      "cls": "精灵",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10814120",
+      "name": "永恒冰晶·蒂亚",
+      "nameJa": "エターナルクリスタリア・ティア",
+      "cls": "精灵",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11011110",
+      "name": "优雅看护者",
+      "nameJa": "エレガントシッター",
+      "cls": "精灵",
+      "cost": 2,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11012310",
+      "name": "鸟兽述怀",
+      "nameJa": "鳥獣の述懐",
+      "cls": "精灵",
+      "cost": 2,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "nameJa": "虫風花・ミロク",
+      "cls": "精灵",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "nameJa": "煙管の咎人・マガチヨ",
+      "cls": "精灵",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11013310",
+      "name": "诺榭的审讯",
+      "nameJa": "ノーシェの尋問",
+      "cls": "精灵",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11013110",
+      "name": "传心搭档犬",
+      "nameJa": "伝心の相棒犬",
+      "cls": "精灵",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10513110",
+      "name": "引路船工",
+      "nameJa": "導きの船頭",
+      "cls": "精灵",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10813110",
+      "name": "温柔读心者·米榭儿",
+      "nameJa": "優しき読心者・ミツェル",
+      "cls": "精灵",
+      "cost": 6,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11014110",
+      "name": "兽语侦探·诺榭",
+      "nameJa": "獣言探偵・ノーシェ",
+      "cls": "精灵",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "nameJa": "離合の有終・セタス＆メイシア",
+      "cls": "精灵",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "decklist": [
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3
+    },
+    {
+      "id": "11012110",
+      "name": "好奇的老鼠",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10814120",
+      "name": "永恒冰晶·蒂亚",
+      "count": 3
+    },
+    {
+      "id": "11011110",
+      "name": "优雅看护者",
+      "count": 2
+    },
+    {
+      "id": "11012310",
+      "name": "鸟兽述怀",
+      "count": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    },
+    {
+      "id": "11013310",
+      "name": "诺榭的审讯",
+      "count": 3
+    },
+    {
+      "id": "10812120",
+      "name": "情念的毒荆·莉柯瑞丝",
+      "count": 1
+    },
+    {
+      "id": "11013110",
+      "name": "传心搭档犬",
+      "count": 3
+    },
+    {
+      "id": "10513110",
+      "name": "引路船工",
+      "count": 3
+    },
+    {
+      "id": "10813110",
+      "name": "温柔读心者·米榭儿",
+      "count": 2
+    },
+    {
+      "id": "11014110",
+      "name": "兽语侦探·诺榭",
+      "count": 3
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3
+    }
+  ],
+  "signature": [
+    "好奇的老鼠",
+    "优雅看护者",
+    "鸟兽述怀"
+  ],
+  "costCurve": {
+    "1": 9,
+    "2": 8,
+    "3": 9,
+    "4": 4,
+    "5": 3,
+    "6": 5,
+    "7": 3
+  },
+  "avgCost": 3.3,
+  "winCondition": null,
+  "counterplay": []
+}

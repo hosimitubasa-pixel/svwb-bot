@@ -1,0 +1,181 @@
+{
+  "id": "svwb-tour-15",
+  "name": "海盗皇家",
+  "nameJa": "海賊ロイヤル",
+  "class": "皇家",
+  "archetype": "tempo",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 573927,
+    "url": "https://gamewith.jp/shadowverse-wb/573927"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "无音的包围",
+      "nameJa": "無音の包囲",
+      "cls": "皇家",
+      "cost": 1,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "须臾剑士",
+      "nameJa": "刹那のクイックブレイダー",
+      "cls": "皇家",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "古旧天剑·伊德梅塔",
+      "nameJa": "旧き天剣・イドメタ",
+      "cls": "皇家",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "海域斥候",
+      "nameJa": "海域の斥候",
+      "cls": "皇家",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "相伴相随的日常",
+      "nameJa": "二等分の日常",
+      "cls": "皇家",
+      "cost": 2,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "迷茫的狮子·莫德雷德",
+      "nameJa": "迷夢の獅子・モルドレッド",
+      "cls": "皇家",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "燃尽之缘",
+      "nameJa": "燃え落ちる縁",
+      "cls": "皇家",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "荣耀的丽金花",
+      "nameJa": "栄耀なる麗金花",
+      "cls": "皇家",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "漩涡炮手",
+      "nameJa": "渦潮の砲手",
+      "cls": "皇家",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "黄金时代",
+      "nameJa": "アージュドール",
+      "cls": "皇家",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "真红与群青·塞达&贝阿朵丽丝",
+      "nameJa": "真紅と群青・ゼタ＆ベアトリクス",
+      "cls": "皇家",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "波涛副船长",
+      "nameJa": "波濤の副船長",
+      "cls": "皇家",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "丽金花·云庆",
+      "nameJa": "麗金花・ウンケイ",
+      "cls": "皇家",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "真王之刃·黄金骑士",
+      "nameJa": "真王の刃・黄金の騎士",
+      "cls": "皇家",
+      "cost": 6,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "逆行的罪人·巴巴洛丝",
+      "nameJa": "逆行の咎人・バルバロス",
+      "cls": "皇家",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "武皇的变貌·贝尔铁佐",
+      "nameJa": "武皇の変貌・ベルテゾール",
+      "cls": "皇家",
+      "cost": 10,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    }
+  ],
+  "signature": [
+    "逆行的罪人·巴巴洛丝",
+    "波涛副船长",
+    "丽金花·云庆",
+    "黄金时代",
+    "真红与群青·塞达&贝阿朵丽丝"
+  ],
+  "costCurve": {
+    "1": 5,
+    "2": 8,
+    "3": 8,
+    "4": 6,
+    "5": 6,
+    "6": 3,
+    "7": 3,
+    "10": 1
+  },
+  "avgCost": 3.7,
+  "winCondition": null,
+  "counterplay": []
+}

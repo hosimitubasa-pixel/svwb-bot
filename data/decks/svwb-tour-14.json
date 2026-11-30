@@ -1,0 +1,162 @@
+{
+  "id": "svwb-tour-14",
+  "name": "赛菲实验体1",
+  "nameJa": "セフィーウィッチ",
+  "class": "巫师",
+  "archetype": "combo",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 573926,
+    "url": "https://gamewith.jp/shadowverse-wb/573926"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "暴风破",
+      "nameJa": "ストームブラスト",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "过度反应",
+      "nameJa": "過剰反応",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "智慧光辉",
+      "nameJa": "知恵の輝き",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "沉溺的实验体",
+      "nameJa": "没入の実験体",
+      "cls": "巫师",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "传承的意志",
+      "nameJa": "相承の意思",
+      "cls": "中立",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "炼金炎爆",
+      "nameJa": "アルケミック・フレア",
+      "cls": "巫师",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "钢铁的小憩",
+      "nameJa": "鋼鉄の微睡み",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "玛纳利亚文书官·琪可",
+      "nameJa": "マナリアスクリプター・ティコ",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "人性的爱",
+      "nameJa": "人らしい愛",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "心醉的研究者",
+      "nameJa": "心酔の研究者",
+      "cls": "巫师",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "陶醉的才女",
+      "nameJa": "恍惚の才媛",
+      "cls": "巫师",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "乌涅",
+      "nameJa": "烏ノ涅",
+      "cls": "巫师",
+      "cost": 5,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "nameJa": "恩愛の大地・テトラ＆ラティカ",
+      "cls": "巫师",
+      "cost": 6,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "name": "万术的罪人·赛菲",
+      "nameJa": "万術の咎人・セフィー",
+      "cls": "巫师",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "万术的罪人·赛菲",
+    "陶醉的才女",
+    "乌涅",
+    "心醉的研究者",
+    "人性的爱"
+  ],
+  "costCurve": {
+    "1": 8,
+    "2": 9,
+    "3": 9,
+    "4": 3,
+    "5": 6,
+    "6": 2,
+    "7": 3
+  },
+  "avgCost": 3.2,
+  "winCondition": null,
+  "counterplay": []
+}

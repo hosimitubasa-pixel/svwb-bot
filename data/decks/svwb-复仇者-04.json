@@ -1,0 +1,296 @@
+{
+  "id": "复仇者-04",
+  "name": "恶劣的纯心·卡密希拉",
+  "class": "复仇者",
+  "archetype": "恶劣的纯心·卡密希拉",
+  "source": {
+    "sampleDecks": 2,
+    "representative": {
+      "deckId": 159215,
+      "hash": "1.7.dyjs.dyjs.dyjs.e4Gg.e4Gg.e4Gg.eL8M.eL8M.eL8M.eShA.eShA.eShA.ejG6.ejG6.ejG6.ejJE.ejJE.ejJE.ejVk.ejVk.ejVk.ejlM.ejlM.ejlM.ejoU.ejoU.ejoU.ej--.ej--.ej--.fDXk.fDXk.fDXk.fbPs.fbPs.fbPs.fbwg.fbwg.fbwg.fc8k",
+      "viewCount": 76,
+      "creatorName": "type",
+      "playerName": "アクセラネメシス"
+    },
+    "deckIds": [
+      159215,
+      163388
+    ]
+  },
+  "prior": 0.0029,
+  "signature": [
+    "混沌监狱·阿兹弗特",
+    "断绝的轮回·泽勒尔",
+    "传承的意志",
+    "恶劣的天斧",
+    "身无长物唯有石"
+  ],
+  "costCurve": {
+    "1": 6,
+    "2": 6,
+    "3": 6,
+    "4": 3,
+    "5": 3,
+    "6": 6,
+    "7": 3,
+    "8": 6,
+    "9": 1
+  },
+  "avgCost": 4.42,
+  "decklist": [
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10572310",
+      "name": "苏生调律",
+      "count": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 3
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 3
+    },
+    {
+      "id": "10671310",
+      "name": "天斧授予",
+      "count": 3
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3
+    },
+    {
+      "id": "10673310",
+      "name": "恶劣的天斧",
+      "count": 3
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10572310",
+      "name": "苏生调律",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10803310",
+      "name": "传承的意志",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10671310",
+      "name": "天斧授予",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10772310",
+      "name": "闪光一瞬",
+      "count": 0,
+      "avgCount": 0.5,
+      "presence": 0.5,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10472310",
+      "name": "身无长物唯有石",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10673310",
+      "name": "恶劣的天斧",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10071310",
+      "name": "来自异次元的枪击",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 4,
+      "type": "spell",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10672110",
+      "name": "拙劣的人偶",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10671110",
+      "name": "低劣的玩具",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10901110",
+      "name": "最古老的狱卒",
+      "count": 3,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10672310",
+      "name": "平庸的制图",
+      "count": 0,
+      "avgCount": 1.5,
+      "presence": 0.5,
+      "cost": 6,
+      "type": "spell",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10674110",
+      "name": "恶劣的纯心·卡密希拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10673110",
+      "name": "愚劣的兵器",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10903210",
+      "name": "混沌监狱·阿兹弗特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "amulet",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10904110",
+      "name": "断绝的轮回·泽勒尔",
+      "count": 1,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 9,
+      "type": "minion",
+      "expectedTurn": 9
+    }
+  ]
+}

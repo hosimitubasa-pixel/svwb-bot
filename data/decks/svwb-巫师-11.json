@@ -1,0 +1,207 @@
+{
+  "id": "巫师-11",
+  "name": "水之攝理‧瓦姆杜斯",
+  "class": "巫师",
+  "archetype": "水之攝理‧瓦姆杜斯",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 172471,
+      "hash": "1.3.cH3E.cH3E.cH3E.cfTu.cfTu.cfTu.dogG.dogG.dpO-.dpO-.dpO-.e4Gg.e4Gg.e4Gg.eBKO.eBKO.eBKO.eBpe.eBpe.eBpe.fKK6.fKK6.fKK6.fKZk.fKZk.fKZk.fKpM.fKpM.fKpM.fKsU.fKsU.fKsU.fL2-.fL2-.fL38.fL38.fL38.fjTe.fjTe.fjTe",
+      "viewCount": 169,
+      "creatorName": "LWH"
+    },
+    "fetchedAt": "2026-10-15T17:52:01.392Z",
+    "updatedAt": "2026-10-03",
+    "note": "2026-10 最新环境巫师真实配方（原 700 套原始库中按更新时间+热度选取）"
+  },
+  "signature": [],
+  "prior": 0.0015,
+  "winCondition": null,
+  "counterplay": [],
+  "costCurve": {
+    "1": 11,
+    "2": 3,
+    "3": 9,
+    "5": 3,
+    "6": 5,
+    "7": 3,
+    "10": 6
+  },
+  "avgCost": 4.25,
+  "numSpell": 9,
+  "numMinion": 28,
+  "numAmulet": 3,
+  "decklist": [
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3
+    },
+    {
+      "id": "10131320",
+      "name": "暴风破",
+      "count": 3
+    },
+    {
+      "id": "10431120",
+      "name": "流浪的家庭教师·斯芙拉玛尔",
+      "count": 2
+    },
+    {
+      "id": "10434110",
+      "name": "水之法则·瓦姆杜斯",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 3
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 3
+    },
+    {
+      "id": "10831110",
+      "name": "森绿的恩惠·喵鲁&圆滚滚2号&吉娜",
+      "count": 3
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 2
+    },
+    {
+      "id": "10834120",
+      "name": "灾难言灵·洋荷",
+      "count": 3
+    },
+    {
+      "id": "10934120",
+      "name": "破式的变貌·菲绫",
+      "count": 3
+    }
+  ],
+  "cards": [
+    {
+      "id": "10031310",
+      "name": "智慧光辉",
+      "count": 3,
+      "cost": 1,
+      "type": "spell"
+    },
+    {
+      "id": "10131320",
+      "name": "暴风破",
+      "count": 3,
+      "cost": 1,
+      "type": "spell"
+    },
+    {
+      "id": "10431120",
+      "name": "流浪的家庭教师·斯芙拉玛尔",
+      "count": 2,
+      "cost": 1,
+      "type": "minion"
+    },
+    {
+      "id": "10434110",
+      "name": "水之法则·瓦姆杜斯",
+      "count": 3,
+      "cost": 3,
+      "type": "minion"
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3,
+      "cost": 1,
+      "type": "amulet"
+    },
+    {
+      "id": "10532120",
+      "name": "余韵俳谐师",
+      "count": 3,
+      "cost": 6,
+      "type": "minion"
+    },
+    {
+      "id": "10534120",
+      "name": "明越花·阿罗",
+      "count": 3,
+      "cost": 10,
+      "type": "minion"
+    },
+    {
+      "id": "10831110",
+      "name": "森绿的恩惠·喵鲁&圆滚滚2号&吉娜",
+      "count": 3,
+      "cost": 2,
+      "type": "minion"
+    },
+    {
+      "id": "10832110",
+      "name": "快乐绽花·萨米&玛莉",
+      "count": 3,
+      "cost": 5,
+      "type": "minion"
+    },
+    {
+      "id": "10833110",
+      "name": "玛纳利亚文书官·琪可",
+      "count": 3,
+      "cost": 3,
+      "type": "minion"
+    },
+    {
+      "id": "10833310",
+      "name": "钢铁的小憩",
+      "count": 3,
+      "cost": 3,
+      "type": "spell"
+    },
+    {
+      "id": "10834110",
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "count": 2,
+      "cost": 6,
+      "type": "minion"
+    },
+    {
+      "id": "10834120",
+      "name": "灾难言灵·洋荷",
+      "count": 3,
+      "cost": 7,
+      "type": "minion"
+    },
+    {
+      "id": "10934120",
+      "name": "破式的变貌·菲绫",
+      "count": 3,
+      "cost": 10,
+      "type": "minion"
+    }
+  ]
+}

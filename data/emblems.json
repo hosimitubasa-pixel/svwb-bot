@@ -1,0 +1,3625 @@
+{
+  "_note": "纹章（emblem）清单。能力正文不在任何机读源里：官网 free_word=纹章 的 66 张卡只写「使自己获得『纹章：X』」，本体 sv2/textassets 的 Chs.bytes 仅 2 次「纹章」且不含卡牌正文。faq 是官方 FAQ 里顺带写出的效果片段，countdownMentioned 表示官方明确说该纹章有倒计数。引擎按 name 去重（官方 FAQ：已有同名纹章时不会获得第二个）。",
+  "_source": "data/cards/raw/sv-wb-cards-raw.json",
+  "_builtAt": "2026-10-23T19:45:51.284Z",
+  "rules": {
+    "stacking": "IGNORE",
+    "zoneMax": 5,
+    "occupiesBoard": false,
+    "countdownOptional": true,
+    "countdownNote": "纹章不一定有倒计数。countdown 为数字时：每回合减少，减到 0 时该纹章被破坏（官方：「纹章的数字是【吟唱】。每回合都会减少，变为0时就会被破坏。」）。countdown 为 null 时：永久纹章，不会自行消失。【吟唱_N】前缀不是唯一判据——有倒计数的纹章正文也可能只写「本纹章的倒计数-1」。",
+    "specificEffectIdDelta": 2,
+    "specificEffectNote": "纹章本体由官网 API 的 specific_effect_card_info 提供，id 恒为授予卡 id + 2；【吟唱_N】前缀给出倒计数，无前缀则为永久（countdown = null）。"
+  },
+  "count": 72,
+  "emblems": [
+    {
+      "name": "安息的继承者·妃花",
+      "grants": [
+        {
+          "cardId": 10364110,
+          "cardName": "安息的继承者·妃花",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己的回合结束时，若自己的战场上有『安息的继承者·妃花』，则使对手的战场上的随机X个攻击力为4或以下的随从获得「无法攻击随从或主战者」和「自己的回合结束时，使本随从消失」。X为自己的纹章数。",
+      "countdown": 4,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10364112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若自己的战场上有『安息的继承者·妃花』，则使对手的战场上的随机X个攻击力为4或以下的随从获得「无法攻击随从或主战者」和「自己的回合结束时，使本随从消失」。X为自己的纹章数。",
+          "countdown": 4,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "grant": [
+            {
+              "to": "enemyFollowerRandom",
+              "countSpec": {
+                "ref": "emblemCount"
+              },
+              "where": {
+                "maxAttack": 4
+              },
+              "keyword": "无法攻击随从或主战者",
+              "gate": {
+                "src": "boardHasName",
+                "name": "安息的继承者·妃花"
+              }
+            }
+          ],
+          "expire": [
+            {
+              "to": "enemyFollowerRandom",
+              "countSpec": {
+                "ref": "emblemCount"
+              },
+              "where": {
+                "maxAttack": 4
+              },
+              "at": "ownTurnEnd",
+              "mode": "vanish",
+              "gate": {
+                "src": "boardHasName",
+                "name": "安息的继承者·妃花"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "安息的肯定者",
+      "grants": [
+        {
+          "cardId": 10361110,
+          "cardName": "安息的肯定者",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己的回合结束时，若本回合中自己的随从没有进行过攻击，则使自己的战场上的随机1个随从-2/-0且获得【守护】。",
+      "countdown": 4,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10361112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若本回合中自己的随从没有进行过攻击，则使自己的战场上的随机1个随从-2/-0且获得【守护】。",
+          "countdown": 4,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "buff": [
+            {
+              "to": "selfFollowerRandom",
+              "count": 1,
+              "deltaAttack": -2,
+              "deltaHealth": 0,
+              "gate": {
+                "src": "noAttackThisTurn"
+              }
+            }
+          ],
+          "grant": [
+            {
+              "to": "selfFollowerRandom",
+              "count": 1,
+              "keyword": "守护",
+              "gate": {
+                "src": "noAttackThisTurn"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "安息的祈祷者",
+      "grants": [
+        {
+          "cardId": 10362110,
+          "cardName": "安息的祈祷者",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己的回合结束时，若本回合中自己的随从没有进行过攻击，则回复自己的主战者1点生命值。",
+      "countdown": 4,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10362112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若本回合中自己的随从没有进行过攻击，则回复自己的主战者1点生命值。",
+          "countdown": 4,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "heal": [
+            {
+              "to": "selfLeader",
+              "amount": 1,
+              "gate": {
+                "src": "noAttackThisTurn"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "安息的团结者",
+      "grants": [
+        {
+          "cardId": 10363110,
+          "cardName": "安息的团结者",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己的回合结束时，若本回合中自己的随从没有进行过攻击，则抽取1张生命值为4的随从。",
+      "countdown": 4,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10363112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若本回合中自己的随从没有进行过攻击，则抽取1张生命值为4的随从。",
+          "countdown": 4,
+          "mode": "grant-next",
+          "source": "mem-trimmed"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "draw": [
+            {
+              "count": 1,
+              "type": "minion",
+              "healthEq": 4,
+              "gate": {
+                "src": "noAttackThisTurn"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "冰界鹿王",
+      "grants": [
+        {
+          "cardId": 10714120,
+          "cardName": "冰界鹿王",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_3】 自己的回合结束时，【连击_3】将1张『森林的奥秘』加入手牌。",
+      "countdown": 3,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10714122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合开始时，从以下未发动的能力中随机发动1个能力。（1）回合结束前，使自己的所有手牌的费用+1。（2）使自己的战场上的所有随从-2/-2。（3）对自己的主战者造成3点伤害。",
+          "countdown": 3,
+          "mode": "grant-next",
+          "source": "mem-trimmed"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "toHand": [
+            {
+              "cardId": "90011310",
+              "name": "森林的奥秘",
+              "type": "spell",
+              "cost": 0,
+              "attack": 0,
+              "health": 0,
+              "keywords": [],
+              "count": 1,
+              "gate": {
+                "src": "counter",
+                "key": "combo",
+                "min": 3
+              }
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "波摇花·夕夜",
+      "grants": [
+        {
+          "cardId": 10544120,
+          "cardName": "波摇花·夕夜",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的海洋·随从攻击时，回合结束前，使其+1/+0。自己的每回合中可触发1次，将1张『大海虎鲸』加入手牌。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10544122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的海洋·随从攻击时，回合结束前，使其+1/+0。自己的每回合中可触发1次，将1张『大海虎鲸』加入手牌。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "oncePerTurn": true,
+        "onAttack": {
+          "ally": {
+            "buff": [
+              {
+                "to": "entrant",
+                "deltaAttack": 1,
+                "until": "endOfTurn",
+                "when": {
+                  "tribe": "海洋"
+                }
+              }
+            ],
+            "toHand": [
+              {
+                "name": "大海虎鲸",
+                "type": "minion",
+                "cost": 2,
+                "attack": 2,
+                "health": 2,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "不弑的继承者·库露露",
+      "grants": [
+        {
+          "cardId": 10314110,
+          "cardName": "不弑的继承者·库露露",
+          "who": "foe",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10344110,
+          "question": "自己的主战者拥有『纹章：不弑的继承者·库露露』时使用了『侮蔑的继承者·安吉拉弗利特』。这时，会发动“本随从受到伤害且没被破坏时，若为自己的回合，则对对手的主战者造成1点伤害”吗？",
+          "answer": "不会发动。因“发动3次「对战场上的所有随从造成2点伤害」”生命值变为1后，又会因『纹章：不弑的继承者·库露露』的能力生命值变为0，『侮蔑的继承者·安吉拉弗利特』就会被破坏。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 自己的随从进入战场时，使其-1/-1。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10314112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的随从进入战场时，使其-1/-1。",
+          "countdown": 2,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 2,
+      "effects": {
+        "onUnitEnter": {
+          "ally": {
+            "buff": [
+              {
+                "to": "entrant",
+                "deltaAttack": -1,
+                "deltaHealth": -1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "沧海之精",
+      "grants": [
+        {
+          "cardId": 10841130,
+          "cardName": "沧海之精",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的海洋·随从进入战场时，使其+1/+1。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10841132",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的海洋·随从进入战场时，使其+1/+1。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onUnitEnter": {
+          "ally": {
+            "buff": [
+              {
+                "to": "entrant",
+                "deltaAttack": 1,
+                "deltaHealth": 1,
+                "when": {
+                  "tribe": "海洋"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "苍海的制裁·尼普顿",
+      "grants": [
+        {
+          "cardId": 10243110,
+          "cardName": "苍海的制裁·尼普顿",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的海洋·随从进入战场时，回复自己的主战者1点生命值。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10243112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的海洋·随从进入战场时，回复自己的主战者1点生命值。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onUnitEnter": {
+          "ally": {
+            "heal": [
+              {
+                "to": "selfLeader",
+                "amount": 1,
+                "when": {
+                  "tribe": "海洋"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "grants": [
+        {
+          "cardId": 10714110,
+          "cardName": "操量的安纳提玛·达斯特迪兹",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_3】 自己的回合结束时，【连击_3】使自己的牌组中的所有随从+1/+1。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10714112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，【连击_3】使自己的牌组中的所有随从+1/+1。",
+          "countdown": 3,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 3,
+      "effects": {
+        "onTurnEnd": {
+          "buff": [
+            {
+              "to": "selfDeckFollowerAll",
+              "deltaAttack": 1,
+              "deltaHealth": 1,
+              "gate": {
+                "src": "counter",
+                "key": "combo",
+                "min": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "常在战场·景光",
+      "grants": [
+        {
+          "cardId": 10124130,
+          "cardName": "常在战场·景光",
+          "who": "self",
+          "timing": "谢幕曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10124130,
+          "question": "自己已经拥有『纹章：常在战场·景光』时，会因『常在战场·景光』的【谢幕曲】获得第二个『纹章：常在战场·景光』吗？",
+          "answer": "不会。"
+        },
+        {
+          "cardId": 10124130,
+          "question": "自己已经拥有『纹章：常在战场·景光』时，会因『常在战场·景光』的【谢幕曲】获得第二个『纹章：常在战场·景光』吗？",
+          "answer": "不会。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 【谢幕曲】召唤1个『常在战场·景光』。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10124132",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】召唤1个『常在战场·景光』。",
+          "countdown": 2,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "summon": [
+            {
+              "cardId": "10124130",
+              "name": "常在战场·景光",
+              "attack": 2,
+              "health": 2,
+              "count": 1,
+              "keywords": [
+                "谢幕曲",
+                "超进化时",
+                "疾驰"
+              ]
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "翅翼女王·提泰妮娅",
+      "grants": [
+        {
+          "cardId": 10214110,
+          "cardName": "翅翼女王·提泰妮娅",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10404110,
+          "question": "满足『天司长的继承者·圣德芬』的【瞬念召唤】的条件下，在自己的主战者拥有『纹章：翅翼女王·提泰妮娅』的状态开始了自己的回合。这时，回合开始时的处理是怎样进行的？",
+          "answer": "最初会因『纹章：翅翼女王·提泰妮娅』的能力将『妖精』加入手牌。之后，『天司长的继承者·圣德芬』被【瞬念召唤】后返回手牌。最后因回合开始时的规则，抽取1张卡牌。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己的回合开始时，将1张『妖精』加入手牌。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10214112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合开始时，将1张『妖精』加入手牌。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnStart": {
+          "toHand": [
+            {
+              "cardId": "90011110",
+              "name": "妖精",
+              "type": "minion",
+              "cost": 1,
+              "attack": 1,
+              "health": 1,
+              "keywords": [
+                "突进"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "充实的《恋人与节制》·米路缇欧&卢泽",
+      "grants": [
+        {
+          "cardId": 10554110,
+          "cardName": "充实的《恋人与节制》·米路缇欧&卢泽",
+          "who": "self",
+          "timing": "亡者召还_2",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10554110,
+          "question": "自己拥有『纹章：充实的《恋人与节制》·米路缇欧&卢泽』，还有4点能量点时使用了『干练的死神·蜜诺』。这时，自己会消费几点能量点？",
+          "answer": "『干练的死神·蜜诺』的【爆能强化_4】不会发动，所以会消费2点能量点。"
+        },
+        {
+          "cardId": 10604110,
+          "question": "自己在拥有『纹章：充实的《恋人与节制》·米路缇欧&卢泽』的状态下，使自己的战场上的『恐惧的象征·欧米伽奥提普』超进化。「从以下能力中随机发动2个能力」选中了（4）的能力时，会怎么样？",
+          "answer": "『恐惧的象征·欧米伽奥提普』会因“本随从+4/+4”而被+4/+4，但是“发动本随从的【入场曲】”能力会在拥有『纹章：充实的《恋人与节制》·米路缇欧&卢泽』的状态下而无法发动。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己的随从的【入场曲】或【爆能强化】不会发动。 自己使用随从时，使其进化。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10554112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的随从的【入场曲】或【爆能强化】不会发动。 自己使用随从时，使其进化。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "statics": [
+          "suppressOnPlay",
+          "suppressEnhance"
+        ],
+        "onPlayMinion": {
+          "ally": {
+            "selfEvolve": [
+              {
+                "times": 1,
+                "to": "entrant"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "次元异客",
+      "grants": [
+        {
+          "cardId": 11074120,
+          "cardName": "次元异客",
+          "who": "self",
+          "timing": "谢幕曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】\n自己进行【融合】时，本纹章的倒计数-1。\n【谢幕曲】召唤1个『次元异客』。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11074122",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "lastWords": {
+          "summon": [
+            {
+              "cardId": "11074120",
+              "name": "次元异客",
+              "attack": 2,
+              "health": 1,
+              "count": 1,
+              "keywords": [
+                "融合",
+                "突进",
+                "谢幕曲",
+                "超进化时",
+                "疾驰"
+              ]
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "地害三恶·拉碧妲赫特",
+      "grants": [
+        {
+          "cardId": 11064110,
+          "cardName": "地害三恶·拉碧妲赫特",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】\n自己的回合开始时，召唤1个『地害之兔』。",
+      "countdown": 1,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11064112",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "onTurnStart": {
+          "summon": [
+            {
+              "cardId": "90061140",
+              "name": "地害之兔",
+              "attack": 1,
+              "health": 1,
+              "count": 1,
+              "keywords": [
+                "谢幕曲"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "地下赏金猎人·巴尔特",
+      "grants": [
+        {
+          "cardId": 10153140,
+          "cardName": "地下赏金猎人·巴尔特",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10153140,
+          "question": "自己已经拥有『纹章：地下赏金猎人·巴尔特』且自己的主战者和对手的主战者的生命值皆为1时，回合结束后，因『纹章：地下赏金猎人·巴尔特』哪一方会获得胜利？",
+          "answer": "对手获得胜利。"
+        },
+        {
+          "cardId": 10153140,
+          "question": "自己已经拥有『纹章：地下赏金猎人·巴尔特』且自己的主战者和对手的主战者的生命值皆为1时，回合结束后，因『纹章：地下赏金猎人·巴尔特』哪一方会获得胜利？",
+          "answer": "对手获得胜利。"
+        },
+        {
+          "cardId": 10444120,
+          "question": "自己通过【爆能强化_10】使用了『世界的伙伴·佐伊』。对手的下个回合结束时，自己的主战者会因对手的主战者的『纹章：地下赏金猎人·巴尔特』的“自己的回合结束时，对所有主战者造成1点伤害”而受到1点伤害吗？",
+          "answer": "不会受到。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己的回合结束时，对所有主战者造成1点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10153142",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，对所有主战者造成1点伤害。",
+          "countdown": 4,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 4,
+      "effects": {
+        "onTurnEnd": {
+          "damage": [
+            {
+              "to": "bothLeader",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "调和的舞者·尤艾尔&苏丝雅",
+      "grants": [
+        {
+          "cardId": 10414120,
+          "cardName": "调和的舞者·尤艾尔&苏丝雅",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己使用随从时，自己的每回合中可触发1次，使其进化。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10414122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 4,
+      "effects": {
+        "oncePerTurn": true,
+        "onPlayMinion": {
+          "ally": {
+            "selfEvolve": [
+              {
+                "to": "entrant",
+                "times": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "堕落",
+      "grants": [
+        {
+          "cardId": 10453310,
+          "cardName": "堕落",
+          "who": "both",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】\n自己的回合结束时，对自己的主战者造成2点伤害。",
+      "countdown": 4,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10453312",
+        "delta": 2,
+        "verifiedAt": "2026-02-15"
+      },
+      "effects": {
+        "onTurnEnd": {
+          "damage": [
+            {
+              "to": "selfLeader",
+              "amount": 2
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "manual@duoluo",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "恶意扩大",
+      "grants": [
+        {
+          "cardId": 10713310,
+          "cardName": "恶意扩大",
+          "who": "self",
+          "timing": "连击_3",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】 【谢幕曲】将1张『忧虑缩小』加入手牌。",
+      "countdown": 1,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10713312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】将1张『忧虑缩小』加入手牌。",
+          "countdown": 1,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "toHand": [
+            {
+              "cardId": "10712310",
+              "name": "忧虑缩小",
+              "type": "spell",
+              "cost": 1,
+              "attack": 0,
+              "health": 0,
+              "keywords": [
+                "连击"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "grants": [
+        {
+          "cardId": 10844110,
+          "cardName": "反照的赤红·德莱克&亚瑞札特",
+          "who": "self",
+          "timing": "谢幕曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 【谢幕曲】将1张『反照的赤红·德莱克&亚瑞札特』加入手牌，使其费用变为2。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10844112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】将1张『反照的赤红·德莱克&亚瑞札特』加入手牌，使其费用变为2。",
+          "countdown": 2,
+          "mode": "self-ref",
+          "source": "mem-trimmed"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "toHand": [
+            {
+              "cardId": "10844110",
+              "name": "反照的赤红·德莱克&亚瑞札特",
+              "type": "minion",
+              "cost": 4,
+              "attack": 4,
+              "health": 4,
+              "keywords": [
+                "入场曲",
+                "守护",
+                "谢幕曲"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+      "grants": [
+        {
+          "cardId": 10864110,
+          "cardName": "飞跃的姐妹·贝尔迪俪亚&卡诗黛儿",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10864110,
+          "question": "当自己已获得『纹章：飞跃的姐妹·贝尔迪俪亚&卡诗黛儿』时，用自己战场上的超进化后的『枯渴的魔神·阿尔弭斯』攻击随从。此时，『枯渴的魔神·阿尔弭斯』可以攻击几次？",
+          "answer": "可以攻击3次。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己的超进化后的随从攻击随从时，回合结束前，使其获得「1回合可以攻击2次」。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10864112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的超进化后的随从攻击随从时，回合结束前，使其获得「1回合可以攻击2次」。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onAttack": {
+          "ally": {
+            "attackTimes": [
+              {
+                "to": "entrant",
+                "delta": 1,
+                "until": "endOfTurn",
+                "when": {
+                  "superEvolved": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "疯狂的恩宠",
+      "grants": [
+        {
+          "cardId": 10263310,
+          "cardName": "疯狂的恩宠",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 【谢幕曲】对自己的主战者造成10点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10263312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 2,
+      "effects": {
+        "lastWords": {
+          "damage": [
+            {
+              "to": "selfLeader",
+              "amount": 10
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "否定的咏唱·芭赛特",
+      "grants": [
+        {
+          "cardId": 10232110,
+          "cardName": "否定的咏唱·芭赛特",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合开始时，召唤1个『洋葱军团兵』。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10232112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnStart": {
+          "summon": [
+            {
+              "cardId": "90032110",
+              "name": "洋葱军团兵",
+              "attack": 1,
+              "health": 1,
+              "count": 1,
+              "keywords": [
+                "突进",
+                "攻击时"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "光之法则·龙敖",
+      "grants": [
+        {
+          "cardId": 10474110,
+          "cardName": "光之法则·龙敖",
+          "who": "self",
+          "timing": "奥义",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 对手的拥有【疾驰】的随从攻击主战者时，回合结束前，使其-3/-0。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10474112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 2,
+      "effects": {
+        "onAttack": {
+          "enemy": {
+            "buff": [
+              {
+                "to": "entrant",
+                "deltaAttack": -3,
+                "until": "endOfTurn",
+                "when": {
+                  "keyword": "疾驰",
+                  "attackLeader": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "焦灰的安纳提玛·班德奈特",
+      "grants": [
+        {
+          "cardId": 10744110,
+          "cardName": "焦灰的安纳提玛·班德奈特",
+          "who": "foe",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合开始时，对自己的主战者造成2点伤害。 自己的主战者回复时，自己的每回合中可触发1次，对自己的主战者造成1点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10744112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合开始时，对自己的主战者造成2点伤害。 自己的主战者回复时，自己的每回合中可触发1次，对自己的主战者造成1点伤害。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnStart": {
+          "damage": [
+            {
+              "to": "selfLeader",
+              "amount": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "狡诈的堕天司·彼列",
+      "grants": [
+        {
+          "cardId": 10454120,
+          "cardName": "狡诈的堕天司·彼列",
+          "who": "self",
+          "timing": "解放奥义",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 【谢幕曲】对对手的主战者造成20点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10454122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】对对手的主战者造成20点伤害。",
+          "countdown": 4,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 4,
+      "effects": {
+        "lastWords": {
+          "damage": [
+            {
+              "to": "enemyLeader",
+              "amount": 20
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "飓风天业·格里姆尼尔",
+      "grants": [
+        {
+          "cardId": 10204120,
+          "cardName": "飓风天业·格里姆尼尔",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合结束时，若自己的战场上有超进化后的随从，则对对手的战场上的所有随从造成2点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10204122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若自己的战场上有超进化后的随从，则对对手的战场上的所有随从造成2点伤害。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnEnd": {
+          "damage": [
+            {
+              "to": "enemyFollowerAll",
+              "amount": 2,
+              "gate": {
+                "src": "boardHas",
+                "evolved": "super"
+              }
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "绝大的显现·麦哲佩恩",
+      "grants": [
+        {
+          "cardId": 10304110,
+          "cardName": "绝大的显现·麦哲佩恩",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "获得本纹章时，使自己的牌组变为『麦哲佩恩牌组』。使自己的牌组底部的亡者之王卡牌变身为胜利的卡牌。 自己的回合结束时，舍弃自己的手牌中的所有除『绝大的证明』以外的卡牌。抽取6张卡牌。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10304112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "获得本纹章时，使自己的牌组变为『麦哲佩恩牌组』。使自己的牌组底部的亡者之王卡牌变身为胜利的卡牌。 自己的回合结束时，舍弃自己的手牌中的所有除『绝大的证明』以外的卡牌。抽取6张卡牌。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnEnd": {
+          "draw": [
+            {
+              "count": 6
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "绝望的显现·玛温",
+      "grants": [
+        {
+          "cardId": 10364120,
+          "cardName": "绝望的显现·玛温",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合结束时，若本回合中自己的随从没有进行过攻击，则对对手的战场上的所有随从和对手的主战者分配X点伤害。X为自己的纹章数。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10364122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己使用费用发生变化的随从时，抽取1张卡牌。本护符的倒计数-1。【启动】选择自己的手牌中的1张随从，使其费用+1，使其+1/+1。",
+          "countdown": 5,
+          "mode": "grant-next",
+          "source": "mem-trimmed"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "damage": [
+            {
+              "to": "enemyAll",
+              "distribute": true,
+              "amountSpec": {
+                "ref": "emblemCount"
+              },
+              "gate": {
+                "src": "noAttackThisTurn"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "空绝的显现·奥克托丽丝",
+      "grants": [
+        {
+          "cardId": 10324120,
+          "cardName": "空绝的显现·奥克托丽丝",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10324120,
+          "question": "自己拥有『纹章：空绝的显现·奥克托丽丝』时，『篡夺的继承者·辛瑟莱兹』一次【融合】了2张财宝·卡牌。\n这时，『纹章：空绝的显现·奥克托丽丝』的倒计数会-2吗？",
+          "answer": "不会-2而是会-1。"
+        },
+        {
+          "cardId": 10324120,
+          "question": "自己拥有『纹章：空绝的显现·奥克托丽丝』时，『篡夺的继承者·辛瑟莱兹』一次【融合】了2张财宝·卡牌。\n这时，『纹章：空绝的显现·奥克托丽丝』的倒计数会-2吗？",
+          "answer": "不会-2而是会-1。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_8】 自己使用财宝·卡牌时，或者自己【融合】财宝·卡牌时，本纹章的倒计数-1。 【谢幕曲】将1张『空绝的残光』加入手牌。",
+      "countdown": 8,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10324122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己使用财宝·卡牌时，或者自己【融合】财宝·卡牌时，本纹章的倒计数-1。 【谢幕曲】将1张『空绝的残光』加入手牌。",
+          "countdown": 8,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onSpellCast": {
+          "ally": {
+            "emblemCountdown": [
+              {
+                "delta": -1,
+                "when": {
+                  "tribe": "财宝"
+                }
+              }
+            ]
+          }
+        },
+        "onFuse": {
+          "ally": {
+            "emblemCountdown": [
+              {
+                "delta": -1,
+                "when": {
+                  "tribe": "财宝"
+                }
+              }
+            ]
+          }
+        },
+        "lastWords": {
+          "toHand": [
+            {
+              "cardId": "90024310",
+              "name": "空绝的残光",
+              "type": "spell",
+              "cost": 1,
+              "attack": 0,
+              "health": 0,
+              "keywords": [],
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "黎明炼金术师·诺诺",
+      "grants": [
+        {
+          "cardId": 10133110,
+          "cardName": "黎明炼金术师·诺诺",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10133110,
+          "question": "自己已经拥有『纹章：黎明炼金术师·诺诺』时，会因『黎明炼金术师·诺诺』的【进化时】获得第二个『纹章：黎明炼金术师·诺诺』吗？",
+          "answer": "不会。"
+        },
+        {
+          "cardId": 10133110,
+          "question": "自己已经拥有『纹章：黎明炼金术师·诺诺』时，会因『黎明炼金术师·诺诺』的【进化时】获得第二个『纹章：黎明炼金术师·诺诺』吗？",
+          "answer": "不会。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_3】 自己的回合结束时，【土之秘术_1】召唤1个『守护者巨像』。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10133112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 3,
+      "effects": {
+        "quest": [
+          {
+            "kind": "土之秘术",
+            "need": 1,
+            "implemented": true
+          }
+        ],
+        "onTurnEnd": {
+          "summon": [
+            {
+              "cardId": "90031120",
+              "name": "守护者巨像",
+              "attack": 3,
+              "health": 3,
+              "count": 1,
+              "keywords": [
+                "守护"
+              ],
+              "gate": {
+                "src": "earthSigil",
+                "keyword": "土之印",
+                "min": 1,
+                "consume": true
+              }
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "理想国之神·列加尔",
+      "grants": [
+        {
+          "cardId": 11004110,
+          "cardName": "理想国之神·列加尔",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 11004110,
+          "question": "『纹章：理想国之神·列加尔』的“使其获得「无法攻击随从或主战者」”的“使其”是指哪个随从？",
+          "answer": "是指自己使用的随从。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己使用随从时，使其获得「【谢幕曲】召唤1个与本随从同名的随从」。回合结束前，使其获得「无法攻击随从或主战者」。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11004112",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "onPlayMinion": {
+          "ally": {
+            "grantDeathSummon": [
+              {
+                "to": "entrant"
+              }
+            ],
+            "grant": [
+              {
+                "to": "entrant",
+                "keyword": "无法攻击随从或主战者",
+                "until": "endOfTurn"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "丽金花·云庆",
+      "grants": [
+        {
+          "cardId": 10524120,
+          "cardName": "丽金花·云庆",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10522120,
+          "question": "自己拥有『纹章：丽金花·云庆』，自己的手牌中有1张法术时，自己的回合结束时『吉祥蛙』的“对对手的战场上的所有随从造成5点伤害”会发动吗？",
+          "answer": "不会发动。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己的回合结束时，将1张『闪耀的金币』加入手牌。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10524122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 4,
+      "effects": {
+        "onTurnEnd": {
+          "toHand": [
+            {
+              "cardId": "90021350",
+              "name": "闪耀的金币",
+              "type": "spell",
+              "cost": 0,
+              "attack": 0,
+              "health": 0,
+              "keywords": [
+                "模式"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "烈绝的显现·嘉尔缪",
+      "grants": [
+        {
+          "cardId": 10344120,
+          "cardName": "烈绝的显现·嘉尔缪",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10344120,
+          "question": "用『烈绝的显现·嘉尔缪』攻击了对手的进化前的『叮当天使·莉亚』。\n这次交战，『纹章：烈绝的显现·嘉尔缪』的“自己的随从受到伤害且没被破坏时，自己的每回合中可触发1次，将1张『烈绝的灭牙』加入手牌”会发动吗？",
+          "answer": "会发动。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己的随从受到伤害且没被破坏时，自己的每回合中可触发1次，将1张『烈绝的灭牙』加入手牌。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10344122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的随从受到伤害且没被破坏时，自己的每回合中可触发1次，将1张『烈绝的灭牙』加入手牌",
+          "countdown": null,
+          "mode": "faq-quote",
+          "source": "faq"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "oncePerTurn": true,
+        "onDamaged": {
+          "ally": {
+            "toHand": [
+              {
+                "cardId": "90044320",
+                "name": "烈绝的灭牙",
+                "type": "spell",
+                "cost": 0,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "流动堕落的冥河·凯伦",
+      "grants": [
+        {
+          "cardId": 10254120,
+          "cardName": "流动堕落的冥河·凯伦",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 自己的回合开始时，发动【亡者召还_3】。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10254122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 2,
+      "effects": {
+        "onTurnStart": {
+          "undeadReturn": [
+            {
+              "cost": 3,
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "龙峪的古龙",
+      "grants": [
+        {
+          "cardId": 10744120,
+          "cardName": "龙峪的古龙",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 自己的回合结束时，召唤1个『巨翼飞龙』。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10744122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，召唤1个『巨翼飞龙』。",
+          "countdown": 2,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "summon": [
+            {
+              "cardId": "90041120",
+              "name": "巨翼飞龙",
+              "attack": 5,
+              "health": 5,
+              "count": 1,
+              "keywords": [
+                "威慑"
+              ]
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "玛纳利亚文书官·琪可",
+      "grants": [
+        {
+          "cardId": 10833110,
+          "cardName": "玛纳利亚文书官·琪可",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己使用玛纳利亚·法术时，对对手的主战者造成1点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10833112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己使用玛纳利亚·法术时，对对手的主战者造成1点伤害。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onSpellCast": {
+          "ally": {
+            "damage": [
+              {
+                "to": "enemyLeader",
+                "amount": 1,
+                "when": {
+                  "tribe": "玛纳利亚"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "漫步的《愚者》·琳库露",
+      "grants": [
+        {
+          "cardId": 10534110,
+          "cardName": "漫步的《愚者》·琳库露",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的『漫步的《愚者》·琳库露』进入战场时，使对手的主战者的生命值的最大值-2。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10534112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的『漫步的《愚者》·琳库露』进入战场时，使对手的主战者的生命值的最大值-2。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onUnitEnter": {
+          "ally": {
+            "leaderMaxHealth": [
+              {
+                "to": "enemyLeader",
+                "delta": -2,
+                "when": {
+                  "name": "漫步的《愚者》·琳库露"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "迷歌侦探·诺茵华薇儿",
+      "grants": [
+        {
+          "cardId": 11034110,
+          "cardName": "迷歌侦探·诺茵华薇儿",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己【启动】护符时，自己的每回合中可触发1次，回复自己1点能量点。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11034112",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "oncePerTurn": true,
+        "onAllyActivate": {
+          "ally": {
+            "restore": [
+              {
+                "what": "pp",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "缅怀之火·埃尔默特",
+      "grants": [
+        {
+          "cardId": 10433110,
+          "cardName": "缅怀之火·埃尔默特",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合开始时，对对手的主战者造成1点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10433112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合开始时，对对手的主战者造成1点伤害。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnStart": {
+          "damage": [
+            {
+              "to": "enemyLeader",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "魔恋的爱慕·希姆",
+      "grants": [
+        {
+          "cardId": 10634110,
+          "cardName": "魔恋的爱慕·希姆",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的『天晶魔手』攻击时，使其+1/+0。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10634112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的『天晶魔手』攻击时，使其+1/+0。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onAttack": {
+          "ally": {
+            "buff": [
+              {
+                "to": "entrant",
+                "deltaAttack": 1,
+                "when": {
+                  "name": "天晶魔手"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "末日变换·格莫瑞",
+      "grants": [
+        {
+          "cardId": 11054120,
+          "cardName": "末日变换·格莫瑞",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合结束时，使自己的墓场+2。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11054122",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "onTurnEnd": {
+          "cemetery": [
+            {
+              "delta": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "鸟兽述怀",
+      "grants": [
+        {
+          "cardId": 11012310,
+          "cardName": "鸟兽述怀",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】\n自己的回合开始时，召唤1个『好奇的老鼠』。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11012312",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "onTurnStart": {
+          "summon": [
+            {
+              "cardId": "11012110",
+              "name": "好奇的老鼠",
+              "attack": 1,
+              "health": 1,
+              "count": 1,
+              "keywords": [
+                "突进"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "诺茵华薇儿的审讯",
+      "grants": [
+        {
+          "cardId": 11033310,
+          "cardName": "诺茵华薇儿的审讯",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己【启动】护符时，按顺序发动以下1个未发动的能力。\n（1）对对手的战场上的随机1个随从造成3点伤害。\n（2）回复自己的主战者2点生命值。\n（3）回复自己1点进化点。破坏本纹章。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11033312",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "onAllyActivate": {
+          "ally": {
+            "sequentialUnfired": [
+              {
+                "damage": [
+                  {
+                    "to": "enemyFollowerRandom",
+                    "count": 1,
+                    "amount": 3
+                  }
+                ]
+              },
+              {
+                "heal": [
+                  {
+                    "to": "selfLeader",
+                    "amount": 2
+                  }
+                ]
+              },
+              {
+                "restore": [
+                  {
+                    "what": "ep",
+                    "amount": 1
+                  }
+                ],
+                "emblemRemove": [
+                  {
+                    "name": "诺茵华薇儿的审讯"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "帕梅拉的舞蹈",
+      "grants": [
+        {
+          "cardId": 10233310,
+          "cardName": "帕梅拉的舞蹈",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】 自己的回合结束时，抽取1张卡牌。【土之秘术_10】使自己的战场上的所有随从的攻击力/生命值变为2倍。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10233312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，抽取1张卡牌。【土之秘术_10】使自己的战场上的所有随从的攻击力/生命值变为2倍。",
+          "countdown": 1,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 1,
+      "effects": {
+        "quest": [
+          {
+            "kind": "土之秘术",
+            "need": 10,
+            "implemented": true
+          }
+        ],
+        "onTurnEnd": {
+          "draw": [
+            {
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "破浪新月",
+      "grants": [
+        {
+          "cardId": 10441310,
+          "cardName": "破浪新月",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_4】 自己的回合结束时，使自己的战场上的随机1个随从+1/+1。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10441312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，使自己的战场上的随机1个随从+1/+1。",
+          "countdown": 4,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 4,
+      "effects": {
+        "onTurnEnd": {
+          "buff": [
+            {
+              "to": "selfFollowerRandom",
+              "count": 1,
+              "deltaAttack": 1,
+              "deltaHealth": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "绮罗星",
+      "grants": [
+        {
+          "cardId": 10412310,
+          "cardName": "绮罗星",
+          "who": "self",
+          "timing": "连击_5",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】 【谢幕曲】对对手的主战者造成1点伤害。将1张『绮罗星』加入手牌。",
+      "countdown": 1,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10412312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】对对手的主战者造成1点伤害。将1张『绮罗星』加入手牌。",
+          "countdown": 1,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "damage": [
+            {
+              "to": "enemyLeader",
+              "amount": 1
+            }
+          ],
+          "toHand": [
+            {
+              "cardId": "10412310",
+              "name": "绮罗星",
+              "type": "spell",
+              "cost": 1,
+              "attack": 0,
+              "health": 0,
+              "keywords": [
+                "连击"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "千金大参谋·阿尔梅莉洁",
+      "grants": [
+        {
+          "cardId": 11024120,
+          "cardName": "千金大参谋·阿尔梅莉洁",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】\n自己的回合结束时，按顺序发动以下1个能力。\n（1）将1张『黄金短剑』加入手牌，使其费用变为0。\n（2）将1张『黄金之杯』加入手牌，使其费用变为0。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11024122",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "onTurnEnd": {
+          "sequentialUnfired": [
+            {
+              "toHand": [
+                {
+                  "cardId": "90021310",
+                  "name": "黄金短剑",
+                  "type": "spell",
+                  "cost": 0,
+                  "attack": 0,
+                  "health": 0,
+                  "keywords": [],
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "toHand": [
+                {
+                  "cardId": "90021320",
+                  "name": "黄金之杯",
+                  "type": "spell",
+                  "cost": 0,
+                  "attack": 0,
+                  "health": 0,
+                  "keywords": [],
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "神纹的罪人·艾尔拉德",
+      "grants": [
+        {
+          "cardId": 10964110,
+          "cardName": "神纹的罪人·艾尔拉德",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合结束时，若自己的战场上有原始费用为6或以上的卡牌，则对对手的主战者造成1点伤害。回复自己的主战者1点生命值。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10964112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若自己的战场上有原始费用为6或以上的卡牌，则对对手的主战者造成1点伤害。回复自己的主战者1点生命值。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onTurnEnd": {
+          "damage": [
+            {
+              "to": "enemyLeader",
+              "amount": 1,
+              "gate": {
+                "src": "ownCardCost",
+                "min": 6
+              }
+            }
+          ],
+          "heal": [
+            {
+              "to": "selfLeader",
+              "amount": 1,
+              "gate": {
+                "src": "ownCardCost",
+                "min": 6
+              }
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "失眠女巫",
+      "grants": [
+        {
+          "cardId": 10532110,
+          "cardName": "失眠女巫",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 【谢幕曲】对战场上的所有随从造成3点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10532112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 2,
+      "effects": {
+        "lastWords": {
+          "damage": [
+            {
+              "to": "allFollower",
+              "amount": 3
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "束刃的罪人·卡特斯罗特",
+      "grants": [
+        {
+          "cardId": 10974110,
+          "cardName": "束刃的罪人·卡特斯罗特",
+          "who": "self",
+          "timing": "毁灭",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己使用随从时，自己的每回合中可触发1次，使其进化。",
+      "countdown": null,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10974112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己使用随从时，自己的每回合中可触发1次，使其进化。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "oncePerTurn": true,
+        "onPlayMinion": {
+          "ally": {
+            "selfEvolve": [
+              {
+                "to": "entrant",
+                "times": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "水晶的指引",
+      "grants": [
+        {
+          "cardId": 10331310,
+          "cardName": "水晶的指引",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 【谢幕曲】抽取2张卡牌。对对手的战场上的所有随从造成4点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10331312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 2,
+      "effects": {
+        "lastWords": {
+          "damage": [
+            {
+              "to": "enemyFollowerAll",
+              "amount": 4
+            }
+          ],
+          "draw": [
+            {
+              "count": 2
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "特殊目标·海雷姆哈妮",
+      "grants": [
+        {
+          "cardId": 10704110,
+          "cardName": "特殊目标·海雷姆哈妮",
+          "who": "self",
+          "timing": "谢幕曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 【谢幕曲】召唤1个『特殊目标·海雷姆哈妮』，使其进化。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10704112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】召唤1个『特殊目标·海雷姆哈妮』，使其进化。",
+          "countdown": 2,
+          "mode": "self-ref",
+          "source": "pool-full"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "summon": [
+            {
+              "cardId": "10704110",
+              "name": "特殊目标·海雷姆哈妮",
+              "attack": 1,
+              "health": 4,
+              "count": 1,
+              "keywords": [
+                "攻击时",
+                "屏障",
+                "谢幕曲"
+              ]
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "天才美少女炼金术士·卡莉奥丝特罗",
+      "grants": [
+        {
+          "cardId": 10434120,
+          "cardName": "天才美少女炼金术士·卡莉奥丝特罗",
+          "who": "self",
+          "timing": "解放奥义",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合开始时，【土之秘术_1】将1张『伟大之术』加入手牌。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10434122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合开始时，【土之秘术_1】将1张『伟大之术』加入手牌。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnStart": {
+          "toHand": [
+            {
+              "cardId": "90034320",
+              "name": "伟大之术",
+              "type": "spell",
+              "cost": 1,
+              "attack": 0,
+              "health": 0,
+              "keywords": [],
+              "count": 1,
+              "gate": {
+                "src": "earthSigil",
+                "keyword": "土之印",
+                "min": 1,
+                "consume": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "天司长的继承者·圣德芬",
+      "grants": [
+        {
+          "cardId": 10404110,
+          "cardName": "天司长的继承者·圣德芬",
+          "who": "self",
+          "timing": "瞬念召唤",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 自己的回合结束时，回复自己的战场上的所有随从和自己的主战者1点生命值。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10404112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": 2,
+      "effects": {
+        "onTurnEnd": {
+          "heal": [
+            {
+              "to": "selfFollowerAll",
+              "amount": 1
+            },
+            {
+              "to": "selfLeader",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "grants": [
+        {
+          "cardId": 10724110,
+          "cardName": "统音的安纳提玛·吉尔达利娅",
+          "who": "self",
+          "timing": "协作_20",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】 自己的随从进入战场时，若为自己的回合，则对对手的主战者造成1点伤害。",
+      "countdown": 1,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10724112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的随从进入战场时，若为自己的回合，则对对手的主战者造成1点伤害。",
+          "countdown": 1,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onUnitEnter": {
+          "ally": {
+            "damage": [
+              {
+                "to": "enemyLeader",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "徒然的证言",
+      "grants": [
+        {
+          "cardId": 11063310,
+          "cardName": "徒然的证言",
+          "who": "self",
+          "timing": "模式",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】\n自己的回合开始时，回复自己的主战者1点生命值。将1张『神域的物证』加入手牌。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "11063312",
+        "delta": 2,
+        "verifiedAt": "2026-10-28"
+      },
+      "effects": {
+        "onTurnStart": {
+          "heal": [
+            {
+              "to": "selfLeader",
+              "amount": 1
+            }
+          ],
+          "toHand": [
+            {
+              "cardId": "90001210",
+              "name": "神域的物证",
+              "type": "amulet",
+              "cost": 1,
+              "attack": 0,
+              "health": 0,
+              "keywords": [
+                "证据",
+                "启动"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "万食的安纳提玛·拉拉安瑟姆",
+      "grants": [
+        {
+          "cardId": 10734110,
+          "cardName": "万食的安纳提玛·拉拉安瑟姆",
+          "who": "self",
+          "timing": "土之秘术_1",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】 对手的回合结束时，在自己的战场上召唤1个『万食的安纳提玛·拉拉安瑟姆』，使其进化。",
+      "countdown": 1,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10734112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "对手的回合结束时，在自己的战场上召唤1个『万食的安纳提玛·拉拉安瑟姆』，使其进化。",
+          "countdown": 1,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "onOpponentTurnEnd": {
+          "summon": [
+            {
+              "name": "万食的安纳提玛·拉拉安瑟姆",
+              "cardId": "10734110",
+              "count": 1,
+              "attack": 4,
+              "health": 4,
+              "cost": 6,
+              "keywords": [
+                "灵气"
+              ],
+              "evolve": "normal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "万术的罪人·赛菲",
+      "grants": [
+        {
+          "cardId": 10934110,
+          "cardName": "万术的罪人·赛菲",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的『沉溺的实验体』进入战场时，自己的每回合中可触发1次，使其获得【疾驰】。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10934112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的『沉溺的实验体』进入战场时，自己的每回合中可触发1次，使其获得【疾驰】。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "oncePerTurn": true,
+        "onUnitEnter": {
+          "ally": {
+            "grant": [
+              {
+                "to": "entrant",
+                "keyword": "疾驰",
+                "when": {
+                  "name": "沉溺的实验体"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "威风的行军",
+      "grants": [
+        {
+          "cardId": 10622310,
+          "cardName": "威风的行军",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 自己通过【爆能强化】使用卡牌时，召唤1个『勇烈的士兵』。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10622312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己通过【爆能强化】使用卡牌时，召唤1个『勇烈的士兵』。",
+          "countdown": 2,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 2,
+      "effects": {
+        "onEnhanceUse": {
+          "ally": {
+            "summon": [
+              {
+                "name": "勇烈的士兵",
+                "type": "minion",
+                "cost": 2,
+                "attack": 2,
+                "health": 2,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "伟大的炽天使·勒碧丝",
+      "grants": [
+        {
+          "cardId": 10163130,
+          "cardName": "伟大的炽天使·勒碧丝",
+          "who": "self",
+          "timing": "谢幕曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10163130,
+          "question": "自己已经拥有『纹章：伟大的炽天使·勒碧丝』时，会因『伟大的炽天使·勒碧丝』的【谢幕曲】获得第二个『纹章：伟大的炽天使·勒碧丝』吗？",
+          "answer": "不会。"
+        },
+        {
+          "cardId": 10163130,
+          "question": "自己已经拥有『纹章：伟大的炽天使·勒碧丝』时，会因『伟大的炽天使·勒碧丝』的【谢幕曲】获得第二个『纹章：伟大的炽天使·勒碧丝』吗？",
+          "answer": "不会。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 【谢幕曲】召唤1个『伟大的炽天使·勒碧丝』，使其获得【疾驰】。",
+      "countdown": 2,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10163132",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】召唤1个『伟大的炽天使·勒碧丝』，使其获得【疾驰】。",
+          "countdown": 2,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "summon": [
+            {
+              "cardId": "10163130",
+              "name": "伟大的炽天使·勒碧丝",
+              "attack": 7,
+              "health": 6,
+              "count": 1,
+              "keywords": [
+                "谢幕曲",
+                "疾驰"
+              ]
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "呜咽的圣骑士·维尔伯特",
+      "grants": [
+        {
+          "cardId": 10264120,
+          "cardName": "呜咽的圣骑士·维尔伯特",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的拥有【守护】的随从进入战场时，使其+1/+2。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10264122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的拥有【守护】的随从进入战场时，使其+1/+2。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onUnitEnter": {
+          "ally": {
+            "buff": [
+              {
+                "to": "entrant",
+                "deltaAttack": 1,
+                "deltaHealth": 2,
+                "when": {
+                  "keyword": "守护"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "雾卷花·茎白",
+      "grants": [
+        {
+          "cardId": 10564120,
+          "cardName": "雾卷花·茎白",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10564120,
+          "question": "自己拥有『纹章：雾卷花·茎白』，有9张手牌的状态下进化了『穷途末路的巫女』。这时，『纹章：雾卷花·茎白』的“自己抽到费用为1、3、5的卡牌时，若为自己的回合，则在自己的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』。自己抽到费用为2、4、6的卡牌时，若为自己的回合，则在对手的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』”会发动吗？",
+          "answer": "不会发动。"
+        },
+        {
+          "cardId": 10564120,
+          "question": "自己拥有『纹章：雾卷花·茎白』，有9张手牌的状态下进化了『穷途末路的巫女』。这时，『纹章：雾卷花·茎白』的“自己抽到费用为1、3、5的卡牌时，若为自己的回合，则在自己的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』。自己抽到费用为2、4、6的卡牌时，若为自己的回合，则在对手的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』”会发动吗？",
+          "answer": "不会发动。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己抽到费用为1、3、5的卡牌时，若为自己的回合，则在自己的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』。 自己抽到费用为2、4、6的卡牌时，若为自己的回合，则在对手的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10564122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己抽到费用为1、3、5的卡牌时，若为自己的回合，则在自己的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』。 自己抽到费用为2、4、6的卡牌时，若为自己的回合，则在对手的战场上召唤随机1个『纯洁白狐』或『神圣猎鹰』。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onDraw": {
+          "minCost": 1,
+          "maxCost": 6,
+          "odd": {
+            "summon": [
+              {
+                "name": "纯洁白狐",
+                "cardId": "10061120",
+                "count": 1,
+                "attack": 1,
+                "health": 3,
+                "cost": 2,
+                "keywords": [
+                  "守护"
+                ],
+                "randomOne": true
+              },
+              {
+                "name": "神圣猎鹰",
+                "cardId": "90061110",
+                "count": 1,
+                "attack": 2,
+                "health": 2,
+                "cost": 3,
+                "keywords": [
+                  "疾驰"
+                ],
+                "randomOne": true
+              }
+            ]
+          },
+          "even": {
+            "summon": [
+              {
+                "name": "纯洁白狐",
+                "cardId": "10061120",
+                "count": 1,
+                "attack": 1,
+                "health": 3,
+                "cost": 2,
+                "keywords": [
+                  "守护"
+                ],
+                "randomOne": true,
+                "to": "foe"
+              },
+              {
+                "name": "神圣猎鹰",
+                "cardId": "90061110",
+                "count": 1,
+                "attack": 2,
+                "health": 2,
+                "cost": 3,
+                "keywords": [
+                  "疾驰"
+                ],
+                "randomOne": true,
+                "to": "foe"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "希望的光彩·莉迪耶尔",
+      "grants": [
+        {
+          "cardId": 10864120,
+          "cardName": "希望的光彩·莉迪耶尔",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】 【谢幕曲】召唤1个『希望的光彩·莉迪耶尔』，使其进化。",
+      "countdown": 1,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10864122",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】召唤1个『希望的光彩·莉迪耶尔』，使其进化。",
+          "countdown": 1,
+          "mode": "self-ref",
+          "source": "pool-full"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "summon": [
+            {
+              "cardId": "10864120",
+              "name": "希望的光彩·莉迪耶尔",
+              "attack": 2,
+              "health": 4,
+              "count": 1,
+              "keywords": [
+                "入场曲",
+                "模式"
+              ]
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "严酷的奥夜花",
+      "grants": [
+        {
+          "cardId": 10553310,
+          "cardName": "严酷的奥夜花",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 自己的回合结束时，抽取1张卡牌。之后，若自己的手牌中有4张或以上费用相同的卡牌，则召唤1个『骸骨士兵』，使其获得【守护】。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10553312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，抽取1张卡牌。之后，若自己的手牌中有4张或以上费用相同的卡牌，则召唤1个『骸骨士兵』，使其获得【守护】。",
+          "countdown": 2,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 2,
+      "effects": {
+        "onTurnEnd": {
+          "summon": [
+            {
+              "cardId": "90051110",
+              "name": "骸骨士兵",
+              "attack": 1,
+              "health": 1,
+              "count": 1,
+              "keywords": [
+                "守护"
+              ],
+              "gate": {
+                "src": "handSameCost",
+                "min": 4
+              }
+            }
+          ],
+          "draw": [
+            {
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "妖异利刃",
+      "grants": [
+        {
+          "cardId": 10451310,
+          "cardName": "妖异利刃",
+          "who": "self",
+          "timing": null,
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_2】 自己的回合结束时，对对手的战场上的随机1个随从造成2点伤害。回复自己的主战者1点生命值。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10451312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，对对手的战场上的随机1个随从造成2点伤害。回复自己的主战者1点生命值。",
+          "countdown": 2,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 2,
+      "effects": {
+        "onTurnEnd": {
+          "damage": [
+            {
+              "to": "enemyFollowerRandom",
+              "count": 1,
+              "amount": 2
+            }
+          ],
+          "heal": [
+            {
+              "to": "selfLeader",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "onTurnEnd"
+        ]
+      }
+    },
+    {
+      "name": "伊斯坦戴德 对 玛尔奇盖特",
+      "grants": [
+        {
+          "cardId": 10954110,
+          "cardName": "伊斯坦戴德 对 玛尔奇盖特",
+          "who": "self",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": false,
+      "body": "自己的回合结束时，若自己的战场上有拥有【谢幕曲】的卡牌，则破坏自己的战场上的随机1张拥有【谢幕曲】的卡牌和对手的战场上的随机1个随从。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10954112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若自己的战场上有拥有【谢幕曲】的卡牌，则破坏自己的战场上的随机1张拥有【谢幕曲】的卡牌和对手的战场上的随机1个随从。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnEnd": {
+          "destroy": [
+            {
+              "to": "selfFollowerRandom",
+              "count": 1,
+              "where": {
+                "lastWords": true
+              }
+            },
+            {
+              "to": "enemyFollowerRandom",
+              "count": 1,
+              "requiresPrevDestroy": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "忧虑缩小",
+      "grants": [
+        {
+          "cardId": 10712310,
+          "cardName": "忧虑缩小",
+          "who": "self",
+          "timing": "连击_3",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_1】 【谢幕曲】将1张『恶意扩大』加入手牌。",
+      "countdown": 1,
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10712312",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "【谢幕曲】将1张『恶意扩大』加入手牌。",
+          "countdown": 1,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "effects": {
+        "lastWords": {
+          "toHand": [
+            {
+              "cardId": "10713310",
+              "name": "恶意扩大",
+              "type": "spell",
+              "cost": 1,
+              "attack": 0,
+              "health": 0,
+              "keywords": [
+                "连击"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      },
+      "effectsSource": {
+        "via": "extract-effects@fill-emblem-effects",
+        "phases": [
+          "lastWords"
+        ]
+      }
+    },
+    {
+      "name": "崭新的少女·欧丝",
+      "grants": [
+        {
+          "cardId": 10174110,
+          "cardName": "崭新的少女·欧丝",
+          "who": "self",
+          "timing": "进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10174110,
+          "question": "自己已经拥有『纹章：崭新的少女·欧丝』时，会因『崭新的少女·欧丝』的【进化时】获得第二个『纹章：崭新的少女·欧丝』吗？",
+          "answer": "不会。"
+        },
+        {
+          "cardId": 10174110,
+          "question": "自己已经拥有『纹章：崭新的少女·欧丝』时，会因『崭新的少女·欧丝』的【进化时】获得第二个『纹章：崭新的少女·欧丝』吗？",
+          "answer": "不会。"
+        }
+      ],
+      "countdownMentioned": true,
+      "body": "【吟唱_3】 自己的回合结束时，若自己的手牌的张数为5张或以下，则抽取1张卡牌。若为6张或以上，则回复自己的主战者1点生命值。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10174112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合结束时，若自己的手牌的张数为5张或以下，则抽取1张卡牌。若为6张或以上，则回复自己的主战者1点生命值。",
+          "countdown": 3,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 3,
+      "effects": {
+        "onTurnEnd": {
+          "draw": [
+            {
+              "count": 1,
+              "gate": {
+                "src": "handCount",
+                "max": 5
+              }
+            }
+          ],
+          "heal": [
+            {
+              "to": "selfLeader",
+              "amount": 1,
+              "gate": {
+                "src": "handCount",
+                "min": 6
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "转动的《命运之轮》·斯洛士",
+      "grants": [
+        {
+          "cardId": 10574110,
+          "cardName": "转动的《命运之轮》·斯洛士",
+          "who": "foe",
+          "timing": "潜行",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [],
+      "countdownMentioned": true,
+      "body": "【吟唱_3】 自己的回合开始时，从以下未发动的能力中随机发动1个能力。 （1）回合结束前，使自己的所有手牌的费用+1。 （2）使自己的战场上的所有随从-2/-2。 （3）对自己的主战者造成3点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10574112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合开始时，从以下未发动的能力中随机发动1个能力。 （1）回合结束前，使自己的所有手牌的费用+1。 （2）使自己的战场上的所有随从-2/-2。 （3）对自己的主战者造成3点伤害。",
+          "countdown": 3,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": 3,
+      "effects": {
+        "onTurnStart": {
+          "randomUnfired": [
+            {
+              "handCost": [
+                {
+                  "delta": 1,
+                  "until": "ownTurnEnd"
+                }
+              ]
+            },
+            {
+              "buff": [
+                {
+                  "to": "selfFollowerAll",
+                  "deltaAttack": -2,
+                  "deltaHealth": -2
+                }
+              ]
+            },
+            {
+              "damage": [
+                {
+                  "to": "selfLeader",
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "灼热的安纳提玛·班德奈特",
+      "grants": [
+        {
+          "cardId": 10144110,
+          "cardName": "灼热的安纳提玛·班德奈特",
+          "who": "foe",
+          "timing": "超进化时",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10144110,
+          "question": "对手拥有『纹章：灼热的安纳提玛·班德奈特』时，若对手的主战者回复了0点生命值，『纹章：灼热的安纳提玛·班德奈特』的「自己的每回合中可触发1次，对自己的主战者造成1点伤害」能力会发动吗？",
+          "answer": "会发动。"
+        },
+        {
+          "cardId": 10144110,
+          "question": "对手拥有『纹章：灼热的安纳提玛·班德奈特』时，若对手的主战者回复了0点生命值，『纹章：灼热的安纳提玛·班德奈特』的「自己的每回合中可触发1次，对自己的主战者造成1点伤害」能力会发动吗？",
+          "answer": "会发动。"
+        },
+        {
+          "cardId": 10144110,
+          "question": "对手已经拥有『纹章：灼热的安纳提玛·班德奈特』时，会因『灼热的安纳提玛·班德奈特』的【超进化时】获得第二个『纹章：灼热的安纳提玛·班德奈特』吗？",
+          "answer": "不会。"
+        },
+        {
+          "cardId": 10144110,
+          "question": "对手已经拥有『纹章：灼热的安纳提玛·班德奈特』时，会因『灼热的安纳提玛·班德奈特』的【超进化时】获得第二个『纹章：灼热的安纳提玛·班德奈特』吗？",
+          "answer": "不会。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己的回合开始时，对自己的主战者造成1点伤害。 自己的主战者回复时，自己的每回合中可触发1次，对自己的主战者造成1点伤害。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10144112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": {
+          "body": "自己的回合开始时，对自己的主战者造成1点伤害。 自己的主战者回复时，自己的每回合中可触发1次，对自己的主战者造成1点伤害。",
+          "countdown": null,
+          "mode": "webapi-specific-effect",
+          "source": "webapi"
+        }
+      },
+      "countdown": null,
+      "effects": {
+        "onTurnStart": {
+          "damage": [
+            {
+              "to": "selfLeader",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "自然妖精公主·阿丽雅",
+      "grants": [
+        {
+          "cardId": 10114110,
+          "cardName": "自然妖精公主·阿丽雅",
+          "who": "self",
+          "timing": "入场曲",
+          "field": "common.skill_text"
+        }
+      ],
+      "faq": [
+        {
+          "cardId": 10114110,
+          "question": "自己已经拥有『纹章：自然妖精公主·阿丽雅』时，会因『自然妖精公主·阿丽雅』的【入场曲】获得第二个『纹章：自然妖精公主·阿丽雅』吗？",
+          "answer": "不会。"
+        },
+        {
+          "cardId": 10114110,
+          "question": "自己已经拥有『纹章：自然妖精公主·阿丽雅』时，会因『自然妖精公主·阿丽雅』的【入场曲】获得第二个『纹章：自然妖精公主·阿丽雅』吗？",
+          "answer": "不会。"
+        }
+      ],
+      "countdownMentioned": false,
+      "body": "自己的妖精·随从进入战场时，使其获得【疾驰】。",
+      "bodyConfidence": {
+        "source": "webapi-bycard",
+        "method": "free_word=<granting cardName> -> specific_effect_card_info[cardId+2]",
+        "effectId": "10114112",
+        "delta": 2,
+        "verifiedAt": "2026-02-14",
+        "prev": null
+      },
+      "countdown": null,
+      "effects": {
+        "onUnitEnter": {
+          "ally": {
+            "grant": [
+              {
+                "to": "entrant",
+                "keyword": "疾驰",
+                "when": {
+                  "tribe": "妖精"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "_emblemBodySource": "授予句「获得『纹章：X』」与相邻【吟唱_N】词条在 ㇰ퀦Ɲ 字典流中的 token 邻接绑定；正文优先取客户端文本池完整版（source=pool-full）",
+  "_emblemBodyBuiltAt": "2026-10-23T17:23:34.536Z",
+  "_sourceSpecificEffect": "GET https://shadowverse-wb.com/web/CardList/cardList?offset=0&free_word=<granting cardName> -> data.specific_effect_card_info[String(cardId+2)].skill_text (specific_effect_type===1)。按卡名逐个查询，62/62 全覆盖；不可用 free_word=纹章 批量抓（带冒号的『纹章：X』写法不被命中）。",
+  "_effectsNote": "effects 由 tools/wb/fill-emblem-effects.js 从 body 派生；派生不出为缺省（不是空效果），结算期按「未建模」跳过，不做任何假装生效的兜底。body 是事实源。",
+  "_effectsBuiltAt": "2026-10-23T20:23:03.466Z"
+}

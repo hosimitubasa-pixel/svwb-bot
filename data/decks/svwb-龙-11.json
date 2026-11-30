@@ -1,0 +1,252 @@
+{
+  "id": "龙-11",
+  "name": "进化龙1",
+  "class": "龙",
+  "archetype": "禁牙的变貌·诺玛格达拉",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 165890,
+      "hash": "1.4.dhqc.dhqc.dhqc.dhqm.dhqm.dhqm.di4E.di4E.drbc.drbc.drbc.eDme.eDme.eDme.eE3E.eE3E.eE3E.eEFu.eEFu.eEFu.ecQc.ecQc.ecQc.ecTk.ecTk.ecgE.ecgE.ecgE.ecgO.ecgO.ecgO.fM_-.fM_-.fM_-.fNVE.fNVE.fNVE.flvu.flvu.flvu",
+      "viewCount": 106,
+      "creatorName": "raymond91607",
+      "playerName": "Evolve Dragon"
+    },
+    "deckIds": [
+      165890
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "征服苍空的骑空士·古兰&姬塔",
+    "掌握天空命运的少女·露莉亚",
+    "水母舞姬",
+    "古旧天刀·波菈莱",
+    "平平无奇的女孩·梅格"
+  ],
+  "costCurve": {
+    "2": 12,
+    "3": 6,
+    "4": 6,
+    "5": 3,
+    "6": 5,
+    "7": 8
+  },
+  "avgCost": 4.17,
+  "decklist": [
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3
+    },
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2
+    },
+    {
+      "id": "10443110",
+      "name": "平平无奇的女孩·梅格",
+      "count": 3
+    },
+    {
+      "id": "10542120",
+      "name": "水母舞姬",
+      "count": 3
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 3
+    },
+    {
+      "id": "10544120",
+      "name": "波摇花·夕夜",
+      "count": 3
+    },
+    {
+      "id": "10643110",
+      "name": "隔断的龙斗士",
+      "count": 3
+    },
+    {
+      "id": "10643310",
+      "name": "断头的天刀",
+      "count": 2
+    },
+    {
+      "id": "10644110",
+      "name": "断头的斩姬·相枛津",
+      "count": 3
+    },
+    {
+      "id": "10644120",
+      "name": "古旧天刀·波菈莱",
+      "count": 3
+    },
+    {
+      "id": "10842110",
+      "name": "闪耀旋律·莉芙&萝萝",
+      "count": 3
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10403120",
+      "name": "掌握天空命运的少女·露莉亚",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10542120",
+      "name": "水母舞姬",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10543310",
+      "name": "懒惰的波摇花",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "spell",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10644120",
+      "name": "古旧天刀·波菈莱",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "minion",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10443110",
+      "name": "平平无奇的女孩·梅格",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10544120",
+      "name": "波摇花·夕夜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10403110",
+      "name": "征服苍空的骑空士·古兰&姬塔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10844110",
+      "name": "反照的赤红·德莱克&亚瑞札特",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "minion",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10842110",
+      "name": "闪耀旋律·莉芙&萝萝",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10643110",
+      "name": "隔断的龙斗士",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10643310",
+      "name": "断头的天刀",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "spell",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10644110",
+      "name": "断头的斩姬·相枛津",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    }
+  ]
+}

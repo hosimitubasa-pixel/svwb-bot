@@ -1,0 +1,260 @@
+{
+  "id": "精灵-16",
+  "name": "连击妖4",
+  "nameJa": "ユーザー提供エルフ02",
+  "class": "精灵",
+  "archetype": "连击精灵",
+  "source": {
+    "sampleDecks": 1,
+    "representative": null,
+    "decklist": "user-screenshot",
+    "transcribedAt": "2026-11-01",
+    "imageFile": "img_02.png",
+    "note": "用户提供截图转录（对手卡组第2张），14种/40张"
+  },
+  "signature": [],
+  "prior": 0.0015,
+  "winCondition": null,
+  "counterplay": [],
+  "costCurve": {
+    "1": 13,
+    "2": 3,
+    "3": 6,
+    "4": 3,
+    "6": 6,
+    "7": 6,
+    "8": 3
+  },
+  "avgCost": 3.77,
+  "numSpell": 1,
+  "numMinion": 36,
+  "numAmulet": 3,
+  "decklist": [
+    {
+      "id": "10012120",
+      "name": "音速射手·塞尔文",
+      "count": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "id": "10612120",
+      "name": "咆哮狼人",
+      "count": 3
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "count": 3
+    },
+    {
+      "id": "10711310",
+      "name": "人格切换",
+      "count": 1
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "count": 3
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "count": 3
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3
+    },
+    {
+      "id": "10911110",
+      "name": "发芽组员",
+      "count": 3
+    },
+    {
+      "id": "10912110",
+      "name": "根延潜伏者",
+      "count": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    },
+    {
+      "id": "11014120",
+      "name": "播撒生命的异形",
+      "count": 3
+    }
+  ],
+  "cards": [
+    {
+      "id": "10012120",
+      "name": "音速射手·塞尔文",
+      "nameJa": "ソニックアーチャー・セルウィン",
+      "cls": "精灵",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10514120",
+      "name": "虫风花·魅禄",
+      "nameJa": "虫風花・ミロク",
+      "cls": "精灵",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10612120",
+      "name": "咆哮狼人",
+      "nameJa": "ハウリングウルフマン",
+      "cls": "精灵",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10711120",
+      "name": "精灵陷阱师",
+      "nameJa": "エルフトラッパー",
+      "cls": "精灵",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10711310",
+      "name": "人格切换",
+      "nameJa": "マインドシフト",
+      "cls": "精灵",
+      "cost": 1,
+      "type": "spell",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "id": "10714110",
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "nameJa": "操嵩のアナテマ・ダストデイズ",
+      "cls": "精灵",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10714120",
+      "name": "冰界鹿王",
+      "nameJa": "氷界の鹿王",
+      "cls": "精灵",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10811130",
+      "name": "忧郁少女·莫埃尔",
+      "nameJa": "グルーミーガール・モエル",
+      "cls": "精灵",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10814110",
+      "name": "离合有终·赛德斯&梅希亚",
+      "nameJa": "離合の有終・セタス＆メイシア",
+      "cls": "精灵",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10911110",
+      "name": "发芽组员",
+      "nameJa": "発芽の組員",
+      "cls": "精灵",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10912110",
+      "name": "根延潜伏者",
+      "nameJa": "根差の刺客",
+      "cls": "精灵",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10914110",
+      "name": "烟管的罪人·曲千代",
+      "nameJa": "煙管の咎人・マガチヨ",
+      "cls": "精灵",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11014120",
+      "name": "播撒生命的异形",
+      "nameJa": "生命蒔く異形",
+      "cls": "精灵",
+      "cost": 8,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "id": "复仇者-13",
+  "name": "融合仇1",
+  "nameJa": "融合ネメシス",
+  "class": "复仇者",
+  "archetype": "融合ネメシス",
+  "prior": 0.012,
+  "source": {
+    "site": "game8",
+    "url": "https://game8.jp/shadowverse-beyond/837634",
+    "note": "第10弹「涅格尔赫亚弑神事件」环境轮换卡组"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "nameJa": "誠心なる尽小花",
+      "cls": "复仇者",
+      "cost": 1,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "nameJa": "ストリートラン",
+      "cls": "复仇者",
+      "cost": 1,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11073310",
+      "name": "最凶恶的收容",
+      "nameJa": "最凶の収容",
+      "cls": "复仇者",
+      "cost": 1,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "nameJa": "尽小花・イマリ",
+      "cls": "复仇者",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "nameJa": "アナタの先輩・エース",
+      "cls": "复仇者",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11071110",
+      "name": "人灭执事",
+      "nameJa": "人滅の執事",
+      "cls": "复仇者",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10072210",
+      "name": "人偶剧场",
+      "nameJa": "ドールズシアター",
+      "cls": "复仇者",
+      "cost": 2,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11074120",
+      "name": "次元异客",
+      "nameJa": "ディメンションストレンジャー",
+      "cls": "复仇者",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11072110",
+      "name": "人灭富豪",
+      "nameJa": "人滅の資産家",
+      "cls": "复仇者",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "nameJa": "決断の交差・アシュレイ＆リディア",
+      "cls": "复仇者",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11072310",
+      "name": "毁灭怪腕",
+      "nameJa": "滅びの怪腕",
+      "cls": "复仇者",
+      "cost": 5,
+      "type": "spell",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11073110",
+      "name": "人灭绅士",
+      "nameJa": "人滅の紳士",
+      "cls": "复仇者",
+      "cost": 8,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11074110",
+      "name": "人灭三恶·兰佩吉",
+      "nameJa": "人滅の三悪・ランペイジ",
+      "cls": "复仇者",
+      "cost": 9,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "decklist": [
+    {
+      "id": "10503210",
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "id": "10573310",
+      "name": "诚心的尽小花",
+      "count": 3
+    },
+    {
+      "id": "10771310",
+      "name": "跑酷",
+      "count": 3
+    },
+    {
+      "id": "11073310",
+      "name": "最凶恶的收容",
+      "count": 3
+    },
+    {
+      "id": "10574120",
+      "name": "尽小花·伊鞠",
+      "count": 3
+    },
+    {
+      "id": "10874120",
+      "name": "你的前辈·欧丝",
+      "count": 3
+    },
+    {
+      "id": "11071110",
+      "name": "人灭执事",
+      "count": 3
+    },
+    {
+      "id": "10072210",
+      "name": "人偶剧场",
+      "count": 3
+    },
+    {
+      "id": "11074120",
+      "name": "次元异客",
+      "count": 3
+    },
+    {
+      "id": "11072110",
+      "name": "人灭富豪",
+      "count": 3
+    },
+    {
+      "id": "10874110",
+      "name": "决断的交错·亚修雷&莉缇雅",
+      "count": 3
+    },
+    {
+      "id": "11072310",
+      "name": "毁灭怪腕",
+      "count": 2
+    },
+    {
+      "id": "11073110",
+      "name": "人灭绅士",
+      "count": 2
+    },
+    {
+      "id": "11074110",
+      "name": "人灭三恶·兰佩吉",
+      "count": 3
+    }
+  ],
+  "signature": [
+    "最凶恶的收容",
+    "人灭执事",
+    "次元异客"
+  ],
+  "costCurve": {
+    "1": 12,
+    "2": 12,
+    "3": 6,
+    "5": 5,
+    "8": 2,
+    "9": 3
+  },
+  "avgCost": 3.1,
+  "winCondition": null,
+  "counterplay": []
+}

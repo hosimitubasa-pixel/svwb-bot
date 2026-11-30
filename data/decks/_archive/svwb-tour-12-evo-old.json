@@ -1,0 +1,198 @@
+{
+  "id": "svwb-tour-12",
+  "name": "组合妖（进化妖）",
+  "nameJa": "コンボエルフ",
+  "class": "精灵",
+  "archetype": "combo",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 559139,
+    "url": "https://gamewith.jp/shadowverse-wb/559139"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "发芽组员",
+      "nameJa": "発芽の組員",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "古旧天枪·萨莎妮德",
+      "nameJa": "旧き天槍・ササニド",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "nameJa": "グルーミーガール・モエル",
+      "cls": "精灵",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "风之法则·艾云尼亚",
+      "nameJa": "風の理・イーウィヤ",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "根延潜伏者",
+      "nameJa": "根差の刺客",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "绿风细剑师",
+      "nameJa": "緑風のレイピア使い",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "掌握天空命运的少女·露莉亚",
+      "nameJa": "空の命運を握る少女・ルリア",
+      "cls": "中立",
+      "cost": 2,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "枝叶大姐大",
+      "nameJa": "枝葉の舎弟頭",
+      "cls": "精灵",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "虫风花·魅禄",
+      "nameJa": "虫風花・ミロク",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "神话记者",
+      "nameJa": "ゴッズレポーター",
+      "cls": "中立",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "nameJa": "煙管の咎人・マガチヨ",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "优雅的虫风花",
+      "nameJa": "優雅なる虫風花",
+      "cls": "精灵",
+      "cost": 3,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "nameJa": "操嵩のアナテマ・ダストデイズ",
+      "cls": "精灵",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "绯岸橙醉",
+      "nameJa": "緋岸橙酔",
+      "cls": "精灵",
+      "cost": 4,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "调和的舞者·尤艾尔&苏丝雅",
+      "nameJa": "調和の舞手・ユエル＆ソシエ",
+      "cls": "精灵",
+      "cost": 5,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "冰界鹿王",
+      "nameJa": "氷界の鹿王",
+      "cls": "精灵",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "nameJa": "離合の有終・セタス＆メイシア",
+      "cls": "精灵",
+      "cost": 7,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ],
+  "signature": [
+    "离合有终·赛德斯&梅希亚",
+    "冰界鹿王",
+    "调和的舞者·尤艾尔&苏丝雅",
+    "操量的安纳提玛·达斯特迪兹",
+    "绯岸橙醉"
+  ],
+  "costCurve": {
+    "1": 12,
+    "2": 11,
+    "3": 8,
+    "4": 4,
+    "5": 1,
+    "6": 1,
+    "7": 3
+  },
+  "avgCost": 2.65,
+  "winCondition": null,
+  "counterplay": []
+}

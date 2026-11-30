@@ -1,0 +1,252 @@
+{
+  "id": "龙-08",
+  "name": "破灭屠戮者·炎之法则·威尔纳斯",
+  "class": "龙",
+  "archetype": "破灭屠戮者·炎之法则·威尔纳斯",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 170017,
+      "hash": "1.4.cJVU.cJVU.cJVU.cJl6.cJl6.cJl6.drL-.drL-.drL-.drrE.drrE.drrE.drrO.drrO.drrO.e4Uk.e4Uk.e4Uk.eDmU.eE06.eE06.eE06.eEFk.eEFk.eEFk.eEFu.eEFu.eEFu.e_4u.e_4u.e_4u.fNIk.fNIk.fNIk.flQe.flQe.flQe.flvu.flvu.flvu",
+      "viewCount": 81,
+      "creatorName": "はばねーろ",
+      "playerName": "終わりだねえ"
+    },
+    "deckIds": [
+      170017
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "炎之法则·威尔纳斯",
+    "龙人管家",
+    "龙峪的古龙",
+    "冰封的命运·伊什米尔",
+    "八界花·下天央"
+  ],
+  "costCurve": {
+    "1": 6,
+    "3": 6,
+    "5": 6,
+    "7": 9,
+    "8": 7,
+    "10": 6
+  },
+  "avgCost": 5.83,
+  "decklist": [
+    {
+      "id": "10041310",
+      "name": "龙人碎击",
+      "count": 3
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3
+    },
+    {
+      "id": "10442110",
+      "name": "冰封的命运·伊什米尔",
+      "count": 3
+    },
+    {
+      "id": "10444110",
+      "name": "炎之法则·威尔纳斯",
+      "count": 3
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3
+    },
+    {
+      "id": "10542110",
+      "name": "铁锤龙骑士",
+      "count": 1
+    },
+    {
+      "id": "10543110",
+      "name": "破灭屠戮者",
+      "count": 3
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 3
+    },
+    {
+      "id": "10544120",
+      "name": "波摇花·夕夜",
+      "count": 3
+    },
+    {
+      "id": "10744120",
+      "name": "龙峪的古龙",
+      "count": 3
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 3
+    },
+    {
+      "id": "10942120",
+      "name": "龙人管家",
+      "count": 3
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10041310",
+      "name": "龙人碎击",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10843310",
+      "name": "狐火蜃景",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10042310",
+      "name": "龙之启示",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "spell",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10544120",
+      "name": "波摇花·夕夜",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "minion",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10442110",
+      "name": "冰封的命运·伊什米尔",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10444120",
+      "name": "世界的伙伴·佐伊",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10444110",
+      "name": "炎之法则·威尔纳斯",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10543110",
+      "name": "破灭屠戮者",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10944120",
+      "name": "禁牙的变貌·诺玛格达拉",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10504110",
+      "name": "八界花·下天央",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10542110",
+      "name": "铁锤龙骑士",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10942120",
+      "name": "龙人管家",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10544110",
+      "name": "约束的《正义》·伊兰翠",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    },
+    {
+      "id": "10744120",
+      "name": "龙峪的古龙",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 10,
+      "type": "minion",
+      "expectedTurn": 10
+    }
+  ]
+}

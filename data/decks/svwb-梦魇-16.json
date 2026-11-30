@@ -1,0 +1,275 @@
+{
+  "id": "梦魇-16",
+  "name": "快攻梦魇1",
+  "nameJa": "ユーザー提供ナイトメア08",
+  "class": "梦魇",
+  "archetype": "恶魔速攻梦魇",
+  "source": {
+    "sampleDecks": 1,
+    "representative": null,
+    "decklist": "user-screenshot",
+    "transcribedAt": "2026-11-01",
+    "imageFile": "img_08.png",
+    "note": "用户提供截图转录（对手卡组第8张），15种/40张"
+  },
+  "signature": [],
+  "prior": 0.0015,
+  "winCondition": null,
+  "counterplay": [],
+  "costCurve": {
+    "1": 8,
+    "2": 13,
+    "3": 6,
+    "4": 7,
+    "6": 3,
+    "8": 3
+  },
+  "avgCost": 3.05,
+  "numSpell": 8,
+  "numMinion": 32,
+  "numAmulet": 0,
+  "decklist": [
+    {
+      "id": "10051130",
+      "name": "恶毒的小木乃伊",
+      "count": 2
+    },
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "count": 3
+    },
+    {
+      "id": "10651120",
+      "name": "逃避幽灵者",
+      "count": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "count": 3
+    },
+    {
+      "id": "10851110",
+      "name": "通透的信念·安瑟珠",
+      "count": 2
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "count": 3
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "count": 3
+    },
+    {
+      "id": "10853110",
+      "name": "诚实的诅咒师·丝姬",
+      "count": 2
+    },
+    {
+      "id": "10951110",
+      "name": "强袭的特攻队长",
+      "count": 3
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "count": 2
+    },
+    {
+      "id": "10953110",
+      "name": "激烈的副总长",
+      "count": 3
+    },
+    {
+      "id": "10954120",
+      "name": "伽罗塔德 对 泽特",
+      "count": 3
+    },
+    {
+      "id": "11051120",
+      "name": "复仇山羊",
+      "count": 3
+    },
+    {
+      "id": "11051310",
+      "name": "灵魂逃亡",
+      "count": 2
+    }
+  ],
+  "cards": [
+    {
+      "id": "10051130",
+      "name": "恶毒的小木乃伊",
+      "nameJa": "悪辣のレッサーマミー",
+      "cls": "梦魇",
+      "cost": 2,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10052110",
+      "name": "魅惑的魅魔·莉莉姆",
+      "nameJa": "魅惑のサキュバス・リリム",
+      "cls": "梦魇",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10552310",
+      "name": "残虐的炸裂",
+      "nameJa": "残虐の炸裂",
+      "cls": "梦魇",
+      "cost": 2,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10651120",
+      "name": "逃避幽灵者",
+      "nameJa": "ゴーストエスケーパー",
+      "cls": "梦魇",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10753310",
+      "name": "夜之歌的演唱会",
+      "nameJa": "夜の唱のライブ",
+      "cls": "梦魇",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10851110",
+      "name": "通透的信念·安瑟珠",
+      "nameJa": "透き通る信念・アンサージュ",
+      "cls": "梦魇",
+      "cost": 4,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10851120",
+      "name": "可爱恶魔·莉莉姆",
+      "nameJa": "キュートな悪魔・リリム",
+      "cls": "梦魇",
+      "cost": 1,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10851130",
+      "name": "兔耳恶魔·莉蜜儿",
+      "nameJa": "バニーな悪魔・リミル",
+      "cls": "梦魇",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10853110",
+      "name": "诚实的诅咒师·丝姬",
+      "nameJa": "誠実なる呪い屋・スージー",
+      "cls": "梦魇",
+      "cost": 4,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10951110",
+      "name": "强袭的特攻队长",
+      "nameJa": "強襲の特攻隊長",
+      "cls": "梦魇",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10951120",
+      "name": "幽冥中尉",
+      "nameJa": "幽冥の中尉",
+      "cls": "梦魇",
+      "cost": 2,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10953110",
+      "name": "激烈的副总长",
+      "nameJa": "激烈の副総長",
+      "cls": "梦魇",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10954120",
+      "name": "伽罗塔德 对 泽特",
+      "nameJa": "ガロダートVSゼット",
+      "cls": "梦魇",
+      "cost": 8,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11051120",
+      "name": "复仇山羊",
+      "nameJa": "リベンジゴート",
+      "cls": "梦魇",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11051310",
+      "name": "灵魂逃亡",
+      "nameJa": "ソウルランナウェイ",
+      "cls": "梦魇",
+      "cost": 1,
+      "type": "spell",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": "svwb-tour-10",
+  "name": "魔手增幅1",
+  "nameJa": "魔手ウィッチ",
+  "class": "巫师",
+  "archetype": "combo",
+  "prior": 0.029411764705882353,
+  "source": "tournament",
+  "tournament": {
+    "site": "gamewith",
+    "gwId": 546341,
+    "url": "https://gamewith.jp/shadowverse-wb/546341"
+  },
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "暴风破",
+      "nameJa": "ストームブラスト",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "大游戏世界",
+      "nameJa": "大遊戯世界",
+      "cls": "中立",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "天晶魔手",
+      "nameJa": "天晶の魔手",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "正常的侵蚀",
+      "nameJa": "正常の侵食",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "智慧光辉",
+      "nameJa": "知恵の輝き",
+      "cls": "巫师",
+      "cost": 1,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "传承的意志",
+      "nameJa": "相承の意思",
+      "cls": "中立",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "天晶授予",
+      "nameJa": "天晶授与",
+      "cls": "巫师",
+      "cost": 2,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "钢铁的小憩",
+      "nameJa": "鋼鉄の微睡み",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "玛纳利亚文书官·琪可",
+      "nameJa": "マナリアスクリプター・ティコ",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "魔恋的爱慕·希姆",
+      "nameJa": "魔恋の慕情・シイム",
+      "cls": "巫师",
+      "cost": 3,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "魔恋的天晶",
+      "nameJa": "魔恋の天晶",
+      "cls": "巫师",
+      "cost": 4,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "快乐绽花·萨米&玛莉",
+      "nameJa": "ハッピーフラワー・サミー＆マリー",
+      "cls": "巫师",
+      "cost": 5,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "恩爱的大地·坦忒拉&拉缇卡",
+      "nameJa": "恩愛の大地・テトラ＆ラティカ",
+      "cls": "巫师",
+      "cost": 6,
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
+    },
+    {
+      "name": "古旧天晶·卡卢基典瑟拉",
+      "nameJa": "旧き天晶・カルギデンスラ",
+      "cls": "巫师",
+      "cost": 10,
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "name": "明越花·阿罗",
+      "nameJa": "明越花・アラ",
+      "cls": "巫师",
+      "cost": 10,
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    }
+  ],
+  "signature": [
+    "古旧天晶·卡卢基典瑟拉",
+    "魔恋的天晶",
+    "魔恋的爱慕·希姆",
+    "天晶授予"
+  ],
+  "costCurve": {
+    "1": 15,
+    "2": 6,
+    "3": 9,
+    "4": 3,
+    "5": 1,
+    "6": 1,
+    "10": 5
+  },
+  "avgCost": 3.17,
+  "winCondition": null,
+  "counterplay": []
+}

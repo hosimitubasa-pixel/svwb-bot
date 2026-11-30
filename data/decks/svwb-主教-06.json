@@ -1,0 +1,300 @@
+{
+  "id": "主教-06",
+  "name": "裁神的安纳提玛·罗德欧·黑暗次元",
+  "class": "主教",
+  "archetype": "裁神的安纳提玛·罗德欧·黑暗次元",
+  "source": {
+    "sampleDecks": 1,
+    "representative": {
+      "deckId": 165615,
+      "hash": "1.6.cOae.cOae.dw0Q.eIwA.eShA.eShA.eh52.eh52.eh52.ehKg.ehKg.ehKg.er5g.er5g.f3U8.f3U8.f3U8.f3VY.f3VY.f3VY.f3lA.f3lA.f3lA.f3zE.f3zE.f3zE.fS9g.fS9g.fSNu.fSNu.fqM6.fqM6.fqYc.fqYc.fqaA.fqaA.fqaA.fqoE.fqoE.fqoE",
+      "viewCount": 109,
+      "creatorName": "takahashi",
+      "playerName": "ロデラーデ "
+    },
+    "deckIds": [
+      165615
+    ]
+  },
+  "prior": 0.0015,
+  "signature": [
+    "黑暗次元",
+    "神圣狮鹫",
+    "莉莉艾的鼓舞",
+    "巴别隆城",
+    "坚固的雾卷花"
+  ],
+  "costCurve": {
+    "0": 1,
+    "1": 4,
+    "2": 8,
+    "3": 4,
+    "4": 5,
+    "5": 2,
+    "6": 6,
+    "7": 2,
+    "8": 8
+  },
+  "avgCost": 4.4,
+  "decklist": [
+    {
+      "id": "10062120",
+      "name": "神圣狮鹫",
+      "count": 2
+    },
+    {
+      "id": "10461210",
+      "name": "莉莉艾的鼓舞",
+      "count": 1
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "count": 1
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 2
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 3
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 3
+    },
+    {
+      "id": "10703210",
+      "name": "巴别隆城",
+      "count": 2
+    },
+    {
+      "id": "10762120",
+      "name": "传言圣鸟",
+      "count": 3
+    },
+    {
+      "id": "10762210",
+      "name": "完美的时钟",
+      "count": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10764110",
+      "name": "裁神的安纳提玛·罗德欧",
+      "count": 3
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 2
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 2
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 2
+    },
+    {
+      "id": "10963110",
+      "name": "誓言干部",
+      "count": 2
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 3
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 3
+    }
+  ],
+  "winCondition": null,
+  "counterplay": [],
+  "cards": [
+    {
+      "id": "10461210",
+      "name": "莉莉艾的鼓舞",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 0,
+      "type": "amulet",
+      "expectedTurn": 0
+    },
+    {
+      "id": "10703210",
+      "name": "巴别隆城",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "amulet",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 1,
+      "type": "spell",
+      "expectedTurn": 1
+    },
+    {
+      "id": "10662210",
+      "name": "救赎的圣典",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10762210",
+      "name": "完美的时钟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10863210",
+      "name": "同窗好友",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 2,
+      "type": "amulet",
+      "expectedTurn": 2
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "count": 1,
+      "avgCount": 1,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 3,
+      "type": "amulet",
+      "expectedTurn": 3
+    },
+    {
+      "id": "10603210",
+      "name": "黑暗次元",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10663210",
+      "name": "崇高的天书",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 4,
+      "type": "amulet",
+      "expectedTurn": 4
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 5,
+      "type": "minion",
+      "expectedTurn": 5
+    },
+    {
+      "id": "10963210",
+      "name": "神纹誓言",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "amulet",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10964110",
+      "name": "神纹的罪人·艾尔拉德",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 6,
+      "type": "minion",
+      "expectedTurn": 6
+    },
+    {
+      "id": "10963110",
+      "name": "誓言干部",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 7,
+      "type": "minion",
+      "expectedTurn": 7
+    },
+    {
+      "id": "10062120",
+      "name": "神圣狮鹫",
+      "count": 2,
+      "avgCount": 2,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10762120",
+      "name": "传言圣鸟",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    },
+    {
+      "id": "10764110",
+      "name": "裁神的安纳提玛·罗德欧",
+      "count": 3,
+      "avgCount": 3,
+      "presence": 1,
+      "cost": 8,
+      "type": "minion",
+      "expectedTurn": 8
+    }
+  ]
+}

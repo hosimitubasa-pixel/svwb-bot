@@ -1,0 +1,258 @@
+{
+  "id": "主教-14",
+  "name": "雾卷花教1",
+  "nameJa": "ユーザー提供ビショップ14",
+  "class": "主教",
+  "archetype": "雾卷花奇迹",
+  "source": {
+    "sampleDecks": 1,
+    "representative": null,
+    "decklist": "user-screenshot",
+    "transcribedAt": "2026-11-01",
+    "imageFile": "img_14.png",
+    "note": "用户提供截图转录，按图中费用与张数逐张核对"
+  },
+  "signature": [],
+  "prior": 0.0015,
+  "winCondition": null,
+  "counterplay": [],
+  "costCurve": {
+    "1": 9,
+    "3": 15,
+    "5": 11,
+    "7": 3,
+    "8": 2
+  },
+  "avgCost": 3.65,
+  "numSpell": 11,
+  "numMinion": 17,
+  "numAmulet": 12,
+  "decklist": [
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "count": 2
+    },
+    {
+      "id": "10562120",
+      "name": "穷途末路的巫女",
+      "count": 3
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "count": 3
+    },
+    {
+      "id": "10564120",
+      "name": "雾卷花·茎白",
+      "count": 3
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "count": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "count": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "count": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "count": 3
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "count": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "count": 3
+    },
+    {
+      "id": "11062310",
+      "name": "荒废的繁殖",
+      "count": 3
+    },
+    {
+      "id": "11063110",
+      "name": "地害矫正者",
+      "count": 2
+    },
+    {
+      "id": "11063310",
+      "name": "徒然的证言",
+      "count": 3
+    }
+  ],
+  "cards": [
+    {
+      "id": "10062210",
+      "name": "羽翼石像",
+      "nameJa": "有翼の石像",
+      "cls": "主教",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10503310",
+      "name": "《世界》的呈现",
+      "nameJa": "《世界》の提示",
+      "cls": "中立",
+      "cost": 5,
+      "type": "spell",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10562120",
+      "name": "穷途末路的巫女",
+      "nameJa": "窮鼠の斎女",
+      "cls": "主教",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10563210",
+      "name": "坚固的雾卷花",
+      "nameJa": "堅固なる霧巻花",
+      "cls": "主教",
+      "cost": 3,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10564120",
+      "name": "雾卷花·茎白",
+      "nameJa": "霧巻花・クキシロ",
+      "cls": "主教",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10761210",
+      "name": "阳光耳饰",
+      "nameJa": "陽光の耳飾り",
+      "cls": "主教",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10763210",
+      "name": "海蚀三叉戟",
+      "nameJa": "海蝕の三叉槍",
+      "cls": "主教",
+      "cost": 3,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10864120",
+      "name": "希望的光彩·莉迪耶尔",
+      "nameJa": "希望の光彩・リテュエル",
+      "cls": "主教",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10962120",
+      "name": "奇迹独角兔",
+      "nameJa": "ミラクルアルミラージ",
+      "cls": "主教",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10962310",
+      "name": "铭刻之约",
+      "nameJa": "刻みし約束",
+      "cls": "主教",
+      "cost": 1,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "nameJa": "信心の天使・デュナメス",
+      "cls": "中立",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11062310",
+      "name": "荒废的繁殖",
+      "nameJa": "荒廃の繁殖",
+      "cls": "主教",
+      "cost": 5,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11063110",
+      "name": "地害矫正者",
+      "nameJa": "地害の矯正者",
+      "cls": "主教",
+      "cost": 8,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11063310",
+      "name": "徒然的证言",
+      "nameJa": "不毛の証言",
+      "cls": "主教",
+      "cost": 3,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    }
+  ]
+}
