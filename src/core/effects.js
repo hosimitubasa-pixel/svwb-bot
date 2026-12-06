@@ -107,6 +107,242 @@ const CARD_EFFECT_PATCH = new Map([
       })),
     },
   })],
+  // 10954120 伽罗塔德 对 泽特：补齐模式0自伤2与模式1敌全场打8
+  ['10954120', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      modes: [
+        {
+          ...(base.onPlay?.modes?.[0] ?? {}),
+          damage: [{ to: 'selfLeader', amount: 2 }],
+        },
+        {
+          ...(base.onPlay?.modes?.[1] ?? {}),
+          damage: [{ to: 'enemyFollowerAll', amount: 8 }],
+        },
+      ],
+    },
+  })],
+  // 10603210 黑暗次元：自己回合结束时对所有非侵蚀者随从造成2点伤害
+  ['10603210', (base) => ({
+    ...base,
+    onTurnEnd: {
+      damage: [{ to: 'allFollower', amount: 2, where: { excludeTribe: '侵蚀者' } }],
+    },
+  })],
+  // 10704110 特殊目标·海雷姆哈妮：攻击随从时给交战对手挂无法攻击与自己回合结束消失
+  ['10704110', (base) => ({
+    ...base,
+    onAttack: {
+      ...(base.onAttack ?? {}),
+      grant: [
+        ...(base.onAttack?.grant ?? []),
+        { to: 'attackTarget', keyword: '无法攻击随从或主战者', count: 1, requiresUnitTarget: true },
+      ],
+      expire: [
+        { to: 'attackTarget', mode: 'vanish', at: 'ownTurnEnd', count: 1, requiresUnitTarget: true },
+      ],
+    },
+  })],
+  // 10674110 恶劣的纯心·卡密希拉：补召唤1个拙劣的人偶（5费）及己方5费以上其他随从入场自动进化
+  ['10674110', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      summon: [
+        ...(base.onPlay?.summon ?? []),
+        {
+          cardId: '10672110',
+          name: '拙劣的人偶',
+          cost: 5,
+          attack: 2,
+          health: 1,
+          count: 1,
+          keywords: ['入场曲'],
+        },
+      ],
+    },
+    onUnitEnter: {
+      allyOther: {
+        selfEvolve: [{ to: 'entrant', times: 1, mode: 'normal', when: { minCost: 5 } }],
+      },
+    },
+  })],
+  // 10924110 逆行的罪人·巴巴洛丝：先使已有海盗旗倒计数-5，再召唤倒计数为2(7-5)的新海盗旗
+  ['10924110', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      summon: (base.onPlay?.summon ?? []).map((s) =>
+        s?.name === '令人战栗的海盗旗' ? { ...s, countdown: 2 } : s,
+      ),
+      amuletCountdown: [{ name: '令人战栗的海盗旗', delta: -5, count: 99 }],
+    },
+  })],
+  // 10974120 弹哭的变貌·艾兹伊甸：己方创造物随从入场时随机破坏1个敌方随从
+  ['10974120', (base) => ({
+    ...base,
+    onUnitEnter: {
+      ally: {
+        destroy: [{ to: 'enemyFollowerRandom', count: 1, when: { tribe: '创造物' } }],
+      },
+    },
+  })],
+  // 10754120 死亡主持人·马克米朗：己方回合己方亡者随从入场+1/+0+突进+守护并打敌主战者1
+  ['10754120', (base) => ({
+    ...base,
+    onUnitEnter: {
+      ally: {
+        buff: [{ to: 'entrant', deltaAttack: 1, deltaHealth: 0, when: { tribe: '亡者', ownTurn: true } }],
+        grant: [
+          { to: 'entrant', keyword: '突进', count: 1, when: { tribe: '亡者', ownTurn: true } },
+          { to: 'entrant', keyword: '守护', count: 1, when: { tribe: '亡者', ownTurn: true } },
+        ],
+        damage: [{ to: 'enemyLeader', amount: 1, when: { tribe: '亡者', ownTurn: true } }],
+      },
+    },
+  })],
+  // 10863210 同窗好友：场上有超进化随从时追加1点回复（与原有普通进化分支合计2点）
+  ['10863210', (base) => ({
+    ...base,
+    onTurnEnd: {
+      ...(base.onTurnEnd ?? {}),
+      heal: [
+        ...(base.onTurnEnd?.heal ?? []),
+        { to: 'selfLeader', amount: 1, gate: { src: 'boardHas', evolved: 'super' } },
+      ],
+    },
+  })],
+  // 10711120 精灵陷阱师：选择1张手牌返回牌组
+  ['10711120', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      returnHandToDeck: [{ count: 1 }],
+    },
+  })],
+  // 10853310 改变的流向：1张手牌返牌组 + 抽2（超进化解禁回合费用-1）
+  ['10853310', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      returnHandToDeck: [{ count: 1 }],
+      draw: [
+        { count: 2, costDelta: -1, gate: { src: 'superEvolveUnlocked' } },
+        { count: 2, gate: { src: 'superEvolveUnlocked', negate: true } },
+      ],
+    },
+  })],
+  // 10832110 快乐绽花·萨米&玛莉：追加对手抽1
+  ['10832110', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      draw: [...(base.onPlay?.draw ?? []), { to: 'foe', count: 1 }],
+    },
+  })],
+  // 10773310 瞬移斩击：对敌方全场随从造成进入战场创造物种数伤害
+  ['10773310', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      damage: [
+        { to: 'enemyFollowerAll', amountSpec: { ref: 'enterTribeDistinct', tribe: '创造物' } },
+        ...(base.onPlay?.damage ?? []),
+      ],
+    },
+  })],
+  // 10922310 燃尽之缘：若本牌费用为3，将1张1费燃尽之缘加入手牌
+  ['10922310', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      toHand: [
+        {
+          cardId: '10922310',
+          name: '燃尽之缘',
+          type: 'spell',
+          cost: 1,
+          count: 1,
+          gate: { src: 'cardCostEq', value: 3 },
+        },
+      ],
+    },
+  })],
+  // 10771310 跑酷：己方入场创造物>=3种时改为全模式
+  ['10771310', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      modesAllGate: { src: 'enterTribeDistinct', tribe: '创造物', min: 3 },
+    },
+  })],
+  // 10962310 铭刻之约：己方场上存在原始费用>=6的卡牌时改为全模式
+  ['10962310', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      modesAllGate: { src: 'ownCardCost', min: 6 },
+    },
+  })],
+  // 10623310 惨烈的天剑：爆能强化3改为全模式
+  ['10623310', (base) => ({
+    ...base,
+    enhance: {
+      ...(base.enhance ?? {}),
+      allModes: true,
+    },
+  })],
+  // 10633310 魔恋的天晶：模式0天晶魔手带疾驰 + 爆能强化6改为全模式
+  ['10633310', (base) => ({
+    ...base,
+    onPlay: {
+      ...(base.onPlay ?? {}),
+      modes: [
+        {
+          ...(base.onPlay?.modes?.[0] ?? {}),
+          summon: (base.onPlay?.modes?.[0]?.summon ?? []).map((s) => ({
+            ...s,
+            keywords: ['突进', '疾驰'],
+          })),
+        },
+        ...(base.onPlay?.modes?.slice(1) ?? []),
+      ],
+    },
+    enhance: {
+      ...(base.enhance ?? {}),
+      allModes: true,
+    },
+  })],
+  // 10923310 黄金时代：爆能强化6改为召唤2张旗帜与敌全场打4
+  ['10923310', (base) => ({
+    ...base,
+    enhance: {
+      cost: 6,
+      replaceOnPlay: true,
+      onPlay: {
+        damage: [{ to: 'enemyFollowerAll', amount: 4 }],
+        summon: [{ cardId: '90021210', name: '令人战栗的海盗旗', count: 2, type: 'amulet', countdown: 7 }],
+      },
+    },
+  })],
+  // 10903210 混沌监狱·阿兹弗特：用齐1-8费后回合结束自毁，谢幕曲先亡者召还4种再全体+3/+3
+  ['10903210', (base) => ({
+    ...base,
+    onTurnEnd: {
+      destroy: [{ to: 'selfCard', gate: { src: 'costCoverage', from: 1, to: 8 } }],
+    },
+    lastWords: {
+      undeadReturn: [{ cost: 99, count: 4 }],
+      buff: [
+        ...(base.lastWords?.buff ?? []).map((b) => ({
+          ...b,
+          afterUndeadReturn: true,
+        })),
+      ],
+    },
+  })],
 ]);
 
 /** 补丁结果缓存：键是 cardId，值是「原 effects 身份 + 打过补丁的 effects」。 */
@@ -142,7 +378,16 @@ export function effectsOf(cardOrId) {
   // 刻意**不删** unit.effects / 不改 cardId：沉默是可恢复的状态标记，删字段会把
   // 「沉默前是什么」也一起丢掉，回放与调试都对不上。
   if (cardOrId.silenced === true) return undefined;
-  return cardOrId.effects ?? effectsFor(cardOrId.cardId ?? cardOrId.id);
+  if (cardOrId.effects) {
+    const key = String(cardOrId.cardId ?? cardOrId.id ?? '');
+    // 库内原卡 / 测试辅助若直拷了未打补丁的 card.effects，命中补丁表时优先返回补丁版；
+    // 若调用方传入了自定义合成对象（!== CARD_EFFECTS.get(key)），保留其自定义声明。
+    if (key && CARD_EFFECT_PATCH.has(key) && cardOrId.effects === CARD_EFFECTS.get(key)) {
+      return effectsFor(key);
+    }
+    return cardOrId.effects;
+  }
+  return effectsFor(cardOrId.cardId ?? cardOrId.id);
 }
 
 /** 引擎必须认识的 damage target 词表。提取器的输出必须全部落在这里面。 */
@@ -366,6 +611,8 @@ export const GRANT_TARGETS = Object.freeze([
   // 计数可以是动态的（X为自己的纹章数），筛选靠同条目的 where。
   'enemyFollowerRandom',
   'boardCardChosen',
+  // 【攻击时】「使交战对手获得…」：由结算方以 opts.attackTarget 传入（同 damage/destroy）。
+  'attackTarget',
   // 「自己的其他随从进入战场时，**使其**获得【突进】」：目标不是监听者自己，
   // 而是刚刚入场的那个单位。这个目标只对监听器时点有意义，运行时由
   // applyDamageOps 的 opts.entrant 解析；不在监听时点上取不到就整条不结算。
@@ -499,6 +746,7 @@ function whereOf(spec) {
   // 职业限定（「皇家护卫·随从」）不走这里：它已经有专门的 `op.cls` 通道，
   // 且用前缀匹配处理「库里写皇家、卡面写皇家护卫」。两条通道并存会是两套真相。
   if (typeof spec.tribe === 'string' && spec.tribe.trim()) out.tribe = spec.tribe.trim();
+  if (typeof spec.excludeTribe === 'string' && spec.excludeTribe.trim()) out.excludeTribe = spec.excludeTribe.trim();
   if (typeof spec.name === 'string' && spec.name.trim()) out.name = spec.name.trim();
   // 系列名（「巨像·随从」「式神·随从」）：卡面指的是名字里带这个词的一族，不是某一张卡。
   // 所以它必须和上面的 `name` 分开——`name` 是精确相等（挡「金龙/银龙」诱饵），
@@ -816,8 +1064,9 @@ export function expandEffects(effects, opts = {}) {
   // 爆能段先算、后拼：结算顺序要跟着卡面文字走（入场曲在前、爆能强化在后），
   // 但展开爆能段又不能被下面的 src 判空吞掉，所以先收进 boostOps，两个出口各拼一次。
   const boostOps = [];
+  let enhanceAllModes = false;
 
-  // 【爆能强化_N】：PP 够时打出会自动多结算这一段，与入场曲**叠加**（不是替代）。
+  // 【爆能强化_N】：PP 够时打出会自动多结算这一段，与入场曲**叠加**（或 replaceOnPlay 时替代）。
   //
   // 必须先于 src 的判空：有的卡只有爆能段、没有普通入场曲（宣扬的龙人），
   // 放在后面会被 `if (!src) return ops` 提前吞掉。
@@ -836,13 +1085,23 @@ export function expandEffects(effects, opts = {}) {
           );
         }
       }
-    } else {
-      const boost = effects.enhance?.onPlay;
-      if (boost && typeof boost === 'object') {
-        // 与 onPlay 同构，递归展开以复用同一套词表校验。
-        boostOps.push(
-          ...expandEffects({ onPlay: boost }, { chosenTarget: opts.chosenTarget, chosenZone: opts.chosenZone }),
-        );
+    } else if (!opts.phase || opts.phase === 'onPlay') {
+      const enh = effects.enhance;
+      const enhCost = Number(enh?.cost);
+      if (!Number.isFinite(enhCost) || paid >= enhCost) {
+        if (enh?.allModes === true) enhanceAllModes = true;
+        const boost = enh?.onPlay;
+        if (boost && typeof boost === 'object') {
+          // 与 onPlay 同构，递归展开以复用同一套词表校验。
+          const expandedBoost = expandEffects(
+            { onPlay: boost },
+            { chosenTarget: opts.chosenTarget, chosenZone: opts.chosenZone },
+          );
+          if (enh?.replaceOnPlay === true) {
+            return expandedBoost;
+          }
+          boostOps.push(...expandedBoost);
+        }
       }
     }
   }
@@ -1005,6 +1264,8 @@ export function expandEffects(effects, opts = {}) {
     // 注意「若攻击受伤的随从」判的是**攻击宣告时**的血量：攻击时能力先于战斗伤害结算，
     // 所以此时读到的血量还没被这一击改动。
     carrySettleConds(op, d);
+    const dmgWhere = whereOf(d.where);
+    if (dmgWhere) op.where = dmgWhere;
     // 「若选择了自己的护符，则…」（10664110 崇高的憎恶·康蒂玛）：前半句拆的是哪张卡，
     // 只有结算期才知道，所以整句的条件只能在 damage.js 的批首预判，这里只把标位搬过去。
     // 与 requiresPrevDestroy 不同，它不能靠「上一条 op 的返回值」串线——破坏段在 flat 里
@@ -1530,6 +1791,7 @@ export function expandEffects(effects, opts = {}) {
     // 不搬这一条，where 会在展开层**静默蒸发**：正例照样过，只有反例能露。
     const buffWhere = whereOf(b.where);
     if (buffWhere) op.where = buffWhere;
+    if (b.afterUndeadReturn === true) op.afterUndeadReturn = true;
     pin(op, b.to);
     ops.push(op);
   }
@@ -1805,6 +2067,7 @@ export function expandEffects(effects, opts = {}) {
     const where = whereOf(x.where);
     if (where) op.where = where;
     if (x.when && typeof x.when === 'object') op.when = x.when;
+    carrySettleConds(op, x);
     pin(op, x.to);
     ops.push(op);
   }
@@ -2045,6 +2308,9 @@ export function expandEffects(effects, opts = {}) {
     if (typeof d?.keyword === 'string' && d.keyword) op.keyword = d.keyword;
     const healthEq = Number(d?.healthEq);
     if (Number.isFinite(healthEq) && healthEq > 0) op.healthEq = Math.trunc(healthEq);
+    if (d?.to === 'foe') op.to = 'foe';
+    const costDelta = Number(d?.costDelta);
+    if (Number.isFinite(costDelta) && costDelta !== 0) op.costDelta = Math.trunc(costDelta);
     ops.push(op);
   }
 
@@ -2117,7 +2383,7 @@ export function expandEffects(effects, opts = {}) {
   // 否则缓存与日志都会随点击顺序漂移。
   const modes = Array.isArray(src.modes) ? src.modes : [];
   if (modes.length > 0) {
-    const picked = modeIndicesPicked(modes.length, opts);
+    const picked = enhanceAllModes ? modes.map((_, i) => i) : modeIndicesPicked(modes.length, opts);
     for (const idx of picked) {
       const pickedMode = modes[idx];
       if (!pickedMode || typeof pickedMode !== 'object') continue;

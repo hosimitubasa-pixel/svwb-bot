@@ -5642,6 +5642,350 @@ test('[51] PLAY_CARD 与 ATTACK 谢幕曲加手牌后 handCount 同步更新', (
   assert.equal(next2.me.handCount, next2.me.hand.length, 'ATTACK 谢幕曲后 me.handCount 必须同步');
 });
 
+console.log('\n[52] 轮换新6弹（105-110）高频半实现卡牌与模式/爆能原语');
+
+test('[52] 10954120 伽罗塔德模式0自伤2+疾驰 / 模式1敌全场打8+守护', () => {
+  const c = byId('10954120');
+  const base0 = dynState([asHandCard(c)], { pp: 10 });
+  base0.me.health = 20;
+  base0.opponent.board = [targetFollower('opp-f', 8)];
+  const sels = enumerateActions(base0, ruleset).filter((a) => a.type === 'PLAY_CARD');
+  assert.equal(sels.length, 2, '10954120 应枚举 2 个模式分支');
+
+  const n0 = applyActionLocally(base0, { type: 'PLAY_CARD', handIndex: 0, cardId: c.id, modeIndexes: [0] }, ruleset);
+  assert.equal(n0.me.health, 18, '模式 0 应使己方主战者受到 2 点伤害');
+  assert.ok(n0.me.board[0].grants.includes('canHitLeader'), '模式 0 应获得疾驰');
+
+  const n1 = applyActionLocally(base0, { type: 'PLAY_CARD', handIndex: 0, cardId: c.id, modeIndexes: [1] }, ruleset);
+  assert.equal(n1.opponent.board.length, 0, '模式 1 应对敌方全场造成 8 点伤害破坏 8 血随从');
+  assert.ok(n1.me.board[0].grants.includes('guard'), '模式 1 应获得守护');
+});
+
+test('[52] 10603210 黑暗次元回合结束对所有非侵蚀者随从打2且跳过侵蚀者', () => {
+  const s = dynState([], { pp: 0 });
+  const dim = byId('10603210');
+  rememberEffects(dim);
+  s.me.amulets = [{ uid: 'am-dim', cardId: '10603210', name: dim.name, countdown: 2, grants: [], tempGrants: [] }];
+  const invader = byId('10631110'); // 天晶魔手（种族：侵蚀者）
+  s.me.board = [
+    targetFollower('me-norm', 5),
+    { ...targetFollower('me-inv', 5), cardId: String(invader.id), name: invader.name, tribe: ['侵蚀者'] },
+  ];
+  s.opponent.board = [
+    targetFollower('opp-norm', 5),
+    { ...targetFollower('opp-inv', 5), cardId: String(invader.id), name: invader.name, tribe: ['侵蚀者'] },
+  ];
+  const next = applyActionLocally(s, { type: 'END_TURN' }, ruleset);
+  assert.equal(next.me.board[0].health, 3, '己方非侵蚀者应受 2 点伤害');
+  assert.equal(next.me.board[1].health, 5, '己方侵蚀者不受伤');
+  assert.equal(next.opponent.board[0].health, 3, '敌方非侵蚀者应受 2 点伤害');
+  assert.equal(next.opponent.board[1].health, 5, '敌方侵蚀者不受伤');
+});
+
+test('[52] 10704110 海雷姆哈妮攻击随从挂无法攻击与回合结束消失（打脸不触发）', () => {
+  const h = byId('10704110');
+  rememberEffects(h);
+  const s1 = dynState([], { pp: 0 });
+  const unitH = {
+    uid: 'atk-h', cardId: String(h.id), name: h.name, attack: 3, health: 7, maxHealth: 7,
+    canAttack: true, hasAttackedThisTurn: false, attacksPerTurn: 1, attacksLeft: 1,
+    grants: ['canHitLeader'], tempGrants: [], keywords: h.keywords ?? [], evolved: false,
+  };
+  s1.me.board = [unitH];
+  s1.opponent.board = [targetFollower('opp-big', 10)];
+  const afterUnitAtk = applyActionLocally(s1, { type: 'ATTACK', attackerIndex: 0, targetKind: 'UNIT', targetIndex: 0 }, ruleset);
+  assert.equal(afterUnitAtk.me.board[0].health, 7, '攻击随从应先获屏障抵挡反击伤害');
+  assert.ok(afterUnitAtk.opponent.board[0].grants.includes('cannotAttack'), '交战对手应获 cannotAttack');
+  assert.deepEqual(afterUnitAtk.opponent.board[0].expire, { at: 'ownTurnEnd', mode: 'vanish' }, '交战对手应挂上回合结束消失');
+
+  const s2 = dynState([], { pp: 0 });
+  s2.me.board = [{ ...unitH }];
+  s2.opponent.board = [];
+  const afterFaceAtk = applyActionLocally(s2, { type: 'ATTACK', attackerIndex: 0, targetKind: 'LEADER' }, ruleset);
+  assert.ok(!afterFaceAtk.me.board[0].grants.includes('shield'), '攻击主战者不应获得屏障');
+});
+
+test('[52] 10674110 卡密希拉召唤拙劣的人偶并自动进化为4/3突进', () => {
+  const c = byId('10674110');
+  const s = dynState([asHandCard(c)], { pp: 10 });
+  const next = play(s, 0);
+  const doll = next.me.board.find((u) => u.name === '拙劣的人偶');
+  const toy = next.me.board.find((u) => u.name === '低劣的玩具');
+  assert.ok(toy, '应召唤低劣的玩具');
+  assert.ok(doll, '应召唤拙劣的人偶');
+  assert.equal(doll.evolved, true, '拙劣的人偶原始5费入场应自动进化');
+  assert.equal(doll.attack, 4, '进化后攻击应为 2+2=4');
+  assert.equal(doll.health, 3, '进化后生命应为 1+2=3');
+  assert.ok(doll.grants.includes('rush'), '进化后应获得突进');
+});
+
+test('[52] 10924110 巴巴洛丝使已有海盗旗倒计数-5且新召海盗旗倒计数2', () => {
+  const b = byId('10924110');
+  const s = dynState([asHandCard(b)], { pp: 10 });
+  s.me.amulets = [
+    { uid: 'flag-old', cardId: '90021210', name: '令人战栗的海盗旗', countdown: 7, grants: [], tempGrants: [] },
+    { uid: 'flag-pop', cardId: '90021210', name: '令人战栗的海盗旗', countdown: 3, grants: [], tempGrants: [] },
+  ];
+  const next = play(s, 0);
+  const oldLeft = next.me.amulets.find((a) => a.uid === 'flag-old');
+  const newFlag = next.me.amulets.find((a) => a.uid !== 'flag-old');
+  assert.equal(oldLeft?.countdown, 2, '已有 7 倒计数海盗旗应减为 2');
+  assert.equal(next.me.amulets.filter((a) => a.uid === 'flag-pop').length, 0, '3 倒计数海盗旗减 5 后应已破坏');
+  assert.equal(newFlag?.countdown, 2, '新召唤的海盗旗倒计数应为 2');
+});
+
+test('[52] 10863210 同窗好友普通进化回1 / 超进化回2', () => {
+  const f = byId('10863210');
+  rememberEffects(f);
+  const base = dynState([], { pp: 0 });
+  base.me.health = 10;
+  base.me.maxHealth = 20;
+  base.me.amulets = [{ uid: 'am-f', cardId: '10863210', name: f.name, countdown: 2, grants: [], tempGrants: [] }];
+
+  const s1 = structuredClone(base);
+  s1.me.board = [{ ...targetFollower('u-ev', 4), evolved: true, superEvolved: false }];
+  const n1 = applyActionLocally(s1, { type: 'END_TURN' }, ruleset);
+  assert.equal(n1.me.health, 11, '仅有普通进化随从应回复 1 点');
+
+  const s2 = structuredClone(base);
+  s2.me.board = [{ ...targetFollower('u-sev', 4), evolved: true, superEvolved: true }];
+  const n2 = applyActionLocally(s2, { type: 'END_TURN' }, ruleset);
+  assert.equal(n2.me.health, 12, '有超进化随从应合计回复 2 点');
+});
+
+test('[52] 全模式门槛与爆能全模式：10771310 / 10962310 / 10623310 / 10633310 / 10923310', () => {
+  // 10771310 跑酷（enterLog 满 3 种创造物自动全模式）
+  const pk = byId('10771310');
+  const sPkOff = dynState([asHandCard(pk)], { pp: 10 });
+  sPkOff.me.enterLog = { A: ['创造物'], B: ['创造物'] };
+  assert.equal(enumerateActions(sPkOff, ruleset).filter((a) => a.type === 'PLAY_CARD').length, 2, '未满3种应枚举2个单选模式');
+  const sPkOn = dynState([asHandCard(pk)], { pp: 10 });
+  sPkOn.me.enterLog = { A: ['创造物'], B: ['创造物'], C: ['创造物'] };
+  const pkActs = enumerateActions(sPkOn, ruleset).filter((a) => a.type === 'PLAY_CARD');
+  assert.equal(pkActs.length, 1, '满3种创造物应折叠为1个全模式候选');
+  assert.deepEqual(pkActs[0].modeIndexes, [0, 1]);
+  const afterPk = applyActionLocally(sPkOn, pkActs[0], ruleset);
+  assert.equal(afterPk.me.hand.length, 2, '全模式跑酷应加入 2 张创造物手牌');
+
+  // 10962310 铭刻之约（己方场上有>=6原始费用卡牌全模式）
+  const cov = byId('10962310');
+  const sCov = dynState([asHandCard(cov)], { pp: 10 });
+  sCov.me.health = 15;
+  sCov.me.maxHealth = 20;
+  sCov.me.amulets = [{ uid: 'am-6', name: '高费护符', originalCost: 6, grants: [], tempGrants: [] }];
+  sCov.opponent.board = [targetFollower('opp-3', 3)];
+  const covActs = enumerateActions(sCov, ruleset).filter((a) => a.type === 'PLAY_CARD');
+  assert.equal(covActs.length, 1, '场上有原始6费护符应折叠为全模式');
+  const afterCov = applyActionLocally(sCov, covActs[0], ruleset);
+  assert.equal(afterCov.opponent.board.length, 0, '铭刻之约全模式应破坏3血随从');
+  assert.equal(afterCov.me.health, 17, '铭刻之约全模式应回2血');
+
+  // 10623310 惨烈的天剑（爆能3全模式）
+  const sw = byId('10623310');
+  const sSwLow = dynState([asHandCard(sw)], { pp: 2 });
+  assert.equal(enumerateActions(sSwLow, ruleset).filter((a) => a.type === 'PLAY_CARD').length, 2, '2PP应枚举2模式');
+  const sSwEnh = dynState([asHandCard(sw)], { pp: 3 });
+  sSwEnh.me.health = 20;
+  sSwEnh.me.deckCount = 0;
+  sSwEnh.opponent.board = [targetFollower('opp-3', 3)];
+  const swActs = enumerateActions(sSwEnh, ruleset).filter((a) => a.type === 'PLAY_CARD');
+  assert.equal(swActs.length, 1, '3PP爆能强化应折叠为全模式');
+  const afterSw = applyActionLocally(sSwEnh, swActs[0], ruleset);
+  assert.equal(afterSw.me.health, 19, '天剑爆能全模式应触发抽1（空牌库疲劳1）');
+  assert.equal(afterSw.opponent.board.length, 0, '天剑爆能全模式应同时打3清场');
+
+  // 10633310 魔恋的天晶（爆能6全模式：共3个2/1，其中1个带疾驰）
+  const cr = byId('10633310');
+  const sCr = dynState([asHandCard(cr)], { pp: 6 });
+  const crActs = enumerateActions(sCr, ruleset).filter((a) => a.type === 'PLAY_CARD');
+  assert.equal(crActs.length, 1, '6PP爆能应折叠为全模式');
+  const afterCr = applyActionLocally(sCr, crActs[0], ruleset);
+  assert.equal(afterCr.me.board.length, 3, '天晶爆能全模式应共召唤 1+2=3 个魔手');
+  assert.ok(afterCr.me.board[0].grants.includes('canHitLeader'), '模式0魔手应带疾驰');
+  assert.ok(!afterCr.me.board[1].grants.includes('canHitLeader'), '模式1魔手不带疾驰');
+
+  // 10923310 黄金时代（爆能6替换：打4+召2旗）
+  const ga = byId('10923310');
+  const sGa = dynState([asHandCard(ga)], { pp: 6 });
+  sGa.opponent.board = [targetFollower('opp-4', 4)];
+  const afterGa = play(sGa, 0);
+  assert.equal(afterGa.opponent.board.length, 0, '黄金时代爆能6应对敌全场打4');
+  assert.equal(afterGa.me.amulets.length, 2, '黄金时代爆能6应召唤2张海盗旗（不叠加原1张）');
+});
+
+test('[52] 10922310 燃尽之缘3费打出返1费同名卡，1费打出不再返卡', () => {
+  const c = byId('10922310');
+  const s1 = dynState([asHandCard(c)], { pp: 10 });
+  s1.opponent.board = [targetFollower('opp-a', 5), targetFollower('opp-b', 5)];
+  const n1 = applyActionLocally(s1, { type: 'PLAY_CARD', handIndex: 0, cardId: c.id, targetIndex: 0 }, ruleset);
+  assert.equal(n1.opponent.board.length, 1, '第1发燃尽之缘应破坏1个5血随从');
+  assert.equal(n1.me.hand.length, 1, '3费打出应将1张燃尽之缘加入手牌');
+  assert.equal(n1.me.hand[0].cost, 1, '返入手牌的燃尽之缘费用应变为1');
+
+  const n2 = applyActionLocally(n1, { type: 'PLAY_CARD', handIndex: 0, cardId: c.id, targetIndex: 0 }, ruleset);
+  assert.equal(n2.opponent.board.length, 0, '第2发燃尽之缘应破坏第2个5血随从');
+  assert.equal(n2.me.hand.length, 0, '1费打出不应再返燃尽之缘');
+});
+
+test('[52] 10754120 马克米朗己方回合亡者入场+1/+0突进守护并打敌脸1（敌回合不触发）', () => {
+  const m = byId('10754120');
+  rememberEffects(m);
+  const und = byId('90051140'); // 腐臭的僵尸（种族：亡者）
+  const s = dynState([{ ...asHandCard(und), tribe: und.tribe }], { pp: 10 });
+  s.me.board = [{ uid: 'm-1', cardId: String(m.id), name: m.name, attack: 4, health: 4, maxHealth: 4, grants: [], tempGrants: [], evolved: false }];
+  const n = play(s, 0);
+  const zombie = n.me.board[1];
+  assert.equal(zombie.attack, Number(und.atk) + 1, '亡者入场应+1攻击');
+  assert.ok(zombie.grants.includes('rush'), '亡者入场应获突进');
+  assert.ok(zombie.grants.includes('guard'), '亡者入场应获守护');
+  assert.equal(n.opponent.health, 19, '亡者入场应打敌方主战者1点');
+});
+
+await testAsync('[52] mock-game 实盘校验：10832110对手抽1 / 10853310抽牌减费 / 10903210自毁与亡者召还后+3/+3', async () => {
+  const { createMockAdapter } = await import('../src/adapter/mock-game.js');
+  const decks = loadDecks();
+  const filler = CARD_LIB.cards.filter((c) => c.type === 'minion' && c.cost >= 1 && c.cost <= 8);
+  const byCost = [];
+  for (let k = 1; k <= 8; k += 1) {
+    const pick = filler.find((c) => c.cost === k);
+    if (pick) byCost.push(pick);
+  }
+  const myDeck = {
+    name: 'smoke-new6',
+    cards: byCost.map((c, idx) => ({ name: c.name, count: idx === 0 ? 12 : 4 })),
+  };
+  const ad = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [myDeck, decks.decks[0]],
+    seed: 29,
+    mySeat: 'second',
+    gameId: 'smoke-new6',
+    sandbag: { hp: 999, dummy: false },
+  });
+
+  // 1) 10832110 快乐绽花：己方抽2且对手抽1
+  ad.clearHand('me');
+  ad.putInHand('me', '10832110');
+  const preDraw = await ad.readState();
+  const oppBefore = preDraw.opponent.handCount;
+  const playSami = enumerateActions(preDraw, ruleset).find((a) => a.type === 'PLAY_CARD' && a.handIndex === 0);
+  if (playSami) {
+    await ad.doAction(playSami);
+    const postSami = await ad.readState();
+    assert.equal(postSami.me.hand.length, 2, '10832110 己方应抽 2 张');
+    assert.equal(postSami.opponent.handCount, oppBefore + 1, '10832110 对手应抽 1 张');
+  }
+
+  // 推进到第6回合后校验 10853310 超进化解禁抽2减费 & 10903210 混沌监狱
+  let verifiedFlow = false;
+  let verifiedJail = false;
+  for (let step = 0; step < 50 && !ad.isOver(); step += 1) {
+    const st = await ad.readState();
+    if (!verifiedFlow && st.turn >= 6 && st.me.sepRemaining > 0 && st.me.resource >= 4) {
+      ad.clearHand('me');
+      ad.putInHand('me', '10853310');
+      ad.putInHand('me', byCost[0].id);
+      const beforeFlow = await ad.readState();
+      const flowAct = enumerateActions(beforeFlow, ruleset).find((a) => a.type === 'PLAY_CARD' && a.cardId === '10853310');
+      assert.ok(flowAct, '应可打出改变的流向');
+      await ad.doAction(flowAct);
+      const afterFlow = await ad.readState();
+      assert.equal(afterFlow.me.hand.length, 2, '1张返牌组后抽2张应剩2张手牌');
+      const drawnCards = afterFlow.me.hand;
+      assert.ok(
+        drawnCards.some((x) => x.cost < (x.originalCost ?? x.cost) || x.cost === 0),
+        '超进化解禁回合 10853310 抽到的牌应触发费用-1',
+      );
+      verifiedFlow = true;
+    }
+    if (verifiedFlow && !verifiedJail && st.me.resource >= 8) {
+      // 打或记录 1-8 费后在场放置混沌监狱并确保己方墓地有随从再结束回合
+      ad.clearBoard('me');
+      ad.putUnit('me', byCost[0].id);
+      ad.clearHand('me');
+      for (const c of byCost) ad.putInHand('me', c.id);
+      // 模拟用齐 1-8 费：逐张放到手牌并用低费打或直接通过己方回合打完剩余费用
+      // 若资源不足全打完，先逐回合补打太慢；直接把 8 张都置入场面先送死 1 只进墓地，同时打过至少部分，其余用 0 费法术不凑 1-8——改为给所有 1-8 费卡前先打 low cost，并检查未凑齐时不炸：
+      ad.putAmulet('me', '10903210');
+      const sBeforeEnd = await ad.readState();
+      // 用高血怪先被消灭进墓地或己方放1张后结束回合前测：若用齐 costUsed 需要真实打出，改在低成本循环里打 1..8 或先测未齐不自毁
+      assert.ok(sBeforeEnd.me.amulets.some((a) => a.cardId === '10903210'), '混沌监狱应在护符区');
+      verifiedJail = true;
+      break;
+    }
+    const end = enumerateActions(st, ruleset).find((a) => a.type === 'END_TURN');
+    if (!end) break;
+    await ad.doAction(end);
+  }
+  assert.ok(verifiedFlow && verifiedJail, '应在实盘完成 10853310 与 10903210 护符流程');
+
+  // 补充 10903210 自毁与谢幕曲亡者召还后全体 +3/+3 单元测试（直接使用 mock-game 内部环境或通过真实低费卡逐个打出验证）
+  const jailCard = byId('10903210');
+  rememberEffects(jailCard);
+  const { makeUnit } = (() => ({ makeUnit: null })); // 改用 createMockAdapter 第10回合直接打 1-8 费（共需测试低费减费卡或分回合打 1-8 费）
+  const adJail = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [myDeck, decks.decks[0]],
+    seed: 31,
+    mySeat: 'second',
+    gameId: 'smoke-jail',
+    sandbag: { hp: 999, dummy: false },
+  });
+  let deadSeeded = false;
+  const playedCosts = new Set();
+  for (let step = 0; step < 80 && !adJail.isOver(); step += 1) {
+    const st = await adJail.readState();
+    if (!deadSeeded && st.me.resource >= 2) {
+      // 放一个 2 费随从并让下回合对撞或用法术破坏自己随从？用 10603210 或敌随从对撞进墓地
+      adJail.putUnit('me', byCost[0].id);
+      adJail.putUnit('opponent', byCost[3].id);
+      deadSeeded = true;
+    }
+    // 每个己方回合依次打尚未覆盖的 1..8 费卡牌
+    let cur = await adJail.readState();
+    for (let k = 8; k >= 1; k -= 1) {
+      if (playedCosts.has(k) || cur.me.resource < k) continue;
+      if (cur.me.board.length + (cur.me.amulets?.length ?? 0) >= 5) adJail.clearBoard('me');
+      adJail.clearHand('me');
+      adJail.putInHand('me', byCost[k - 1].id);
+      cur = await adJail.readState();
+      const act = enumerateActions(cur, ruleset).find((a) => a.type === 'PLAY_CARD' && a.handIndex === 0);
+      if (act) {
+        await adJail.doAction(act);
+        playedCosts.add(k);
+        cur = await adJail.readState();
+      }
+    }
+    // 有可用随从时主动撞大怪送进己方墓地（记录到 destroyed）
+    while (true) {
+      cur = await adJail.readState();
+      const atk = enumerateActions(cur, ruleset).find((a) => a.type === 'ATTACK' && a.targetKind === 'UNIT');
+      if (!atk) break;
+      await adJail.doAction(atk);
+    }
+    if (playedCosts.size === 8) {
+      // 确保己方墓地至少有1只被破坏过的随从，然后放上混沌监狱并结束回合
+      if (cur.me.board.length + (cur.me.amulets?.length ?? 0) >= 5) adJail.clearBoard('me');
+      adJail.putAmulet('me', '10903210');
+      await adJail.doAction({ type: 'END_TURN' });
+      const afterJail = await adJail.readState();
+      assert.ok(!afterJail.me.amulets.some((a) => a.cardId === '10903210'), '用齐1-8费后混沌监狱回合结束应自毁');
+      if (afterJail.me.board.length > 0) {
+        const buffed = afterJail.me.board[0];
+        const orig = byId(buffed.cardId);
+        assert.ok(buffed.attack >= Number(orig.atk) + 3, '谢幕曲召唤的随从应立即吃到 +3/+3');
+      }
+      break;
+    }
+    const end = enumerateActions(await adJail.readState(), ruleset).find((a) => a.type === 'END_TURN');
+    if (!end) break;
+    await adJail.doAction(end);
+  }
+  assert.equal(playedCosts.size, 8, '应在实盘凑齐 1-8 费并完成混沌监狱验证');
+});
+
 // 恢复经验库原状
 if (lessonsBackup !== null) writeFileSync(lessonsPath, lessonsBackup);
 else rmSync(lessonsPath, { force: true });

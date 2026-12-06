@@ -894,9 +894,19 @@ function gateCore(gate, player, selfUnit, foe, ctx = null) {
   if (gate.src === 'cardCostNot') {
     const not = Number(gate.value);
     if (!Number.isFinite(not)) return false;
-    const cost = Number(selfUnit?.cost ?? NaN);
+    const cost = Number(selfUnit?.cost ?? ctx?.card?.cost ?? NaN);
     if (!Number.isFinite(cost)) return false;
     return cost !== not;
+  }
+
+  // 「若本卡牌的费用为N」（10922310 燃尽之缘：「若本卡牌的费用为3，则…」）：
+  // 判定打出时的实际费用（法术卡没有 selfUnit，回落读 ctx.card.cost）。
+  if (gate.src === 'cardCostEq') {
+    const want = Number(gate.value);
+    if (!Number.isFinite(want)) return false;
+    const cost = Number(selfUnit?.cost ?? ctx?.card?.cost ?? NaN);
+    if (!Number.isFinite(cost)) return false;
+    return cost === want;
   }
 
   // 「若本回合中自己【启动】过证据·护符」：时点标记，与 attackedThisTurn 同一套模式——

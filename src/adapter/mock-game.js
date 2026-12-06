@@ -898,10 +898,12 @@ const LW_MAX_DEPTH = 2;function resolveLastWords(g, side, deadUnits, ruleset, ct
       if (ops.length === 0) continue;
       g.events.push({ kind: 'LAST_WORDS', by: side, card: u.name });
       const lwSpent = new Set();
+      const hasPostUndeadOps = ops.some((o) => o?.afterUndeadReturn === true);
       const deaths = applyDamageOps(self, foe, ops, null, ruleset, {
         rng: ctx.rng,
         piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
         ctx: { spent: lwSpent },
+        skipAfterUndeadReturn: hasPostUndeadOps,
       });
       // 谢幕曲自己处理收尸，不走 settleDeaths，所以受伤时点要在这里补一次。
       settleDamagedWatchers(g, ctx, ruleset, side, deaths.damaged);
@@ -923,6 +925,13 @@ const LW_MAX_DEPTH = 2;function resolveLastWords(g, side, deadUnits, ruleset, ct
       resolveDeckAddOps(g, side, u, ruleset, ctx, undefined, undefined, 'onDeath');
       resolveFromDestroyedOps(g, side, u, ruleset, ctx, undefined, undefined, 'onDeath');
       resolveUndeadReturnOps(g, side, u, ruleset, ctx, undefined, undefined, 'onDeath');
+      if (hasPostUndeadOps) {
+        applyDamageOps(self, foe, ops.filter((o) => o?.afterUndeadReturn === true), null, ruleset, {
+          rng: ctx.rng,
+          piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
+          ctx: { spent: lwSpent },
+        });
+      }
       // opts 同上：谢幕曲里的带门槛抽牌也要拿到 self/foe 才能判 gate。
       const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: u, foe, spent: lwSpent });
       if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
@@ -1306,6 +1315,7 @@ function sweepWatchers(g, ctx, ruleset, ownerSide, phaseKey, buckets, entrant, e
       const usable = ops.filter((o) => {
         if (!o.when) return true;
         if (!entrantMatches(o.when, entrant ?? null, ruleset)) return false;
+        if (o.when.ownTurn === true && g.activePlayer !== ownerSide) return false;
         // 「攻击主战者时」：when.attackLeader 只有攻击时点能提供判定依据，
         // 其它时点 extra 为空，带这个条件的 op 一律不结算（宁漏不算错）。
         if (o.when.attackLeader != null) return o.when.attackLeader === (extra?.attackLeader === true);
@@ -1578,6 +1588,20 @@ function makeMockEnv(g, side, ruleset, ctx) {
       if (dr.fatigue > 0) {
         applyFatigue(g, side, dr.fatigue);
         checkOver(g);
+      }
+      if (ops.some((o) => o?.op === 'draw' && o.to === 'foe')) {
+        const fdr = applyDrawOps(ctx.piles[foeSide], ctx.hands[foeSide], ops, ruleset, (c) => toHandCard(c, ruleset), {
+          self,
+          foe,
+          spent,
+          target: 'foe',
+        });
+        if (fdr.drawn > 0) g.events.push({ kind: 'DRAW', by: foeSide, count: fdr.drawn });
+        if (fdr.discarded > 0) g.events.push({ kind: 'DISCARD', by: foeSide, count: fdr.discarded, reason: 'hand_full' });
+        if (fdr.fatigue > 0) {
+          applyFatigue(g, foeSide, fdr.fatigue);
+          checkOver(g);
+        }
       }
       applyDeckOps(ctx.piles[side], ops, ruleset, { self, foe, spent });
     },

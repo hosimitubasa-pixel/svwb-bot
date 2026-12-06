@@ -62,21 +62,25 @@ function simDraw(side, ops, ruleset, opts = {}) {
   if (!Array.isArray(ops) || ops.length === 0) return;
   // self 传 side 自己：动态张数（`draw.countSpec`）靠它读计数器（【连击】等）。
   // 漏传不会报错，只会让浅模拟把「抽 X 张」算成 1 张，AI 于是低估自己的手牌与疲劳。
-  const r = simulateDrawCounts(side.deckCount, side.hand?.length ?? 0, ops, ruleset, {
-    self: side,
-    ...(opts.spent ? { spent: opts.spent } : {}),
-  });
-  // 牌库张数**必须**跟着扣：手牌内容仍然不假造（抽到什么不可见），但如果不扣 deckCount，
-  // 「启动：抽 1 张」这类动作在浅模拟里就等于什么都没发生——枚举层看到的只有「付费用 +
-  // 护符消失/变灰」，于是 A7 把启动物证算成纯亏，整局一次都不会启动（STATUS §8.25）。
-  // 只动计数不动手牌：`enumerateActions` 因此不会凭空多出可打出的牌。
-  if (r.drawn > 0) {
-    const deck = Number(side.deckCount);
-    if (Number.isFinite(deck)) side.deckCount = Math.max(0, deck - r.drawn);
-  }
-  if (r.fatigue > 0) {
-    side.health -= fatigueDamageSum(side.fatigue ?? 0, r.fatigue);
-    side.fatigue = (side.fatigue ?? 0) + r.fatigue;
+  const applyFor = (targetSide, targetType) => {
+    if (!targetSide) return;
+    const r = simulateDrawCounts(targetSide.deckCount, targetSide.hand?.length ?? targetSide.handCount ?? 0, ops, ruleset, {
+      self: side,
+      target: targetType,
+      ...(opts.spent ? { spent: opts.spent } : {}),
+    });
+    if (r.drawn > 0) {
+      const deck = Number(targetSide.deckCount);
+      if (Number.isFinite(deck)) targetSide.deckCount = Math.max(0, deck - r.drawn);
+    }
+    if (r.fatigue > 0) {
+      targetSide.health -= fatigueDamageSum(targetSide.fatigue ?? 0, r.fatigue);
+      targetSide.fatigue = (targetSide.fatigue ?? 0) + r.fatigue;
+    }
+  };
+  applyFor(side, 'self');
+  if (opts.foe && ops.some((o) => o?.op === 'draw' && o.to === 'foe')) {
+    applyFor(opts.foe, 'foe');
   }
 }
 
@@ -190,6 +194,7 @@ function simSweepWatchers(owner, foe, phaseKey, buckets, entrant, ruleset, extra
       const usable = ops.filter((o) => {
         if (!o.when) return true;
         if (!entrantMatches(o.when, entrant ?? null, ruleset)) return false;
+        if (o.when.ownTurn === true && extra?.ownTurn === false) return false;
         if (o.when.attackLeader != null) return o.when.attackLeader === (extra?.attackLeader === true);
         return true;
       });
@@ -303,7 +308,7 @@ function simSettleDamagedWatchers(me, opp, damaged, ruleset) {
 /** 随从进入战场：通知双方战场上的监听器（不 adapter 的 fireUnitEnter 同源）。 */
 function simFireUnitEnter(me, opp, entrant, ruleset, extra = null) {
   simSweepWatchers(me, opp, 'onUnitEnter', ['allyOther', 'ally'], entrant, ruleset, extra);
-  simSweepWatchers(opp, me, 'onUnitEnter', ['enemy'], entrant, ruleset, extra);
+  simSweepWatchers(opp, me, 'onUnitEnter', ['enemy'], entrant, ruleset, { ...(extra ?? {}), ownTurn: false });
 }
 
 /**
@@ -576,11 +581,17 @@ function modeSelectionsOf(card, me = null) {
   const single = modeIndicesOf(card);
   if (single.length === 1 && single[0] === undefined) return [undefined];
   const live = single;
-  // 条件全选模式（如 10823310 相伴相随的日常：己方战场卡牌数 ≥ 2 时改为发动全部能力）
+  // 条件全选模式（如 10823310 相伴相随的日常、10771310 跑酷、10962310 铭刻之约、10623310/10633310 爆能全发动）
   const boardMin = Number(decl?.allWhen?.boardCardMin);
   if (me && Number.isFinite(boardMin) && boardMin > 0) {
     const onField = (Array.isArray(me.board) ? me.board.length : 0) + (Array.isArray(me.amulets) ? me.amulets.length : 0);
     if (onField >= boardMin) return [{ modeIndexes: live.slice() }];
+  }
+  if (me && decl?.modesAllGate && gatePasses(decl.modesAllGate, me)) {
+    return [{ modeIndexes: live.slice() }];
+  }
+  if (me && effectsOf(card)?.enhance?.allModes === true && usesEnhance(card, me)) {
+    return [{ modeIndexes: live.slice() }];
   }
   const k = Number.isInteger(decl?.modeCount) ? decl.modeCount : 1;
   if (k <= 1) return live.map((modeIndex) => ({ modeIndex }));
@@ -1295,7 +1306,7 @@ function makeSimEnv(s, ruleset) {
       simUndeadReturn(me, opp, ops, emblemsBefore, ruleset);
     },
     afterPlayToHand(_gained, _morphed, _asCard, _action, _enhanced, _selfUnit, ops, batchSpent) {
-      simDraw(me, ops, ruleset, { spent: batchSpent });
+      simDraw(me, ops, ruleset, { spent: batchSpent, foe: opp });
     },
     flushPlayDeaths() {
       if (pendingPlayDeaths) {
@@ -1323,7 +1334,7 @@ function makeSimEnv(s, ruleset) {
       simApplyHandPassives(me, opp, phase, u, ruleset);
     },
     afterActivateToHand(_morphed, _u, ops, actSpent) {
-      simDraw(me, ops, ruleset, { spent: actSpent });
+      simDraw(me, ops, ruleset, { spent: actSpent, foe: opp });
     },
     afterEvolveSummon(evoAdded) {
       for (const a of evoAdded) {
@@ -1331,7 +1342,7 @@ function makeSimEnv(s, ruleset) {
       }
     },
     afterEvolveToHand(_gained, _morphed, evoOps, _u, _phase, evoSpent, evoDeaths) {
-      simDraw(me, evoOps, ruleset, { spent: evoSpent });
+      simDraw(me, evoOps, ruleset, { spent: evoSpent, foe: opp });
       simLastWords(me, opp, evoDeaths, ruleset);
     },
     onEarthRite(role, delta) {

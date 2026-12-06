@@ -481,6 +481,10 @@ function filterPool(pool, where) {
       const tribes = Array.isArray(u.tribe) ? u.tribe : [];
       if (!tribes.includes(where.tribe)) return false;
     }
+    if (typeof where.excludeTribe === 'string') {
+      const tribes = Array.isArray(u.tribe) ? u.tribe : [];
+      if (tribes.includes(where.excludeTribe)) return false;
+    }
     // 具名限定（「所有『霸道之金龙』」）：卡名精确相等。这里不做前缀/包含匹配，
     // 因为「霸道之金龙」与「霸道之银龙」共享前缀，模糊匹配会把两只都算上。
     if (typeof where.name === 'string' && String(u.name ?? '') !== where.name) return false;
@@ -954,9 +958,16 @@ function applyDestroyOp(self, foe, op, selfUnit, opts = {}, ruleset = null) {
       if (e && e.health > 0) kill(e);
       break;
     }
-    // 「本卡牌」：监听者 / 打出者本体（护符自毁的常见写法）。
+    // 「本卡牌」：监听者 / 打出者本体（护符自毁同样走 markGone 摘出 amulets）。
     case 'selfCard':
-      if (selfUnit && selfUnit.health > 0) kill(selfUnit);
+      if (selfUnit) {
+        if (selfUnit.cardType === 'amulet' || (Array.isArray(self.amulets) && self.amulets.includes(selfUnit))) {
+          selfUnit.health = 0;
+          if (markGone(selfUnit)) killed += 1;
+        } else if (selfUnit.health > 0) {
+          kill(selfUnit);
+        }
+      }
       break;
     // 护符不进 board，单独一个数组；消失护符直接摘除，不记墓地。
     // 三条 All 都走 wipeAmulets，`where.tribe` 才是「证据·护符」那种限定语生效的地方。
@@ -1431,7 +1442,7 @@ function applyBuffOp(self, foe, op, selfUnit, entrant = null) {  const bump = (u
  * @param {object|null} selfUnit 本卡若为从者，刚入场的那个单位
  * @param {object|undefined} ruleset 提供 grantsOf 的规则集
  */
-function applyGrantOp(self, foe, op, selfUnit, ruleset, entrant = null) {
+function applyGrantOp(self, foe, op, selfUnit, ruleset, entrant = null, attackTarget = null) {
   const marks = typeof ruleset?.grantsOf === 'function' ? ruleset.grantsOf(op.keyword) : [];
   if (!marks.length) return;
 
@@ -1477,6 +1488,9 @@ function applyGrantOp(self, foe, op, selfUnit, ruleset, entrant = null) {
   switch (op.to) {
     case 'selfUnit':
       tag(selfUnit);
+      break;
+    case 'attackTarget':
+      tag(attackTarget);
       break;
     case 'selfFollowerAll':
       // 自己的全体也要过 where：「使自己的战场上的所有妖精·随从获得【毁灭】」若不过滤，
@@ -1554,7 +1568,7 @@ function applyGrantOp(self, foe, op, selfUnit, ruleset, entrant = null) {
  * 出现「贴了标记的那只没走、走的是另一只」。pickTargets 的排序是确定性的，
  * 参数一致就必然同一批。
  */
-function applyExpireOp(self, foe, op, selfUnit, entrant = null) {
+function applyExpireOp(self, foe, op, selfUnit, entrant = null, attackTarget = null) {
   const mark = (u) => {
     if (!u || u.health <= 0) return;
     // 同一单位上只留一个到期时点：卡面目前也只有这一种（自己的回合结束时）。
@@ -1564,6 +1578,9 @@ function applyExpireOp(self, foe, op, selfUnit, entrant = null) {
   switch (op.to) {
     case 'selfUnit':
       mark(selfUnit);
+      break;
+    case 'attackTarget':
+      mark(attackTarget);
       break;
     case 'selfFollowerAll':
       for (const u of poolForCls(self.board, op)) mark(u);
@@ -2271,6 +2288,7 @@ export function applyDamageOps(self, foe, ops, selfUnit, ruleset, opts = {}) {
     }
 
     if (op.op === 'buff') {
+      if (opts.skipAfterUndeadReturn === true && op.afterUndeadReturn === true) continue;
       applyBuffOp(self, foe, op, selfUnit, opts.entrant ?? null);
       continue;
     }
@@ -2357,13 +2375,13 @@ export function applyDamageOps(self, foe, ops, selfUnit, ruleset, opts = {}) {
     }
 
     if (op.op === 'grant') {
-      applyGrantOp(self, foe, op, selfUnit, ruleset, opts.entrant ?? null);
+      applyGrantOp(self, foe, op, selfUnit, ruleset, opts.entrant ?? null, opts.attackTarget ?? null);
       continue;
     }
 
     // 「自己的回合结束时，使本随从消失」：只挂到期标记，不当场结算。
     if (op.op === 'expire') {
-      applyExpireOp(self, foe, op, selfUnit, opts.entrant ?? null);
+      applyExpireOp(self, foe, op, selfUnit, opts.entrant ?? null, opts.attackTarget ?? null);
       continue;
     }
 
@@ -2641,7 +2659,7 @@ export function applyDamageOps(self, foe, ops, selfUnit, ruleset, opts = {}) {
         for (const u of foe.board) strike(u, op.amount);
         break;
       case 'allFollower':
-        for (const u of [...self.board, ...foe.board]) strike(u, op.amount);
+        for (const u of [...poolForCls(self.board, op), ...poolForCls(foe.board, op)]) strike(u, op.amount);
         break;
       case 'otherFollowerAll':
         for (const u of [...self.board, ...foe.board]) {

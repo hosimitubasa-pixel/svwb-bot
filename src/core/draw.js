@@ -40,8 +40,10 @@ function countDraws(deckLeft, handCount, ops, max, ruleset = null, opts = {}) {
   let deck = Math.max(0, Math.trunc(Number(deckLeft) || 0));
   let hand = Math.max(0, Math.trunc(Number(handCount) || 0));
 
+  const wantFoe = opts.target === 'foe';
   for (const op of ops) {
     if (!op || op.op !== 'draw') continue;
+    if ((op.to === 'foe') !== wantFoe) continue;
     // 动态张数在这里也要物化，否则真实结算抽 3 张、浅模拟抽 1 张，AI 会低估自己
     // 的手牌增长（超出手牌上限时还会漏算疲劳）。
     const dyn = countOf(op, ruleset, opts);
@@ -190,8 +192,10 @@ export function applyDrawOps(pile, hand, ops, ruleset, mapCard = (c) => c, opts 
   // 消耗型门槛的记账本：与伤害/召唤通道共用同一本账时（opts.spent），
   // 同一张牌前半段已经付过的门槛在抽牌段就不再要求「场上还够」。
   const gateCtx = { spent: opts.spent instanceof Set ? opts.spent : new Set(), handCards: opts.handCards ?? null };
+  const wantFoe = opts.target === 'foe';
   for (const rawOp of ops) {
     if (!rawOp || rawOp.op !== 'draw') continue;
+    if ((rawOp.to === 'foe') !== wantFoe) continue;
     // 动态费用/动态张数都在这一刻物化（见 costEqOf / countOf）：认不出就整条 op 不结算。
     const dynCost = costEqOf(rawOp, ruleset, opts);
     if (dynCost === null) continue;
@@ -228,7 +232,11 @@ export function applyDrawOps(pile, hand, ops, ruleset, mapCard = (c) => c, opts 
     // 改到卡库本身，同一张卡的后续抽牌、以及对手的同名牌都会跟着带关键词。
     // 所以复制一份再追加。
     const intoHand = (rawCard) => {
-      const card = mapCard(rawCard);
+      let card = mapCard(rawCard);
+      const costDelta = Number(op.costDelta);
+      if (Number.isFinite(costDelta) && costDelta !== 0) {
+        card = { ...card, cost: Math.max(0, (Number(card.cost) || 0) + Math.trunc(costDelta)) };
+      }
       const kws = Array.isArray(card?.keywords) ? card.keywords : null;
       if (!op.handKeyword || !kws || kws.includes(op.handKeyword)) {
         hand.push(card);
