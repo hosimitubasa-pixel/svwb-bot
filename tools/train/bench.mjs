@@ -2415,7 +2415,10 @@ if (ANATHEMA_DEAR_SUPER_EVO_NEED !== 0) tune.anathemaDearSuperEvoNeed = ANATHEMA
     let teRootFoolAddedCount = 0;
     let teRootFoolInHand = 0;
     let teRootPp = 0;
+    let teRootEp = 2;
     let teRootSuperEp = 2;
+    let teRootSuperEffUnits = 0;
+    let teRootLalaLowResNoCore = false;
     let teRootTicoNormalEvo = 0;
     let teRootFoolNormalEvo = 0;
     let teRootRestMaxSb = -1;
@@ -2424,7 +2427,10 @@ if (ANATHEMA_DEAR_SUPER_EVO_NEED !== 0) tune.anathemaDearSuperEvoNeed = ANATHEMA
     teRoot.foolAddedCount = () => teRootFoolAddedCount;
     teRoot.foolInHand = () => teRootFoolInHand;
     teRoot.pp = () => teRootPp;
+    teRoot.ep = () => teRootEp;
     teRoot.superEp = () => teRootSuperEp;
+    teRoot.superEvolvedEffectUnits = () => teRootSuperEffUnits;
+    teRoot.lalaLowResNoCore = () => teRootLalaLowResNoCore;
     teRoot.ticoNormalEvolved = () => teRootTicoNormalEvo;
     teRoot.foolNormalEvolved = () => teRootFoolNormalEvo;
     teRoot.restMaxSb = () => teRootRestMaxSb;
@@ -2483,6 +2489,12 @@ if (ANATHEMA_DEAR_SUPER_EVO_NEED !== 0) tune.anathemaDearSuperEvoNeed = ANATHEMA
       activateOrderW: pickProf('--te-activate-order-w', TE_ACTIVATE_ORDER_W, 'activateOrderW'),
       activateBeforeQuestW: pickProf('--te-activate-before-quest-w', 0, 'activateBeforeQuestW'),
       controlHealW: pickProf('--te-control-heal-w', 0, 'controlHealW'),
+      drawFirstW: pickProf('--te-draw-first-w', 0, 'drawFirstW'),
+      sepSaveW: pickProf('--te-sep-save-w', 0, 'sepSaveW'),
+      lalaLowResDrawW: pickProf('--te-lala-low-res-draw-w', 0, 'lalaLowResDrawW'),
+      lalaDetectiveEmbW: pickProf('--te-lala-detective-emb-w', 0, 'lalaDetectiveEmbW'),
+      freeActivateW: pickProf('--te-free-activate-w', 0, 'freeActivateW'),
+      epGainW: pickProf('--te-ep-gain-w', 0, 'epGainW'),
       foolSuperEvoW: pickProf('--te-fool-super-evo-w', 0, 'foolSuperEvoW'),
       foolMaxHpDropW: pickProf('--te-fool-max-hp-drop-w', 0, 'foolMaxHpDropW'),
       tatraHoldW: pickProf('--te-tatra-hold-w', 0, 'tatraHoldW'),
@@ -2607,7 +2619,21 @@ if (ANATHEMA_DEAR_SUPER_EVO_NEED !== 0) tune.anathemaDearSuperEvoNeed = ANATHEMA
         const handListF = Array.isArray(st?.me?.hand) ? st.me.hand : [];
         teRootFoolInHand = handListF.filter((c) => Number(c?.cardId ?? c?.id) === 10534110).length;
         teRootPp = Number(st?.me?.resource ?? 0) || 0;
+        teRootEp = Number(st?.me?.epRemaining ?? st?.me?.evolvePoints ?? 0) || 0;
         teRootSuperEp = Number(st?.me?.sepRemaining ?? st?.me?.superEvolvePoints ?? 2);
+        teRootSuperEffUnits = (Array.isArray(st?.me?.board) ? st.me.board : [])
+          .filter((u) => {
+            if (!u || !((Number(u.health) || 0) > 0) || u.superEvolved !== true) return false;
+            try { return Boolean(effectsOf(u)?.onSuperEvolve); } catch { return false; }
+          }).length;
+        {
+          const turnB = Number(st?.turn) || 0;
+          const hasLalaHand = handListF.some((c) => Number(c?.cardId ?? c?.id) === 10734110);
+          const hasHighCard = handListF.some((c) => (Number(c?.cost ?? 0) || 0) >= 5);
+          const embListB = Array.isArray(st?.me?.emblems) ? st.me.emblems : [];
+          const hasLalaEmb = embListB.some((e) => e && !e.expired && String(e.name ?? '').includes('拉拉安瑟姆'));
+          teRootLalaLowResNoCore = turnB >= 6 && !hasLalaHand && !hasLalaEmb && !hasHighCard;
+        }
         let maxRest = -1;
         for (const c of handListF) {
           if (Number(c?.cardId ?? c?.id) === 10833310) {

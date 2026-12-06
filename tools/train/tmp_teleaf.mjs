@@ -13,7 +13,8 @@ import {
   persistentKinds,
   THREAT_DEFAULTS,
 } from '../../src/decide/te-leaf.js';
-import { actionKey as teActionKey, equivActionKey } from '../../src/decide/turn-ends.js';
+import { actionKey as teActionKey, equivActionKey, enumerateTurnEnds } from '../../src/decide/turn-ends.js';
+import { applyDamageOps } from '../../src/core/damage.js';
 import { unitGrantsFor } from '../../src/core/dynamic.js';
 import { loadCards } from '../../src/knowledge/cards.js';
 import { loadDecks } from '../../src/knowledge/decks.js';
@@ -22,6 +23,7 @@ import { loadEmblems } from '../../src/knowledge/emblems.js';
 import { rememberEffects } from '../../src/core/effects.js';
 import { applyActionLocally, canHitLeader, enumerateActions } from '../../src/core/legality.js';
 import { evolveTargetQuality } from '../../src/decide/evolve-target.js';
+import { phiVector, PHI_VECTOR_NAMES } from '../../src/decide/phi-vector.js';
 import { teProfileForDeck } from './te-defaults.mjs';
 
 let pass = 0;
@@ -1107,6 +1109,305 @@ console.log('\n=== ⑭ 回归：曲千代普通进化无疾驰/超进化有疾�
   eq('愚者增幅：已洗10张但未洗满20张前，非必死时把第2颗超进化交给余韵/琪可 ⇒ 罚 72',
     fnFoolWash20({ turn: 8, mySeat: 'first', me: { health: 20, deckCount: 25, hand: [], board: [{ cardId: '10532120', superEvolved: true, attack: 5, health: 4 }] }, opponent: { board: [] } }, [{ type: 'EVOLVE', attackerIndex: 0, mode: 'super' }]),
     -62);
+
+  // === 2026-12-03 拉拉土决策调优回归单测 ===
+  // 1) applyDestroyOp 未指定目标时对敌方随从按威胁度选最大目标（6/6 优先于 1/4）
+  {
+    const selfSide = { board: [], amulets: [], emblems: [] };
+    const foeSide = {
+      board: [
+        { uid: 'f14', name: '骸骨士兵', attack: 1, health: 4, maxHealth: 4, grants: [] },
+        { uid: 'f66', name: '禁约恶魔', attack: 6, health: 6, maxHealth: 6, grants: [] },
+      ],
+      amulets: [],
+      emblems: [],
+    };
+    const resDestroy = applyDamageOps(
+      selfSide,
+      foeSide,
+      [{ op: 'destroy', to: 'enemyFollowerChosen', count: 1 }],
+      null,
+      ruleset,
+    );
+    eq('applyDestroyOp 无 chosenTarget 破坏敌方随从：优先破坏 6/6 而非 1/4',
+      (resDestroy.foeDeaths[0]?.name === '禁约恶魔' ? 10 : 0) + foeSide.board.length,
+      11);
+  }
+
+  // 2) drawFirstW：终局面完全相同下，先触发牌库抽牌（如魔女的炼金炉）得分严格高于后抽牌
+  {
+    const fnDrawFirst = buildTeLeaf(base, {
+      drawFirstW: 1.5,
+      root: { me: { deckCount: () => 25 } },
+    });
+    const endState = {
+      turn: 5, mySeat: 'second',
+      me: { health: 20, deckCount: 24, hand: [], board: [] },
+      opponent: { health: 20, board: [] },
+    };
+    const drawFirstMove = [{ type: 'PLAY_CARD', cardId: '10031210' }, { type: 'PLAY_CARD', cardId: '10732110' }];
+    const drawSecondMove = [{ type: 'PLAY_CARD', cardId: '10732110' }, { type: 'PLAY_CARD', cardId: '10031210' }];
+    const vFirst = fnDrawFirst(endState, drawFirstMove);
+    const vSecond = fnDrawFirst(endState, drawSecondMove);
+    gt('drawFirstW：先抽牌再打其他牌 > 先打其他牌再抽牌', vFirst, vSecond);
+    eq('drawFirstW：先抽牌正好加 1.5 分', vFirst - vSecond, 1.5);
+  }
+
+  // 3) sepSaveW：有 EP 时不对无 onSuperEvolve 单位浪费 SEP（含场上已有旧超进化单位时的增量判定）
+  {
+    const fnSepSave = buildTeLeaf(base, {
+      sepSaveW: 16,
+      root: { ep: () => 2, superEp: () => 2, superEvolvedEffectUnits: () => 1 },
+    });
+    const stOldSuper = {
+      turn: 7, mySeat: 'second',
+      me: {
+        health: 20, epRemaining: 2, sepRemaining: 1, evolvedThisTurn: true,
+        hand: [],
+        board: [
+          { cardId: '10732110', attack: 4, health: 2, superEvolved: true }, // 存量误标带超进化的旧单位（迷人怪兽无 onSuperEvolve，但测试已有带 onSuperEvolve 存量场景用真卡）
+          { cardId: '10734110', attack: 6, health: 6, superEvolved: true }, // 本回合新超进化拉拉（仅 onEvolve 无 onSuperEvolve）
+        ],
+      },
+      opponent: { board: [] },
+    };
+    // 测试存量有 onSuperEvolve（例如 10534110 琳库露）+ 本回合超进化拉拉（10734110）
+    const stWithOldEff = {
+      ...stOldSuper,
+      me: {
+        ...stOldSuper.me,
+        board: [
+          { cardId: '10534110', attack: 4, health: 4, superEvolved: true },
+          { cardId: '10734110', attack: 6, health: 6, superEvolved: true },
+        ],
+      },
+    };
+    eq('sepSaveW：ep0=2 且场上已有 1 个旧 onSuperEvolve 超进化单位时，超进化拉拉依然触发罚 16',
+      fnSepSave(stWithOldEff, [{ type: 'EVOLVE', attackerIndex: 1, cardId: '10734110', mode: 'super' }]),
+      -6);
+    const fnSepSaveNoEp = buildTeLeaf(base, {
+      sepSaveW: 16,
+      root: { ep: () => 0, superEp: () => 2, superEvolvedEffectUnits: () => 0 },
+    });
+    eq('sepSaveW：ep0=0 时不罚超进化拉拉',
+      fnSepSaveNoEp(stOldSuper, [{ type: 'EVOLVE', attackerIndex: 1, cardId: '10734110', mode: 'super' }]),
+      10);
+  }
+
+  // 4) epOverflowW：满 EP>=2 且挂 2 段审讯时，本回合交 SEP 而不交 EP 仍罚 0.5*epOverflowW
+  {
+    const fnEpOv = buildTeLeaf(base, {
+      epOverflowW: 20,
+      root: { emblems: () => 1, superEp: () => 2 },
+    });
+    const stSepBypass = {
+      turn: 6, mySeat: 'second',
+      me: {
+        health: 20, epRemaining: 2, sepRemaining: 1, evolvedThisTurn: true,
+        hand: [], board: [{ cardId: '10732110', attack: 7, health: 5, superEvolved: true }],
+        emblems: [{ name: '诺茵华薇儿的审讯', expired: false, unfired: ['draw1', 'heal2'] }],
+      },
+      opponent: { board: [] },
+    };
+    eq('epOverflowW：满 EP=2 + 审讯 2 段，交 SEP 绕过普通进化仍罚半额 10',
+      fnEpOv(stSepBypass, [{ type: 'EVOLVE', attackerIndex: 0, mode: 'super' }]),
+      0);
+  }
+
+  // 5) lalaLowResDrawW 与 lalaDetectiveEmbW：T6+ 断资源缺核态触发，非缺核态不触发
+  {
+    const fnLowResOn = buildTeLeaf(base, {
+      lalaLowResDrawW: 8, lalaDetectiveEmbW: 12,
+      root: { lalaLowResNoCore: () => true, emblemNames: () => new Set(), me: { deckCount: () => 25 } },
+    });
+    const fnLowResOff = buildTeLeaf(base, {
+      lalaLowResDrawW: 8, lalaDetectiveEmbW: 12,
+      root: { lalaLowResNoCore: () => false, emblemNames: () => new Set(), me: { deckCount: () => 25 } },
+    });
+    const stDet = {
+      turn: 6, mySeat: 'second',
+      me: {
+        health: 7, deckCount: 23, hand: [], board: [{ cardId: '11034110', evolved: true }],
+        emblems: [{ name: '迷歌侦探·诺茵华薇儿', expired: false }],
+      },
+      opponent: { board: [] },
+    };
+    eq('lalaLowResDrawW(8) + lalaDetectiveEmbW(12)：缺核态抽 2 + 挂侦探纹章 ⇒ +28',
+      fnLowResOn(stDet, []), 38);
+    eq('lalaLowResDrawW / lalaDetectiveEmbW：非缺核态完全不触发 ⇒ 10',
+      fnLowResOff(stDet, []), 10);
+  }
+
+  // 6) turn-ends.js 去重顺序隔离：先启动物证再打解谜旋律不被先打旋律废路 seen 碰撞剪掉
+  {
+    const stActOrder = {
+      turn: 4, mySeat: 'second', activePlayer: 'me',
+      me: {
+        health: 20, maxHealth: 20, resource: 2, maxResource: 4,
+        deckCount: 25, epRemaining: 0, sepRemaining: 0, evolvedThisTurn: true,
+        board: [],
+        hand: [
+          { uid: 'h0', cardId: '11032310', name: '解谜旋律', cost: 1, originalCost: 1, type: 'spell', cardType: 'spell' },
+        ],
+        amulets: [
+          { uid: 'a0', cardId: '90001210', name: '神域的物证', cardType: 'amulet', tribe: ['证据'], keywords: ['证据', '启动'], cost: 1, hasActivatedThisTurn: false, grants: [] },
+        ],
+        emblems: [],
+      },
+      opponent: {
+        health: 20, maxHealth: 20,
+        board: [
+          { uid: 'f0', cardId: '90021120', name: '敌怪', attack: 2, health: 3, maxHealth: 3, grants: [] },
+        ],
+        amulets: [], emblems: [],
+      },
+    };
+    const rootActOrder = {
+      foeTopThreat: () => 3,
+      hand: () => 1,
+      emblems: () => 0,
+      emblemNames: () => new Set(),
+      me: { deckCount: () => 25 },
+    };
+    const valFnOrder = buildTeLeaf(
+      (s) => 20 - (s.opponent?.board?.reduce((acc, u) => acc + (u.health > 0 ? u.attack : 0), 0) || 0),
+      { activateBeforeQuestW: 16, root: rootActOrder },
+    );
+    const resOrder = enumerateTurnEnds(stActOrder, ruleset, {
+      dedupe: 1,
+      nodeCap: 5000,
+      valueFn: valFnOrder,
+      activateBeforeQuestW: 16,
+    });
+    const firstIsAct = resOrder.moves?.[0]?.type === 'ACTIVATE';
+    ok('turn-ends 去重隔离：activateBeforeQuestW 下首步选 ACTIVATE(物证) 且接解谜旋律击杀敌怪(v=20)',
+      firstIsAct && resOrder.value === 20 && resOrder.moves.some((m) => m.type === 'PLAY_CARD' && String(m.cardId) === '11032310'),
+      `moves=${(resOrder.moves || []).map((m) => `${m.type}:${m.cardId ?? ''}`).join('->')} v=${resOrder.value}`);
+  }
+
+  // 7) 元素支配者(10533110)：2 土召唤两只 5/5 守护者巨像并进化 → 超进化元素支配者赋予 1 号位巨像【疾驰】且可直击主战者
+  {
+    const govCard = cards.byId('10533110');
+    const stGov0 = {
+      turn: 7, mySeat: 'first', activePlayer: 'me',
+      me: {
+        health: 20, maxHealth: 20, resource: 7, maxResource: 7,
+        epRemaining: 2, sepRemaining: 2, evolvedThisTurn: false,
+        board: [],
+        hand: [{ ...govCard, cardId: '10533110', type: 'follower', cardType: 'follower', attack: 4, health: 4 }],
+        amulets: [{ uid: 'sigGov', cardId: '90031210', name: '大地之魔片', cardType: 'amulet', tribe: ['土之印'], keywords: ['土之印'], stack: 2, cost: 1, grants: [] }],
+        emblems: [],
+      },
+      opponent: { health: 20, maxHealth: 20, board: [], amulets: [], emblems: [] },
+    };
+    const stGov1 = applyActionLocally(stGov0, { type: 'PLAY_CARD', handIndex: 0 }, ruleset);
+    const stGov2 = applyActionLocally(stGov1, { type: 'EVOLVE', attackerIndex: 0, mode: 'super' }, ruleset);
+    const colossus1 = stGov2.me.board[1];
+    const leaderAtk = enumerateActions(stGov2, ruleset).find(
+      (a) => a.type === 'ATTACK' && a.attackerIndex === 1 && a.targetKind === 'LEADER',
+    );
+    const stGov3 = leaderAtk ? applyActionLocally(stGov2, leaderAtk, ruleset) : stGov2;
+    ok('元素支配者超进化：1号位 5/5 守护者巨像获疾驰(canHitLeader)且可打脸 5 伤',
+      stGov1.me.board.length === 3
+      && colossus1?.evolved === true
+      && (colossus1?.grants || []).includes('canHitLeader')
+      && canHitLeader(colossus1)
+      && Boolean(leaderAtk)
+      && stGov3.opponent.health === 15,
+      `hp=${stGov3.opponent.health}`);
+  }
+
+  // 8) epGainW：净赚 EP（审讯第 3 段回 1 EP）获 +10；满 EP 溢出不获分
+  {
+    const fnEpGain = buildTeLeaf(base, {
+      epGainW: 10,
+      root: { ep: () => 1 },
+    });
+    eq('epGainW：起手 EP=1 进化耗 1 并通过审讯回 1（终局 EP=1 > expected 0）⇒ +10',
+      fnEpGain(
+        { turn: 6, mySeat: 'second', me: { health: 20, epRemaining: 1, board: [{ evolved: true }] }, opponent: { board: [] } },
+        [{ type: 'ACTIVATE', amuletIndex: 1 }, { type: 'EVOLVE', attackerIndex: 0, mode: 'normal' }],
+      ),
+      20);
+    const fnEpGainFull = buildTeLeaf(base, {
+      epGainW: 10,
+      root: { ep: () => 2 },
+    });
+    eq('epGainW：起手 EP=2 未消耗进化溢出（终局 EP=2 === expected 2）⇒ 不给分(10)',
+      fnEpGainFull(
+        { turn: 6, mySeat: 'second', me: { health: 20, epRemaining: 2, board: [] }, opponent: { board: [] } },
+        [{ type: 'ACTIVATE', amuletIndex: 1 }],
+      ),
+      10);
+  }
+
+  // 9) freeActivateW：迷歌侦探纹章 0 费首次启动获 +10，真实抽牌且手牌 < 8 额外 +Math.round(10*0.35)=+4；未启动得 0
+  {
+    const fnFreeAct = buildTeLeaf(base, {
+      freeActivateW: 10,
+      root: { emblemNames: () => new Set(['迷歌侦探·诺茵华薇儿']), me: { deckCount: () => 28 } },
+    });
+    const stActDraw = {
+      turn: 6, mySeat: 'second',
+      me: {
+        health: 20, deckCount: 27, hand: [{}, {}, {}], board: [],
+        emblems: [{ name: '迷歌侦探·诺茵华薇儿', expired: false }],
+      },
+      opponent: { board: [] },
+    };
+    eq('freeActivateW：挂侦探纹章启动抽 1（hand<8）⇒ +14',
+      fnFreeAct(stActDraw, [{ type: 'ACTIVATE', amuletIndex: 1 }]),
+      24);
+    eq('freeActivateW：挂侦探纹章但未启动 ⇒ 0 增量(10)',
+      fnFreeAct({ ...stActDraw, me: { ...stActDraw.me, deckCount: 28 } }, [{ type: 'PLAY_CARD', handIndex: 0 }]),
+      10);
+  }
+
+  // 10) phiVector x.myEmblemCount 对消耗型审讯纹章按 0.25 计权、永久纹章按 1.0 计权
+  {
+    const embIdx = PHI_VECTOR_NAMES.indexOf('x.myEmblemCount');
+    const pv = phiVector({
+      turn: 6,
+      me: {
+        health: 20, maxHealth: 20, hand: [], board: [], amulets: [],
+        emblems: [
+          { name: '诺茵华薇儿的审讯', expired: false },
+          { name: '迷歌侦探·诺茵华薇儿', expired: false },
+        ],
+      },
+      opponent: { health: 20, maxHealth: 20, board: [], amulets: [], emblems: [] },
+    });
+    eq('phiVector x.myEmblemCount：审讯(0.25) + 侦探(1.0) = 1.25', pv[embIdx], 1.25);
+  }
+
+  // 11) 守方【毁灭/必杀】反杀：4/6 撞 2/1 destroy 同样阵亡；带 immuneDestroy 时存活
+  {
+    const stClashNormal = {
+      turn: 5, mySeat: 'first', activePlayer: 'me',
+      me: {
+        health: 20, maxHealth: 20, resource: 0, maxResource: 5,
+        board: [{ uid: 'a0', name: '迷歌侦探', type: 'follower', cardType: 'follower', attack: 4, health: 6, maxHealth: 6, canAttack: true, grants: [], tempGrants: [] }],
+        hand: [], amulets: [], emblems: [],
+      },
+      opponent: {
+        health: 20, maxHealth: 20,
+        board: [{ uid: 'd0', name: '干练的死神·蜜诺', type: 'follower', cardType: 'follower', attack: 2, health: 1, maxHealth: 1, grants: ['destroy'] }],
+        amulets: [], emblems: [],
+      },
+    };
+    const resDead = applyActionLocally(stClashNormal, { type: 'ATTACK', attackerIndex: 0, targetKind: 'UNIT', targetIndex: 0 }, ruleset);
+    eq('守方【毁灭/必杀】反杀：4/6 撞 2/1[destroy] 双方同时阵亡', resDead.me.board.length * 10 + resDead.opponent.board.length, 0);
+
+    const stClashImmune = {
+      ...stClashNormal,
+      me: {
+        ...stClashNormal.me,
+        board: [{ uid: 'a0', name: '迷歌侦探', type: 'follower', cardType: 'follower', attack: 4, health: 6, maxHealth: 6, canAttack: true, superEvolved: true, grants: [], tempGrants: ['immuneDestroy'] }],
+      },
+    };
+    const resSurv = applyActionLocally(stClashImmune, { type: 'ATTACK', attackerIndex: 0, targetKind: 'UNIT', targetIndex: 0 }, ruleset);
+    eq('守方【毁灭/必杀】遇超进化免破坏：攻击方 4/4 存活且敌死', resSurv.me.board.length * 10 + resSurv.opponent.board.length, 10);
+  }
 }
 
 console.log('\n=== 全关时必须原样返回 baseFn（A7 逐位不变）===');

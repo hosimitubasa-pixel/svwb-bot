@@ -93,7 +93,7 @@ export function hashState(st, opts) {
   const mine = alive(me.board).map(unit).sort().join('|');
   const foe = alive(op.board).map(unit).sort().join('|');
   const amu = (Array.isArray(me.amulets) ? me.amulets : [])
-    .map((a) => `${a?.id ?? a?.cardId ?? '?'}:${Math.max(0, Number(a?.stack) || 0)}:${Number(a?.health ?? -1)}:${Number(a?.countdown ?? -1)}`)
+    .map((a) => `${a?.id ?? a?.cardId ?? '?'}:${Math.max(0, Number(a?.stack) || 0)}:${Number(a?.health ?? -1)}:${Number(a?.countdown ?? -1)}:${a?.hasActivatedThisTurn ? 1 : 0}`)
     .sort()
     .join('|');
   const famu = (Array.isArray(op.amulets) ? op.amulets : [])
@@ -102,7 +102,7 @@ export function hashState(st, opts) {
     .join('|');
   const emb = (Array.isArray(me.emblems) ? me.emblems : [])
     .filter((e) => e && !e.expired)
-    .map((e) => `${e?.name ?? e?.id ?? '?'}:${Number(e?.countdown ?? -1)}`)
+    .map((e) => `${e?.name ?? e?.id ?? '?'}:${Number(e?.countdown ?? -1)}:${Array.isArray(e?.unfired) ? e.unfired.join(',') : ''}:${e?.simFired ? Object.keys(e.simFired).filter((k) => e.simFired[k]).sort().join(',') : ''}`)
     .sort()
     .join('|');
   return [
@@ -126,6 +126,7 @@ export function hashState(st, opts) {
     emb,
     Number(me.graveyard?.length ?? me.discard?.length ?? 0),
     Number(op.graveyard?.length ?? op.discard?.length ?? 0),
+    Array.isArray(me.activatedTribesThisTurn) ? [...me.activatedTribesThisTurn].sort().join(',') : '',
     // 连击数是真实状态量；开 comboNeedOf 或 hashCombo 时纳入指纹，防不同连击路线冲突。
     ...(opts?.hashCombo || opts?.comboNeedOf ? [Number(me.counters?.combo) || 0] : []),
   ].join('#');
@@ -530,6 +531,25 @@ export function enumerateTurnEnds(state0, ruleset, opts = {}) {
     return seenSevo ? `#so${drawBefore}${drawAfter}` : '';
   };
 
+  // 区分吃 activateBeforeQuestW / activateOrderW 罚分的违规顺序与合规顺序，防止去重碰撞误剪最优路线
+  const ACT_QUEST_IDS = new Set([11023310, 11032310]);
+  const ACT_BEN_IDS = new Set([11034110, 11033310, 11033110, 11031110]);
+  const actOrderTagOf = (ms) => {
+    let seenAct = false;
+    let questBeforeAct = 0;
+    let benAfterAct = 0;
+    for (const m of ms) {
+      if (m?.type === 'ACTIVATE') {
+        seenAct = true;
+      } else if (m?.type === 'PLAY_CARD') {
+        const id = Number(m.cardId ?? m.id);
+        if (!seenAct && ACT_QUEST_IDS.has(id)) questBeforeAct = 1;
+        else if (seenAct && ACT_BEN_IDS.has(id)) benAfterAct = 1;
+      }
+    }
+    return (questBeforeAct || benAfterAct) ? `#ao${questBeforeAct}${benAfterAct}` : '';
+  };
+
   const walk = (st, depth, moves, draws, firstIndex, gateFire) => {
     nodes += 1;
     if (depth > deepest) deepest = depth;
@@ -656,7 +676,7 @@ export function enumerateTurnEnds(state0, ruleset, opts = {}) {
       const gNext = gateFire + gateInc(a, nPlayNow);
       const nextMoves = [...moves, a];
       if (seen) {
-        const h = `${firstIndex}#${gNext}${sevoTagOf(nextMoves)}#${hashState(ns, cfg)}`;
+        const h = `${firstIndex}#${gNext}${sevoTagOf(nextMoves)}${actOrderTagOf(nextMoves)}#${hashState(ns, cfg)}`;
         if (seen.has(h)) {
           deduped += 1;
           continue;

@@ -238,9 +238,13 @@ export function phiVector(state, opts = {}) {
 
   // ---- E 段：4 维末尾追加特征 ----
   out[IDX['x.oppMaxHp']] = Number(opp.maxHealth ?? 20) || 0;
-  out[IDX['x.myEmblemCount']] = Array.isArray(me.emblems)
-    ? me.emblems.filter((e) => e && !e.expired).length
-    : 0;
+  // 消耗型纹章（诺茵华薇儿的审讯，第 3 段回 EP 后自毁）按 0.25 计权，避免兑现回 EP 时倒扣整枚永久纹章分
+  let embVal = 0;
+  for (const e of Array.isArray(me.emblems) ? me.emblems : []) {
+    if (!e || e.expired) continue;
+    embVal += String(e.name ?? '').includes('审讯') ? 0.25 : 1;
+  }
+  out[IDX['x.myEmblemCount']] = embVal;
   let sbSum = 0;
   let bigDrawHeld = 0;
   for (const c of Array.isArray(me.hand) ? me.hand : []) {

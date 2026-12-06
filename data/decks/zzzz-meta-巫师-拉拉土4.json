@@ -7,7 +7,7 @@
   "prior": 0.03,
   "source": {
     "site": "gamewith+rotation-104plus-tuned",
-    "note": "第10弹社区最新标准拉拉土(100%轮换合法，13x3+1奇美拉)：配专属MLP Pairwise V表phi-learned-d156-pw.json(λ=0.5)，双独立盲测Seed对4大满血V表主力256局38.3%(Seed A 41.4%/Seed B 35.2%，较纯Φ 30.1%净增+8.2pp)"
+    "note": "第10弹社区最新标准拉拉土(100%轮换合法，13x3+1奇美拉)：配v3专属MLP Pairwise V表phi-learned-d156-pw.json(hidden=64,λ=0.5)，跨双独立盲测Seed对4大满血V表主力256局53.52%(Seed A 52.3%/Seed B 54.7%，较新引擎纯Φ 41.41%增+12.11pp)"
   },
   "signature": [
     "万食的安纳提玛·拉拉安瑟姆",

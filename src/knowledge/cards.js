@@ -46,7 +46,7 @@ export function loadCards(fileUrl = config.paths.cards) {
 
   cached = {
     cards,
-    byId: (id) => byIdMap.get(id) ?? null,
+    byId: (id) => (id == null ? null : byIdMap.get(String(id)) ?? byIdMap.get(id) ?? null),
     byName: (name) => byNameMap.get(name) ?? [],
     byClass: (cls) => byClassMap.get(cls) ?? [],
     classes: () => [...byClassMap.keys()],

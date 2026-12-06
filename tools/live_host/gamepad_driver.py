@@ -192,7 +192,7 @@ def create_gamepad() -> NativeViGEmX360:
 class VirtualCursorTracker:
     """
     通过带前景掩码的模板匹配 (< 10ms) 实时追踪 SVWB 游戏内由虚拟手柄驱动的蓝宝石光标位置。
-    支持任意分辨率窗口（自动以标定基准高度 1304px 等比缩放模板）。
+    支持固定像素尺寸渲染 (scale=1.0, 如 1600x900 与 2482x1304 均实测 >0.95) 及缩放尺度回退锁定。
     """
 
     BASE_HEIGHT = 1304.0
@@ -205,45 +205,63 @@ class VirtualCursorTracker:
             raise FileNotFoundError(f"缺少虚拟光标模板文件: {tpl_path}")
         self._base_tpl = np.asarray(Image.open(tpl_path).convert("RGB"), dtype=np.uint8)
         self._base_mask = np.asarray(Image.open(mask_path).convert("L"), dtype=np.uint8)
-        self._cache_h: int = 0
-        self._tpl: np.ndarray = self._base_tpl
-        self._mask: np.ndarray = self._base_mask
+        self._locked_scale: float = 1.0
+        self._scaled_cache: dict[float, Tuple[np.ndarray, np.ndarray]] = {
+            1.0: (self._base_tpl, self._base_mask)
+        }
 
-    def _ensure_scale(self, vh: int) -> None:
-        if vh == self._cache_h:
-            return
-        scale = vh / self.BASE_HEIGHT
-        if abs(scale - 1.0) < 0.02:
-            self._tpl = self._base_tpl
-            self._mask = self._base_mask
-        else:
-            nw = max(12, int(round(self._base_tpl.shape[1] * scale)))
-            nh = max(12, int(round(self._base_tpl.shape[0] * scale)))
-            self._tpl = cv2.resize(self._base_tpl, (nw, nh), interpolation=cv2.INTER_AREA)
-            self._mask = cv2.resize(self._base_mask, (nw, nh), interpolation=cv2.INTER_NEAREST)
-        self._cache_h = vh
+    def _get_scaled_tpl(self, scale: float) -> Tuple[np.ndarray, np.ndarray]:
+        sc = round(float(scale), 3)
+        if sc in self._scaled_cache:
+            return self._scaled_cache[sc]
+        if abs(sc - 1.0) < 0.02:
+            self._scaled_cache[sc] = (self._base_tpl, self._base_mask)
+            return self._base_tpl, self._base_mask
+        nw = max(12, int(round(self._base_tpl.shape[1] * sc)))
+        nh = max(12, int(round(self._base_tpl.shape[0] * sc)))
+        tpl_s = cv2.resize(self._base_tpl, (nw, nh), interpolation=cv2.INTER_AREA)
+        msk_s = cv2.resize(self._base_mask, (nw, nh), interpolation=cv2.INTER_NEAREST)
+        self._scaled_cache[sc] = (tpl_s, msk_s)
+        return tpl_s, msk_s
 
-    def locate(self, img_rgb: np.ndarray, min_score: float = 0.72) -> Optional[Tuple[int, int, float]]:
-        """返回蓝宝石光标尖端坐标 (tip_x, tip_y, score)；未找到时返回 None。"""
-        vh, vw, _ = img_rgb.shape
-        self._ensure_scale(vh)
-        res = cv2.matchTemplate(img_rgb, self._tpl, cv2.TM_CCOEFF_NORMED, mask=self._mask)
+    def _match_at_scale(self, img_rgb: np.ndarray, scale: float, min_score: float) -> Optional[Tuple[int, int, float]]:
+        tpl, msk = self._get_scaled_tpl(scale)
+        if img_rgb.shape[0] < tpl.shape[0] or img_rgb.shape[1] < tpl.shape[1]:
+            return None
+        res = cv2.matchTemplate(img_rgb, tpl, cv2.TM_CCOEFF_NORMED, mask=msk)
         res = np.nan_to_num(res, nan=-1.0, posinf=-1.0, neginf=-1.0)
         _, max_v, _, max_loc = cv2.minMaxLoc(res)
         if float(max_v) < min_score:
             return None
-        pad = max(1, int(round(2 * (vh / self.BASE_HEIGHT))))
+        pad = max(1, int(round(2 * scale)))
         return (int(max_loc[0] + pad), int(max_loc[1] + pad), float(max_v))
+
+    def locate(self, img_rgb: np.ndarray, min_score: float = 0.72) -> Optional[Tuple[int, int, float]]:
+        """返回蓝宝石光标尖端坐标 (tip_x, tip_y, score)；未找到时返回 None。"""
+        vh, _vw, _ = img_rgb.shape
+        height_scale = round(vh / self.BASE_HEIGHT, 3)
+        cand_scales = [self._locked_scale]
+        for s in (1.0, height_scale):
+            if all(abs(s - x) >= 0.02 for x in cand_scales):
+                cand_scales.append(s)
+
+        for sc in cand_scales:
+            hit = self._match_at_scale(img_rgb, sc, min_score)
+            if hit is not None:
+                self._locked_scale = sc
+                return hit
+        return None
 
 
 class GamepadCursorServo:
     """
     纯 ViGEmBus 左摇杆视觉闭环光标伺服控制器（完全不占用物理鼠标与键盘）：
-    经 2K 实机标定：满推左摇杆 vx ≈ 1.46 * H px/s, vy ≈ 1.38 * H px/s（ly < 0 向下）。
+    经实机标定：满推左摇杆 vx ≈ 1.46 * H px/s, vy ≈ 1.38 * H px/s（ly < 0 向下）。
     """
 
     VX_PER_H = 1.46
     VY_PER_H = 1.38
+    MIN_STICK_MAG = 0.30
 
     def __init__(self, gp: NativeViGEmX360, tracker: Optional[VirtualCursorTracker] = None):
         self.gp = gp
@@ -260,22 +278,34 @@ class GamepadCursorServo:
     ) -> Tuple[bool, Optional[Tuple[int, int]]]:
         """用虚拟手柄左摇杆将游戏内蓝宝石光标精确闭环移动至 (target_x, target_y)。"""
         last_pos: Optional[Tuple[int, int]] = None
+        prev_pos: Optional[Tuple[int, int]] = None
+        stuck_boost = 1.0
         for step in range(max_steps):
             if stop_check and stop_check():
                 return False, last_pos
             img = grab_fn()
-            vh, vw, _ = img.shape
+            vh, _vw, _ = img.shape
             loc = self.tracker.locate(img)
             if loc is None:
-                # 光标暂时隐藏时，轻推一下摇杆或按 LB 唤醒后再找
-                self.gp.stick_left(0.25, 0.0, hold_sec=0.06, post_sec=0.06)
+                # 光标暂时隐藏时，仅用超死区左摇杆正反各轻推一次唤醒（严禁按 LB 误开关手牌展开态！）
+                self.gp.stick_left(0.55, 0.0, hold_sec=0.08, post_sec=0.08)
                 img = grab_fn()
                 loc = self.tracker.locate(img)
                 if loc is None:
-                    return False, last_pos
+                    self.gp.stick_left(-0.55, 0.0, hold_sec=0.08, post_sec=0.08)
+                    img = grab_fn()
+                    loc = self.tracker.locate(img)
+                    if loc is None:
+                        return False, last_pos
 
             cx, cy, _sc = loc
+            if prev_pos is not None and math.hypot(cx - prev_pos[0], cy - prev_pos[1]) < 4.0:
+                stuck_boost = min(1.8, stuck_boost * 1.35)
+            else:
+                stuck_boost = 1.0
+            prev_pos = (cx, cy)
             last_pos = (cx, cy)
+
             dx = float(target_x) - cx
             dy = float(target_y) - cy
             dist = math.hypot(dx, dy)
@@ -284,15 +314,21 @@ class GamepadCursorServo:
 
             vx_full = self.VX_PER_H * vh
             vy_full = self.VY_PER_H * vh
-            # 期望推进时长 [0.05s .. 0.36s]，最后细调步略降增益防止过冲
-            gain = 0.90 if step == 0 else 0.78
+            # 期望推进时长 [0.04s .. 0.36s]，最后细调步略降增益防止过冲
+            gain = (0.90 if step == 0 else 0.78) * stuck_boost
             tx_need = abs(dx) / max(1.0, vx_full) * gain
             ty_need = abs(dy) / max(1.0, vy_full) * gain
-            hold_sec = max(0.045, min(0.35, max(tx_need, ty_need)))
+            hold_sec = max(0.04, min(0.35, max(tx_need, ty_need)))
 
             lx = (dx * gain) / max(1.0, vx_full * hold_sec)
             # XInput sThumbLY: 向上为正、向下为负，与图像 y 轴相反
             ly = -(dy * gain) / max(1.0, vy_full * hold_sec)
+            mag = math.hypot(lx, ly)
+            if 0.0 < mag < self.MIN_STICK_MAG:
+                ratio = self.MIN_STICK_MAG / mag
+                lx *= ratio
+                ly *= ratio
+                hold_sec = max(0.04, hold_sec / ratio)
             lx = max(-1.0, min(1.0, lx))
             ly = max(-1.0, min(1.0, ly))
             self.gp.stick_left(lx, ly, hold_sec=hold_sec, post_sec=0.06)

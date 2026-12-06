@@ -394,6 +394,26 @@ function pickTargets(alive, count) {
 }
 
 /**
+ * 破坏类效果未显式传入 chosenTarget 时，默认挑敌方威胁身材最大的存活随从
+ * （优先未免疫破坏，按 1.5*atk + 0.5*hp 降序，同分按 atk 降序）。
+ */
+function pickThreatTargets(alive, count) {
+  const pool = [...alive];
+  const picked = [];
+  const score = (u) => (Number(u?.attack) || 0) * 1.5 + (Number(u?.health) || 0) * 0.5;
+  for (let i = 0; i < count && pool.length > 0; i += 1) {
+    pool.sort((x, y) => {
+      const ix = has(x, 'immuneDestroy') ? 1 : 0;
+      const iy = has(y, 'immuneDestroy') ? 1 : 0;
+      if (ix !== iy) return ix - iy;
+      return score(y) - score(x) || (Number(y?.attack) || 0) - (Number(x?.attack) || 0);
+    });
+    picked.push(pool.shift());
+  }
+  return picked;
+}
+
+/**
  * 「拆自己的护符」是否会发生：卡面把破坏自己的护符写成本卡收益前提时（`selfAmuletFirst`），
  * 破坏 op 在**没有玩家指定目标**的情况下会优先动自己的护符，那后半句的奖励才有依托
  * （10664110 崇高的憎恶·康蒂玛：「若选择了自己的护符，则对对手的战场上的所有随从造成3点伤害」）。
@@ -838,7 +858,11 @@ function applyDestroyOp(self, foe, op, selfUnit, opts = {}, ruleset = null) {
         op.excludeSelf === true || op.zone === 'own'
           ? (zonePool ?? []).filter((u) => u && u !== selfUnit)
           : zonePool;
-      for (const t of pickTargets(poolForCls(basePool, op), op.count)) kill(t);
+      const pool = poolForCls(basePool, op);
+      const chosenList = op.zone === 'own'
+        ? pickTargets(pool, op.count)
+        : pickThreatTargets(pool, op.count);
+      for (const t of chosenList) kill(t);
       break;
     }
     case 'enemyFollowerRandom': {

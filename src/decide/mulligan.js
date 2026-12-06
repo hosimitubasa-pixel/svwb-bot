@@ -88,6 +88,13 @@ export const MULLIGAN_PRESETS = Object.freeze({
     label: 'lala',
     keepCardIds: Object.freeze(['10734110', '10031210', '11032310', '11003210', '10503210', '10731120', '10732310', '11033310', '10031310']),
   }),
+
+  /** 拉拉土4（对齐实机留牌）：必留拉拉安瑟姆(10734110)、3费迷人怪兽(10732110)及全部 ≤2 费低费卡，换掉 4~8 费高费牌。 */
+  lala4: Object.freeze({
+    label: 'lala4',
+    keepCardIds: Object.freeze(['10734110', '10732110']),
+    maxCost: 2,
+  }),
 });
 
 /** 预设名的别名（`--mulligan-preset` 不区分大小写）。 */
@@ -104,6 +111,7 @@ const ALIASES = Object.freeze({
   fooltico: 'foolTico',
   fooltatra: 'foolTatra',
   lala: 'lala',
+  lala4: 'lala4',
 });
 
 /**

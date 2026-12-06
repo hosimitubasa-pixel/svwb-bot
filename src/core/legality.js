@@ -50,11 +50,21 @@ function evolveReplayModes(cardId, mode) {
  * settleDrawTriggers 结算（core/summon.js 的 collapseRandomSummons 负责随机择一）。
  * 方向上属于低估自身收益，可接受；等 project 能透出牌库费用分布时再补。
  */
-function simDraw(side, ops, ruleset) {
+function simToHand(player, ops, ruleset, opts) {
+  if (!player || !Array.isArray(player.hand)) return [];
+  const added = applyToHandOps(player.hand, ops, ruleset, opts);
+  player.handCount = player.hand.length;
+  return added;
+}
+
+function simDraw(side, ops, ruleset, opts = {}) {
   if (!Array.isArray(ops) || ops.length === 0) return;
   // self 传 side 自己：动态张数（`draw.countSpec`）靠它读计数器（【连击】等）。
   // 漏传不会报错，只会让浅模拟把「抽 X 张」算成 1 张，AI 于是低估自己的手牌与疲劳。
-  const r = simulateDrawCounts(side.deckCount, side.hand?.length ?? 0, ops, ruleset, { self: side });
+  const r = simulateDrawCounts(side.deckCount, side.hand?.length ?? 0, ops, ruleset, {
+    self: side,
+    ...(opts.spent ? { spent: opts.spent } : {}),
+  });
   // 牌库张数**必须**跟着扣：手牌内容仍然不假造（抽到什么不可见），但如果不扣 deckCount，
   // 「启动：抽 1 张」这类动作在浅模拟里就等于什么都没发生——枚举层看到的只有「付费用 +
   // 护符消失/变灰」，于是 A7 把启动物证算成纯亏，整局一次都不会启动（STATUS §8.25）。
@@ -107,11 +117,12 @@ function simLastWords(me, opp, deaths, ruleset, depth = 0) {
       // 补成一条普通 summon 才能和真实谢幕曲共用下面的召唤结算。
       if (u.deathSummonSelf) ops.push({ op: 'summon', count: 1, ...u.deathSummonSelf });
       if (ops.length === 0) continue;
-      const sub = applyDamageOps(grp.self, grp.foe, ops, null, ruleset);
-      const lwCtx = { self: grp.self, selfUnit: u, foe: grp.foe };
+      const lwSpent = new Set();
+      const sub = applyDamageOps(grp.self, grp.foe, ops, null, ruleset, { ctx: { spent: lwSpent } });
+      const lwCtx = { self: grp.self, selfUnit: u, foe: grp.foe, spent: lwSpent };
       applySummonOps(grp.self, ops, ruleset, () => `sim-lw-${depth}-${grp.self.board.length}-${u.cardId}`, lwCtx);
-      if (Array.isArray(grp.self.hand)) applyToHandOps(grp.self.hand, ops, ruleset, lwCtx);
-      simDraw(grp.self, ops, ruleset);
+      simToHand(grp.self, ops, ruleset, lwCtx);
+      simDraw(grp.self, ops, ruleset, lwCtx);
       simLastWords(me, opp, sub, ruleset, depth + 1);
     }
   }
@@ -123,11 +134,12 @@ function simLastWords(me, opp, deaths, ruleset, depth = 0) {
       if (!u || u.vanished !== true) continue;
       const ops = expandEffects(effectsOf(u), { phase: 'onVanish', who: 'self' });
       if (ops.length === 0) continue;
-      applyDamageOps(grp.self, grp.foe, ops, null, ruleset);
-      const voCtx = { self: grp.self, selfUnit: u, foe: grp.foe };
+      const voSpent = new Set();
+      applyDamageOps(grp.self, grp.foe, ops, null, ruleset, { ctx: { spent: voSpent } });
+      const voCtx = { self: grp.self, selfUnit: u, foe: grp.foe, spent: voSpent };
       applySummonOps(grp.self, ops, ruleset, () => `sim-vo-${depth}-${grp.self.board.length}-${u.cardId}`, voCtx);
-      if (Array.isArray(grp.self.hand)) applyToHandOps(grp.self.hand, ops, ruleset, voCtx);
-      simDraw(grp.self, ops, ruleset);
+      simToHand(grp.self, ops, ruleset, voCtx);
+      simDraw(grp.self, ops, ruleset, voCtx);
     }
   }
   // 「自己的卡牌在战场上消失时，若为自己的回合，则…」：浅模拟永远在模拟**我方**的回合，
@@ -244,6 +256,7 @@ function simApplyHandPassives(owner, foe, phase, entrant, ruleset) {
  * 才不会把「先召唤再伤害」的顺序反过来。
  */
 function simSettleWatcherOps(owner, foe, w, ops, entrant, ruleset) {
+  ops = resolveUnfiredOps(ops, w);
   const optIn = { entrant: entrant ?? null };
   const summoned = [];
   let seg = [];
@@ -258,7 +271,7 @@ function simSettleWatcherOps(owner, foe, w, ops, entrant, ruleset) {
     // 手牌变身走同一个落地函数，混进伤害段会被当成无目标 op 丢掉。
     if (op.op === 'toHand' || op.op === 'transformHand') {
       flush();
-      if (Array.isArray(owner.hand)) applyToHandOps(owner.hand, [op], ruleset, { self: owner, selfUnit: w, foe });
+      simToHand(owner, [op], ruleset, { self: owner, selfUnit: w, foe });
       continue;
     }
     if (op.op !== 'summon') {
@@ -355,8 +368,11 @@ function forkSide(p) {
       tempGrants: (u.tempGrants ?? []).slice(),
       ...(u?.counters ? { counters: { ...u.counters } } : {}),
     })),
-    // 纹章区：倒计数要就地递减，不拷贝会穿透回真实状态。
-    emblems: (p.emblems ?? []).map((e) => ({ ...e })),
+    // 纹章区：倒计数与 unfired 进度要就地维护，不拷贝会穿透回真实状态。
+    emblems: (p.emblems ?? []).map((e) => ({
+      ...e,
+      ...(Array.isArray(e?.unfired) ? { unfired: e.unfired.slice() } : {}),
+    })),
     counters: p.counters ? { ...p.counters } : p.counters,
     // 本回合启动过的护符类型：浅拷贝会让数组引用穿透回真实状态。
     // 目前写入方都是整数组赋值（不会 push），但一旦有人改成 push 就会静默污染，
@@ -364,6 +380,10 @@ function forkSide(p) {
     activatedTribesThisTurn: Array.isArray(p.activatedTribesThisTurn)
       ? p.activatedTribesThisTurn.slice()
       : p.activatedTribesThisTurn,
+    // 公开桌面历史：本局入场随从「卡名 → 种族数组」，供 enterTribeDistinct 门槛查询且隔离分支写入。
+    enterLog: p.enterLog
+      ? Object.fromEntries(Object.entries(p.enterLog).map(([k, v]) => [k, Array.isArray(v) ? [...v] : []]))
+      : undefined,
   };
 }
 
@@ -1199,6 +1219,8 @@ export function applyActionLocally(state, action, ruleset) {
           name: card.name,
           // 职业：监听句「自己的其他梦魇·随从进入战场时」按它过滤（同 adapter）。
           cls: card.cls,
+          // 种族：enterLog（enterTribeDistinct）与入场监听器按种族过滤（同 adapter 的 makeUnit）。
+          tribe: Array.isArray(card.tribe) ? [...card.tribe] : [],
           // 原始费用：卡面数字，「若战场上有原始费用为N的卡牌」这类门槛判它（同 adapter）。
           // 牌库被「费用变为一半」（10244120）改写过之后，手牌实体上的 cost 是半价，
           // 卡面数字只剩 originalCost 记着——优先取它。
@@ -1251,6 +1273,7 @@ export function applyActionLocally(state, action, ruleset) {
           cardId: card.cardId,
           name: card.name,
           cardType: 'amulet',
+          tribe: Array.isArray(card.tribe) ? [...card.tribe] : [],
           // 原始费用同上：护符也参与「战场上有原始费用为N的卡牌」的判定。
           originalCost: Number(card.originalCost ?? card.cost) || 0,
           attack: 0,
@@ -1387,7 +1410,7 @@ export function applyActionLocally(state, action, ruleset) {
 
       // 检索类效果放在 bumpCounters 之后：进手牌的卡是下一回合的资源，
       // 不能回头给本回合的连击 增幅凑数。同源：core/tohand.js。
-      applyToHandOps(me.hand, ops, ruleset, opCtx);
+      simToHand(me, ops, ruleset, opCtx);
       // 刻意不结算「加入牌组」（deckAdd）、「亡者同名加入手牌」（fromDestroyed）、
       // 「召唤与被破坏的护符同名的护符」（summonAmuletByRoster）：
       // 三者都属于**本回合不会产生影响**的收益——加入牌组要等以后的抽牌，亡者检索
@@ -1400,7 +1423,7 @@ export function applyActionLocally(state, action, ruleset) {
       // （护符名册同理没接：没有当回合兑现的入场监听，不结算仍方向安全。）
 
       // 抽牌：与检索同一条位置规则。浅模拟只算疲劳伤害，不落卡（core/draw.js）。
-      simDraw(me, ops, ruleset);
+      simDraw(me, ops, ruleset, { spent: batchSpent });
 
       // 「若…，则本随从进化」不在这里单写一遍：它和伤害/召唤一样由 applyDamageOps
       // 统一分派（core/damage.js 的 applySelfEvolveOp，语义取自 ruleset.evolution.byEffect）
@@ -1524,15 +1547,16 @@ export function applyActionLocally(state, action, ruleset) {
         chosenZone: action.targetZone,
       });
       if (ops.length) {
-        const actDeaths = applyDamageOps(me, opp, ops, u, ruleset);
+        const actSpent = new Set();
+        const actDeaths = applyDamageOps(me, opp, ops, u, ruleset, { ctx: { spent: actSpent } });
         applySummonOps(me, ops, ruleset, () => `sim-act-${me.board.length}-${u.cardId}`, {
           self: me,
           selfUnit: u,
           foe: opp,
+          spent: actSpent,
         });
-        applyToHandOps(me.hand, ops, ruleset, { self: me, selfUnit: u, foe: opp });
-        simDraw(me, ops, ruleset);
-        me.handCount = me.hand.length;
+        simToHand(me, ops, ruleset, { self: me, selfUnit: u, foe: opp, spent: actSpent });
+        simDraw(me, ops, ruleset, { spent: actSpent });
         simLastWords(me, opp, actDeaths, ruleset);
       }
       // 自毁的护符同样触发【谢幕曲】：大游戏世界那类「吟唱完离场再抽 2 张」
@@ -1630,7 +1654,7 @@ export function applyActionLocally(state, action, ruleset) {
         const barrierBlocked = has(d, 'barrier');
         const attackerBarrier = has(a, 'barrier');
         let defenderDied = damageUnit(d, a.attack);
-        const attackerDied = damageUnit(a, d.attack); // 被攻击方反击
+        let attackerDied = damageUnit(a, d.attack); // 被攻击方反击
         // 普通攻击不起 applyDamageOps，「受到伤害」的原料在这里补（屏障全免不算受伤）。
         const clashDamaged = [];
         if (!barrierBlocked && a.attack > 0) clashDamaged.push(d);
@@ -1645,9 +1669,14 @@ export function applyActionLocally(state, action, ruleset) {
         // 直接破坏对方随从。攻击者自己已被反击打死时照样结算——毁灭是攻击伤害的附带
         // 结果，不是「攻击者存活才能起动」的能力。只被「不会被能力破坏」挡住。
         // 先判再摘场：d 还要留在数组里给下面的谢幕曲结算用。
-        if (!defenderDied && has(a, 'destroy') && !has(d, 'immuneDestroy')) {
+        if (!defenderDied && (has(a, 'destroy') || has(a, 'bane')) && !has(d, 'immuneDestroy')) {
           d.health = 0;
           defenderDied = true;
+        }
+        // 守方反击触发【毁灭/必杀】同样直接破坏攻击方随从（被屏障或免破坏挡住时例外）
+        if (!attackerDied && d.attack > 0 && !attackerBarrier && (has(d, 'destroy') || has(d, 'bane')) && !has(a, 'immuneDestroy')) {
+          a.health = 0;
+          attackerDied = true;
         }
         // 【超进化】攻击敌方随从而**将其破坏**时，给予敌方主战者 1 点伤害。
         // 与真引擎（adapter/mock-game.js 攻击结算）同判据：只认这一击真的破坏了守方，
@@ -1747,8 +1776,8 @@ export function applyActionLocally(state, action, ruleset) {
         for (const a of evoAdded) {
           if (a.cardType !== 'amulet') simFireUnitEnter(me, opp, a, ruleset);
         }
-        applyToHandOps(me.hand, evoOps, ruleset, { self: me, selfUnit: u, foe: opp, spent: evoBatchSpent });
-        simDraw(me, evoOps, ruleset);
+        simToHand(me, evoOps, ruleset, { self: me, selfUnit: u, foe: opp, spent: evoBatchSpent });
+        simDraw(me, evoOps, ruleset, { spent: evoBatchSpent });
         simLastWords(me, opp, evoDeaths, ruleset);
       }
       const earthRiteDeltaEvo = (Number(me.earthRiteFired) || 0) - earthRiteBeforeEvo;
@@ -1782,28 +1811,32 @@ export function applyActionLocally(state, action, ruleset) {
         if (!onField(u)) continue;
         const tsOps = resolveUnfiredOps(expandEffects(effectsOf(u), { phase: 'onTurnStart' }), u);
         if (!tsOps.length) continue;
-        const tsDeaths = applyDamageOps(me, opp, tsOps, u, ruleset);
+        const tsSpent = new Set();
+        const tsDeaths = applyDamageOps(me, opp, tsOps, u, ruleset, { ctx: { spent: tsSpent } });
         applySummonOps(me, tsOps, ruleset, () => `sim-ts-${u.cardId}-${me.board.length}`, {
           self: me,
           selfUnit: u,
           foe: opp,
+          spent: tsSpent,
         });
-        applyToHandOps(me.hand, tsOps, ruleset, { self: me, selfUnit: u, foe: opp });
-        simDraw(me, tsOps, ruleset);
+        simToHand(me, tsOps, ruleset, { self: me, selfUnit: u, foe: opp, spent: tsSpent });
+        simDraw(me, tsOps, ruleset, { spent: tsSpent });
         simLastWords(me, opp, tsDeaths, ruleset);
       }
       for (const u of snapshot) {
         if (!onField(u)) continue;
         const teOps = expandEffects(effectsOf(u), { phase: 'onTurnEnd' });
         if (!teOps.length) continue;
-        const teDeaths = applyDamageOps(me, opp, teOps, u, ruleset);
+        const teSpent = new Set();
+        const teDeaths = applyDamageOps(me, opp, teOps, u, ruleset, { ctx: { spent: teSpent } });
         applySummonOps(me, teOps, ruleset, () => `sim-te-${u.cardId}-${me.board.length}`, {
           self: me,
           selfUnit: u,
           foe: opp,
+          spent: teSpent,
         });
-        applyToHandOps(me.hand, teOps, ruleset, { self: me, selfUnit: u, foe: opp });
-        simDraw(me, teOps, ruleset);
+        simToHand(me, teOps, ruleset, { self: me, selfUnit: u, foe: opp, spent: teSpent });
+        simDraw(me, teOps, ruleset, { spent: teSpent });
         simLastWords(me, opp, teDeaths, ruleset);
       }
       // 「对手的回合结束时」（如『纹章：万食的安纳提玛·拉拉安瑟姆』【吟唱_1】召唤 6/6 进化灵气拉拉）：
@@ -1813,14 +1846,16 @@ export function applyActionLocally(state, action, ruleset) {
         if (!onField(u)) continue;
         const oteOps = expandEffects(effectsOf(u), { phase: 'onOpponentTurnEnd' });
         if (!oteOps.length) continue;
-        const oteDeaths = applyDamageOps(me, opp, oteOps, u, ruleset);
+        const oteSpent = new Set();
+        const oteDeaths = applyDamageOps(me, opp, oteOps, u, ruleset, { ctx: { spent: oteSpent } });
         applySummonOps(me, oteOps, ruleset, () => `sim-ote-${u.cardId ?? 'emb'}-${me.board.length}`, {
           self: me,
           selfUnit: u,
           foe: opp,
+          spent: oteSpent,
         });
-        applyToHandOps(me.hand, oteOps, ruleset, { self: me, selfUnit: u, foe: opp });
-        simDraw(me, oteOps, ruleset);
+        simToHand(me, oteOps, ruleset, { self: me, selfUnit: u, foe: opp, spent: oteSpent });
+        simDraw(me, oteOps, ruleset, { spent: oteSpent });
         simLastWords(me, opp, oteDeaths, ruleset);
       }
       // 【吟唱_N】倒计数 + 纹章倒计数。

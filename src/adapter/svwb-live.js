@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 import { assertNoHiddenInfo } from './index.js';
 import { applyActionLocally } from '../core/legality.js';
+import { diffTurnStates } from '../core/state-diff.js';
 import { inferDecks } from '../knowledge/infer.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -93,21 +94,12 @@ export function createSvwbLiveAdapter(opts = {}) {
     if (!action || ['END_TURN', 'MULLIGAN', 'CLICK_POINT', 'DISMISS_UI'].includes(action.type)) return;
     try {
       const pred = applyActionLocally(prevState, action, opts.ruleset);
-      const diffs = [];
-      if (pred.me?.resource !== nextRealState.me?.resource) {
-        diffs.push(`myPP: pred=${pred.me?.resource} real=${nextRealState.me?.resource}`);
-      }
-      if (pred.me?.health !== nextRealState.me?.health) {
-        diffs.push(`myHP: pred=${pred.me?.health} real=${nextRealState.me?.health}`);
-      }
-      if (pred.opponent?.health !== nextRealState.opponent?.health) {
-        diffs.push(`opHP: pred=${pred.opponent?.health} real=${nextRealState.opponent?.health}`);
-      }
+      const { diffs, details } = diffTurnStates(pred, nextRealState, { mode: 'live' });
       if (diffs.length > 0) {
         diffCountThisMatch += 1;
         appendFileSync(
           diffLogFile,
-          `${JSON.stringify({ ts: Date.now(), turn: prevState.turn, action, diffs, prevState, nextRealState })}\n`,
+          `${JSON.stringify({ ts: Date.now(), turn: prevState.turn, action, diffs, details, prevState, nextRealState })}\n`,
           'utf8',
         );
       }

@@ -40,6 +40,7 @@ sys.path.insert(0, str(HERE))
 import window_capture  # noqa: E402
 import state_reader  # noqa: E402
 import mouse_driver  # noqa: E402
+import gamepad_driver  # noqa: E402
 import live_bridge  # noqa: E402
 
 try:
@@ -48,6 +49,10 @@ except Exception:
     pass
 
 LOGS = ROOT / "logs" / "auto_play"
+COLLECT_DIR = ROOT / "logs" / "collect"
+TRACKER_OUT_FILE = COLLECT_DIR / "frida_battle.jsonl"
+TRACKER_LOG_FILE = LOGS / "battle_tracker.log"
+CONFIG_FILE = LOGS / "companion_config.json"
 TASK_FILE = LOGS / "companion_task.json"
 RESULT_FILE = LOGS / "companion_result.json"
 HEARTBEAT_FILE = LOGS / "companion_heartbeat.json"
@@ -56,6 +61,25 @@ EMERGENCY_FLAG_FILE = LOGS / "emergency_stop.flag"
 UI_HTML_FILE = HERE / "console_ui.html"
 UI_PORT = 18765
 VK_F12 = 0x7B
+
+
+def load_companion_config() -> Dict[str, Any]:
+    if not CONFIG_FILE.exists():
+        return {"gamePid": 0}
+    try:
+        data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return {"gamePid": 0}
+
+
+def save_companion_config(cfg: Dict[str, Any]) -> None:
+    try:
+        write_json(CONFIG_FILE, cfg)
+    except Exception:
+        pass
 
 
 def write_json(path: Path, data: Dict[str, Any]) -> None:
@@ -97,7 +121,7 @@ def load_deck_catalog() -> List[Dict[str, Any]]:
                     idx += 1
                 except Exception:
                     pass
-        return items or [{"index": 153, "name": "拉拉土3"}]
+        return items or [{"index": 156, "name": "拉拉土4"}]
 
 
 def kill_process_tree(pid: int) -> None:
@@ -117,7 +141,7 @@ def kill_process_tree(pid: int) -> None:
 
 
 def parse_log_snapshot(lines: List[str]) -> Dict[str, str]:
-    snap = {"me": "-", "op": "-", "board": "", "emblem": "", "lastAction": ""}
+    snap = {"me": "-", "op": "-", "board": "", "hand": "", "emblem": "", "lastAction": "", "source": "log", "rendered": ""}
     for ln in reversed(lines):
         if not snap["lastAction"] and (">> [AUTO] 执行动作:" in ln or "[MULLIGAN]" in ln):
             snap["lastAction"] = ln.split(":", 1)[-1].strip() if ":" in ln else ln.strip()
@@ -129,9 +153,133 @@ def parse_log_snapshot(lines: List[str]) -> Dict[str, str]:
             snap["op"] = ln.replace("敌方 ", "").strip()
         if snap["me"] == "-" and "我方 HP=" in ln:
             snap["me"] = ln.strip()
-        if all(snap.values()) and snap["me"] != "-" and snap["op"] != "-":
+        if snap["lastAction"] and snap["emblem"] and snap["board"] and snap["me"] != "-" and snap["op"] != "-":
             break
     return snap
+
+
+def read_latest_tracker_record(max_age_sec: float = 0.0) -> Optional[Dict[str, Any]]:
+    """读取 battle_tracker.py 输出的最新一条 JSONL 记录。"""
+    if not COLLECT_DIR.exists():
+        return None
+    files = sorted(COLLECT_DIR.glob("frida_battle*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for fpath in files:
+        try:
+            with fpath.open("rb") as fh:
+                fh.seek(0, 2)
+                sz = fh.tell()
+                if sz <= 0:
+                    continue
+                fh.seek(max(0, sz - 32768))
+                chunk = fh.read().decode("utf-8", errors="ignore")
+            for ln in reversed(chunk.splitlines()):
+                s = ln.strip()
+                if not s:
+                    continue
+                rec = json.loads(s)
+                st = rec.get("state") or {}
+                ts_v = float(st.get("ts") or 0.0)
+                if max_age_sec > 0 and ts_v > 0 and (time.time() - ts_v) > max_age_sec:
+                    return None
+                if isinstance(st.get("players"), list) and len(st["players"]) >= 2:
+                    return rec
+                break
+        except Exception:
+            continue
+    return None
+
+
+def _fmt_tracker_field(cards: List[Dict[str, Any]]) -> str:
+    if not cards:
+        return "无"
+    parts = []
+    for i, c in enumerate(cards):
+        name = c.get("name") or f"#{c.get('card_id') or '?'}"
+        stat = f"({c.get('atk', 0)}/{c.get('life', 0)})"
+        tags = []
+        if c.get("is_evolved"):
+            tags.append("进")
+        if c.get("has_guard"):
+            tags.append("守")
+        if c.get("has_drain"):
+            tags.append("吸")
+        if c.get("has_killer"):
+            tags.append("杀")
+        if c.get("has_sneak"):
+            tags.append("潜")
+        if c.get("has_last_word"):
+            tags.append("谢")
+        if c.get("stack"):
+            tags.append(f"蓄{c['stack']}")
+        if c.get("countdown"):
+            tags.append(f"倒{c['countdown']}")
+        tag_s = f"[{','.join(tags)}]" if tags else ""
+        parts.append(f"[{i}]{name}{stat}{tag_s}")
+    return " ".join(parts)
+
+
+def _fmt_tracker_crests(p: Dict[str, Any]) -> str:
+    items = (p.get("crests") or []) + (p.get("extra_crests") or [])
+    if not items:
+        return "无"
+    out = []
+    for c in items:
+        name = c.get("name") or f"#{c.get('card_id') or '?'}"
+        cd = c.get("countdown")
+        out.append(f"{name}({cd})" if cd is not None else str(name))
+    return ", ".join(out)
+
+
+def build_snapshot(bot_lines: List[str]) -> Dict[str, Any]:
+    """优先使用 battle_tracker 脚本采集的内存状态构建场面快照，未进入对局时回退日志。"""
+    log_snap = parse_log_snapshot(bot_lines)
+    rec = read_latest_tracker_record(max_age_sec=0.0)
+    if not rec:
+        return log_snap
+    st = rec["state"]
+    players = st["players"]
+    me_p, op_p = players[0], players[1]
+    turn_no = int(st.get("turn_no") or rec.get("turn") or 0)
+    side_s = "我方回合" if st.get("is_ally_turn") else "对方回合"
+    me_first = "先手" if me_p.get("is_first_side") else "后手"
+    op_first = "先手" if op_p.get("is_first_side") else "后手"
+    me_str = (
+        f"T{turn_no} {side_s} | {me_first} HP={me_p.get('life', 0)}/{me_p.get('max_life', 20)} "
+        f"PP={me_p.get('pp', 0)}/{me_p.get('max_pp', 0)} "
+        f"EP={me_p.get('ep', 0)} SEP={me_p.get('sep', 0)} "
+        f"手/库/墓={len(me_p.get('hand') or [])}/{me_p.get('deck_count', 0)}/{me_p.get('cemetery', 0)}"
+    )
+    op_str = (
+        f"{op_first} HP={op_p.get('life', 0)}/{op_p.get('max_life', 20)} "
+        f"PP={op_p.get('pp', 0)}/{op_p.get('max_pp', 0)} "
+        f"EP={op_p.get('ep', 0)} SEP={op_p.get('sep', 0)} "
+        f"手/库/墓={len(op_p.get('hand') or [])}/{op_p.get('deck_count', 0)}/{op_p.get('cemetery', 0)}"
+    )
+    hand_parts = []
+    for i, c in enumerate(me_p.get("hand") or []):
+        name = c.get("name") or f"#{c.get('card_id') or '?'}"
+        hand_parts.append(f"[{i}]{c.get('cost', 0)}费 {name}")
+    hand_str = " | ".join(hand_parts) if hand_parts else "无"
+    board_str = f"我方: {_fmt_tracker_field(me_p.get('field') or [])}  ||  敌方: {_fmt_tracker_field(op_p.get('field') or [])}"
+    me_crest = _fmt_tracker_crests(me_p)
+    op_crest = _fmt_tracker_crests(op_p)
+    emblem_str = f"我方=[{me_crest}] | 敌方=[{op_crest}]"
+    rendered = str(rec.get("rendered") or "").strip()
+    if me_crest != "无" or op_crest != "无":
+        rendered = (rendered + f"\n纹章: {emblem_str}").strip()
+    return {
+        "me": me_str,
+        "op": op_str,
+        "board": board_str,
+        "hand": hand_str,
+        "emblem": emblem_str,
+        "lastAction": log_snap.get("lastAction") or "",
+        "source": "tracker",
+        "turn": turn_no,
+        "seq": int(rec.get("seq") or 0),
+        "ts": float(st.get("ts") or 0.0),
+        "rendered": rendered,
+    }
 
 
 def read_tail_lines(path: Path, max_lines: int = 180) -> List[str]:
@@ -178,12 +326,20 @@ class CompanionController:
         self.host: Optional[live_bridge.LiveBridgeHost] = None
         self.bot_proc: Optional[subprocess.Popen] = None
         self.bot_log_fp = None
+        self.tracker_proc: Optional[subprocess.Popen] = None
+        self.tracker_log_fp = None
+        cfg = load_companion_config()
+        try:
+            self.game_pid: int = max(0, int(cfg.get("gamePid") or 0))
+        except Exception:
+            self.game_pid = 0
         self.emergency_stopped: bool = False
         self.decks_cache: List[Dict[str, Any]] = load_deck_catalog()
         self.watched_files = [
             HERE / "window_capture.py",
             HERE / "state_reader.py",
             HERE / "mouse_driver.py",
+            HERE / "gamepad_driver.py",
             HERE / "live_bridge.py",
         ]
         self.last_mtimes = self._snapshot_mtimes()
@@ -222,6 +378,7 @@ class CompanionController:
                 importlib.reload(window_capture)
                 importlib.reload(state_reader)
                 importlib.reload(mouse_driver)
+                importlib.reload(gamepad_driver)
                 importlib.reload(live_bridge)
                 self.last_mtimes = cur_mtimes
             if self.host is None or self.host.backend != backend:
@@ -230,7 +387,7 @@ class CompanionController:
                 self.host = live_bridge.LiveBridgeHost(title_keyword=title, dry_input=False, backend=backend)
             return self.host
 
-    def start_bot(self, deck_index: int = 153, mode: str = "auto", backend: str = "mouse", max_games: int = 1) -> Dict[str, Any]:
+    def start_bot(self, deck_index: int = 156, mode: str = "auto", backend: str = "mouse", max_games: int = 1) -> Dict[str, Any]:
         with self.lock:
             self.stop_bot(mark_emergency=False)
             self._clear_emergency_flag()
@@ -300,6 +457,92 @@ class CompanionController:
                 pass
             return {"ok": True}
 
+    def is_tracker_running(self) -> bool:
+        with self.lock:
+            return bool(self.tracker_proc is not None and self.tracker_proc.poll() is None)
+
+    def start_tracker(self, game_pid: Optional[int] = None) -> Dict[str, Any]:
+        with self.lock:
+            self.stop_tracker()
+            if game_pid is not None:
+                self.game_pid = max(0, int(game_pid))
+                cfg = load_companion_config()
+                cfg["gamePid"] = self.game_pid
+                save_companion_config(cfg)
+
+            LOGS.mkdir(parents=True, exist_ok=True)
+            COLLECT_DIR.mkdir(parents=True, exist_ok=True)
+            cmd = [
+                sys.executable,
+                str(HERE / "battle_tracker.py"),
+                "--out", str(TRACKER_OUT_FILE),
+                "--split-matches",
+                "--interval", "0.06",
+                "--no-debounce",
+                "--quiet",
+            ]
+            if self.game_pid > 0:
+                cmd += ["--pid", str(self.game_pid)]
+            env = os.environ.copy()
+            env["PYTHONUNBUFFERED"] = "1"
+            self.tracker_log_fp = open(TRACKER_LOG_FILE, "w", encoding="utf-8")
+            self.tracker_proc = subprocess.Popen(
+                cmd,
+                cwd=str(ROOT),
+                stdout=self.tracker_log_fp,
+                stderr=subprocess.STDOUT,
+                env=env,
+            )
+            tpid = self.tracker_proc.pid
+            target_desc = str(self.game_pid) if self.game_pid > 0 else "自动识别"
+            print(f"[TRACKER] battle_tracker 已启动 proc_pid={tpid} target_game_pid={target_desc}")
+            return {"ok": True, "trackerPid": tpid, "gamePid": self.game_pid}
+
+    def stop_tracker(self) -> Dict[str, Any]:
+        with self.lock:
+            killed_pid = None
+            if self.tracker_proc is not None:
+                pid = self.tracker_proc.pid
+                if self.tracker_proc.poll() is None:
+                    killed_pid = pid
+                    kill_process_tree(pid)
+                    try:
+                        self.tracker_proc.wait(timeout=2)
+                    except Exception:
+                        pass
+                self.tracker_proc = None
+            if self.tracker_log_fp is not None:
+                try:
+                    self.tracker_log_fp.close()
+                except Exception:
+                    pass
+                self.tracker_log_fp = None
+            return {"ok": True, "killedPid": killed_pid}
+
+    def get_tracker_status(self) -> Dict[str, Any]:
+        with self.lock:
+            running = self.is_tracker_running()
+            tpid = self.tracker_proc.pid if (running and self.tracker_proc is not None) else None
+            rc = None if running else (self.tracker_proc.poll() if self.tracker_proc is not None else None)
+            gpid = self.game_pid
+        tlines = read_tail_lines(TRACKER_LOG_FILE, max_lines=12)
+        status_line = ""
+        for ln in reversed(tlines):
+            s = ln.strip()
+            if s:
+                status_line = s
+                break
+        if not status_line:
+            status_line = "正在连接..." if running else "未运行"
+        return {
+            "running": running,
+            "pid": tpid,
+            "exitCode": rc,
+            "gamePid": gpid,
+            "statusLine": status_line,
+            "logTail": tlines[-6:],
+        }
+
     def get_status(self) -> Dict[str, Any]:
         with self.lock:
             running = self.is_bot_running()
@@ -319,12 +562,14 @@ class CompanionController:
             "botPid": pid,
             "emergencyStopped": emerg,
             "gameWindow": gw,
-            "snapshot": parse_log_snapshot(lines),
+            "tracker": self.get_tracker_status(),
+            "snapshot": build_snapshot(lines),
             "logLines": lines,
         }
 
     def shutdown(self) -> None:
         self.stop_bot(mark_emergency=False)
+        self.stop_tracker()
         with self.lock:
             if self.host is not None:
                 self.host.close()
@@ -399,7 +644,7 @@ def start_http_server(ctrl: CompanionController) -> ThreadingHTTPServer:
             payload = self._read_json()
             if self.path == "/api/start":
                 res = ctrl.start_bot(
-                    deck_index=int(payload.get("deckIndex", 153)),
+                    deck_index=int(payload.get("deckIndex", 156)),
                     mode=str(payload.get("mode", "auto")),
                     backend=str(payload.get("backend", "mouse")),
                     max_games=int(payload.get("maxGames", 1)),
@@ -411,7 +656,7 @@ def start_http_server(ctrl: CompanionController) -> ThreadingHTTPServer:
             elif self.path == "/api/restart":
                 ctrl.clear_log()
                 res = ctrl.start_bot(
-                    deck_index=int(payload.get("deckIndex", 153)),
+                    deck_index=int(payload.get("deckIndex", 156)),
                     mode=str(payload.get("mode", "auto")),
                     backend=str(payload.get("backend", "mouse")),
                     max_games=int(payload.get("maxGames", 1)),
@@ -419,19 +664,64 @@ def start_http_server(ctrl: CompanionController) -> ThreadingHTTPServer:
                 self._send_json(res)
             elif self.path == "/api/clear_log":
                 self._send_json(ctrl.clear_log())
+            elif self.path == "/api/tracker/restart":
+                raw_pid = str(payload.get("gamePid") or "").strip()
+                try:
+                    gpid = int(raw_pid) if raw_pid else 0
+                except ValueError:
+                    self._send_json({"ok": False, "error": "invalid_pid"}, code=400)
+                    return
+                self._send_json(ctrl.start_tracker(game_pid=max(0, gpid)))
+            elif self.path == "/api/tracker/stop":
+                self._send_json(ctrl.stop_tracker())
             else:
                 self._send_json({"ok": False, "error": "not_found"}, code=404)
 
-    server = ThreadingHTTPServer(("127.0.0.1", UI_PORT), Handler)
+    class CompanionHTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = False
+
+    server = CompanionHTTPServer(("127.0.0.1", UI_PORT), Handler)
     threading.Thread(target=server.serve_forever, name="ConsoleHTTP", daemon=True).start()
     return server
 
 
+def _kill_other_companions() -> None:
+    """清理之前遗留的旧版 desktop_companion.py 实例，避免 18765 端口被旧进程抢占。"""
+    if sys.platform != "win32":
+        return
+    cur_pid = os.getpid()
+    ps_cmd = (
+        "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
+        f"Where-Object {{ $_.ProcessId -ne {cur_pid} -and $_.CommandLine -like '*desktop_companion.py*' }} | "
+        "Select-Object -ExpandProperty ProcessId"
+    )
+    try:
+        out = subprocess.check_output(
+            ["powershell", "-NoProfile", "-Command", ps_cmd],
+            stderr=subprocess.DEVNULL,
+            timeout=4,
+            encoding="utf-8",
+        )
+        for ln in out.splitlines():
+            s = ln.strip()
+            if s.isdigit():
+                old_pid = int(s)
+                if old_pid > 0 and old_pid != cur_pid:
+                    print(f"[INIT] 清理旧版桌面伴侣实例 pid={old_pid}")
+                    kill_process_tree(old_pid)
+        time.sleep(0.25)
+    except Exception:
+        pass
+
+
 def main() -> None:
     LOGS.mkdir(parents=True, exist_ok=True)
+    _kill_other_companions()
     ctrl = CompanionController()
     stop_evt = threading.Event()
     start_f12_watcher(ctrl, stop_evt)
+    if os.environ.get("CARDBOT_NO_TRACKER") != "1":
+        ctrl.start_tracker()
 
     server: Optional[ThreadingHTTPServer] = None
     url = f"http://127.0.0.1:{UI_PORT}"

@@ -12,6 +12,7 @@ SVWB 画面帧 -> GameState 高速分块视觉解析器（原分辨率局部裁�
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from difflib import SequenceMatcher
@@ -25,6 +26,14 @@ from rapidocr_onnxruntime import RapidOCR
 
 from card_matcher import CardMatcher
 from window_capture import compute_all_rois, compute_emblem_slots, crop_roi
+
+try:
+    from art_matcher import ArtMatchResult, CardArtMatcher, _sobel_edge_u8, extract_board_art_crop
+except Exception:
+    ArtMatchResult = None
+    CardArtMatcher = None
+    _sobel_edge_u8 = None
+    extract_board_art_crop = None
 
 
 def _box_center(box_pts: List[List[float]]) -> Tuple[float, float]:
@@ -99,14 +108,36 @@ class EmblemMatcher:
 
 
 class SVWBStateReader:
-    def __init__(self, cards_json_path: str | Path, emblems_json_path: Optional[str | Path] = None):
-        self.matcher = CardMatcher(cards_json_path)
+    def __init__(
+        self,
+        cards_json_path: str | Path,
+        emblems_json_path: Optional[str | Path] = None,
+        art_manifest_path: Optional[str | Path] = None,
+    ):
+        cards_p = Path(cards_json_path)
+        self.matcher = CardMatcher(cards_p, art_manifest_path=art_manifest_path)
         if emblems_json_path is None:
-            emblems_json_path = Path(cards_json_path).resolve().parent.parent / "emblems.json"
+            emblems_json_path = cards_p.resolve().parent.parent / "emblems.json"
         self.emblem_matcher = EmblemMatcher(emblems_json_path)
+        self.art_matcher: Optional[Any] = None
+        if CardArtMatcher is not None:
+            art_p = Path(art_manifest_path) if art_manifest_path else (cards_p.resolve().parent / "art" / "manifest.json")
+            if art_p.exists():
+                try:
+                    self.art_matcher = CardArtMatcher(art_p)
+                except Exception:
+                    self.art_matcher = None
+        self._activate_star_bgr: Optional[np.ndarray] = None
+        star_p = Path(__file__).resolve().parent / "assets" / "activate_star_badge.png"
+        if star_p.exists():
+            try:
+                self._activate_star_bgr = cv2.imread(str(star_p))
+            except Exception:
+                self._activate_star_bgr = None
         # 游戏 UI 全部正立，关闭方向分类器 (use_cls=False)；
-        # det_limit_type="max" + side_len=960：小图不再被强制放大到 736，检测耗时可降一半以上。
-        n_threads = min(8, os.cpu_count() or 4)
+        # det_limit_type="max" + side_len=960：小图不再被强制放大到 736，检测耗时可降一半以上；
+        # 限制单实例 ONNX 线程 <= 4，防止与 MuMu 模拟器争抢 CPU 导致全系统卡顿。
+        n_threads = min(4, max(2, (os.cpu_count() or 4) // 2))
         try:
             self.ocr = RapidOCR(
                 use_cls=False,
@@ -123,6 +154,16 @@ class SVWBStateReader:
             self.digit_ocr = RapidOCR(use_det=False, use_cls=False)
         except TypeError:
             self.digit_ocr = self.ocr
+        # 战场/护符细条专用实例（min=320 防小数字被压扁漏检，与手牌宽条解耦）
+        try:
+            self.board_ocr = RapidOCR(
+                use_cls=False,
+                det_limit_type="min",
+                det_limit_side_len=320,
+                intra_op_num_threads=n_threads,
+            )
+        except TypeError:
+            self.board_ocr = self.ocr
 
     def _ocr_batch_rois(
         self,
@@ -217,8 +258,94 @@ class SVWBStateReader:
         out.sort(key=lambda z: z["cx"])
         return out
 
+    @staticmethod
+    def _detect_follower_middle_badge(
+        img_rgb: np.ndarray,
+        atk_x: float,
+        hp_x: float,
+        shield_y: float,
+        vh: int,
+    ) -> Tuple[bool, str]:
+        """
+        检测随从蓝攻盾与红血盾正中间的能力图标（金色圆环 + 深炭黑底盘）：
+        - effect_flag: 绿色小旗子（效果怪兽/持续或触发能力）
+        - bane: 紫色（必杀）
+        - last_words: 棕色（谢幕曲）
+        - other_badge: 其他徽章
+        - none: 无徽章（白板候选）
+        """
+        ih, iw = img_rgb.shape[:2]
+        mx0 = (atk_x + hp_x) * 0.5
+        my0 = shield_y + 0.008 * vh
+        n_ang = 24
+        angles = [(math.cos(2.0 * math.pi * k / n_ang), math.sin(2.0 * math.pi * k / n_ang)) for k in range(n_ang)]
+        radii = (0.0235, 0.0250, 0.0265, 0.0280)
+
+        best_gold = 0.0
+        best_cx, best_cy = mx0, my0
+        for dx in (-0.006, 0.0, 0.006):
+            for dy in (-0.006, 0.0, 0.006):
+                cx = mx0 + dx * vh
+                cy = my0 + dy * vh
+                hits = 0
+                for ca, sa in angles:
+                    ok = False
+                    for rf in radii:
+                        px = int(round(cx + ca * rf * vh))
+                        py = int(round(cy + sa * rf * vh))
+                        if 0 <= py < ih and 0 <= px < iw:
+                            r = int(img_rgb[py, px, 0])
+                            g = int(img_rgb[py, px, 1])
+                            b = int(img_rgb[py, px, 2])
+                            if r > 135 and g > 110 and b < 170 and (r - b) > 18:
+                                ok = True
+                                break
+                    if ok:
+                        hits += 1
+                ratio = hits / n_ang
+                if ratio > best_gold:
+                    best_gold = ratio
+                    best_cx, best_cy = cx, cy
+
+        r_in = max(8, int(round(0.022 * vh)))
+        x0, x1 = max(0, int(best_cx - r_in)), min(iw, int(best_cx + r_in))
+        y0, y1 = max(0, int(best_cy - r_in)), min(ih, int(best_cy + r_in))
+        patch = img_rgb[y0:y1, x0:x1]
+        if patch.size == 0:
+            return False, "none"
+
+        ph, pw = patch.shape[:2]
+        yy, xx = np.ogrid[:ph, :pw]
+        dist = np.sqrt((xx - (best_cx - x0)) ** 2 + (yy - (best_cy - y0)) ** 2)
+        inner = dist <= (0.020 * vh)
+        inner_ring = (dist >= 0.014 * vh) & (dist <= 0.020 * vh)
+        ring_cnt = int(inner_ring.sum())
+        in_cnt = int(inner.sum())
+        if ring_cnt <= 0 or in_cnt <= 0:
+            return False, "none"
+
+        v = cv2.cvtColor(patch, cv2.COLOR_RGB2HSV)[:, :, 2]
+        dark_ring = float(((v < 80) & inner_ring).sum() / ring_cnt)
+        if not (best_gold >= 0.75 and dark_ring >= 0.38):
+            return False, "none"
+
+        pr = patch[:, :, 0].astype(np.int16)
+        pg = patch[:, :, 1].astype(np.int16)
+        pb = patch[:, :, 2].astype(np.int16)
+        green_in = float(((pg > 105) & ((pg - pr) > 25) & ((pg - pb) > 20) & inner).sum() / in_cnt)
+        purple_in = float(((pr > 85) & (pb > 100) & ((pr - pg) > 20) & ((pb - pg) > 25) & inner).sum() / in_cnt)
+        brown_in = float(((pr > 120) & (pg > 55) & (pb < 85) & ((pr - pb) > 50) & ((pr - pg) > 20) & inner).sum() / in_cnt)
+
+        if green_in >= 0.12:
+            return True, "effect_flag"
+        if purple_in >= 0.10:
+            return True, "bane"
+        if brown_in >= 0.18:
+            return True, "last_words"
+        return True, "other_badge"
+
     def _ocr_single_number(self, crop_rgb: np.ndarray, max_val: int = 40) -> Optional[int]:
-        """对单个红盾血量或小数字框做原图+亮白二值化增强补读。"""
+        """对单个红盾血量或小数字框做原图+亮白二值化+居中数字连通域紧裁补读。"""
         if crop_rgb.size == 0:
             return None
         h, w, _ = crop_rgb.shape
@@ -226,21 +353,102 @@ class SVWBStateReader:
         big = cv2.resize(crop_rgb, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_CUBIC)
         padded = cv2.copyMakeBorder(big, 16, 16, 16, 16, cv2.BORDER_CONSTANT, value=(20, 20, 20))
         digit = getattr(self, "digit_ocr", self.ocr)
-        res, _ = digit(padded)
-        if res:
-            for _b, txt, _sc in res:
+
+        def _pick_num(res: Any) -> Optional[int]:
+            # use_det=False 返回 [txt, sc]（2 元组），常规检测器返回 [box, txt, sc]（3 元组）
+            for item in (res or []):
+                if not isinstance(item, (list, tuple)):
+                    continue
+                if len(item) == 2:
+                    txt = str(item[0])
+                elif len(item) >= 3:
+                    txt = str(item[1])
+                else:
+                    continue
                 for n in _extract_ints(txt):
                     if 0 <= n <= max_val:
                         return n
+            return None
+
+        res, _ = digit(padded)
+        val = _pick_num(res)
+        if val is not None:
+            return val
         gray = cv2.cvtColor(padded, cv2.COLOR_RGB2GRAY)
         _, bw = cv2.threshold(gray, 175, 255, cv2.THRESH_BINARY)
-        res2, _ = digit(cv2.cvtColor(bw, cv2.COLOR_GRAY2RGB))
-        if res2:
-            for _b, txt, _sc in res2:
-                for n in _extract_ints(txt):
-                    if 0 <= n <= max_val:
-                        return n
+        bw_rgb = cv2.cvtColor(bw, cv2.COLOR_GRAY2RGB)
+        res2, _ = digit(bw_rgb)
+        val = _pick_num(res2)
+        if val is not None:
+            return val
+
+        # 浅白高蓝前景掩码：精确提取居中数字连通域并紧缩外框喂给 digit_ocr，剔除四周边缘与光环干扰
+        cr = crop_rgb[:, :, 0].astype(np.int16)
+        cg = crop_rgb[:, :, 1].astype(np.int16)
+        cb = crop_rgb[:, :, 2].astype(np.int16)
+        wm_tight = ((cb > 140) & (cr > 150) & (cg > 140)).astype(np.uint8) * 255
+        n_lbl, _lbls, stats, _cents = cv2.connectedComponentsWithStats(wm_tight)
+        min_ch = max(10, int(round(h * 0.18)))
+        max_ch = max(min_ch + 4, int(round(h * 0.72)))
+        max_cw = max(8, int(round(w * 0.70)))
+        digit_boxes = []
+        for ci in range(1, n_lbl):
+            cx_i, cy_i, cw_i, ch_i, area_i = [int(v) for v in stats[ci]]
+            if not (min_ch <= ch_i <= max_ch and 4 <= cw_i <= max_cw and area_i >= 30):
+                continue
+            mid_x = cx_i + cw_i * 0.5
+            mid_y = cy_i + ch_i * 0.5
+            if abs(mid_x - w * 0.5) <= w * 0.36 and (h * 0.14) <= mid_y <= (h * 0.86):
+                digit_boxes.append((cx_i, cy_i, cx_i + cw_i, cy_i + ch_i))
+        if digit_boxes:
+            bx0 = max(0, min(b[0] for b in digit_boxes) - 7)
+            by0 = max(0, min(b[1] for b in digit_boxes) - 6)
+            bx1 = min(w, max(b[2] for b in digit_boxes) + 7)
+            by1 = min(h, max(b[3] for b in digit_boxes) + 6)
+            tight_raw = crop_rgb[by0:by1, bx0:bx1]
+            if tight_raw.size > 0:
+                res_t, _ = digit(tight_raw)
+                val = _pick_num(res_t)
+                if val is not None:
+                    return val
+                wm_sub = wm_tight[by0:by1, bx0:bx1]
+                wm_sub_big = cv2.resize(wm_sub, (wm_sub.shape[1] * 2, wm_sub.shape[0] * 2), interpolation=cv2.INTER_CUBIC)
+                inv_sub = cv2.copyMakeBorder(cv2.cvtColor(255 - wm_sub_big, cv2.COLOR_GRAY2RGB), 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+                val = _pick_num(digit(inv_sub)[0])
+                if val is not None:
+                    return val
+
+        # 全局浅白增强兜底（反色黑字白底 & 正色白字黑底）
+        wm_all = ((cr > 150) & (cg > 150) & (cb > 135)).astype(np.uint8) * 255
+        wm_big = cv2.resize(wm_all, (w * 2, h * 2), interpolation=cv2.INTER_CUBIC)
+        inv_rgb = cv2.copyMakeBorder(cv2.cvtColor(255 - wm_big, cv2.COLOR_GRAY2RGB), 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+        val = _pick_num(digit(inv_rgb)[0])
+        if val is not None:
+            return val
+        pos_rgb = cv2.copyMakeBorder(cv2.cvtColor(wm_big, cv2.COLOR_GRAY2RGB), 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+        val = _pick_num(digit(pos_rgb)[0])
+        if val is not None:
+            return val
+
+        if digit is not self.ocr:
+            res3, _ = self.ocr(padded)
+            val = _pick_num(res3)
+            if val is not None:
+                return val
         return None
+
+    @staticmethod
+    def _has_green_pp_orbs(img_rgb: np.ndarray, pp_box: Tuple[int, int, int, int]) -> bool:
+        """检测 PP 面板下半部绿色能量点圆点是否存在，防止 `0 /N` 漏分子时误判为 `N /N`。"""
+        pp_crop = crop_roi(img_rgb, pp_box)
+        if pp_crop.size == 0 or pp_crop.shape[0] < 8:
+            return True
+        bot = pp_crop[int(pp_crop.shape[0] * 0.55):, :]
+        br = bot[:, :, 0].astype(np.int16)
+        bg = bot[:, :, 1].astype(np.int16)
+        bb = bot[:, :, 2].astype(np.int16)
+        green_ratio = float(((bg > 155) & ((bg - br) > 25) & ((bg - bb) > 25)).mean())
+        return green_ratio >= 0.012
 
     def _parse_pp_roi(self, img_rgb: np.ndarray, pp_box: Tuple[int, int, int, int], num_box: Tuple[int, int, int, int]) -> Tuple[int, int, List[Dict[str, Any]]]:
         """精准解析右侧 `能量点 X /Y`（优先原分辨率整框，未读到斜杠时用纯白字二值化补读数字框）。"""
@@ -274,8 +482,14 @@ class SVWBStateReader:
                     return 10, 10, hits
                 if v == 0:
                     return 0, 0, hits
+                m_slash = re.search(r"/\s*(\d+)", j2)
+                if m_slash:
+                    return 0, min(10, int(m_slash.group(1))), hits
                 if 10 <= v <= 99 and v % 10 >= v // 10:
                     return v // 10, v % 10, hits
+                if not self._has_green_pp_orbs(img_rgb, pp_box):
+                    return 0, min(10, v), hits
+                return min(10, v), min(10, v), hits
 
         nums = _extract_ints(joined)
         if len(nums) >= 2:
@@ -284,6 +498,11 @@ class SVWBStateReader:
             v = nums[0]
             if v == 1010:
                 return 10, 10, hits
+            m_slash = re.search(r"/\s*(\d+)", joined)
+            if m_slash:
+                return 0, min(10, int(m_slash.group(1))), hits
+            if not self._has_green_pp_orbs(img_rgb, pp_box):
+                return 0, min(10, v), hits
             return min(10, v), min(10, v), hits
         return 0, 0, hits
 
@@ -644,33 +863,241 @@ class SVWBStateReader:
         rois = compute_all_rois(vw, vh)
         specs: List[Tuple[str, Tuple[int, int, int, int], float]] = [
             ("my_hand_strip", rois["my_hand_expanded"], 1.0),
-            ("my_counts", rois["my_counts"], 1.1),
+            ("my_hand_cnt", rois["my_hand_cnt"], 1.4),
         ]
         grouped = self._ocr_batch_rois(img_rgb, specs)
         hand_cards = self._parse_hand_strip_cards(
             img_rgb, grouped.get("my_hand_strip") or [], prefer_deck_ids, None
         )
         hand_cnt = 0
-        raw_nums = _extract_ints(" ".join(x["text"] for x in (grouped.get("my_counts") or [])))
-        # 手牌/牌库/墓地 三个数字常被 OCR 连读（如 '431' => 4 / 31），先按 read_frame 同款规则拆开
-        nums: List[int] = []
-        for n in raw_nums:
-            if len(nums) == 0 and 100 <= n <= 1245:
-                if n >= 1000 and (n // 100) <= 12 and (n % 100) <= 45:
-                    nums.extend([n // 100, n % 100])
-                    continue
-                if 100 <= n <= 945 and (n // 100) <= 9 and (n % 100) <= 45:
-                    nums.extend([n // 100, n % 100])
-                    continue
-            if n <= 99:
-                nums.append(n)
-        for n in nums:
-            if 1 <= n <= 12:
-                hand_cnt = n
+        for h in (grouped.get("my_hand_cnt") or []):
+            if len(re.findall(r"[\u4e00-\u9fff]", str(h.get("text") or ""))) >= 2:
+                continue
+            for n in _extract_ints(h["text"]):
+                if 0 <= n <= 12:
+                    hand_cnt = n
+                    break
+            if hand_cnt > 0:
                 break
+        if hand_cnt <= 0:
+            v_h = self._ocr_single_number(crop_roi(img_rgb, rois["my_hand_cnt"]), max_val=12)
+            if v_h is not None and 0 <= v_h <= 12:
+                hand_cnt = v_h
         if hand_cnt <= 0:
             hand_cnt = len(hand_cards)
         return {"handLayout": "expanded", "me": {"hand": hand_cards, "handCount": hand_cnt}}
+
+    def _apply_art_match_to_slot(self, slot: Dict[str, Any], res: Any) -> None:
+        cid_int = int(res.card_id)
+        entry = self.matcher.by_id.get(str(res.card_id))
+        slot["cardId"] = cid_int
+        slot["name"] = entry.name if entry else res.base_name
+        slot["matchedBy"] = "art"
+        slot["artSource"] = res.source
+        slot["artScore"] = round(float(res.score), 3)
+        slot["artMargin"] = round(float(res.margin), 3)
+        slot["artStyleName"] = res.style_name
+        if res.is_evo:
+            slot["evolved"] = True
+        if entry is not None:
+            slot["cost"] = entry.cost
+            slot["cls"] = entry.cls
+            slot["tribe"] = list(entry.tribe or [])
+            slot["originalAttack"] = entry.attack
+            slot["originalHealth"] = entry.health
+            merged_kws = list(slot.get("keywords") or [])
+            for kw in (entry.keywords or []):
+                if kw not in merged_kws:
+                    merged_kws.append(kw)
+            slot["keywords"] = merged_kws
+
+    def _infer_allowed_classes(self, prefer_deck_ids: Optional[List[str]]) -> Optional[List[str]]:
+        """从我方牌表 ID 列表推导出主职业 + 中立，过滤我方场上跨职业误识别。"""
+        if not prefer_deck_ids:
+            return None
+        cls_counts: Dict[str, int] = {}
+        for cid in prefer_deck_ids:
+            entry = self.matcher.by_id.get(str(cid))
+            if entry and entry.cls and entry.cls != "中立":
+                cls_counts[entry.cls] = cls_counts.get(entry.cls, 0) + 1
+        if not cls_counts:
+            return None
+        main_cls = max(cls_counts.items(), key=lambda x: x[1])[0]
+        return [main_cls, "中立"]
+
+    def enrich_slot_with_art(
+        self,
+        img_rgb: np.ndarray,
+        slot: Dict[str, Any],
+        side: str,
+        kind: str,
+        prefer_deck_ids: Optional[List[str]] = None,
+    ) -> bool:
+        """按需对单个场上槽位执行卡图匹配并补齐卡牌静态属性，返回是否命中。"""
+        slot.setdefault("matchedBy", "none")
+        slot.setdefault("artScore", 0.0)
+        if self.art_matcher is None or extract_board_art_crop is None:
+            return False
+        vh = img_rgb.shape[0]
+        crop_art = extract_board_art_crop(
+            img_rgb,
+            float(slot.get("_cx") or 0.0),
+            float(slot.get("_cy") or 0.0),
+            vh,
+            kind=kind,
+        )
+        if crop_art is None:
+            return False
+        allowed_cls = self._infer_allowed_classes(prefer_deck_ids) if side == "me" else None
+        try:
+            res = self.art_matcher.match_art(
+                crop_art,
+                kind=kind,
+                prefer_deck_ids=(prefer_deck_ids if side == "me" else None),
+                allowed_classes=allowed_cls,
+            )
+        except TypeError:
+            res = self.art_matcher.match_art(
+                crop_art,
+                kind=kind,
+                prefer_deck_ids=(prefer_deck_ids if side == "me" else None),
+            )
+        if res is None:
+            return False
+        self._apply_art_match_to_slot(slot, res)
+        return True
+
+    @staticmethod
+    def _clean_ui_btn(t: str) -> str:
+        return re.sub(r"[\s·•・\.。，,！!？\?『』「」【】\[\]]+", "", str(t or "")).strip()
+
+    @staticmethod
+    def _is_prompt_sentence(t: str) -> bool:
+        s = re.sub(r"\s+", "", str(t or "")).strip()
+        if not s or len(s) > 10:
+            return True
+        return s.endswith(("。", "，", ",", ".", "！", "!", "？", "?"))
+
+    @classmethod
+    def _select_non_battle_action(
+        cls,
+        ui_hits: List[Dict[str, Any]],
+        vw: int,
+        vh: int,
+        img_rgb: Optional[np.ndarray] = None,
+    ) -> Tuple[Optional[str], bool, Optional[Dict[str, Any]]]:
+        """从非战斗界面 OCR 命中的文本中甄别胜负结算与可点击推进按钮，过滤弹窗正文和底部主导航栏。"""
+        joined_ui = " ".join(str(x.get("text") or "") for x in ui_hits)
+        joined_up = joined_ui.upper()
+
+        match_result: Optional[str] = None
+        if any(k in joined_up for k in ("YOU WIN", "VICTORY", "WIN")) or "胜利" in joined_ui:
+            match_result = "win"
+        elif any(k in joined_up for k in ("YOU LOSE", "DEFEAT", "LOSE")) or "败北" in joined_ui or "失败" in joined_ui:
+            match_result = "loss"
+        elif "DRAW" in joined_up or "平局" in joined_ui:
+            match_result = "draw"
+
+        has_main_nav = (
+            any(("单人模式" in str(x.get("text") or "") or "单人式" in str(x.get("text") or "")) for x in ui_hits)
+            and any(k in joined_ui for k in ("主界面", "商店", "竞技场"))
+        )
+
+        is_battle_log = (
+            ("对战记录" in joined_ui or "對戰記錄" in joined_ui)
+            and any(k in joined_ui for k in ("详细信息", "詳細信息", "破坏", "破壞"))
+        )
+        if is_battle_log:
+            return (
+                None,
+                False,
+                {"text": "关闭对战记录", "cx": round(vw * 0.509, 1), "cy": round(vh * 0.069, 1)},
+            )
+
+        result_kws = ["对战结果", "电脑牌组", "再次挑战", "再来一战", "再来一局", "再战", "获得奖励", "任务达成"]
+        if not has_main_nav:
+            result_kws.append("使用牌组")
+        is_result_screen = (match_result is not None) or any(k in joined_ui for k in result_kws)
+
+        exact_priority = (
+            "再开", "对战", "再次挑战", "再来一战", "再来一局", "再次对战", "再战",
+            "开始对战", "对战开始", "返回标题画面", "点击开始游戏",
+        )
+        btn_priority = (
+            "再开", "再次挑战", "再来一战", "再来一局", "再次对战", "再战", "重新挑战",
+            "开始对战", "对战开始", "练习对战", "单人练习",
+            "返回标题画面", "点击开始游戏", "安卓区", "安卓", "登录", "开始",
+            "下一步", "继续", "关闭", "跳过", "确定", "好的", "OK", "决定", "返回", "确认",
+        )
+        action_btn: Optional[Dict[str, Any]] = None
+        for ekw in exact_priority:
+            cands = []
+            for x in ui_hits:
+                raw_t = str(x.get("text") or "")
+                if cls._is_prompt_sentence(raw_t):
+                    continue
+                if cls._clean_ui_btn(raw_t) != ekw:
+                    continue
+                if ekw == "对战":
+                    if float(x.get("cy") or 0.0) >= 0.86 * vh:
+                        continue
+                    if has_main_nav and not is_result_screen:
+                        continue
+                cands.append(x)
+            if cands:
+                cands.sort(key=lambda z: float(z.get("cy") or 0.0), reverse=True)
+                hit = cands[0]
+                action_btn = {"text": cls._clean_ui_btn(hit["text"]) or hit["text"], "cx": round(hit["cx"], 1), "cy": round(hit["cy"], 1)}
+                break
+
+        if action_btn is None and is_result_screen:
+            cands_b = [
+                x for x in ui_hits
+                if not cls._is_prompt_sentence(str(x.get("text") or ""))
+                and float(x.get("cy") or 0.0) < 0.86 * vh
+                and "对战" in cls._clean_ui_btn(x["text"])
+                and len(cls._clean_ui_btn(x["text"])) <= 4
+                and cls._clean_ui_btn(x["text"]) not in ("对战结果", "对战记录", "对战菜单")
+            ]
+            if cands_b:
+                cands_b.sort(key=lambda z: float(z.get("cy") or 0.0), reverse=True)
+                hit_battle = cands_b[0]
+                action_btn = {"text": "对战", "cx": round(hit_battle["cx"], 1), "cy": round(hit_battle["cy"], 1)}
+
+        if action_btn is None:
+            for kw in btn_priority:
+                if is_result_screen and kw in ("返回", "回放", "任务", "确认"):
+                    continue
+                if has_main_nav and not is_result_screen and kw in ("对战", "返回", "确认"):
+                    continue
+                if kw == "确认" and "使用牌组" in joined_ui:
+                    continue
+                cands_k = [
+                    x for x in ui_hits
+                    if not cls._is_prompt_sentence(str(x.get("text") or ""))
+                    and (kw in str(x.get("text") or "") or kw == str(x.get("text") or "").upper())
+                ]
+                if cands_k:
+                    cands_k.sort(key=lambda z: float(z.get("cy") or 0.0), reverse=True)
+                    hit = cands_k[0]
+                    action_btn = {"text": hit["text"], "cx": round(hit["cx"], 1), "cy": round(hit["cy"], 1)}
+                    break
+
+        if is_result_screen and action_btn is None and img_rgb is not None and any(k in joined_ui for k in ("对战结果", "使用牌组", "电脑牌组")):
+            bx0_r, by0_r = int(vw * 0.78), int(vh * 0.58)
+            bx1_r, by1_r = int(vw * 0.91), int(vh * 0.81)
+            orb_patch = img_rgb[by0_r:by1_r, bx0_r:bx1_r]
+            if orb_patch.size > 0:
+                pr = orb_patch[:, :, 0].astype(np.float32)
+                pb = orb_patch[:, :, 2].astype(np.float32)
+                blue_r = float(((pb > 150) & ((pb - pr) > 55)).mean())
+                if blue_r >= 0.22:
+                    action_btn = {
+                        "text": "对战",
+                        "cx": round(vw * 0.843, 1),
+                        "cy": round(vh * 0.696, 1),
+                    }
+        return match_result, is_result_screen, action_btn
 
     def read_frame(
         self,
@@ -678,6 +1105,7 @@ class SVWBStateReader:
         prefer_deck_ids: Optional[List[str]] = None,
         save_debug_path: Optional[str | Path] = None,
         scan_board: bool = False,
+        skip_art_match: bool = False,
     ) -> Dict[str, Any]:
         vh, vw, _ = img_rgb.shape
         rois = compute_all_rois(vw, vh)
@@ -748,49 +1176,13 @@ class SVWBStateReader:
                     "opponent": {"health": 20, "maxHealth": 20, "resource": 0, "maxResource": 0, "epRemaining": 0, "sepRemaining": 0, "hand": None, "handCount": 0, "deckCount": 40, "cemeteryCount": 0, "boardNumbers": [], "boardSlots": []},
                 }
 
-            # 按从最接近开局到外层推进的优先级查找可点击按钮
-            # 实机确认：练习对战结算页的“再来一局”按钮文字为精确的「对战」，而「确认」是旁边的查看牌组按钮！
-            exact_priority = ("对战", "再次挑战", "再来一战", "再来一局", "再次对战", "再战", "开始对战", "对战开始")
-            btn_priority = (
-                "再次挑战", "再来一战", "再来一局", "再次对战", "再战", "重新挑战",
-                "开始对战", "对战开始", "练习对战", "单人练习", "开始",
-                "下一步", "继续", "关闭", "跳过", "确定", "好的", "OK", "决定", "返回", "确认",
+            match_result, is_result_screen, action_btn = self._select_non_battle_action(
+                ui_hits=ui_hits,
+                vw=vw,
+                vh=vh,
+                img_rgb=img_rgb,
             )
-            action_btn: Optional[Dict[str, Any]] = None
-            for ekw in exact_priority:
-                hit = next((x for x in ui_hits if x["text"].strip() == ekw), None)
-                if hit is not None:
-                    action_btn = {"text": hit["text"], "cx": round(hit["cx"], 1), "cy": round(hit["cy"], 1)}
-                    break
-            if action_btn is None:
-                for kw in btn_priority:
-                    # 避免结算页误点「使用牌组/电脑牌组」旁边的「确认」按钮，且真实按钮文字长度均不超过 10 字
-                    if kw == "确认" and "使用牌组" in joined_ui:
-                        continue
-                    hit = next(
-                        (
-                            x for x in ui_hits
-                            if len(x["text"].strip()) <= 10
-                            and (kw in x["text"] or kw == x["text"].upper())
-                        ),
-                        None,
-                    )
-                    if hit is not None:
-                        action_btn = {"text": hit["text"], "cx": round(hit["cx"], 1), "cy": round(hit["cy"], 1)}
-                        break
 
-            match_result: Optional[str] = None
-            if any(k in joined_up for k in ("YOU WIN", "VICTORY", "WIN")) or "胜利" in joined_ui:
-                match_result = "win"
-            elif any(k in joined_up for k in ("YOU LOSE", "DEFEAT", "LOSE")) or "败北" in joined_ui or "失败" in joined_ui:
-                match_result = "loss"
-            elif "DRAW" in joined_up or "平局" in joined_ui:
-                match_result = "draw"
-
-            is_result_screen = (
-                match_result is not None
-                or any(k in joined_ui for k in ("对战结果", "再次挑战", "再来一战", "再来一局", "再战", "获得奖励", "任务达成"))
-            )
             phase = "result" if is_result_screen else ("lobby" if action_btn is not None else "loading")
             if phase == "result" and action_btn is None:
                 # 胜利/败北横幅动画未出按钮时，点击中下安全处跳过结算过场
@@ -823,7 +1215,9 @@ class SVWBStateReader:
         hud_specs: List[Tuple[str, Tuple[int, int, int, int], float]] = [
             ("my_pp", rois["my_pp"], 1.0),
             ("op_pp", rois["op_pp"], 1.0),
-            ("my_counts", rois["my_counts"], 1.1),
+            ("my_hand_cnt", rois["my_hand_cnt"], 1.4),
+            ("my_deck_cnt", rois["my_deck_cnt"], 1.4),
+            ("my_cem_cnt", rois["my_cem_cnt"], 1.4),
             ("op_counts", rois["op_counts"], 1.15),
             ("my_hp", rois[my_hp_roi_key], 1.0),
             ("op_hp", rois["op_hp"], 1.0),
@@ -838,15 +1232,6 @@ class SVWBStateReader:
         strip_specs: List[Tuple[str, Tuple[int, int, int, int], float]] = [
             ("my_hand_strip", rois[hand_roi_key], 1.0),
         ]
-        my_strip_box = None
-        op_strip_box = None
-        if scan_board:
-            mbx0, mby0, mbx1, mby1 = rois["my_board"]
-            obx0, oby0, obx1, oby1 = rois["op_board"]
-            my_strip_box = (mbx0, mby0 + int((mby1 - mby0) * 0.62), mbx1, mby1)
-            op_strip_box = (obx0, oby0 + int((oby1 - oby0) * 0.62), obx1, oby1)
-            strip_specs.append(("my_board_strip", my_strip_box, 1.0))
-            strip_specs.append(("op_board_strip", op_strip_box, 1.0))
 
         grouped_strips = self._ocr_batch_rois(img_rgb, strip_specs)
         grouped.update(grouped_strips)
@@ -856,6 +1241,7 @@ class SVWBStateReader:
 
         def parse_pp_from_hits(
             hits: List[Dict[str, Any]],
+            pp_box: Tuple[int, int, int, int],
             num_box: Tuple[int, int, int, int],
             allow_fallback: bool = True,
         ) -> Tuple[int, int, bool]:
@@ -898,27 +1284,63 @@ class SVWBStateReader:
                             return 10, 10, False
                         if v == 0:
                             return 0, 0, False
+                        m_slash2 = re.search(r"/\s*(\d+)", j2)
+                        if m_slash2:
+                            return 0, min(10, int(m_slash2.group(1))), False
                         if 10 <= v <= 99 and v % 10 >= v // 10:
                             return v // 10, v % 10, False
+                        if not self._has_green_pp_orbs(img_rgb, pp_box):
+                            return 0, min(10, v), False
+                        return min(10, v), min(10, v), False
             nums = _extract_ints(joined)
             if len(nums) >= 2:
                 return min(10, nums[0]), min(10, nums[1]), False
             if len(nums) == 1:
                 v = nums[0]
-                return (10, 10, False) if v == 1010 else (min(10, v), min(10, v), False)
+                if v == 1010:
+                    return 10, 10, False
+                m_slash = re.search(r"/\s*(\d+)", joined)
+                if m_slash:
+                    return 0, min(10, int(m_slash.group(1))), False
+                if allow_fallback and not self._has_green_pp_orbs(img_rgb, pp_box):
+                    return 0, min(10, v), False
+                return min(10, v), min(10, v), False
             return 0, 0, False
 
-        my_pp, my_max_pp, my_extra_pp_active = parse_pp_from_hits(grouped["my_pp"], rois["my_pp_num"], allow_fallback=True)
-        op_pp, op_max_pp, _ = parse_pp_from_hits(grouped["op_pp"], rois["op_pp_num"], allow_fallback=False)
+        my_pp, my_max_pp, my_extra_pp_active = parse_pp_from_hits(grouped["my_pp"], rois["my_pp"], rois["my_pp_num"], allow_fallback=True)
+        op_pp, op_max_pp, _ = parse_pp_from_hits(grouped["op_pp"], rois["op_pp"], rois["op_pp_num"], allow_fallback=False)
         if my_extra_pp_active:
             extra_pp_avail = False
 
-        # 3. 解析左下我方计数 & 右上敌方计数（零额外单格 ONNX 重扫，提速 2~3 秒！）
+        # 3. 解析左下我方三格独立数字（手牌/牌库/墓地严格避开左侧图标，拼图漏读再用单格 OCR 补全） & 右上敌方计数
+        def parse_my_single_counts() -> Tuple[int, int, int]:
+            specs_me = (("my_hand_cnt", 12), ("my_deck_cnt", 45), ("my_cem_cnt", 99))
+            vals_me: List[int] = []
+            for sk, cap_v in specs_me:
+                hits_s = grouped.get(sk) or []
+                clean_s = [
+                    h for h in hits_s
+                    if len(re.findall(r"[\u4e00-\u9fff]", str(h.get("text") or ""))) < 2
+                ]
+                has_popup_text = (len(hits_s) > len(clean_s))
+                found: Optional[int] = None
+                for h in clean_s:
+                    ns = [n for n in _extract_ints(h["text"]) if 0 <= n <= cap_v]
+                    if ns:
+                        found = ns[0]
+                        break
+                if found is None and not has_popup_text:
+                    sub_crop = crop_roi(img_rgb, rois[sk])
+                    v_single = self._ocr_single_number(sub_crop, max_val=cap_v)
+                    if v_single is not None:
+                        found = v_single
+                vals_me.append(found if found is not None else 0)
+            return vals_me[0], vals_me[1], vals_me[2]
+
         def parse_counts_row(row_hits: List[Dict[str, Any]], sub_keys: Tuple[str, str, str]) -> Tuple[int, int, int]:
             vals: List[int] = []
             caps = (12, 45, 99)
             raw_nums = _extract_ints(" ".join(x["text"] for x in row_hits))
-            # 处理左下角手牌+牌库数字连读（如 '431鱼5' -> [4, 31, 5]，'1028鱼5' -> [10, 28, 5]）
             expanded_nums: List[int] = []
             for n in raw_nums:
                 if len(expanded_nums) == 0 and 100 <= n <= 1245:
@@ -950,17 +1372,44 @@ class SVWBStateReader:
                 vals.append(found if found is not None else 0)
             return vals[0], vals[1], vals[2]
 
-        my_hand_cnt, my_deck_cnt, my_cem_cnt = parse_counts_row(grouped["my_counts"], ("my_hand_cnt", "my_deck_cnt", "my_cem_cnt"))
-        op_hand_cnt, op_deck_cnt, op_cem_cnt = parse_counts_row(grouped["op_counts"], ("op_hand_cnt", "op_deck_cnt", "op_cem_cnt"))
+        my_hand_cnt, my_deck_cnt, my_cem_cnt = parse_my_single_counts()
+        op_hand_cnt, op_deck_cnt, op_cem_cnt = parse_counts_row(
+            grouped["op_counts"], ("op_hand_cnt", "op_deck_cnt", "op_cem_cnt")
+        )
 
-        # 4. 双方主战者血量与进化球（拼图未读出时才兜底一次）
+        # 4. 双方主战者血量与进化球（拼图未读出时才兜底一次，严禁漏读硬返回 20）
         def pick_hp(hits: List[Dict[str, Any]], roi_key: str) -> int:
             for h in hits:
                 ns = [n for n in _extract_ints(h["text"]) if 0 <= n <= 30]
                 if ns:
                     return ns[0]
-            v = self._ocr_single_number(crop_roi(img_rgb, rois[roi_key]), max_val=30)
-            return v if v is not None else 20
+            bx0, by0, bx1, by1 = rois[roi_key]
+            if roi_key == "my_hp_exp":
+                bx0 = min(bx1 - 16, bx0 + int(0.004 * vw))
+                by1 = min(vh, by1 + int(0.025 * vh))
+            hp_crop = crop_roi(img_rgb, (bx0, by0, bx1, by1))
+            v = self._ocr_single_number(hp_crop, max_val=30)
+            if v is not None:
+                return v
+            # 按红心红色像素质心裁出内环复读，避开左方进化球与顶部背景杂斑
+            if hp_crop.size > 0:
+                hr = hp_crop[:, :, 0].astype(np.int16)
+                hg = hp_crop[:, :, 1].astype(np.int16)
+                hb = hp_crop[:, :, 2].astype(np.int16)
+                red_m = (hr > 120) & ((hr - hb) > 35) & ((hr - hg) > 30)
+                ry, rx = np.where(red_m)
+                if len(rx) >= 20:
+                    cx_r = int(rx.mean())
+                    cy_r = int(ry.mean())
+                    rad = max(24, int(round(0.038 * vh)))
+                    tx0 = max(0, cx_r - rad)
+                    tx1 = min(hp_crop.shape[1], cx_r + rad)
+                    ty0 = max(0, cy_r - rad)
+                    ty1 = min(hp_crop.shape[0], cy_r + rad)
+                    v_heart = self._ocr_single_number(hp_crop[ty0:ty1, tx0:tx1], max_val=30)
+                    if v_heart is not None:
+                        return v_heart
+            return 0
 
         my_hp = pick_hp(grouped["my_hp"], my_hp_roi_key)
         op_hp = pick_hp(grouped["op_hp"], "op_hp")
@@ -999,237 +1448,595 @@ class SVWBStateReader:
         # 7. 左下角快捷键提示栏
         bottom_hints_text = " ".join(x["text"] for x in grouped["bottom_hints"])
 
-        # 8. 可选战场随从/护符结构化扫描（识别攻/血、土之印层数、绿/黄可操作光晕及精确槽位中心 _cx, _cy）
+        # 8. 可选战场随从/护符结构化扫描（颜色连通域定位蓝/红盾 + 中间徽章分类 + 屏蔽随从后干净护符 OCR）
         my_board_nums: List[Dict[str, Any]] = []
         op_board_nums: List[Dict[str, Any]] = []
         my_board_slots: List[Dict[str, Any]] = []
         op_board_slots: List[Dict[str, Any]] = []
         if scan_board:
-            def parse_board_side(roi_key: str, side: str, strip_key: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-                bx0, by0, bx1, by1 = rois[roi_key]
-                # 直接复用拼图 B 已经识别好的战场下半条文本结果，0 额外 ONNX 调用！
-                bh = grouped.get(strip_key) or []
-                nums_list: List[Dict[str, Any]] = []
-                for it in bh:
-                    ns = [n for n in _extract_ints(it["text"]) if 0 <= n <= 30]
-                    if not ns:
-                        continue
-                    val_i = ns[0]
-                    cx_i = float(it["cx"])
-                    cy_i = float(it["cy"])
-                    pts_i = it["pts"]
-                    tx0 = max(0, int(min(p[0] for p in pts_i)))
-                    tx1 = min(vw, int(max(p[0] for p in pts_i)))
-                    ty0 = max(0, int(min(p[1] for p in pts_i)))
-                    ty1 = min(vh, int(max(p[1] for p in pts_i)))
-                    # 若攻击力数字紧贴右侧词条图标或左侧守护绿金框被连读成两位数（如 '14','22','12','11'），
-                    # 按左右半区蓝盾底色剔除非盾侧假数字
-                    raw_digits = re.findall(r"\d+", str(it["text"]))
-                    if raw_digits and len(raw_digits[0]) == 2 and (tx1 - tx0) >= int(0.026 * vh):
-                        tmid = (tx0 + tx1) // 2
-                        l_patch = img_rgb[ty0:ty1, tx0:tmid]
-                        r_patch = img_rgb[ty0:ty1, tmid:tx1]
-                        if l_patch.size > 0 and r_patch.size > 0:
-                            lb = float(((l_patch[:, :, 2].astype(np.float32) > 105) & ((l_patch[:, :, 2].astype(np.float32) - l_patch[:, :, 0].astype(np.float32)) > 30)).mean())
-                            rb = float(((r_patch[:, :, 2].astype(np.float32) > 105) & ((r_patch[:, :, 2].astype(np.float32) - r_patch[:, :, 0].astype(np.float32)) > 30)).mean())
-                            if lb > 0.14 and rb < 0.14:
-                                val_i = int(raw_digits[0][0])
-                                cx_i = (tx0 + tmid) * 0.5
-                            elif rb > 0.14 and lb < 0.14 and raw_digits[0][0] == "1":
-                                val_i = int(raw_digits[0][1])
-                                cx_i = (tmid + tx1) * 0.5
-                    # 采样数字周围小框底色，区分：蓝色攻击盾 (atk)、红色血量盾 (hp)、其他/护符数字 (other)
-                    pad_r = max(14, int(0.022 * vh))
-                    px0, px1 = max(0, int(cx_i - pad_r)), min(vw, int(cx_i + pad_r))
-                    py0, py1 = max(0, int(cy_i - pad_r)), min(vh, int(cy_i + pad_r))
-                    patch = img_rgb[py0:py1, px0:px1]
-                    badge = "other"
-                    if patch.size > 0:
-                        pr = patch[:, :, 0].astype(np.float32)
-                        pg = patch[:, :, 1].astype(np.float32)
-                        pb = patch[:, :, 2].astype(np.float32)
-                        blue_sc = float(((pb > 110) & ((pb - pr) > 35)).mean())
-                        red_sc = float(((pr > 115) & ((pr - pb) > 40) & ((pr - pg) > 35)).mean())
-                        if blue_sc > 0.14 and blue_sc >= red_sc:
-                            badge = "atk"
-                        elif red_sc > 0.14 and red_sc > blue_sc:
-                            badge = "hp"
-                    nums_list.append({
-                        "val": val_i,
-                        "cx": round(cx_i, 1),
-                        "cy": round(cy_i, 1),
-                        "badge": badge,
-                    })
-                nums_list.sort(key=lambda z: z["cx"])
+            def _enrich_slot_with_art(slot: Dict[str, Any], side: str, kind: str) -> None:
+                slot["matchedBy"] = "none"
+                slot["artScore"] = 0.0
+                if skip_art_match:
+                    return
+                self.enrich_slot_with_art(img_rgb, slot, side, kind, prefer_deck_ids=prefer_deck_ids)
 
-                # 优先按「左蓝盾 atk + 右红盾 hp」配对（可自动跳过中间词条图标或立绘噪点）
-                slots: List[Dict[str, Any]] = []
-                used = [False] * len(nums_list)
-                slot_cy = round(by0 + (by1 - by0) * 0.50, 1)
-                for i, cur in enumerate(nums_list):
-                    if used[i]:
-                        continue
-                    best_j: Optional[int] = None
-                    for j in range(i + 1, len(nums_list)):
-                        if used[j]:
-                            continue
-                        nxt = nums_list[j]
-                        dx = nxt["cx"] - cur["cx"]
-                        dy = abs(nxt["cy"] - cur["cy"])
-                        if dx > (0.175 * vh):
-                            break
-                        if (0.065 * vh) <= dx <= (0.175 * vh) and dy <= (0.048 * vh):
-                            # 优先匹配 (atk, hp)，否则若无明确冲突也可回退配对
-                            if cur["badge"] == "atk" and nxt["badge"] == "hp":
-                                best_j = j
-                                break
-                            if best_j is None and cur["badge"] != "hp" and nxt["badge"] != "atk":
-                                best_j = j
-                    if best_j is not None:
-                        nxt = nums_list[best_j]
-                        used[i] = True
-                        used[best_j] = True
-                        # 标记夹在 atk 和 hp 之间的立绘噪点为已消耗，避免变成假护符
-                        for mid_k in range(i + 1, best_j):
-                            if nums_list[mid_k]["badge"] == "other":
-                                used[mid_k] = True
-                        scx = round((cur["cx"] + nxt["cx"]) * 0.5, 1)
-                        sx0 = max(0, int(scx - 0.098 * vh))
-                        sx1 = min(vw, int(scx + 0.098 * vh))
-                        crop_u = img_rgb[by0:by1, sx0:sx1]
-                        can_atk = False
-                        can_atk_leader = False
-                        has_ward = False
-                        if crop_u.size > 0:
-                            g = crop_u[:, :, 1].astype(np.float32)
-                            r = crop_u[:, :, 0].astype(np.float32)
-                            b = crop_u[:, :, 2].astype(np.float32)
-                            if side == "me":
-                                # 采样随从外缘环带（左/右/上边缘），放宽半宽覆盖 16:9 细绿光描边，避免立绘误报同时消除漏检
-                                uh, uw = crop_u.shape[:2]
-                                bx_m = max(6, int(uw * 0.20))
-                                by_m = max(6, int(uh * 0.16))
-                                border_mask = np.zeros((uh, uw), dtype=bool)
-                                border_mask[:by_m, :] = True
-                                border_mask[:, :bx_m] = True
-                                border_mask[:, -bx_m:] = True
-                                bg = g[border_mask]
-                                br = r[border_mask]
-                                bb = b[border_mask]
-                                green_glow = float(((bg > 180) & ((bg - br) > 45) & ((bg - bb) > 25)).mean()) > 0.018
-                                yellow_glow = float(((br > 205) & (bg > 180) & (bb < 150) & ((br - bb) > 75)).mean()) > 0.024
-                                can_atk_leader = green_glow
-                                can_atk = green_glow or yellow_glow
-                            else:
-                                # 敌方守护（嘲讽）识别：卡面上半/外缘存在明亮黄绿色六边形护盾光晕
-                                uh = crop_u.shape[0]
-                                upper_u = crop_u[: int(uh * 0.72), :]
-                                if upper_u.size > 0:
-                                    ur = upper_u[:, :, 0].astype(np.float32)
-                                    ug = upper_u[:, :, 1].astype(np.float32)
-                                    ub = upper_u[:, :, 2].astype(np.float32)
-                                    ward_mask = (ug > 180) & (ur > 130) & (ub < 155) & ((ug - ub) > 45)
-                                    has_ward = float(ward_mask.mean()) > 0.055
-                        slots.append({
-                            "kind": "follower",
-                            "attack": cur["val"],
-                            "health": nxt["val"],
-                            "canAttack": can_atk,
-                            "canAttackLeader": can_atk_leader,
-                            "keywords": ["守护"] if has_ward else [],
-                            "_cx": scx,
-                            "_cy": slot_cy,
-                        })
+            def inspect_follower_flags(
+                by0: int, by1: int, side: str, ax: float, hx: float, ay: float, scx: float
+            ) -> Tuple[bool, bool, str, float, int, float, List[str], bool, str]:
+                sx0 = max(0, int(scx - 0.098 * vh))
+                sx1 = min(vw, int(scx + 0.098 * vh))
+                crop_u = img_rgb[by0:by1, sx0:sx1]
+                can_atk = False
+                can_atk_leader = False
+                attack_state = "cannot_attack"
+                green_ratio = 0.0
+                green_sides_hit = 0
+                yellow_ratio = 0.0
+                has_ward = False
+                if crop_u.size > 0:
+                    uh, uw = crop_u.shape[:2]
+                    if side == "me":
+                        # 仅采样随从拱门上部及左右外环 (y <= 0.74*uh)，彻底避开底部攻血盾与绿色效果小旗子
+                        y_lim = max(8, int(uh * 0.74))
+                        upper_crop = crop_u[:y_lim, :]
+                        if upper_crop.size > 0:
+                            u_h, u_w = upper_crop.shape[:2]
+                            hsv_u = cv2.cvtColor(upper_crop, cv2.COLOR_RGB2HSV)
+                            h_ch = hsv_u[:, :, 0]
+                            s_ch = hsv_u[:, :, 1]
+                            v_ch = hsv_u[:, :, 2]
+                            ur = upper_crop[:, :, 0].astype(np.int16)
+                            ug = upper_crop[:, :, 1].astype(np.int16)
+                            ub = upper_crop[:, :, 2].astype(np.int16)
+
+                            top_h = max(4, int(uh * 0.16))
+                            side_w = max(4, int(uw * 0.18))
+                            side_y = max(top_h + 1, int(uh * 0.72))
+
+                            top_m = np.zeros((u_h, u_w), dtype=bool)
+                            top_m[:min(u_h, top_h), :] = True
+                            left_m = np.zeros((u_h, u_w), dtype=bool)
+                            left_m[:min(u_h, side_y), :min(u_w, side_w)] = True
+                            right_m = np.zeros((u_h, u_w), dtype=bool)
+                            right_m[:min(u_h, side_y), max(0, u_w - side_w):] = True
+                            ring_m = top_m | left_m | right_m
+
+                            g_px = (h_ch >= 42) & (h_ch <= 92) & (s_ch >= 95) & (v_ch >= 150) & ((ug - ur) >= 32) & ((ug - ub) >= 12)
+                            y_px = (h_ch >= 16) & (h_ch <= 38) & (s_ch >= 110) & (v_ch >= 180) & ((ur - ub) >= 70) & ((ug - ub) >= 45)
+
+                            ring_cnt = max(1, int(ring_m.sum()))
+                            green_ratio = float((g_px & ring_m).sum()) / ring_cnt
+                            yellow_ratio = float((y_px & ring_m).sum()) / ring_cnt
+
+                            green_sides_hit = sum(
+                                1 for sm in (top_m, left_m, right_m)
+                                if (int(sm.sum()) > 0 and (float((g_px & sm).sum()) / int(sm.sum())) >= 0.012)
+                            )
+                            yellow_sides_hit = sum(
+                                1 for sm in (top_m, left_m, right_m)
+                                if (int(sm.sum()) > 0 and (float((y_px & sm).sum()) / int(sm.sum())) >= 0.015)
+                            )
+
+                            green_glow = (green_sides_hit >= 2 and green_ratio >= 0.016) or (green_ratio >= 0.048)
+                            yellow_glow = (not green_glow) and ((yellow_sides_hit >= 2 and yellow_ratio >= 0.022) or (yellow_ratio >= 0.055))
+                            can_atk_leader = green_glow
+                            can_atk = green_glow or yellow_glow
+                            if green_glow:
+                                attack_state = "can_attack_leader"
+                            elif yellow_glow:
+                                attack_state = "can_attack_follower_only"
                     else:
-                        used[i] = True
-                        # 孤立红盾 hp -> 先验证左侧 est_atk_x 处是否真实存在蓝色攻击盾（区分 0 攻随从 vs 橙红数字护符）
-                        if cur["badge"] == "hp":
-                            est_atk_x = cur["cx"] - 0.115 * vh
-                            scx = round(cur["cx"] - 0.058 * vh, 1)
-                            # 若与已检出随从中心重叠（如棕色谢幕曲图标误判为红盾），跳过避免生成重影槽
-                            if any(abs(scx - float(ex.get("_cx") or -9999)) < (0.095 * vh) for ex in slots):
-                                continue
-                            ap = max(14, int(0.022 * vh))
-                            ax0, ax1 = max(0, int(est_atk_x - ap)), min(vw, int(est_atk_x + ap))
-                            ay0, ay1 = max(0, int(cur["cy"] - ap)), min(vh, int(cur["cy"] + ap))
-                            atk_patch = img_rgb[ay0:ay1, ax0:ax1]
-                            has_left_blue_shield = False
-                            if atk_patch.size > 0:
-                                ar = atk_patch[:, :, 0].astype(np.float32)
-                                ab = atk_patch[:, :, 2].astype(np.float32)
-                                has_left_blue_shield = float(((ab > 105) & ((ab - ar) > 32)).mean()) > 0.12
-                            if has_left_blue_shield:
-                                atk_v = self._ocr_single_number(atk_patch, max_val=20)
-                                sx0 = max(0, int(scx - 0.098 * vh))
-                                sx1 = min(vw, int(scx + 0.098 * vh))
-                                crop_u = img_rgb[by0:by1, sx0:sx1]
-                                can_atk = False
-                                can_atk_leader = False
-                                has_ward = False
-                                if crop_u.size > 0:
-                                    g = crop_u[:, :, 1].astype(np.float32)
-                                    r = crop_u[:, :, 0].astype(np.float32)
-                                    b = crop_u[:, :, 2].astype(np.float32)
-                                    if side == "me":
-                                        uh, uw = crop_u.shape[:2]
-                                        bx_m = max(6, int(uw * 0.20))
-                                        by_m = max(6, int(uh * 0.16))
-                                        border_mask = np.zeros((uh, uw), dtype=bool)
-                                        border_mask[:by_m, :] = True
-                                        border_mask[:, :bx_m] = True
-                                        border_mask[:, -bx_m:] = True
-                                        bg = g[border_mask]
-                                        br = r[border_mask]
-                                        bb = b[border_mask]
-                                        green_glow = float(((bg > 180) & ((bg - br) > 45) & ((bg - bb) > 25)).mean()) > 0.018
-                                        yellow_glow = float(((br > 205) & (bg > 180) & (bb < 150) & ((br - bb) > 75)).mean()) > 0.024
-                                        can_atk_leader = green_glow
-                                        can_atk = green_glow or yellow_glow
-                                    else:
-                                        uh = crop_u.shape[0]
-                                        upper_u = crop_u[: int(uh * 0.72), :]
-                                        if upper_u.size > 0:
-                                            ur = upper_u[:, :, 0].astype(np.float32)
-                                            ug = upper_u[:, :, 1].astype(np.float32)
-                                            ub = upper_u[:, :, 2].astype(np.float32)
-                                            ward_mask = (ug > 180) & (ur > 130) & (ub < 155) & ((ug - ub) > 45)
-                                            has_ward = float(ward_mask.mean()) > 0.055
-                                slots.append({
-                                    "kind": "follower",
-                                    "attack": atk_v if atk_v is not None else -1,
-                                    "attackMissing": atk_v is None,
-                                    "health": cur["val"],
-                                    "canAttack": can_atk,
-                                    "canAttackLeader": can_atk_leader,
-                                    "keywords": ["守护"] if has_ward else [],
-                                    "_cx": scx,
-                                    "_cy": slot_cy,
-                                })
-                                continue
-                        # 单个右下角数字（非孤立蓝攻盾噪点）-> 护符（土之印 stack 或 吟唱 countdown）
-                        if cur["badge"] == "atk":
+                        upper_u = crop_u[: int(uh * 0.72), :]
+                        if upper_u.size > 0:
+                            ur = upper_u[:, :, 0].astype(np.float32)
+                            ug = upper_u[:, :, 1].astype(np.float32)
+                            ub = upper_u[:, :, 2].astype(np.float32)
+                            ward_mask = (ug > 180) & (ur > 130) & (ub < 155) & ((ug - ub) > 45)
+                            has_ward = float(ward_mask.mean()) > 0.055
+                has_badge, badge_kind = self._detect_follower_middle_badge(img_rgb, ax, hx, ay, vh)
+                kws: List[str] = []
+                if has_ward:
+                    kws.append("守护")
+                if badge_kind == "bane":
+                    kws.append("必杀")
+                elif badge_kind == "last_words":
+                    kws.append("谢幕曲")
+                return (
+                    can_atk,
+                    can_atk_leader,
+                    attack_state,
+                    round(green_ratio, 4),
+                    int(green_sides_hit),
+                    round(yellow_ratio, 4),
+                    kws,
+                    has_badge,
+                    badge_kind,
+                )
+
+            def extract_shield_cands(mask_u8: np.ndarray, bx0: int, sy0: int) -> List[Tuple[float, float, int]]:
+                closed = cv2.morphologyEx(mask_u8, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+                num_l, _, stats, cents = cv2.connectedComponentsWithStats(closed)
+                min_area = max(60, int(0.00014 * vh * vh))
+                min_w = max(8, int(0.014 * vh))
+                min_h = max(10, int(0.016 * vh))
+                max_sz = max(48, int(0.095 * vh))
+                cands: List[Tuple[float, float, int]] = []
+                for i in range(1, num_l):
+                    _x, _y, w, hh, area = stats[i]
+                    if area < min_area or w < min_w or hh < min_h or w > max_sz or hh > max_sz:
+                        continue
+                    cands.append((float(bx0 + cents[i][0]), float(sy0 + cents[i][1]), int(area)))
+                cands.sort(key=lambda z: z[0])
+                merged: List[Tuple[float, float, int]] = []
+                for c in cands:
+                    if merged and abs(c[0] - merged[-1][0]) < (0.045 * vh):
+                        if c[2] > merged[-1][2]:
+                            merged[-1] = c
+                    else:
+                        merged.append(c)
+                # 按面积降序验证，大而完整的真实盾牌优先占用槽位
+                merged.sort(key=lambda z: z[2], reverse=True)
+                return merged
+
+            def parse_board_side(roi_key: str, side: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+                bx0, by0, bx1, by1 = rois[roi_key]
+                sy0 = by0 + int((by1 - by0) * 0.62)
+                strip = img_rgb[sy0:by1, bx0:bx1]
+                if strip.size == 0:
+                    return [], []
+
+                hsv = cv2.cvtColor(strip, cv2.COLOR_RGB2HSV)
+                s_ch = hsv[:, :, 1]
+                v_ch = hsv[:, :, 2]
+                r_ch = strip[:, :, 0].astype(np.int16)
+                g_ch = strip[:, :, 1].astype(np.int16)
+                b_ch = strip[:, :, 2].astype(np.int16)
+
+                blue_mask = ((b_ch > 105) & ((b_ch - r_ch) > 36) & (s_ch > 65) & (v_ch > 70)).astype(np.uint8) * 255
+                red_mask = ((r_ch > 120) & ((r_ch - b_ch) > 36) & ((r_ch - g_ch) > 35) & (s_ch > 75) & (v_ch > 70)).astype(np.uint8) * 255
+
+                nums_list: List[Dict[str, Any]] = []
+                slots: List[Dict[str, Any]] = []
+                slot_cy = round(by0 + (by1 - by0) * 0.50, 1)
+                rb = max(16, int(0.032 * vh))
+                mask_strip = strip.copy()
+
+                def _register_follower(ax: float, hx: float, ay: float, atk_v: Optional[int], hp_v: int) -> None:
+                    scx = round((ax + hx) * 0.5, 1)
+                    if any(abs(scx - float(ex.get("_cx") or -9999)) < (0.115 * vh) for ex in slots):
+                        return
+                    (
+                        can_atk,
+                        can_atk_leader,
+                        attack_state,
+                        green_ratio,
+                        green_sides_hit,
+                        yellow_ratio,
+                        kws,
+                        has_badge,
+                        badge_kind,
+                    ) = inspect_follower_flags(by0, by1, side, ax, hx, ay, scx)
+                    has_ward = ("守护" in kws)
+                    needs_inspect = bool(has_badge or has_ward)
+                    slot_obj: Dict[str, Any] = {
+                        "kind": "follower",
+                        "attack": atk_v if atk_v is not None else -1,
+                        "attackMissing": atk_v is None,
+                        "health": hp_v,
+                        "canAttack": can_atk,
+                        "canAttackLeader": can_atk_leader,
+                        "attackState": attack_state,
+                        "greenGlowRatio": green_ratio,
+                        "greenSidesHit": green_sides_hit,
+                        "yellowGlowRatio": yellow_ratio,
+                        "keywords": kws,
+                        "hasCenterBadge": has_badge,
+                        "badgeKind": badge_kind,
+                        "hasEffectFlag": (badge_kind == "effect_flag"),
+                        "needsInspect": needs_inspect,
+                        "_cx": scx,
+                        "_cy": slot_cy,
+                    }
+                    _enrich_slot_with_art(slot_obj, side, "follower")
+                    slots.append(slot_obj)
+                    nums_list.append({"val": atk_v if atk_v is not None else -1, "cx": round(ax, 1), "cy": round(ay, 1), "badge": "atk"})
+                    nums_list.append({"val": hp_v, "cx": round(hx, 1), "cy": round(ay, 1), "badge": "hp"})
+                    mx0 = max(0, int(ax - rb) - bx0)
+                    mx1 = min(bx1 - bx0, int(hx + rb) - bx0)
+                    mask_strip[:, mx0:mx1] = (16, 16, 16)
+
+                def _read_alive_hp(hp_crop: np.ndarray) -> Optional[int]:
+                    if hp_crop.size == 0:
+                        return None
+                    hp_val = self._ocr_single_number(hp_crop, max_val=30)
+                    if hp_val == 0:
+                        ph_h, ph_w = hp_crop.shape[:2]
+                        tight = hp_crop[int(ph_h * 0.15):int(ph_h * 0.85), int(ph_w * 0.15):int(ph_w * 0.85)]
+                        if tight.size > 0:
+                            retry = self._ocr_single_number(tight, max_val=30)
+                            if retry is not None and retry > 0:
+                                hp_val = retry
+                    if hp_val is None or hp_val == 0:
+                        hr_c = hp_crop[:, :, 0].astype(np.int16)
+                        hb_c = hp_crop[:, :, 2].astype(np.int16)
+                        if float(((hr_c > 130) & ((hr_c - hb_c) > 40)).mean()) < 0.12:
+                            return None
+                        if hp_val == 0:
+                            hp_val = 1
+                    return hp_val
+
+                # Step A: 蓝色攻击盾定位 + 右侧配对红血盾验证
+                for ax, ay, _area in extract_shield_cands(blue_mask, bx0, sy0):
+                    if side == "me" and ay > 0.648 * vh:
+                        continue
+                    hx = ax + 0.132 * vh
+                    scx_cand = (ax + hx) * 0.5
+                    if any(abs(scx_cand - float(ex.get("_cx") or -9999)) < (0.115 * vh) for ex in slots):
+                        continue
+                    hx0, hx1 = max(0, int(hx - rb)), min(vw, int(hx + rb))
+                    hy0, hy1 = max(0, int(ay - rb)), min(vh, int(ay + rb))
+                    hp_patch = img_rgb[hy0:hy1, hx0:hx1]
+                    if hp_patch.size == 0:
+                        continue
+                    hr = hp_patch[:, :, 0].astype(np.int16)
+                    hg = hp_patch[:, :, 1].astype(np.int16)
+                    hb = hp_patch[:, :, 2].astype(np.int16)
+                    red_sc = float(((hr > 115) & ((hr - hb) > 35) & ((hr - hg) > 32)).mean())
+                    if red_sc < 0.14:
+                        continue
+                    hp_v = _read_alive_hp(hp_patch)
+                    if hp_v is None:
+                        continue
+                    ax0, ax1 = max(0, int(ax - rb)), min(vw, int(ax + rb))
+                    atk_v = self._ocr_single_number(img_rgb[hy0:hy1, ax0:ax1], max_val=30)
+                    _register_follower(ax, hx, ay, atk_v, hp_v)
+
+                # Step B: 孤立红血盾兜底（防止蓝盾被特效/0攻遮挡漏检）
+                for rx, ry, _area in extract_shield_cands(red_mask, bx0, sy0):
+                    if side == "me" and ry > 0.648 * vh:
+                        continue
+                    est_ax = rx - 0.132 * vh
+                    scx_cand = (est_ax + rx) * 0.5
+                    if any(abs(scx_cand - float(ex.get("_cx") or -9999)) < (0.110 * vh) for ex in slots):
+                        continue
+                    ax0, ax1 = max(0, int(est_ax - rb)), min(vw, int(est_ax + rb))
+                    ay0, ay1 = max(0, int(ry - rb)), min(vh, int(ry + rb))
+                    atk_patch = img_rgb[ay0:ay1, ax0:ax1]
+                    if atk_patch.size == 0:
+                        continue
+                    ar = atk_patch[:, :, 0].astype(np.int16)
+                    ab = atk_patch[:, :, 2].astype(np.int16)
+                    if float(((ab > 105) & ((ab - ar) > 32)).mean()) <= 0.10:
+                        continue
+                    hx0, hx1 = max(0, int(rx - rb)), min(vw, int(rx + rb))
+                    hp_v = _read_alive_hp(img_rgb[ay0:ay1, hx0:hx1])
+                    if hp_v is None:
+                        continue
+                    atk_v = self._ocr_single_number(atk_patch, max_val=30)
+                    _register_follower(est_ax, rx, ry, atk_v, hp_v)
+
+                def _detect_amulet_can_activate(scx: float) -> bool:
+                    if side != "me":
+                        return False
+                    sx0 = max(0, int(scx - 0.088 * vh))
+                    sx1 = min(vw, int(scx + 0.088 * vh))
+                    crop_a = img_rgb[by0:by1, sx0:sx1]
+                    if crop_a.size == 0:
+                        return False
+                    uh, uw = crop_a.shape[:2]
+                    top_m = np.zeros((uh, uw), dtype=bool)
+                    top_m[:max(1, int(uh * 0.16)), :] = True
+                    left_m = np.zeros((uh, uw), dtype=bool)
+                    left_m[:max(1, int(uh * 0.80)), :max(1, int(uw * 0.20))] = True
+                    right_m = np.zeros((uh, uw), dtype=bool)
+                    right_m[:max(1, int(uh * 0.80)), max(0, uw - max(1, int(uw * 0.20))):] = True
+                    ring_m = top_m | left_m | right_m
+
+                    hsv = cv2.cvtColor(crop_a, cv2.COLOR_RGB2HSV)
+                    h_ch = hsv[:, :, 0]
+                    s_ch = hsv[:, :, 1]
+                    v_ch = hsv[:, :, 2]
+                    r_a = crop_a[:, :, 0].astype(np.int16)
+                    g_a = crop_a[:, :, 1].astype(np.int16)
+                    b_a = crop_a[:, :, 2].astype(np.int16)
+                    yel = (
+                        (h_ch >= 22) & (h_ch <= 42)
+                        & (s_ch >= 85) & (v_ch >= 175)
+                        & (r_a >= 195) & (g_a >= 180)
+                        & ((r_a - b_a) >= 60) & ((g_a - b_a) >= 50)
+                    )
+                    ratio = float((yel & ring_m).sum()) / max(1, int(ring_m.sum()))
+                    sides = sum(
+                        1 for m in (top_m, left_m, right_m)
+                        if (int(m.sum()) > 0 and float((yel & m).sum()) / int(m.sum()) >= 0.015)
+                    )
+                    return (sides >= 2 and ratio >= 0.028) or (ratio >= 0.08)
+
+                # Step D: 屏蔽所有已检出随从后，用专用 board_ocr 识别剩余护符（土之印 stack / 吟唱 / 证据）
+                # 兼容金色八芒星启动图标与右侧数字粘连（如 'J1', '*1', 'I2', '1.'）
+                board_ocr_fn = getattr(self, "board_ocr", self.ocr)
+                res_a, _ = board_ocr_fn(mask_strip)
+                for pts, txt, _sc in (res_a or []):
+                    t_raw = str(txt).strip()
+                    t_clean = t_raw.rstrip(".。·•")
+                    val_a: Optional[int] = None
+                    is_pure_digit = bool(re.fullmatch(r"\d{1,2}", t_clean))
+                    if is_pure_digit:
+                        val_a = int(t_clean)
+                    elif len(t_clean) <= 4 and not re.search(r"[\u4e00-\u9fff]", t_clean):
+                        m_num = re.search(r"(\d{1,2})$", t_clean) or re.search(r"(\d{1,2})", t_clean)
+                        if m_num:
+                            val_a = int(m_num.group(1))
+                    if val_a is None or not (0 <= val_a <= 30):
+                        continue
+
+                    orig_pts = [[p[0] + bx0, p[1] + sy0] for p in pts]
+                    xs_p = [p[0] for p in orig_pts]
+                    ys_p = [p[1] for p in orig_pts]
+                    cx_a, cy_a = _box_center(orig_pts)
+
+                    box_w = max(xs_p) - min(xs_p)
+                    box_h = max(1.0, max(ys_p) - min(ys_p))
+                    suspect_star_prefix = is_pure_digit and (10 <= val_a <= 19) and (box_w / box_h >= 1.08)
+                    if (not is_pure_digit) or suspect_star_prefix:
+                        # 星标粘连拉宽文本框（包括星标误当成 '1' 变成 '12'）时，取右半部区域复核数字并右移中心点
+                        px0 = max(bx0, int(min(xs_p) + box_w * (0.44 if suspect_star_prefix else 0.42) - (2 if suspect_star_prefix else 4)))
+                        px1 = min(bx1, int(max(xs_p) + 6))
+                        py0 = max(sy0, int(min(ys_p) - 4))
+                        py1 = min(by1, int(max(ys_p) + 4))
+                        if px1 > px0 and py1 > py0:
+                            recheck = self._ocr_single_number(img_rgb[py0:py1, px0:px1], max_val=30)
+                            if suspect_star_prefix:
+                                if recheck is not None and 1 <= recheck <= 9:
+                                    val_a = recheck
+                                    cx_a = (px0 + px1) * 0.5
+                            else:
+                                cx_a = (px0 + px1) * 0.5
+                                if recheck is not None:
+                                    val_a = recheck
+
+                    # 护符数字在卡面右下角，略高于底部但靠近盾牌行
+                    scx = round(cx_a - 0.045 * vh, 1)
+                    if any(abs(scx - float(ex.get("_cx") or -9999)) < (0.095 * vh) for ex in slots):
+                        continue
+                    # 防止随从左攻盾或右血盾数字在 Step D 被误当成「护符」：
+                    # 1) 检查右侧 +0.132*vh 是否有真实红血盾（防左攻数字误判）
+                    # 2) 检查左侧 -0.132*vh 是否有真实蓝攻盾（防右血数字误判）
+                    # 3) 检查数字自身是否坐落于红血盾内部
+                    rx_est = cx_a + 0.132 * vh
+                    rx0_e, rx1_e = max(0, int(rx_est - rb)), min(vw, int(rx_est + rb))
+                    ry0_e, ry1_e = max(sy0, int(cy_a - rb)), min(by1, int(cy_a + rb))
+                    if rx1_e > rx0_e and ry1_e > ry0_e:
+                        rp_e = img_rgb[ry0_e:ry1_e, rx0_e:rx1_e]
+                        hr_e = rp_e[:, :, 0].astype(np.int16)
+                        hb_e = rp_e[:, :, 2].astype(np.int16)
+                        if float(((hr_e > 120) & ((hr_e - hb_e) > 36)).mean()) >= 0.14:
                             continue
-                        scx = round(cur["cx"] - 0.045 * vh, 1)
-                        sx0 = max(0, int(scx - 0.08 * vh))
-                        sx1 = min(vw, int(scx + 0.08 * vh))
-                        crop_a = img_rgb[by0:by1, sx0:sx1]
-                        can_act = False
-                        if crop_a.size > 0:
-                            r = crop_a[:, :, 0].astype(np.float32)
-                            g = crop_a[:, :, 1].astype(np.float32)
-                            b = crop_a[:, :, 2].astype(np.float32)
-                            can_act = float(((r > 215) & (g > 170) & (b < 85)).mean()) > 0.03
-                        slots.append({
-                            "kind": "amulet",
-                            "stack": cur["val"],
-                            "canActivate": can_act if side == "me" else False,
-                            "_cx": scx,
-                            "_cy": slot_cy,
-                        })
+                    lx_est = cx_a - 0.132 * vh
+                    lx0_e, lx1_e = max(0, int(lx_est - rb)), min(vw, int(lx_est + rb))
+                    if lx1_e > lx0_e and ry1_e > ry0_e:
+                        lp_e = img_rgb[ry0_e:ry1_e, lx0_e:lx1_e]
+                        lb_e = lp_e[:, :, 2].astype(np.int16)
+                        lr_e = lp_e[:, :, 0].astype(np.int16)
+                        if float(((lb_e > 105) & ((lb_e - lr_e) > 36)).mean()) >= 0.12:
+                            continue
+                    cx0_e, cx1_e = max(0, int(cx_a - rb)), min(vw, int(cx_a + rb))
+                    if cx1_e > cx0_e and ry1_e > ry0_e:
+                        cp_e = img_rgb[ry0_e:ry1_e, cx0_e:cx1_e]
+                        cr_e = cp_e[:, :, 0].astype(np.int16)
+                        cg_e = cp_e[:, :, 1].astype(np.int16)
+                        cb_e = cp_e[:, :, 2].astype(np.int16)
+                        if float(((cr_e > 120) & ((cr_e - cb_e) > 36) & ((cr_e - cg_e) > 35)).mean()) >= 0.16:
+                            continue
+                    can_act = _detect_amulet_can_activate(scx)
+                    amulet_slot: Dict[str, Any] = {
+                        "kind": "amulet",
+                        "stack": val_a,
+                        "canActivate": can_act,
+                        "_cx": scx,
+                        "_cy": slot_cy,
+                    }
+                    _enrich_slot_with_art(amulet_slot, side, "amulet")
+                    art_cid_chk = int(amulet_slot.get("cardId") or 0)
+                    if art_cid_chk > 0:
+                        art_entry = self.matcher.by_id.get(str(art_cid_chk))
+                        if art_entry is not None and str(art_entry.card_type).lower() in ("minion", "follower"):
+                            continue
+                    slots.append(amulet_slot)
+                    nums_list.append({"val": val_a, "cx": round(cx_a, 1), "cy": round(cy_a, 1), "badge": "other"})
+
+                def _read_amulet_stack(cand_cx: float) -> int:
+                    nx0 = max(0, int(cand_cx + 0.015 * vh))
+                    nx1 = min(vw, int(cand_cx + 0.075 * vh))
+                    ny0 = max(by0, int(slot_cy + 0.040 * vh))
+                    ny1 = min(by1, int(slot_cy + 0.125 * vh))
+                    stack_v = self._ocr_single_number(img_rgb[ny0:ny1, nx0:nx1], max_val=30) if (nx1 > nx0 and ny1 > ny0) else None
+                    return int(stack_v) if stack_v is not None else 1
+
+                def _append_detected_amulet(cand_cx: float, art_res: Any = None, stack_override: Optional[int] = None) -> None:
+                    if art_res is not None:
+                        art_entry_c = self.matcher.by_id.get(str(art_res.card_id))
+                        if art_entry_c is not None and str(art_entry_c.card_type).lower() in ("minion", "follower"):
+                            return
+                    final_stack = int(stack_override) if stack_override is not None else _read_amulet_stack(cand_cx)
+                    amulet_slot2: Dict[str, Any] = {
+                        "kind": "amulet",
+                        "stack": final_stack,
+                        "canActivate": _detect_amulet_can_activate(cand_cx) if side == "me" else False,
+                        "_cx": round(cand_cx, 1),
+                        "_cy": slot_cy,
+                        "matchedBy": "none",
+                        "artScore": 0.0,
+                    }
+                    if art_res is not None:
+                        self._apply_art_match_to_slot(amulet_slot2, art_res)
+                    slots.append(amulet_slot2)
+                    nums_list.append({"val": final_stack, "cx": round(cand_cx + 0.045 * vh, 1), "cy": round(slot_cy + 0.08 * vh, 1), "badge": "other"})
+
+                # Step D3 (优先): 实机入场护符图主动滑窗直扫（优先按卡面正中心精定位，避免灵气光晕把中心拉偏）
+                if self.art_matcher is not None and hasattr(self.art_matcher, "scan_board_learned_amulets"):
+                    allowed_cls_d3 = self._infer_allowed_classes(prefer_deck_ids) if side == "me" else None
+                    learned_hits = self.art_matcher.scan_board_learned_amulets(
+                        img_rgb,
+                        bx0,
+                        by0,
+                        bx1,
+                        by1,
+                        vh,
+                        existing_cxs=[float(ex.get("_cx") or -9999) for ex in slots],
+                        allowed_classes=allowed_cls_d3,
+                        min_score=0.62,
+                    )
+                    for lh in learned_hits:
+                        cand_cx = float(lh["cx"])
+                        if any(abs(cand_cx - float(ex.get("_cx") or -9999)) < (0.095 * vh) for ex in slots):
+                            continue
+                        if ArtMatchResult is not None:
+                            art_res_d3 = ArtMatchResult(
+                                card_id=str(lh["cardId"]),
+                                base_name=str(lh["name"]),
+                                style_name=str(lh.get("styleName") or lh["name"]),
+                                is_evo=False,
+                                score=float(lh["score"]),
+                                margin=0.20,
+                                source="learned_amulet_scan",
+                                matched_hash=str(lh.get("matchedHash") or ""),
+                            )
+                        else:
+                            art_res_d3 = None
+                        _append_detected_amulet(cand_cx, art_res=art_res_d3)
+
+                # Step D4: 黑底金色八芒星【启动】徽章正中心定位（精对齐卡槽中心与右下角堆叠数字，新衍生护符自动触发点查学习）
+                if self._activate_star_bgr is not None and _sobel_edge_u8 is not None:
+                    sy_star = by0 + int((by1 - by0) * 0.58)
+                    if bx1 > bx0 and by1 > sy_star:
+                        star_band_bgr = cv2.cvtColor(img_rgb[sy_star:by1, bx0:bx1], cv2.COLOR_RGB2BGR)
+                        tw_s = max(18, int(round(0.049 * vh)))
+                        if star_band_bgr.shape[0] >= tw_s and star_band_bgr.shape[1] >= tw_s:
+                            interp_s = cv2.INTER_AREA if tw_s < self._activate_star_bgr.shape[1] else cv2.INTER_LINEAR
+                            star_tpl_s = cv2.resize(self._activate_star_bgr, (tw_s, tw_s), interpolation=interp_s)
+                            star_edg_s = _sobel_edge_u8(star_tpl_s)
+                            band_edg_s = _sobel_edge_u8(star_band_bgr)
+                            rb_s = cv2.matchTemplate(star_band_bgr, star_tpl_s, cv2.TM_CCOEFF_NORMED)
+                            re_s = cv2.matchTemplate(band_edg_s, star_edg_s, cv2.TM_CCOEFF_NORMED)
+                            work_s = (0.65 * rb_s + 0.35 * re_s).copy()
+                            nms_xs = max(18, int(round(0.095 * vh)))
+                            for _ in range(5):
+                                _, mx_s, _, loc_s = cv2.minMaxLoc(work_s)
+                                if mx_s < 0.54:
+                                    break
+                                cand_cx = round(bx0 + loc_s[0] + tw_s * 0.5, 1)
+                                work_s[:, max(0, loc_s[0] - nms_xs) : min(work_s.shape[1], loc_s[0] + nms_xs + 1)] = -1.0
+                                if any(abs(cand_cx - float(ex.get("_cx") or -9999)) < (0.095 * vh) for ex in slots):
+                                    continue
+                                art_res_d4 = None
+                                if self.art_matcher is not None and extract_board_art_crop is not None:
+                                    crop_d4 = extract_board_art_crop(img_rgb, cand_cx, slot_cy, vh, kind="amulet")
+                                    if crop_d4 is not None:
+                                        allowed_cls_d4 = self._infer_allowed_classes(prefer_deck_ids) if side == "me" else None
+                                        try:
+                                            art_res_d4 = self.art_matcher.match_art(
+                                                crop_d4,
+                                                kind="amulet",
+                                                prefer_deck_ids=(prefer_deck_ids if side == "me" else None),
+                                                allowed_classes=allowed_cls_d4,
+                                            )
+                                        except TypeError:
+                                            art_res_d4 = self.art_matcher.match_art(
+                                                crop_d4,
+                                                kind="amulet",
+                                                prefer_deck_ids=(prefer_deck_ids if side == "me" else None),
+                                            )
+                                _append_detected_amulet(cand_cx, art_res=art_res_d4)
+
+                # Step D2 (兜底): 金色【启动】亮框连通域兜底（仅补抓前几步均未命中的亮框护符）
+                if self.art_matcher is not None and extract_board_art_crop is not None:
+                    board_band = img_rgb[by0:by1, bx0:bx1]
+                    if board_band.size > 0:
+                        br = board_band[:, :, 0].astype(np.int16)
+                        bg = board_band[:, :, 1].astype(np.int16)
+                        bb = board_band[:, :, 2].astype(np.int16)
+                        gold_col = ((br > 210) & (bg > 160) & (bb < 95) & ((br - bb) > 100)).mean(axis=0).copy()
+                        for ex in slots:
+                            ex_x = float(ex.get("_cx") or -9999)
+                            mx0 = max(0, int(ex_x - 0.090 * vh) - bx0)
+                            mx1 = min(len(gold_col), int(ex_x + 0.090 * vh) - bx0)
+                            if mx1 > mx0:
+                                gold_col[mx0:mx1] = 0.0
+                        active_cols = np.where(gold_col >= 0.055)[0]
+                        if len(active_cols) > 0:
+                            segs: List[Tuple[int, int]] = []
+                            s_st = int(active_cols[0])
+                            s_ed = int(active_cols[0])
+                            gap_tol = max(6, int(0.030 * vh))
+                            for c_idx in active_cols[1:]:
+                                ci = int(c_idx)
+                                if ci - s_ed <= gap_tol:
+                                    s_ed = ci
+                                else:
+                                    segs.append((s_st, s_ed))
+                                    s_st, s_ed = ci, ci
+                            segs.append((s_st, s_ed))
+                            for seg0, seg1 in segs:
+                                seg_w = seg1 - seg0
+                                if seg_w < int(0.055 * vh) or seg_w > int(0.24 * vh):
+                                    continue
+                                cand_cx = round(bx0 + (seg0 + seg1) * 0.5, 1)
+                                if any(abs(cand_cx - float(ex.get("_cx") or -9999)) < (0.095 * vh) for ex in slots):
+                                    continue
+                                crop_cand = extract_board_art_crop(img_rgb, cand_cx, slot_cy, vh, kind="amulet")
+                                if crop_cand is None:
+                                    continue
+                                allowed_cls_d2 = self._infer_allowed_classes(prefer_deck_ids) if side == "me" else None
+                                try:
+                                    art_res = self.art_matcher.match_art(
+                                        crop_cand,
+                                        kind="amulet",
+                                        prefer_deck_ids=(prefer_deck_ids if side == "me" else None),
+                                        allowed_classes=allowed_cls_d2,
+                                    )
+                                except TypeError:
+                                    art_res = self.art_matcher.match_art(
+                                        crop_cand,
+                                        kind="amulet",
+                                        prefer_deck_ids=(prefer_deck_ids if side == "me" else None),
+                                    )
+                                if art_res is not None:
+                                    _append_detected_amulet(cand_cx, art_res=art_res)
+                                elif side == "me" and _detect_amulet_can_activate(cand_cx):
+                                    _append_detected_amulet(cand_cx, art_res=None)
+
+                # 过滤护符间隙拼出的伪“左蓝右红”幽灵随从：
+                # 1) 两个护符中心距 < 0.34*vh（物理槽位上只容得下该两张护符，中间绝无第三张卡）却在夹缝中检出无卡图随从；
+                # 2) 或无卡图随从与已检出护符中心距重叠 (< 0.115*vh) 或缺攻近邻护符 (< 0.145*vh)
+                amulet_cxs = sorted(float(a.get("_cx") or 0.0) for a in slots if a.get("kind") == "amulet")
+                if amulet_cxs:
+                    filtered_slots: List[Dict[str, Any]] = []
+                    for s in slots:
+                        if s.get("kind") == "follower" and str(s.get("matchedBy") or "none") == "none":
+                            scx_f = float(s.get("_cx") or 0.0)
+                            left_a = [ax_f for ax_f in amulet_cxs if ax_f < scx_f]
+                            right_a = [ax_f for ax_f in amulet_cxs if ax_f > scx_f]
+                            sandwiched_tight = bool(
+                                left_a and right_a and (right_a[0] - left_a[-1]) < (0.34 * vh)
+                            )
+                            overlap_a = any(abs(scx_f - ax_f) < (0.115 * vh) for ax_f in amulet_cxs)
+                            missing_atk_near = (
+                                (bool(s.get("attackMissing", False)) or int(s.get("attack", -1)) < 0)
+                                and any(abs(scx_f - ax_f) < (0.145 * vh) for ax_f in amulet_cxs)
+                            )
+                            if sandwiched_tight or overlap_a or missing_atk_near:
+                                continue
+                        filtered_slots.append(s)
+                    slots = filtered_slots
+
+                slots.sort(key=lambda z: float(z.get("_cx") or 0.0))
+                nums_list.sort(key=lambda z: float(z.get("cx") or 0.0))
                 return nums_list, slots
 
-            my_board_nums, my_board_slots = parse_board_side("my_board", "me", "my_board_strip")
-            op_board_nums, op_board_slots = parse_board_side("op_board", "op", "op_board_strip")
+            my_board_nums, my_board_slots = parse_board_side("my_board", "me")
+            op_board_nums, op_board_slots = parse_board_side("op_board", "op")
 
         emblem_slots = self.detect_emblem_slot_occupancy(img_rgb)
 
@@ -1248,7 +2055,7 @@ class SVWBStateReader:
                 "maxResource": my_max_pp,
                 "epRemaining": my_ep,
                 "sepRemaining": my_sep,
-                "handCount": my_hand_cnt if my_hand_cnt > 0 else len(hand_cards),
+                "handCount": max(my_hand_cnt, len(hand_cards)),
                 "deckCount": my_deck_cnt,
                 "cemeteryCount": my_cem_cnt,
                 "extraPpAvailable": extra_pp_avail,

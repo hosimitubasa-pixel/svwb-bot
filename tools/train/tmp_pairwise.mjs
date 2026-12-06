@@ -185,8 +185,10 @@ function oppPhiDeciderFor(oppIdx, oDeck) {
         ? 129
         : (oppIdx === 145)
           ? 145
-          : (oppIdx === 153 || oppIdx === 57 || oppIdx === 51)
-            ? 153
+          : (oppIdx === 156)
+            ? 156
+            : (oppIdx === 153 || oppIdx === 57 || oppIdx === 51)
+              ? 153
             : (oppIdx === 155)
               ? 155
               : (oppIdx === 63 || oppIdx === 147)

@@ -31,5 +31,12 @@ data/cards/raw/
 # 归档本体是本地留档，不入库。见 _legacy/README.md。
 _legacy/raw/
 
-# �ɲֿⱸ�ݣ����Բ���⣩
+# 旧仓库备份（绝不入库）
 .git_old_*/
+
+# 官网全卡图、索引与点击学习缓存（体积较大，由 tools/wb/fetch-card-art.js 生成）
+data/cards/art/
+
+# 本地模型备份与实机进程地址缓存（不入库）
+data/*.bak.json
+tools/live_host/_battle_model_addr.json

@@ -506,6 +506,17 @@ export function buildTeLeaf(baseFn, cfg = {}) {
   // ㉗ 通用「余费抽牌信息期权」：浅模拟看不到新抽到的牌，若在留有余费时先触发真抽牌（如提前爆大游戏世界、
   // 启动理想国/物证），真实对局会立刻重搜并根据抽上的新牌调整余下 PP 的决策；给余费抽牌适当期权奖励。
   const drawOptionW = Number(cfg.drawOptionW ?? 0) || 0;
+  // ㉘ 先抽牌期权偏置：终局面同分时把「先抽牌后打牌」排到最前面（如 T5 先拍炼金炉过牌再打解场），
+  // 让实机执行完第一张抽牌动作后立即重搜。
+  const drawFirstW = Number(cfg.drawFirstW ?? 0) || 0;
+  // ㉙ 超进化点保值：己方尚有普通 EP 可用时，不对不带【超进化时】效果的单位（如仅带【进化时】的拉拉）浪费稀缺 SEP。
+  const sepSaveW = Number(cfg.sepSaveW ?? 0) || 0;
+  // ㉚ 拉拉土法缺核断资源态（T6+ 手牌无拉拉、无拉拉纹章、无 ≥5 费终端）：强化找核抽牌与新挂迷歌侦探续航纹章。
+  const lalaLowResDrawW = Number(cfg.lalaLowResDrawW ?? 0) || 0;
+  const lalaDetectiveEmbW = Number(cfg.lalaDetectiveEmbW ?? 0) || 0;
+  // ㉛ 迷歌侦探纹章「本回合第一次启动护符 0 费白嫖」收益 & 审讯/能力净赚 EP 奖励
+  const freeActivateW = Number(cfg.freeActivateW ?? 0) || 0;
+  const epGainW = Number(cfg.epGainW ?? 0) || 0;
 
   // ⑨ 进化目标质量 + ⑩ 对手回血画像。
   // `evolveTargetW` 默认 0 ⇒ 整块不参与计算，A7 历史行为逐位不变。
@@ -537,7 +548,8 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     || mustClearAtkW || emblemComboW || anaPlayW || anaEvoW || anaHoldCheapW || emblemOverComboW
     || wasteSpellW || sigilReserveW || activateOrderW || sigilSoftCapW
     || reserveSuperMultiW || controlHealW || activateBeforeQuestW || handGrowW
-    || rabbitPressureW || rabbitFodderGuardW || drawOptionW
+    || rabbitPressureW || rabbitFodderGuardW || drawOptionW || drawFirstW
+    || sepSaveW || lalaLowResDrawW || lalaDetectiveEmbW || freeActivateW || epGainW
     || foolSuperEvoW || foolMaxHpDropW || tatraHoldW || ticoEvoOrderW || worldEarlyW
     || foolHoldForSuperW || foolReserveSuperW
     || foolPreWashHoldW || foolPostWashDrawW || foolSevoBeforeDrawW
@@ -663,7 +675,7 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     //   两者皆无 ⇒ 白扔一次进化机会，定额罚。
     //   ⚠ 罚分必须**明显小于**解场收益（残留威胁 8~22），否则「为了解场而进化」会被这条压掉；
     //   同时必须大过「多出一张牌的连击奖励」（comboW=3/张），否则 A7 依旧选「多铺牌 + 进化杂鱼」。
-    if (evolveWasteW || emblemW || emblemTrigW || epOverflowW) {
+    if (evolveWasteW || emblemW || emblemTrigW || epOverflowW || epGainW) {
       const activeEmblems = Array.isArray(me?.emblems)
         ? me.emblems.filter((e) => e && !e.expired)
         : [];
@@ -685,25 +697,37 @@ export function buildTeLeaf(baseFn, cfg = {}) {
         if (emblemScore > 0) d -= emblemScore;
       }
       // 审讯回 EP 防溢出与积极进化：仅在真的触发审讯第 3 段回 EP 导致满 EP 溢出、
-      // 或审讯已触发 2 段（e.unfired.length >= 2，下次启动必回 EP）且满 EP 未进化时触发，
+      // 或审讯已触发 2 段（e.unfired.length >= 2，下次启动必回 EP）且满 EP 未消耗 EP 时触发（含改用超进化绕过普通进化的情况），
       // 避免审讯刚挂上（第 1/2 段）就强逼 AI 空进化白板随从。
       if (epOverflowW) {
         const turnNow = Number(s?.turn) || 0;
         const seatNow = s?.mySeat === 'second' ? 'second' : 'first';
         const evoTurn = Number(s?.ruleset?.evolution?.evolve?.fromTurn?.[seatNow] ?? evoFromTurnFallback[seatNow]);
         const epNow = Number(me?.epRemaining ?? 0) || 0;
-        if (turnNow >= evoTurn && epNow >= 2 && me?.evolvedThisTurn !== true) {
+        const sepNow = Number(me?.sepRemaining ?? me?.superEvolvePoints ?? 0) || 0;
+        if (turnNow >= evoTurn && epNow >= 2) {
           const interrEmbs = activeEmblems.filter((e) => String(e?.name ?? '').includes('审讯'));
           const didActivate = Array.isArray(path) && path.some((a) => a?.type === 'ACTIVATE' || a?.type === 'ACTIVATE_AMULET');
-          const hadInterrLost = interrEmbs.length === 0 && didActivate && rootNum(root.emblems) > emblems;
+          const hadInterrLost = me?.evolvedThisTurn !== true && interrEmbs.length === 0 && didActivate && rootNum(root.emblems) > emblems;
+          const usedSepNotEp = me?.evolvedThisTurn === true && typeof root?.superEp === 'function' && sepNow < rootNum(root.superEp);
           if (hadInterrLost) {
             d += epOverflowW;
-          } else if (interrEmbs.some((e) => Array.isArray(e?.unfired) && e.unfired.length >= 2)) {
+          } else if ((me?.evolvedThisTurn !== true || usedSepNotEp) && interrEmbs.some((e) => Array.isArray(e?.unfired) && e.unfired.length >= 2)) {
             const hasUnevolvedUnit = alive(me?.board).some((u) => u && u.evolved !== true);
-            if (hasUnevolvedUnit) {
+            if (hasUnevolvedUnit || usedSepNotEp) {
               d += Math.round(epOverflowW * 0.5);
             }
           }
+        }
+      }
+      // 审讯/能力净回复 EP 奖励：消耗进化后或通过第 3 段审讯实际净赚到 EP 时给予正向补偿（满 EP 溢出不给分）
+      if (epGainW && typeof root?.ep === 'function') {
+        const ep0 = rootNum(root.ep);
+        const epNow = Number(me?.epRemaining ?? 0) || 0;
+        const usedNormalEvo = Array.isArray(path) && path.some((a) => a?.type === 'EVOLVE' && a.mode !== 'super' && a.superEvolve !== true);
+        const expectedEp = Math.max(0, ep0 - (usedNormalEvo ? 1 : 0));
+        if (epNow > expectedEp) {
+          d -= epGainW * (epNow - expectedEp);
         }
       }
       if (emblemTrigW && emblems > 0) {
@@ -767,6 +791,30 @@ export function buildTeLeaf(baseFn, cfg = {}) {
           if (q > best) best = q;
         }
         if (best > 0) d -= evolveTargetW * best;
+      }
+    }
+
+    // ㉙ 超进化点保值：有普通 EP 可用时，不对不带【超进化时】效果的单位浪费稀缺 SEP
+    if (sepSaveW && Array.isArray(path) && path.length) {
+      const ep0 = typeof root?.ep === 'function' ? rootNum(root.ep) : 0;
+      const sep0 = typeof root?.superEp === 'function' ? rootNum(root.superEp) : 0;
+      const sepNow = Number(me?.sepRemaining ?? me?.superEvolvePoints ?? sep0);
+      if (ep0 > 0 && sepNow < sep0) {
+        const superMove = path.find((a) => a?.type === 'EVOLVE' && (a.mode === 'super' || a.superEvolve === true));
+        if (superMove) {
+          const superEffNow = alive(me?.board).filter((u) => {
+            if (!u || u.superEvolved !== true) return false;
+            try { return Boolean(effectsOf(u)?.onSuperEvolve); } catch { return false; }
+          }).length;
+          const superEff0 = typeof root?.superEvolvedEffectUnits === 'function' ? rootNum(root.superEvolvedEffectUnits) : 0;
+          let fallbackMoveHasSuper = false;
+          if (superEffNow <= superEff0 && superMove.cardId != null) {
+            try { fallbackMoveHasSuper = Boolean(effectsOf({ cardId: superMove.cardId })?.onSuperEvolve); } catch {}
+          }
+          if (superEffNow <= superEff0 && !fallbackMoveHasSuper) {
+            d += sepSaveW;
+          }
+        }
       }
     }
 
@@ -884,6 +932,70 @@ export function buildTeLeaf(baseFn, cfg = {}) {
       const handNow = Array.isArray(me?.hand) ? me.hand.length : 0;
       if (remPp > 0 && handNow < 9) {
         d -= drawOptionW * Math.min(deckCutTotal, 2) * Math.min(remPp, 3);
+      }
+    }
+
+    // ㉘ 先抽牌期权偏置：终局面分数相等或接近时，把真正触发牌库抽牌的动作排在动作序列最前
+    if (drawFirstW && deckCutTotal > 0 && Array.isArray(path) && path.length >= 2) {
+      let firstDrawIdx = -1;
+      for (let pi = 0; pi < path.length; pi += 1) {
+        const pa = path[pi];
+        if (!pa || (pa.type !== 'PLAY_CARD' && pa.type !== 'ACTIVATE') || pa.cardId == null) continue;
+        let fx = null;
+        try { fx = effectsOf({ cardId: pa.cardId }); } catch { fx = null; }
+        const drawsOnStep = pa.type === 'PLAY_CARD'
+          ? Boolean(fx?.onPlay?.draw?.length)
+          : Boolean(fx?.activate?.onActivate?.draw?.length);
+        if (drawsOnStep) {
+          firstDrawIdx = pi;
+          break;
+        }
+      }
+      if (firstDrawIdx === 0) d -= drawFirstW;
+      else if (firstDrawIdx === 1 && path[0]?.type === 'USE_EXTRA_PP') d -= drawFirstW * 0.85;
+    }
+
+    // ㉛ 迷歌侦探纹章「本回合首次启动回 1 PP（免费白嫖）」兑现奖励
+    if (freeActivateW && Array.isArray(path) && path.length > 0) {
+      const hasDetectiveEnd = (Array.isArray(me?.emblems) ? me.emblems : [])
+        .some((e) => e && !e.expired && String(e?.name ?? '').includes('迷歌侦探'));
+      if (hasDetectiveEnd) {
+        const hadDetectiveStart = typeof root?.emblemNames === 'function' && root.emblemNames().has('迷歌侦探·诺茵华薇儿');
+        let gotFreeActivate = false;
+        if (hadDetectiveStart) {
+          gotFreeActivate = path.some((a) => a?.type === 'ACTIVATE' || a?.type === 'ACTIVATE_AMULET');
+        } else {
+          let seenEvo = false;
+          for (const a of path) {
+            if (a?.type === 'EVOLVE') seenEvo = true;
+            else if (seenEvo && (a?.type === 'ACTIVATE' || a?.type === 'ACTIVATE_AMULET')) {
+              gotFreeActivate = true;
+              break;
+            }
+          }
+        }
+        const handLenEnd = Array.isArray(me?.hand) ? me.hand.length : 0;
+        if (gotFreeActivate && !(deckCutTotal > 0 && handLenEnd >= 9)) {
+          d -= freeActivateW;
+          if (deckCutTotal > 0 && handLenEnd < 8) {
+            d -= Math.round(freeActivateW * 0.35);
+          }
+        }
+      }
+    }
+
+    // ㉚ 拉拉土法缺核断资源态（T6+ 手无拉拉、无拉拉纹章、无 ≥5 费终端）：强化找核抽牌与新挂迷歌侦探续航纹章
+    if ((lalaLowResDrawW || lalaDetectiveEmbW) && root?.lalaLowResNoCore?.() === true) {
+      if (lalaLowResDrawW && deckCutTotal > 0) {
+        d -= lalaLowResDrawW * Math.min(deckCutTotal, 3);
+      }
+      if (lalaDetectiveEmbW) {
+        const hadDetective = typeof root?.emblemNames === 'function' && root.emblemNames().has('迷歌侦探·诺茵华薇儿');
+        const hasDetectiveNow = (Array.isArray(me?.emblems) ? me.emblems : [])
+          .some((e) => e && !e.expired && String(e?.name ?? '').includes('迷歌侦探'));
+        if (!hadDetective && hasDetectiveNow) {
+          d -= lalaDetectiveEmbW;
+        }
       }
     }
 

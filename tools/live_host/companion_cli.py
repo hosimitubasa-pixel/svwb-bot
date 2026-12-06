@@ -43,13 +43,14 @@ def main() -> None:
     ap.add_argument("--action-json", type=str, default=None)
     ap.add_argument("--wait", type=float, default=0.6)
     ap.add_argument("--timeout", type=float, default=25.0)
-    ap.add_argument("--deck-index", type=int, default=153)
+    ap.add_argument("--deck-index", type=int, default=156)
     ap.add_argument("--mode", type=str, default="auto")
+    ap.add_argument("--backend", type=str, default="mouse", choices=["mouse", "gamepad"])
     ap.add_argument("--max-games", type=int, default=0)
     ap.add_argument("--title", type=str, default=None)
     args = ap.parse_args()
 
-    payload: dict = {"op": args.op}
+    payload: dict = {"op": args.op, "backend": args.backend}
     if args.title:
         payload["title"] = args.title
     if args.op == "capture":
@@ -60,6 +61,7 @@ def main() -> None:
     elif args.op == "start_bot":
         payload["deckIndex"] = args.deck_index
         payload["mode"] = args.mode
+        payload["backend"] = args.backend
         payload["maxGames"] = args.max_games
 
     res = send_task(payload, timeout_sec=args.timeout)

@@ -13,8 +13,9 @@ import { renderTurn } from '../src/observe/render.js';
 import { buildCandidates } from '../src/decide/heuristic.js';
 import { decideWithLLM, fallbackPlan } from '../src/decide/llm-decider.js';
 import { validateAction, enumerateActions, applyActionLocally } from '../src/core/legality.js';
+import { diffTurnStates } from '../src/core/state-diff.js';
 import { actionKey } from '../src/core/types.js';
-import { projectUnit, effectiveCost, playCost, usesEnhance, resolveValue, resetTurnCounters, bumpCounters, gatePasses, earthSigilTotal, fusionMaterialOk } from '../src/core/dynamic.js';
+import { projectUnit, effectiveCost, playCost, usesEnhance, resolveValue, resetTurnCounters, bumpCounters, gatePasses, earthSigilTotal, addEarthSigil, fusionMaterialOk } from '../src/core/dynamic.js';
 import { expandEffects, rememberEffects, effectsOf } from '../src/core/effects.js';
 import { applyDamageOps, revertTempBuffs, entrantMatches } from '../src/core/damage.js';
 import { applyDrawOps, simulateDrawCounts, fatigueDamageSum } from '../src/core/draw.js';
@@ -1294,7 +1295,7 @@ function targetStateRaw(oppUnits, card = TARGET_CARD) {
           cost: c.cost,
           attack: c.atk ?? 0,
           health: c.life ?? 0,
-          type: c.type,
+          type: ruleset.typeById.get(c.typeId) ?? c.type,
           keywords: c.keywords ?? [],
           effects: c.effects,
         },
@@ -4083,6 +4084,7 @@ await testAsync('真实对局：「漫步的《愚者》·琳库露」超进化�
     decks: [myDeck, decks.decks[0]],
     seed: 11,
     gameId: 'smoke-deck-add',
+    sandbag: { hp: 999, dummy: false },
   });
 
   let done = false;
@@ -4729,11 +4731,21 @@ test('[43] 「土之印+N」加在已有护符的堆叠上，不多铺场地', (
   assert.equal(next.me.amulets[0].stack, 2, '堆叠 1 → 2');
 });
 
-test('[43] 场上没有土之印护符时「土之印+N」是无操作', () => {
+test('[43] 场上没有土之印护符时「土之印+N」自动生成承载护符', () => {
   const s = dynState([asHandCard(byId('10131130'))], { pp: 10 });
   s.me.amulets = [];
   const next = play(s, 0);
-  assert.equal(next.me.amulets.length, 0, '没有承载者就造不出土之印——宁漏算不虚高');
+  assert.equal(next.me.amulets.length, 1, '空场土之印+1 应自动生成 1 张承载护符');
+  assert.equal(next.me.amulets[0].stack, 1, '自动生成的承载护符堆叠应为 1');
+});
+
+test('[43] 场地已满时「土之印+N」无法生成新承载护符', () => {
+  const s = dynState([], { pp: 10 });
+  s.me.board = Array.from({ length: ruleset.boardMax ?? 5 }, (_, idx) => targetFollower(`full-${idx}`, 2));
+  s.me.amulets = [];
+  const res = addEarthSigil(s.me, 1, '土之印', ruleset);
+  assert.equal(res.added, 0, '场地已满时不该新增土之印层数');
+  assert.equal(s.me.amulets.length, 0, '场地已满时不能生成新的承载护符');
 });
 
 test('[43] 土之印总量按堆叠求和，不按护符张数', () => {
@@ -5419,6 +5431,215 @@ test('[49] boardTribeCount：X 从场面现数证据，护符与随从都算，�
   self.board = [{ uid: 's1', name: '证据随从', cardType: 'minion', attack: 1, health: 2, maxHealth: 2, tribe: ['证据'], keywords: [] }];
   applyDamageOps(self, foe, probe, null, ruleset);
   assert.equal(foe.board[0].health, 2, 'X = 证据数 3');
+});
+
+console.log('\n[50] diffTurnStates：通用状态差分校验');
+
+test('[50] 完全一致的状态返回空 diffs', () => {
+  const mk = () => ({
+    me: {
+      resource: 3,
+      health: 18,
+      epRemaining: 2,
+      sepRemaining: 2,
+      evolvedThisTurn: false,
+      handCount: 5,
+      deckCount: 30,
+      board: [{ cardId: '10001110', attack: 2, health: 2, evolved: false, canAttack: true, grants: ['rush'] }],
+      amulets: [{ name: '魔女的炼金炉', stack: 2 }],
+      emblems: [{ name: '诺茵华薇儿的审讯' }],
+    },
+    opponent: {
+      health: 19,
+      board: [{ cardId: '10011110', attack: 1, health: 3, evolved: false, canAttack: false, grants: ['guard'] }],
+      amulets: [],
+      emblems: [],
+    },
+  });
+  const res = diffTurnStates(mk(), mk(), { mode: 'parity', checkHandCount: true, checkDeckCount: true });
+  assert.deepEqual(res.diffs, []);
+  assert.deepEqual(res.details, []);
+});
+
+test('[50] PP / HP / 随从攻血 / 土印层数 / EP 变动均能准确检出', () => {
+  const pred = {
+    me: {
+      resource: 2,
+      health: 18,
+      epRemaining: 1,
+      sepRemaining: 2,
+      evolvedThisTurn: true,
+      board: [{ cardId: '10001110', attack: 4, health: 4, evolved: true, canAttack: true, grants: ['rush'] }],
+      amulets: [{ name: '土之魔片', stack: 2 }],
+      emblems: [],
+    },
+    opponent: { health: 17, board: [], amulets: [], emblems: [] },
+  };
+  const actual = {
+    me: {
+      resource: 3,
+      health: 16,
+      epRemaining: 2,
+      sepRemaining: 2,
+      evolvedThisTurn: true,
+      board: [{ cardId: '10001110', attack: 2, health: 3, evolved: false, canAttack: true, grants: ['rush'] }],
+      amulets: [{ name: '土之魔片', stack: 1 }],
+      emblems: [],
+    },
+    opponent: { health: 19, board: [], amulets: [], emblems: [] },
+  };
+  const { details } = diffTurnStates(pred, actual, { mode: 'parity' });
+  const fields = new Set(details.map((d) => d.field));
+  for (const expected of [
+    'me.resource',
+    'me.health',
+    'opponent.health',
+    'me.epRemaining',
+    'me.board[0].attack',
+    'me.board[0].health',
+    'me.board[0].evolved',
+    'me.earthSigil',
+  ]) {
+    assert.ok(fields.has(expected), `应检出字段 ${expected} 差异`);
+  }
+});
+
+test('[50] mode=live 忽略冷门 grants/canAttack 差异，mode=parity 严格检出', () => {
+  const pred = {
+    me: {
+      resource: 4,
+      health: 20,
+      board: [{ cardId: '10001110', attack: 2, health: 2, evolved: false, canAttack: true, grants: ['rush', 'destroy'] }],
+      amulets: [],
+      emblems: [],
+    },
+    opponent: { health: 20, board: [], amulets: [], emblems: [] },
+  };
+  const actual = {
+    me: {
+      resource: 4,
+      health: 20,
+      board: [{ cardId: '10001110', attack: 2, health: 2, evolved: false, canAttack: false, grants: [] }],
+      amulets: [],
+      emblems: [],
+    },
+    opponent: { health: 20, board: [], amulets: [], emblems: [] },
+  };
+  const liveRes = diffTurnStates(pred, actual, { mode: 'live' });
+  assert.deepEqual(liveRes.diffs, [], 'live 模式不应因 grants/canAttack 触发差异');
+  const parityRes = diffTurnStates(pred, actual, { mode: 'parity' });
+  const fields = new Set(parityRes.details.map((d) => d.field));
+  assert.ok(fields.has('me.board[0].canAttack'), 'parity 模式应检出 canAttack');
+  assert.ok(fields.has('me.board[0].grants'), 'parity 模式应检出 grants');
+});
+
+console.log('\n[51] 双引擎一致性 3 大根因回归（spent 共享 / enterLog / simToHand）');
+
+await testAsync('[51] 迷人怪兽超进化在仅有 2 层土印时双引擎均只扣 2 层并召唤 2 只', async () => {
+  const { createMockAdapter } = await import('../src/adapter/mock-game.js');
+  const decks = loadDecks();
+  const filler = CARD_LIB.cards.filter((c) => c.type === 'minion' && c.cost <= 2).slice(0, 3);
+  const myDeck = { name: 'smoke-charming', cards: filler.map((c, idx) => ({ name: c.name, count: idx === 0 ? 14 : 13 })) };
+  const ad = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [myDeck, decks.decks[0]],
+    seed: 7,
+    mySeat: 'second',
+    gameId: 'smoke-charming',
+    sandbag: { hp: 999, dummy: false },
+  });
+  let checked = false;
+  for (let step = 0; step < 60 && !ad.isOver(); step += 1) {
+    const st = await ad.readState();
+    if (st.turn >= 6 && st.me.sepRemaining > 0 && st.me.resource >= 2) {
+      ad.clearBoard('me');
+      ad.putAmulet('me', '10031210'); // 1 层土印
+      ad.putAmulet('me', '10031210'); // 共 2 层土印
+      ad.putUnit('me', '10732110');   // 迷人怪兽
+      const prev = await ad.readState();
+      const sup = enumerateActions(prev, ruleset).find((a) => a.type === 'EVOLVE' && a.mode === 'super');
+      assert.ok(sup, '应存在迷人怪兽超进化动作');
+      const pred = applyActionLocally(prev, sup, ruleset);
+      await ad.doAction(sup);
+      const actual = await ad.readState();
+      assert.equal(pred.me.board.length, 3, '浅模拟应召唤 2 只迷人怪兽共 3 只');
+      assert.equal(actual.me.board.length, 3, 'mock-game 不应重复扣土印吞掉召唤');
+      assert.equal(earthSigilTotal(pred.me, '土之印'), 0, '浅模拟应恰好消耗 2 层土印');
+      assert.equal(earthSigilTotal(actual.me, '土之印'), 0, 'mock-game 应恰好消耗 2 层土印');
+      checked = true;
+      break;
+    }
+    const end = enumerateActions(st, ruleset).find((a) => a.type === 'END_TURN');
+    if (!end) break;
+    await ad.doAction(end);
+  }
+  assert.ok(checked, '应完成迷人怪兽超进化双引擎对拍校验');
+});
+
+await testAsync('[51] enterLog 投影进 GameState 且 applyActionLocally 不污染原状态', async () => {
+  const { createMockAdapter } = await import('../src/adapter/mock-game.js');
+  const decks = loadDecks();
+  const filler = CARD_LIB.cards.filter((c) => c.type === 'minion' && c.cost <= 2).slice(0, 3);
+  const myDeck = { name: 'smoke-enterlog', cards: filler.map((c, idx) => ({ name: c.name, count: idx === 0 ? 14 : 13 })) };
+  const ad = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [myDeck, decks.decks[0]],
+    seed: 19,
+    gameId: 'smoke-enterlog',
+    sandbag: { hp: 999, dummy: false },
+  });
+  ad.clearHand('me');
+  ad.putInHand('me', '90071130'); // 解析的创造物（1 费，种族：创造物）
+  const prev = await ad.readState();
+  assert.ok(prev.me.enterLog && typeof prev.me.enterLog === 'object', 'readState 应投影 enterLog');
+  assert.equal(prev.me.enterLog['解析的创造物'], undefined, '打出前 enterLog 不含该随从');
+  const playAct = enumerateActions(prev, ruleset).find((a) => a.type === 'PLAY_CARD' && a.handIndex === 0);
+  assert.ok(playAct, '应可打出解析的创造物');
+  const pred = applyActionLocally(prev, playAct, ruleset);
+  assert.deepEqual(pred.me.enterLog['解析的创造物'], ['创造物'], '浅模拟应在副本写入 enterLog');
+  assert.equal(prev.me.enterLog['解析的创造物'], undefined, '浅模拟不得污染 prev.me.enterLog');
+  await ad.doAction(playAct);
+  const actual = await ad.readState();
+  assert.deepEqual(actual.me.enterLog['解析的创造物'], ['创造物'], 'mock-game 应在真实状态投影 enterLog');
+});
+
+test('[51] PLAY_CARD 与 ATTACK 谢幕曲加手牌后 handCount 同步更新', () => {
+  // 1) PLAY_CARD：11033310 诺茵华薇儿的审讯（toHand 1 张神域的物证）
+  const s1 = dynState([asHandCard(byId('11033310'))], { pp: 10 });
+  const next1 = play(s1, 0);
+  assert.equal(next1.me.hand.length, 1, '打出审讯后手牌应有 1 张物证');
+  assert.equal(next1.me.handCount, next1.me.hand.length, 'PLAY_CARD 后 me.handCount 必须同步');
+
+  // 2) ATTACK 触发谢幕曲加手牌：10052110 魅惑的魅魔·莉莉姆（1/1 撞 2/2 阵亡加 1 张蝙蝠）
+  const lilim = byId('10052110');
+  rememberEffects(lilim);
+  const s2 = dynState([], { pp: 0 });
+  s2.me.board = [{
+    uid: 'atk-lilim',
+    cardId: String(lilim.id),
+    name: lilim.name,
+    attack: 1,
+    health: 1,
+    maxHealth: 1,
+    canAttack: true,
+    hasAttackedThisTurn: false,
+    attacksPerTurn: 1,
+    attacksLeft: 1,
+    grants: [],
+    tempGrants: [],
+    keywords: lilim.keywords ?? [],
+    evolved: false,
+  }];
+  s2.opponent.board = [targetFollower('opp-big', 5)];
+  const next2 = applyActionLocally(
+    s2,
+    { type: 'ATTACK', attackerIndex: 0, targetKind: 'UNIT', targetIndex: 0 },
+    ruleset,
+  );
+  assert.equal(next2.me.hand.length, 1, '谢幕曲应将 1 张蝙蝠加入手牌');
+  assert.equal(next2.me.handCount, next2.me.hand.length, 'ATTACK 谢幕曲后 me.handCount 必须同步');
 });
 
 // 恢复经验库原状

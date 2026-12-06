@@ -10,6 +10,7 @@
 //
 // 当前对应：bench `te` = 8 seed × 60 局 vs39、nodeCap 3000 → **70.96%**（STATUS §8.24⑥）。
 import { buildTeLeaf, boardThreat } from '../../src/decide/te-leaf.js';
+import { effectsOf } from '../../src/core/effects.js';
 
 // 叶值加法层的权重与威胁度因子（= bench L1420-1452 的默认值）。
 export const TE_DEFAULTS = Object.freeze({
@@ -175,6 +176,9 @@ export function makeTeLeaf(baseFn, overrides = {}) {
   let foolAddedCount0 = 0;
   let foolInHand0 = 0;
   let pp0 = 0;
+  let ep0 = 0;
+  let superEvolvedEffectUnits0 = 0;
+  let lalaLowResNoCore0 = false;
   let ticoNormalEvolved0 = 0;
   let foolNormalEvolved0 = 0;
   let restMaxSb0 = -1;
@@ -218,6 +222,9 @@ export function makeTeLeaf(baseFn, overrides = {}) {
     foolAddedCount: () => foolAddedCount0,
     foolInHand: () => foolInHand0,
     pp: () => pp0,
+    ep: () => ep0,
+    superEvolvedEffectUnits: () => superEvolvedEffectUnits0,
+    lalaLowResNoCore: () => lalaLowResNoCore0,
     ticoNormalEvolved: () => ticoNormalEvolved0,
     foolNormalEvolved: () => foolNormalEvolved0,
     restMaxSb: () => restMaxSb0,
@@ -235,13 +242,30 @@ export function makeTeLeaf(baseFn, overrides = {}) {
       emblemNames0 = new Set(activeList.map((e) => String(e.name ?? '')).filter(Boolean));
     }
     const deckNow = Number(st?.me?.deckCount ?? 0) || 0;
-    const sepNow = Number(st?.me?.sepRemaining ?? st?.me?.superEvolvePoints ?? 2);
+    const sepNow = Number(st?.me?.sepRemaining ?? st?.me?.superEvolvePoints ?? 0) || 0;
+    ep0 = Number(st?.me?.epRemaining ?? st?.me?.evolvePoints ?? 0) || 0;
+    superEp0 = sepNow;
+    superEvolvedEffectUnits0 = (Array.isArray(st?.me?.board) ? st.me.board : [])
+      .filter((u) => {
+        if (!u || !((Number(u.health) || 0) > 0) || u.superEvolved !== true) return false;
+        try { return Boolean(effectsOf(u)?.onSuperEvolve); } catch { return false; }
+      }).length;
     // 精确桌面公开状态：deckAdd 累计（10 = 洗1次，20 = 洗2次）；兼容合成单测无此字段时为 0
     foolAddedCount0 = Number(st?.me?.deckAddedCount ?? 0) || 0;
     foolWashed0 = foolAddedCount0 >= 10;
     pp0 = Number(st?.me?.resource ?? 0) || 0;
     const handList0 = Array.isArray(st?.me?.hand) ? st.me.hand : [];
     foolInHand0 = handList0.filter((c) => Number(c?.cardId ?? c?.id) === 10534110).length;
+    if (cfg.lalaLowResDrawW || cfg.lalaDetectiveEmbW) {
+      const turn0 = Number(st?.turn) || 0;
+      const hasLalaHand = handList0.some((c) => Number(c?.cardId ?? c?.id) === 10734110);
+      const hasHighCard = handList0.some((c) => (Number(c?.cost ?? 0) || 0) >= 5);
+      const embList0 = Array.isArray(st?.me?.emblems) ? st.me.emblems : [];
+      const hasLalaEmb = embList0.some((e) => e && !e.expired && String(e.name ?? '').includes('拉拉安瑟姆'));
+      lalaLowResNoCore0 = turn0 >= 6 && !hasLalaHand && !hasLalaEmb && !hasHighCard;
+    } else {
+      lalaLowResNoCore0 = false;
+    }
     if (cfg.foolRestGateW) {
       let maxRest = -1;
       for (const c of handList0) {
@@ -477,8 +501,16 @@ export function teProfileForDeck(deck) {
         sigilSoftCapW: 1.2,
         evolveTargetW: 5,
         faceW: 2.5,
+        // 土法中速/证据过牌（如启动神域的物证）在手牌未近爆牌线（<7）时应为正向补牌，取消手牌>=5时的-4倒扣（与愚者增幅巫师同口径）
+        lowHand: 7,
         drawLowW: 7,
-        drawW: 4,
+        drawW: 0,
+        drawFirstW: 1.5,
+        sepSaveW: 16,
+        lalaLowResDrawW: 8,
+        lalaDetectiveEmbW: 12,
+        freeActivateW: 10,
+        epGainW: 0,
       };
     }
     return {
@@ -490,8 +522,13 @@ export function teProfileForDeck(deck) {
       controlHealW: 4,
       extraPpEarlyUntil: 4,
       extraPpEarlyW: 18,
+      // 土法中速/证据过牌在手牌未近爆牌线（<7）时应为正向补牌，取消手牌>=5时的-4倒扣
+      lowHand: 7,
       drawLowW: 6,
-      drawW: 4,
+      drawW: 0,
+      drawFirstW: 1.5,
+      freeActivateW: 10,
+      epGainW: 0,
     };
   }
   // 证据皇家（含表里侦探·诺·莱芙 / 安逸爱好家 / 纯真卖报人）：偏控制、重回血、先启动再问答、留超进化给武皇斩 15

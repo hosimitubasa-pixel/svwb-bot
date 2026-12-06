@@ -143,6 +143,69 @@
   .ln-warn { color: #fbbf24; }
   .ln-err { color: #f87171; font-weight: 700; }
   .ln-sep { color: #475569; }
+  .tracker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .tracker-row input { flex: 1; }
+  .btn-tracker {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--blue);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tracker-status {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tracker-status.ok { color: #4ade80; }
+  .tracker-status.warn { color: #fbbf24; }
+  .snap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .src-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .src-tag.tracker {
+    color: #4ade80;
+    background: rgba(34,197,94,0.12);
+    border-color: rgba(34,197,94,0.4);
+  }
+  .tracker-rendered {
+    background: #0c121b;
+    border: 1px solid #243247;
+    border-radius: 7px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+    max-height: 145px;
+    overflow-y: auto;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+  }
   .tip { font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; }
 </style>
 </head>
@@ -186,33 +249,47 @@
         </select>
       </div>
     </div>
+
+    <div class="tracker-row">
+      <input id="gamePidInput" type="text" placeholder="游戏 PID（留空=自动识别，如 2404）" onkeydown="if(event.key==='Enter')applyTrackerPid()" />
+      <button class="btn-tracker" onclick="applyTrackerPid()">连接 / 重启 Tracker</button>
+    </div>
+    <div id="trackerStatus" class="tracker-status">BattleTracker: 初始化中...</div>
   </div>
 
   <div class="card">
+    <div class="snap-head">
+      <span style="font-weight:700;font-size:12px;">实时场面快照</span>
+      <span id="snapSource" class="src-tag">等待数据</span>
+    </div>
     <div class="snap-grid">
       <div class="snap-box"><div class="k">我方状态</div><div class="v" id="meSnap">-</div></div>
       <div class="snap-box"><div class="k">敌方状态</div><div class="v" id="opSnap">-</div></div>
-      <div class="snap-box" style="grid-column: span 2;"><div class="k">最新场面 / 纹章 / 动作</div><div class="v" id="boardSnap">-</div></div>
+      <div class="snap-box" style="grid-column: span 2;"><div class="k">我方手牌</div><div class="v" id="handSnap">-</div></div>
+      <div class="snap-box" style="grid-column: span 2;"><div class="k">场面 / 纹章 / 最新动作</div><div class="v" id="boardSnap">-</div></div>
     </div>
   </div>
 
   <div class="card" style="margin-bottom:0;">
     <div class="log-head">
-      <span style="font-weight:700;font-size:12px;">实时对战日志</span>
+      <span style="font-weight:700;font-size:12px;">实时对战日志（脚本场面 + 自动操作）</span>
       <div style="display:flex;gap:6px;">
         <button class="btn-ghost" id="btnAutoScroll" onclick="toggleScroll()">自动滚动: 开</button>
         <button class="btn-ghost" onclick="clearLog()">清空日志</button>
       </div>
     </div>
+    <div id="trackerRenderedBox" class="tracker-rendered">等待 BattleTracker 读取场面...</div>
     <div id="logBox" class="log-box">等待启动...</div>
-    <div class="tip">全局热键 F12 随时立即强杀所有自动操作进程（控制台保持打开，随时可点开始重来）</div>
+    <div class="tip">全局热键 F12 随时立即强杀所有自动操作进程（控制台与 Tracker 保持运行，随时可点开始重来）</div>
   </div>
 
 <script>
 let allDecks = [];
 let autoScroll = true;
 let lastLogText = "";
-let selectedDeck = 153;
+let lastRenderedText = "";
+let pidInitialized = false;
+let selectedDeck = 156;
 
 function toggleScroll() {
   autoScroll = !autoScroll;
@@ -240,18 +317,18 @@ async function loadDecks() {
     const r = await fetch("/api/decks");
     const data = await r.json();
     allDecks = data.decks || [];
-    if (!allDecks.length) allDecks = [{ index: 153, name: "拉拉土3" }];
+    if (!allDecks.length) allDecks = [{ index: 156, name: "拉拉土4" }];
     renderDecks();
     const sel = document.getElementById("deckSelect");
     sel.value = String(selectedDeck);
   } catch (e) {
-    allDecks = [{ index: 153, name: "拉拉土3" }];
+    allDecks = [{ index: 156, name: "拉拉土4" }];
     renderDecks();
   }
 }
 
 function currentCfg() {
-  const deckIndex = Number(document.getElementById("deckSelect").value || 153);
+  const deckIndex = Number(document.getElementById("deckSelect").value || 156);
   selectedDeck = deckIndex;
   return {
     deckIndex,
@@ -280,6 +357,23 @@ async function clearLog() {
   await fetch("/api/clear_log", { method: "POST" });
   lastLogText = "";
   document.getElementById("logBox").textContent = "(日志已清空)";
+}
+
+async function applyTrackerPid() {
+  const raw = document.getElementById("gamePidInput").value.trim();
+  if (raw && !/^\d+$/.test(raw)) {
+    alert("PID 必须为正整数（或留空自动识别）");
+    return;
+  }
+  const r = await fetch("/api/tracker/restart", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ gamePid: raw })
+  });
+  if (!r.ok) {
+    alert("应用 PID 失败");
+  }
+  refreshStatus();
 }
 
 function escapeHtml(s) {
@@ -323,13 +417,48 @@ async function refreshStatus() {
       ? `游戏窗: ${st.gameWindow.w}×${st.gameWindow.h} | ${st.gameWindow.title}`
       : "未检测到运行中的游戏窗口";
     document.getElementById("winInfo").textContent = wi;
-    document.getElementById("meSnap").textContent = st.snapshot?.me || "-";
-    document.getElementById("opSnap").textContent = st.snapshot?.op || "-";
+
+    const tr = st.tracker || {};
+    const pidInput = document.getElementById("gamePidInput");
+    if (!pidInitialized && document.activeElement !== pidInput) {
+      pidInput.value = tr.gamePid ? String(tr.gamePid) : "";
+      pidInitialized = true;
+    }
+    const trEl = document.getElementById("trackerStatus");
+    const targetTag = tr.gamePid ? `目标PID=${tr.gamePid}` : "自动识别";
+    if (tr.running) {
+      trEl.className = "tracker-status ok";
+      trEl.textContent = `BattleTracker 运行中 (${targetTag}) | ${tr.statusLine || ""}`;
+    } else {
+      trEl.className = "tracker-status warn";
+      trEl.textContent = `BattleTracker 未运行 (${targetTag}) | ${tr.statusLine || ""}`;
+    }
+
+    const snap = st.snapshot || {};
+    const srcEl = document.getElementById("snapSource");
+    if (snap.source === "tracker") {
+      srcEl.className = "src-tag tracker";
+      srcEl.textContent = `脚本直读 seq=${snap.seq || 0}`;
+    } else {
+      srcEl.className = "src-tag";
+      srcEl.textContent = "日志回退";
+    }
+
+    document.getElementById("meSnap").textContent = snap.me || "-";
+    document.getElementById("opSnap").textContent = snap.op || "-";
+    document.getElementById("handSnap").textContent = snap.hand || "-";
     const bParts = [];
-    if (st.snapshot?.board) bParts.push(st.snapshot.board);
-    if (st.snapshot?.emblem) bParts.push(st.snapshot.emblem);
-    if (st.snapshot?.lastAction) bParts.push("动作: " + st.snapshot.lastAction);
+    if (snap.board) bParts.push(snap.board);
+    if (snap.emblem) bParts.push("纹章: " + snap.emblem);
+    if (snap.lastAction) bParts.push("动作: " + snap.lastAction);
     document.getElementById("boardSnap").textContent = bParts.join(" | ") || "-";
+
+    const rText = snap.rendered || "暂无 BattleTracker 场面数据（进入对局或填写正确 PID 后自动更新）";
+    if (rText !== lastRenderedText) {
+      lastRenderedText = rText;
+      document.getElementById("trackerRenderedBox").textContent = rText;
+    }
+
     renderLogs(st.logLines || []);
   } catch (e) {
     document.getElementById("statusBadge").className = "badge stopped";

@@ -1184,9 +1184,11 @@ const LW_MAX_DEPTH = 2;function resolveLastWords(g, side, deadUnits, ruleset, ct
       if (u.deathSummonSelf) ops.push({ op: 'summon', count: 1, ...u.deathSummonSelf });
       if (ops.length === 0) continue;
       g.events.push({ kind: 'LAST_WORDS', by: side, card: u.name });
+      const lwSpent = new Set();
       const deaths = applyDamageOps(self, foe, ops, null, ruleset, {
         rng: ctx.rng,
         piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
+        ctx: { spent: lwSpent },
       });
       // 谢幕曲自己处理收尸，不走 settleDeaths，所以受伤时点要在这里补一次。
       settleDamagedWatchers(g, ctx, ruleset, side, deaths.damaged);
@@ -1195,19 +1197,21 @@ const LW_MAX_DEPTH = 2;function resolveLastWords(g, side, deadUnits, ruleset, ct
       settleLeaderHealWatchers(g, ctx, ruleset, foeName);
       const added = applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, {
         selfUnit: u,
-        foe,      });
+        foe,
+        spent: lwSpent,
+      });
       for (const a of added) {
         g.events.push({ kind: 'SUMMON', by: side, card: a.name, attack: a.attack, health: a.health });
       }
       const morphed = [];
-      applyToHandOps(hand, ops, ruleset, { self, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side) });
+      applyToHandOps(hand, ops, ruleset, { self, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), spent: lwSpent });
       settleTransformed(g, side, morphed);
       // 谢幕曲同样可能检索（「加入牌组」/「亡者同名加入手牌」），与入场曲同源。
       resolveDeckAddOps(g, side, u, ruleset, ctx, undefined, undefined, 'onDeath');
       resolveFromDestroyedOps(g, side, u, ruleset, ctx, undefined, undefined, 'onDeath');
       resolveUndeadReturnOps(g, side, u, ruleset, ctx, undefined, undefined, 'onDeath');
       // opts 同上：谢幕曲里的带门槛抽牌也要拿到 self/foe 才能判 gate。
-      const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: u, foe });
+      const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: u, foe, spent: lwSpent });
       if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
       if (dr.discarded > 0) {
         g.events.push({ kind: 'DISCARD', by: side, count: dr.discarded, reason: 'hand_full' });
@@ -1406,24 +1410,30 @@ function resolveSelfVanish(g, ctx, ruleset, side, vanished) {
     const ops = expandEffects(effectsOf(u), { phase: 'onVanish', who: 'self' });
     if (ops.length === 0) continue;
     g.events.push({ kind: 'VANISH_SELF', by: side, card: u.name });
+    const voSpent = new Set();
     const deaths = applyDamageOps(self, foe, ops, null, ruleset, {
       rng: ctx.rng,
       piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
+      ctx: { spent: voSpent },
     });
     settleDamagedWatchers(g, ctx, ruleset, side, deaths.damaged);
     const added = applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, {
       selfUnit: u,
-      foe,    });
+      foe,
+      spent: voSpent,
+    });
     for (const a of added) {
       g.events.push({ kind: 'SUMMON', by: side, card: a.name, attack: a.attack, health: a.health });
     }
     const morphed = [];
-    applyToHandOps(hand, ops, ruleset, { self, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side) });
+    applyToHandOps(hand, ops, ruleset, { self, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), spent: voSpent });
     settleTransformed(g, side, morphed);
     const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), {
       self,
       selfUnit: u,
-      foe,    });
+      foe,
+      spent: voSpent,
+    });
     if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
     // 这条旁路同样不走 settleDeaths，所以「主战者回复时」也在这里补一次。
     settleLeaderHealWatchers(g, ctx, ruleset, side);
@@ -1761,6 +1771,7 @@ function resolveEvolveOps(g, side, unit, ruleset, ctx, phase = 'onEvolve', actio
   const self = g.sides[side];
   const foe = g.sides[other(side)];
 
+  const evoSpent = new Set();
   const bounced = [];
   const copied = [];
   // 「使自己的牌组中的…卡牌消失。对对手的所有随从分配X点伤害，X为消失的张数」：
@@ -1768,7 +1779,7 @@ function resolveEvolveOps(g, side, unit, ruleset, ctx, phase = 'onEvolve', actio
   // 本函数末尾（牌库是下一回合的资源，不该抢在召唤/抽牌前面）。折中是只预跑
   // vanishDeck 这一步——`only` 过滤器保证稍后那次不会把 deckBuff 再加一遍。
   const vanished = applyDeckOps(ctx.piles[side], ops, ruleset, {
-    self, selfUnit: unit, foe, only: 'vanishDeck',
+    self, selfUnit: unit, foe, only: 'vanishDeck', spent: evoSpent,
   }).vanished ?? 0;
   const deaths = applyDamageOps(self, foe, ops, unit, ruleset, {
     bounced,
@@ -1776,6 +1787,7 @@ function resolveEvolveOps(g, side, unit, ruleset, ctx, phase = 'onEvolve', actio
     extras: { deckVanished: vanished },
     rng: ctx.rng,
     piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
+    ctx: { spent: evoSpent },
   });
   settleDeaths(g, side, deaths, ruleset, ctx);
   settleBounced(g, side, ruleset, ctx, bounced);
@@ -1786,6 +1798,7 @@ function resolveEvolveOps(g, side, unit, ruleset, ctx, phase = 'onEvolve', actio
   const added = applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, {
     selfUnit: unit,
     foe,
+    spent: evoSpent,
   });
   for (const u of added) {
     g.events.push({ kind: 'SUMMON', by: side, card: u.name, attack: u.attack, health: u.health });
@@ -1805,7 +1818,9 @@ function resolveEvolveOps(g, side, unit, ruleset, ctx, phase = 'onEvolve', actio
     selfUnit: unit,
     foe,
     rng: ctx.rng,
-    transformed: morphed,  });
+    transformed: morphed,
+    spent: evoSpent,
+  });
   for (const c of gained) g.events.push({ kind: 'TO_HAND', by: side, card: c.name, cost: c.cost });
   settleTransformed(g, side, morphed);
   // 进化时的「加入牌组 / 亡者同名加入手牌」：与入场曲同源，共用两个结算函数。
@@ -1813,10 +1828,10 @@ function resolveEvolveOps(g, side, unit, ruleset, ctx, phase = 'onEvolve', actio
   resolveDeckAddOps(g, side, unit, ruleset, ctx, undefined, undefined, phase);
   resolveFromDestroyedOps(g, side, unit, ruleset, ctx, undefined, undefined, phase);
   resolveUndeadReturnOps(g, side, unit, ruleset, ctx, undefined, undefined, phase);
-  const dr = applyDrawOps(ctx.piles[side], ctx.hands[side], ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: unit, foe });
+  const dr = applyDrawOps(ctx.piles[side], ctx.hands[side], ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: unit, foe, spent: evoSpent });
   if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
   if (dr.fatigue > 0) applyFatigue(g, side, dr.fatigue);
-  applyDeckOps(ctx.piles[side], ops, ruleset, { self, selfUnit: unit, foe });
+  applyDeckOps(ctx.piles[side], ops, ruleset, { self, selfUnit: unit, foe, spent: evoSpent });
   g.events.push({
     kind: phase === 'onSuperEvolve' ? 'SUPER_EVOLVE_EFFECT' : 'EVOLVE_EFFECT',
     by: side,
@@ -2224,9 +2239,13 @@ function applyToSide(g, side, action, ruleset, ctx) {
         }
         // 【毁灭】：交战中造成攻击伤害后无视数值直接破坏对方随从；攻击者已阵亡也结算。
         // 必须在收集尸体之前判定，且此时 d 仍在数组里。
-        if (!defenderDied && hasGrant(a, 'destroy') && !hasGrant(d, 'immuneDestroy')) {
+        if (!defenderDied && (hasGrant(a, 'destroy') || hasGrant(a, 'bane')) && !hasGrant(d, 'immuneDestroy')) {
           d.health = 0;
           defenderDied = true;
+        }
+        // 守方反击触发【毁灭/必杀】同样直接破坏攻击方随从（被屏障或免破坏挡住时例外）
+        if (a.health > 0 && dmgToAttacker > 0 && !attackerBarrier && (hasGrant(d, 'destroy') || hasGrant(d, 'bane')) && !hasGrant(a, 'immuneDestroy')) {
+          a.health = 0;
         }
         // 【超进化】攻击敌方随从而**将其破坏**时，给予敌方主战者 1 点伤害。
         // 判据是「这一击真的破坏了守方」——屏障全免、守方没死都不算；
@@ -2414,24 +2433,26 @@ function applyToSide(g, side, action, ruleset, ctx) {
         chosenTarget: action.targetIndex,
         chosenZone: action.targetZone,      });
       if (ops.length) {
+        const actSpent = new Set();
         const deaths = applyDamageOps(self, foe, ops, u, ruleset, {
           rng: ctx.rng,
           piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
+          ctx: { spent: actSpent },
         });
         settleDeaths(g, side, deaths, ruleset, ctx);
-        applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { selfUnit: u, foe });
+        applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { selfUnit: u, foe, spent: actSpent });
         const morphed = [];
-        applyToHandOps(hand, ops, ruleset, { self, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), chosenHandIndex: action.handIndex });
+        applyToHandOps(hand, ops, ruleset, { self, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), chosenHandIndex: action.handIndex, spent: actSpent });
         settleTransformed(g, side, morphed);
         // 抽牌：与入场曲同一份规则（core/draw.js）。启动类护符里「抽取1张卡牌」
         // 很常见（如阳光耳饰），漏掉会让这类启动变成纯亏牌的无效动作。
-        const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: u, foe });
+        const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: u, foe, spent: actSpent });
         if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
         if (dr.discarded > 0) {
           g.events.push({ kind: 'DISCARD', by: side, count: dr.discarded, reason: 'hand_full' });
         }
         if (dr.fatigue > 0) applyFatigue(g, side, dr.fatigue);
-        applyDeckOps(ctx.piles[side], ops, ruleset, { self, selfUnit: u, foe });
+        applyDeckOps(ctx.piles[side], ops, ruleset, { self, selfUnit: u, foe, spent: actSpent });
         checkOver(g);
       }
 
@@ -2672,14 +2693,15 @@ function settleTimingPhase(g, ctx, ruleset, side, phase) {
         ops: ops.length, live, combo: Number(s.counters?.combo ?? 0),
       });
     }
+    const phaseSpent = new Set();
     // handCost 要改手牌实体，而 side 上不挂手牌（见 withOwnHand 的注释）。
     const deaths = withOwnHand(s, hand, () =>
-      applyDamageOps(s, foe, ops, u, ruleset, { rng: ctx.rng, piles: deckPiles(ctx, side), handCards: handCards(ctx, side) }),
+      applyDamageOps(s, foe, ops, u, ruleset, { rng: ctx.rng, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), ctx: { spent: phaseSpent } }),
     );
     settleDeaths(g, side, deaths, ruleset, ctx);
-    applySummonOps(s, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { selfUnit: u, foe, handArr: hand, rng: ctx.rng });
+    applySummonOps(s, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { selfUnit: u, foe, handArr: hand, rng: ctx.rng, spent: phaseSpent });
     const morphed = [];
-    applyToHandOps(hand, ops, ruleset, { self: s, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side) });
+    applyToHandOps(hand, ops, ruleset, { self: s, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), spent: phaseSpent });
     settleTransformed(g, side, morphed);
     // 【亡者召还_N】：回合时点也能触发它（纹章「流动堕落的冥河·凯伦」就是回合开始发动）。
     // 直接复用卡牌侧的函数——它自己会再 expandEffects 一遍（被 EXPAND_CACHE 命中，
@@ -2688,7 +2710,9 @@ function settleTimingPhase(g, ctx, ruleset, side, phase) {
     const dr = applyDrawOps(pile, hand, ops, ruleset, (c) => toHandCard(c, ruleset), {
       self: s,
       selfUnit: u,
-      foe,    });
+      foe,
+      spent: phaseSpent,
+    });
     if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
     if (dr.discarded > 0) {
       g.events.push({ kind: 'DISCARD', by: side, count: dr.discarded, reason: 'hand_full' });
@@ -2697,7 +2721,7 @@ function settleTimingPhase(g, ctx, ruleset, side, phase) {
     // 「使自己的牌组中的所有随从+1/+1」：目标是牌库里的卡，不在场上也不在手里。
     // 放在抽牌之后——本时点抽上手的卡已经脱离了牌库，不该再吃这一次加成
     // （与「抽到的卡是下一回合的资源」同一原则）。
-    applyDeckOps(pile, ops, ruleset, { self: s, selfUnit: u, foe });
+    applyDeckOps(pile, ops, ruleset, { self: s, selfUnit: u, foe, spent: phaseSpent });
     checkOver(g);
   }
 }
@@ -2943,22 +2967,26 @@ function resolveTranscend(g, ctx, ruleset, side, timing = 'ownTurnStart') {
   const fx = effectsOf(card);
   const ops = expandEffects(fx, { phase: 'onTranscend' });
   if (ops.length) {
+    const trSpent = new Set();
     const deaths = applyDamageOps(s, foe, ops, u, ruleset, {
       rng: ctx.rng,
       piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
+      ctx: { spent: trSpent },
     });
     settleDeaths(g, side, deaths, ruleset, ctx);
-    applySummonOps(s, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { selfUnit: u, foe, handArr: hand, rng: ctx.rng });
+    applySummonOps(s, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { selfUnit: u, foe, handArr: hand, rng: ctx.rng, spent: trSpent });
     const morphed = [];
-    applyToHandOps(hand, ops, ruleset, { self: s, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side) });
+    applyToHandOps(hand, ops, ruleset, { self: s, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), spent: trSpent });
     settleTransformed(g, side, morphed);
     const dr = applyDrawOps(pile, hand, ops, ruleset, (c) => toHandCard(c, ruleset), {
       self: s,
       selfUnit: u,
-      foe,    });
+      foe,
+      spent: trSpent,
+    });
     if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
     if (dr.fatigue > 0) applyFatigue(g, side, dr.fatigue);
-    applyDeckOps(pile, ops, ruleset, { self: s, selfUnit: u, foe });
+    applyDeckOps(pile, ops, ruleset, { self: s, selfUnit: u, foe, spent: trSpent });
     checkOver(g);
   }
   if (transcendSpec(card)?.returnToHand) {
@@ -3296,6 +3324,10 @@ function project(g, ctx, ruleset, viewer = 'me') {
       // 故和 maxResource 一起透出（对自己；对手的秘术发动同样是桌面可见的，但这里不需要）。
       earthRiteFired: isMe ? Math.max(0, Math.trunc(Number(s.earthRiteFired) || 0)) : null,
       activatedTribesThisTurn: Array.isArray(s.activatedTribesThisTurn) ? [...s.activatedTribesThisTurn] : [],
+      // 公开桌面历史：本局入场随从「卡名 → 种族数组」，供 enterTribeDistinct 等动态门槛查询。
+      enterLog: s.enterLog
+        ? Object.fromEntries(Object.entries(s.enterLog).map(([k, v]) => [k, Array.isArray(v) ? [...v] : []]))
+        : {},
       deckCount: ctx.piles[side].length,
       deckAddedCount: Number(s.deckAddedCount ?? 0),
       // 「自己的牌组中没有重复卡牌」这类门槛（10971110 / 10972110）。

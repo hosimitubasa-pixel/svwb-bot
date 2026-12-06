@@ -1,4 +1,4 @@
-"""影之诗2（Worlds Beyond）实时战斗状态读取器 —— 只读。
+"""实时战斗状态读取器 —— 只读。
 
 链路（全部 ReadProcessMemory，不写、不注入、不 hook）：
   BattleModel +0x30 -> R3.ReactiveProperty<BattleRootMpo> +0x20 -> BattleRootMpo

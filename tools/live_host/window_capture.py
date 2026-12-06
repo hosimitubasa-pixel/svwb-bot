@@ -285,11 +285,11 @@ def compute_all_rois(vw: int, vh: int) -> Dict[str, Tuple[int, int, int, int]]:
         "detail_cost":    anchor_box(vw, vh, "left", 0.036, 0.038, 0.105, 0.112),
         "detail_name":    anchor_box(vw, vh, "left", 0.102, 0.042, 0.575, 0.110),
         "detail_stats":   anchor_box(vw, vh, "left", 0.455, 0.112, 0.598, 0.175),
-        # 左下与右上：手牌数 / 牌库数 / 墓地数
+        # 左下与右上：手牌数 / 牌库数 / 墓地数（左下 3 格严格避开左侧小图标，仅保留纯数字区）
         "my_counts":      anchor_box(vw, vh, "left",  0.035, 0.922, 0.312, 0.974),
-        "my_hand_cnt":    anchor_box(vw, vh, "left",  0.068, 0.924, 0.125, 0.972),
-        "my_deck_cnt":    anchor_box(vw, vh, "left",  0.155, 0.924, 0.218, 0.972),
-        "my_cem_cnt":     anchor_box(vw, vh, "left",  0.242, 0.924, 0.310, 0.972),
+        "my_hand_cnt":    anchor_box(vw, vh, "left",  0.082, 0.924, 0.128, 0.969),
+        "my_deck_cnt":    anchor_box(vw, vh, "left",  0.160, 0.924, 0.218, 0.969),
+        "my_cem_cnt":     anchor_box(vw, vh, "left",  0.249, 0.924, 0.310, 0.969),
         # 敌方右上角：第一行是手牌 + 牌库，第二行是「墓场 × N」
         "op_counts":      anchor_box(vw, vh, "right", 0.025, 0.038, 0.305, 0.148),
         "op_hand_cnt":    anchor_box(vw, vh, "right", 0.130, 0.040, 0.212, 0.092),
