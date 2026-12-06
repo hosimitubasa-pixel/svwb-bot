@@ -42,19 +42,27 @@
 //    真正可能走偏的是「哪些效果被触发」——本文件只认入场曲，进化/启动等仍无效果。
 
 import { cloneState } from '../core/types.js';
-import { playCost, usesEnhance, activeEnhanceCost, effectiveCost, projectUnit, resetTurnCounters, bumpCounters, addCounter, fusionMaterialOk, initEarthSigil, evolveByEffect, playModesOf, playAsCard, summonHandCopyPool, clsNameMatches, gateSatisfied, unitGrantsFor } from '../core/dynamic.js';
-import { expandEffects, evolutionPhases, rememberEffects, effectsFor, effectsOf } from '../core/effects.js';
+import { resetTurnCounters, bumpCounters, initEarthSigil, evolveByEffect, summonHandCopyPool, clsNameMatches, gateSatisfied } from '../core/dynamic.js';
+import { expandEffects, rememberEffects, effectsFor, effectsOf } from '../core/effects.js';
 import { damageUnit, applyDamageOps, revertTempBuffs, entrantMatches, expireMarkedDeaths, hurtLeader } from '../core/damage.js';
 import { applySummonOps } from '../core/summon.js';
 import { applyToHandOps } from '../core/tohand.js';
 import { applyDrawOps, handMaxOf } from '../core/draw.js';
 import { applyDeckOps } from '../core/deck.js';
-import { tickEmblems, gainEmblem, emblemStatics } from '../core/emblem.js';
+import { tickEmblems, gainEmblem } from '../core/emblem.js';
 import { resolveUnfiredOps } from '../core/unfired.js';
 import { resolveRandomPickOps, drawBranchIndexes } from '../core/randompick.js';
 import { pickTranscend, transcendSpec } from '../core/transcend.js';
 import { loadEmblems, emblemDef } from '../knowledge/emblems.js';
-import { attackPolicyOf, cannotAttackAtAll, hasLastWords, turnEndHurtOf, SUPER_EVOLVE_IMMUNE, SUPER_EVOLVE_ATTACK_DAMAGE } from '../core/states.js';
+import { cannotAttackAtAll, hasLastWords, turnEndHurtOf } from '../core/states.js';
+import {
+  executeTurnAction,
+  hasGrant,
+  canHitLeader,
+  extraPpGrant,
+  extraPpTotal,
+  buildUnitFromCard,
+} from '../core/step-engine.js';
 
 // 纹章区要结算纹章自身的倒计数与效果，而 core 层不许读 data/ —— 卡面文字到
 // 完整定义的翻译留在 knowledge 层，这里在模块加载时把查询函数注册给 core/effects.js。
@@ -100,14 +108,6 @@ const deckPiles = (ctx, side) => ({
 const handCards = (ctx, side) => ({
   own: ctx.hands?.[side],
   foe: ctx.hands?.[other(side)],});
-// grants 与 tempGrants 一视同仁：后者是带时限的授予（「对手的回合结束前，使其获得…」），// 到期由 revertTempBuffs 清空，判定时刻只看它还在不在。
-const hasGrant = (u, g) =>  (Array.isArray(u?.grants) && u.grants.includes(g)) ||  (Array.isArray(u?.tempGrants) && u.tempGrants.includes(g));
-/**
- * 突进类（rush 但无 canHitLeader）只能打单位；攻击限制状态再封住主战者这一维。
- * 两个判据都读同一份 state（core/states.js），与 legality.js 不抄两遍。
- */
-const canHitLeader = (u) =>
-  attackPolicyOf(u).leader && !(u.summonedThisTurn !== false && hasGrant(u, 'rush') && !hasGrant(u, 'canHitLeader'));
 
 // ---------------------------------------------------------------- 卡牌翻译
 
@@ -139,16 +139,6 @@ function toHandCard(card, ruleset) {
   };
 }
 
-/**
- * 关键词 → 场面标记。decisionOnly 关键词在这里自然落空（grantsOf 返回 []），
- * 这正是「未实现的效果不得假装实现了」这条纪律的落点。
- */
-function grantsFor(card, ruleset, player = null) {
-  // 走 core/dynamic.js 的共用实现：带 gate 的关键词（例如细剑的
-  // 「【连击_3】获得【疾驰】」）不再被当成无条件关键词。
-  return unitGrantsFor(card, ruleset, player);
-}
-
 const isFollower = (card, ruleset) => ruleset.typeById.get(card.typeId) === 'follower';
 
 /** 卡组文件里的卡名 → 卡库条目。同名多印次时用费用挑选，选不中记为诊断。 */
@@ -165,95 +155,9 @@ function buildPile(deck, cards, ruleset, diag) {
  i += 1) out.push(hit);
   }
   return out;}
-// ---------------------------------------------------------------- 结算/** * 从一张 HandCard 造出场面单位实例。 * * 注意字段名：HandCard 用的是 attack / health / cardId，卡库条目用的是 atk / life / id。 * 这里收的是 HandCard —— 早期版本按卡库字段名取值，结果每个从者都变成 0/1， * 谁也打不死谁，对局必然僵持到牌库抽干。 */
-function makeUnit(card, ruleset, uid, canActNow, player) {
-  // 动态数值：入场曲类修正（破魔虫 +X/+0，X=打出前的连击）在这里一次性结算，
-  // 与 core/legality.js 的浅模拟同源——同一个 projectUnit。两处若各写一套，
-  // 候选评分依据的模拟就会和真实对局算得不一样，而且不会报错。
-  const body = projectUnit(card, player);
-  const atk = body.attack;
-  const hp = body.health || 1;
-  // 「1回合可以攻击N次」由提取器写进卡库顶层 attackTimes，缺省 1。
-  const perTurn = Math.max(1, Number(card.attackTimes) || 1);
-  // 卡面自带的**时点声明**（`effects.selfTiming`）。
-  //
-  // 为什么在这里一次性抄到单位上，而不让各条召唤路径传参：这些声明属于 token 卡本身
-  // （『悬丝傀儡』「对手的回合结束时，破坏本卡牌。」『怨灵』「自己的回合结束时，使本随从
-  // 消失。」），而它们的宿主有十几张（悬丝傀儡 5 张宿主、改良型 9 张、怨灵 12 张）。
-  // 逐处补参数必然漏掉后来新增的宿主，而漏掉的后果不是「少算一点伤害」，是这张 token
-  // **永久驻场**——场面交换、斩杀线、攻击次数全被歪曲，且不会有任何报错。
-  // makeUnit 是每一张上场单位的唯一收口，所以判据放在这里最省也最不会漏。
-  //
-  // 用 effectsOf(card) 而不是读 card.effects：手牌卡/场面单位按设计**不携带** effects
-  // 树（理由见 core/effects.js 顶部），只带 cardId，登记表按 id 查得到。
-  // 被沉默的单位 effectsOf 返回 undefined，这里也就自然不挂标记——与「沉默后任何时点
-  // 能力都不发动」一致。
-  const timing = effectsOf(card)?.selfTiming ?? null;
-  return {
-    uid,
-    cardId: String(card.cardId),
-    name: card.name,
-    // 职业（卡库的 cls）：「自己的其他梦魇·随从进入战场时」这类监听句要按职业过滤。
-    // 缺了它，那些卡就只能整条不结算——漏算，但不会给错随从贴关键词。
-    cls: card.cls,
-    // 种族（卡库的 tribe）：死亡名册按「创造物·随从」这类限定过滤时要用。
-    // 同样只读不改，数组克隆一次防止调用方误改污染卡库。
-    tribe: Array.isArray(card.tribe) ? [...card.tribe] : [],
-    // 原始费用：卡面写的那个数字，不随减费变化。「若战场上有原始费用为N的卡牌」
-    // 这类门槛判的是它而不是当前费用。牌库被「费用变为一半」改写过之后
-    // （core/deck.js 的 halfCostPile），手牌实体带着 originalCost，必须优先取它；
-    // 只读 cost 会让减半后打出的卡把原始费用报成半价（门槛被顺带放宽 = 误算）。
-    originalCost: Number(card.originalCost ?? card.cost) || 0,
-    // 打出时的**实际费用**：减费/加费之后手牌实体上的那个数字。
-    // 「若本卡牌的费用不为N」（真理的肯定者 / 真理的团结者）判的是它——
-    // 用 originalCost 会把减费打出的卡误判成「费用为N」，白丢一整条效果。
-    cost: Number(card.cost) || 0,
-    attack: atk,
-    health: hp,
-    maxHealth: hp,
-    // 卡面变量 X 的定值（见 core/dynamic.js 的 cardXValue）。入场时定格一次：
-    // 打出以后卡就不在手牌里了，「X为这张卡的【魔力增幅】数」必须此时取。
-    x: body.x ?? 0,
-    canAttack: canActNow,
-    summonedThisTurn: true,
-    hasAttackedThisTurn: false,
-    attacksPerTurn: perTurn,
-    attacksLeft: perTurn,
-    grants: grantsFor(card, ruleset),
-    keywords: card.keywords ?? [],
-    evolved: false,
-    // 【启动】每卡每回合一次。beginTurn 统一清零。
-    hasActivatedThisTurn: false,
-    // 到期离场标记：由 resolveTurnEnd 兑现——'ownTurnEnd' 在持有者自己的回合结束（(e) 段），
-    // 'opponentTurnEnd' 在对手的回合结束（(a1b) 段）。mode 缺省 vanish（消失），
-    // 只有卡面明写「破坏」时才是 destroy。两个值刻意都写成显式字段，
-    // 不写 `expire: undefined`——带 undefined 的键会让快照/回放里出现幽灵字段。
-    ...(timing?.expire
-      ? {
-          expire: {
-            at: timing.expire.at ?? 'ownTurnEnd',
-            mode: timing.expire.mode === 'destroy' ? 'destroy' : 'vanish',
-          },
-        }
-      : {}),
-    // 「离场时，使本随从消失」：替代式规则，落点见 settleDeaths 的 broken() 之前。
-    ...(timing?.vanishOnLeave === true ? { vanishOnLeave: true } : {}),
-  };
-}
-
-/**
- * 消耗一次攻击机会。
- *
- * 「本回合已攻击过」与「还能不能再攻击」是两件事：前者是语义标记（监听句、评分
- * 都要用，一次攻击即成立），后者取决于 attacksLeft（「1回合可以攻击N次」的卡
- * 才有 N>1）。混成一个 canAttack=false 会把这 4 张卡的斩杀算少。
- */
-function spendAttack(unit) {
-  const left = Math.max(0, (unit.attacksLeft ?? 1) - 1);
-  unit.attacksLeft = left;
-  unit.hasAttackedThisTurn = true;
-  unit.canAttack = left > 0;
-}
+// ---------------------------------------------------------------- 结算
+/** 从一张 HandCard 造出场面单位实例（与 step-engine.js 共用 buildUnitFromCard）。 */
+const makeUnit = buildUnitFromCard;
 
 function checkOver(g) {
   if (g.over) return;
@@ -404,114 +308,8 @@ function settleCopied(g, side, ruleset, ctx, copied) {
   }
   // 清空收集器，理由同 settleBounced。
   copied.length = 0;
-  return landed;}function resolveDamageOps(g, side, card, ruleset, ctx, selfUnit, chosenTarget, modeSel, enhance, chosenZone) {
-  const ops = playOps(card, { chosenTarget, chosenZone, ...modeSel, enhance }, ctx);
-  if (ops.length === 0) return;
-  const self = g.sides[side];
-  const foe = g.sides[other(side)];
-  // 「若…，则本随从进化」也由 applyDamageOps 里那条统一分派结算（core/damage.js）。
-  // core 不认识 g，没法自己记事件，所以这里用前后快照补一条：日志层要能看出
-  // 「这次进化是卡牌效果送的，不是花点进化」，否则斩杀回合的复盘会算错资源。
-  const evolvedBefore = new Set(self.board.filter((u) => u.evolved));
-  // 伤害落地与清尸由 core/damage.js 完成——与 core/legality.js 的浅模拟同源。
-  // 两处若各写一套，候选评分依据的模拟就会和真实对局算得不一样，而且不会报错。
-  const bounced = [];
-  const copied = [];
-  const deaths = applyDamageOps(self, foe, ops, selfUnit, ruleset, {
-    card,
-    ctx: { spent: batchSpent(ctx) },
-    bounced,
-    copied,
-    // 「变身为某一方牌组中的随机1张…的复制」需要牌组实体，core 拿不到 ctx，
-    // 所以只有这里能提供。own/foe 的对应关系也只在这里成立（core 不知道谁是 me）。
-    piles: { own: ctx.piles?.[side], foe: ctx.piles?.[other(side)] },
-    rng: ctx.rng,  });
-  for (const u of self.board) {
-    if (u.evolved && !evolvedBefore.has(u)) {
-      g.events.push({
-        kind: 'EVOLVE',
-        by: side,
-        unit: u.name,
-        mode: u.superEvolved ? 'super' : 'normal',
-        source: 'effect',      });
-    }
-  }
-  // 墓地与【谢幕曲】统一交给 settleDeaths：尸体此刻已从 board 里清掉，
-  // 只有 deaths 返回的引用还能查到卡面（谢幕曲按 cardId 反查 effects）。
-  settleDeaths(g, side, deaths, ruleset, ctx);
-  // 回手落地排在收尸之后：两者互不相干（回手的卡不在 deaths 里），
-  // 但收尸可能触发【谢幕曲】再弹走别的东西，先收尸才不会漏掉那一批。
-  settleBounced(g, side, ruleset, ctx, bounced);
-  // 复制对手手牌同样排在这里：它要读 ctx.hands（收尸可能已经改过手牌张数投影），
-  // 而且不影响场面，放在最后不会打乱「先伤害、后召唤」的既有顺序。
-  settleCopied(g, side, ruleset, ctx, copied);
+  return landed;}
 
-  checkOver(g);
-}
-
-/**
- * 结算一张卡打出时的召唤类入场曲。
- *
- * 与 resolveDamageOps 同一条分界线：ops 已由 core/effects.js 归一化（含内联身材），
- * 真正放上场面由 core/summon.js 完成——与 core/legality.js 的浅模拟同源。
- * 两处若各写一套，「候选评分看到的场面」和「真对局的场面」会悄悄分叉。
- *
- * 调用位置同样必须在 bumpCounters 之前、且在 resolveDamageOps 之后：
- * 顺序理由见 core/summon.js 头部（先伤害后召唤，属有意为之的低估）。
- */
-function resolveSummonOps(g, side, card, ruleset, ctx, modeSel, enhance, selfUnit) {
-  // 模式选择必须透传：expandEffects 默认只展开第 0 个分支，
-  // 漏传会把「（1）召唤…」无条件结算一次——玩家明明选了回血分支却白得一个随从。
-  const ops = playOps(card, { ...modeSel, enhance }, ctx);
-  if (ops.length === 0) return;
-
-  const self = g.sides[side];
-  // 门槛判据：结算方状态 + 对手状态。本卡刚入场的单位由调用方传入时才有（入场曲的
-  // 「其他」不能算自己），解析函数拿不到它，于是带该条件的召唤按不成立处理（漏算）。
-  // selfUnit 还负责「该随从和本随从进化」里的「本随从」（spec: alsoSelf）。
-  const added = applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, {
-    self,
-    selfUnit: selfUnit ?? null,
-    card,
-    foe: g.sides[other(side)],
-    spent: batchSpent(ctx),
-    handArr: ctx.hands[side],
-    rng: ctx.rng,
-  });
-  if (added.length === 0) return;
-
-  for (const u of added) {
-    g.events.push({ kind: 'SUMMON', by: side, card: u.name, attack: u.attack, health: u.health });
-  }
-  // 召唤出来的随从同样「进入战场」，通知监听器（入场曲不发动，但监听器会）。
-  // 护符不是随从：「其他随从进入战场时」这类监听句不该被衍生物护符触发。
-  for (const u of added) {
-    if (u.cardType === 'amulet') continue;
-    fireUnitEnter(g, ctx, ruleset, side, u);
-  }
-  checkOver(g);
-}
-
-/**
- * 结算「从自己的牌组随机召唤N个/种费用≤X的随从」。
- *
- * 与 resolveSummonOps 的分野：目标不是具名卡，只有筛选条件，构建期内联不了身材，
- * 所以只能由**持有牌库**的这里抽取。core/summon.js 只认已内联的具名召唤；
- * core/legality.js 的浅模拟没有牌库内容，直接忽略 summonDeck op —— 漏算，安全方向。
- *
- * 抽取顺序就是 pile 的当前顺序：pile 开局已 shuffle，所以「取前 N 个合格者」
- * 等价于「随机 N 个」，且同一 seed 可复现（对局要能重放，见 makeRng）。
- *
- * 已知偏差：【召唤】入场的随从**不发动入场曲**，所以这里给 makeUnit 传 player=null，
- * 让 projectUnit 读不到计数器（resolveValue 对 null 一律返回 0）——
- * 固定值的入场曲身材修正同样归零，方向是低估。
- */
-/**
-
- * 职业名比对。实现搬到 core/dynamic.js 的 clsNameMatches——浅模拟（core/legality.js）
- * 也要用同一份判定，两处各写一套会出现「候选认为合格、引擎认为不合格」的静默分叉。
- * 这里只保留本地的名字，调用点不必改。
- */
 const clsMatches = clsNameMatches;function resolveSummonDeckOps(g, side, card, ruleset, ctx, modeSel, enhance) {
   const ops = playOps(card, { ...modeSel, enhance }, ctx);
   const picks = ops.filter((op) => op?.op === 'summonDeck');
@@ -672,33 +470,6 @@ function resolveSummonHandCopyOps(g, side, unit, ruleset, ctx, phase, chosenHand
  *
  * 与 resolveSummonOps 对称：ops 已由 core/effects.js 归一化（含内联费用/类型/身材），
  * 真正进手牌由 core/tohand.js 完成——与 core/legality.js 的浅模拟同源。
- *
- * 位置：必须在 bumpCounters 之后。检索进来的卡是**下一回合**的资源，
- * 不能计入本回合的连击/增幅次数，否则一张检索牌会自己给自己凑数。
- */
-function resolveToHandOps(g, side, card, ruleset, ctx, modeSel, enhance, selfUnit, chosenHandIndex) {
-  const ops = playOps(card, { ...modeSel, enhance }, ctx);
-  if (ops.length === 0) return;
-  // 手牌在 mock-game 里存在 ctx.hands[side]，不在 g.sides[side] 上。
-  const transformed = [];
-  const added = applyToHandOps(ctx.hands[side], ops, ruleset, {
-    self: g.sides[side],
-    foe: g.sides[other(side)],
-    // 门槛里以「本卡」为参照的判据（cardX：【魔力增幅】次数）读的是**入场者本身**，
-    // 不传 selfUnit 就一律按「不成立」跳过——不报错，只是检索永远不发生。
-    selfUnit: selfUnit ?? null,
-    card,
-    // 与伤害/召唤段共用同一本门槛账：消耗型门槛整张牌只该扣一次。
-    spent: batchSpent(ctx),
-    // 「随机 N 张手牌变身」要可复现的 rng；缺了会退化成按手牌顺序挑，不会报错。
-    rng: ctx.rng,
-    // 「选择自己的手牌中的 1 张…变身」由动作字段指定，缺省由 tohand 自己挑。
-    chosenHandIndex: Number.isInteger(chosenHandIndex) ? chosenHandIndex : undefined,
-    transformed,  });
-  for (const c of added) {
-    g.events.push({ kind: 'TO_HAND', by: side, card: c.name, cost: c.cost });
-  }
-  settleTransformed(g, side, transformed);}
 /**
  * 手牌变身的事件落地。
  *
@@ -965,68 +736,10 @@ function resolveSummonAmuletByRosterOps(g, side, card, ruleset, ctx, modeSel, en
  * 的浅模拟共用同一份疲劳/上限/弃牌判定。
  *
  * 位置：必须在 bumpCounters 与 resolveToHandOps 之后。抽到的卡是下一回合的资源，
- * 不能计入本回合的连击/增幅次数。疲劳伤害会改主战者血量，所以要 checkOver。
- */
-function resolveDrawOps(g, side, card, ruleset, ctx, modeSel, enhance) {
-  const ops = playOps(card, { ...modeSel, enhance }, ctx);
-  if (ops.length === 0) return;
-
-  const self = g.sides[side];
-  const foe = g.sides[other(side)];
-  // opts 必须带 self/foe：带门槛的抽牌（「【解放奥义】抽取1张」）在 core/draw.js
-  // 里判门槛，上下文缺失时一律按门槛不成立处理——整段抽牌会被静默吃掉。
-  // spent 与伤害/召唤段共用：消耗型门槛整张牌只扣一次（core/dynamic.js 的 gateSatisfied）。
-  const r = applyDrawOps(ctx.piles[side], ctx.hands[side], ops, ruleset, (c) => toHandCard(c, ruleset), {
-    self,
-    foe,
-    spent: batchSpent(ctx),
-  });
-
-  if (r.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: r.drawn });
-  if (r.discarded > 0) {
-    g.events.push({ kind: 'DISCARD', by: side, count: r.discarded, reason: 'hand_full' });
-  }
-  if (r.fatigue > 0) {
-    applyFatigue(g, side, r.fatigue);
-    checkOver(g);
-  }
+  // 返回手牌同样只按卡面静态字段，不带牌库增强。
+  // 留出占位给后续辅助函数。
 }
 
-/**
- * 结算改牌库身材的入场曲（「使自己的牌组中的所有随从+1/+1」）。
- *
- * 与上面几个分段结算器同构：整条 op 序列每个函数都过一遍，各认各的 op 类型，
- * 所以这里只吃 op:'deckBuff'，不会重复结算伤害/召唤/抽牌。
- *
- * 位置：排在抽牌之后。本张入场曲自己抽上来的卡已经离开牌库，
- * 不该再吃这一次加成（与「抽到的卡是下一回合的资源」同一原则）。
- */
-function resolveDeckOps(g, side, card, ruleset, ctx, modeSel, enhance) {
-  const ops = playOps(card, { ...modeSel, enhance }, ctx);
-  if (ops.length === 0) return;
-
-  const self = g.sides[side];
-  const foe = g.sides[side === 'me' ? 'opponent' : 'me'];
-  applyDeckOps(ctx.piles[side], ops, ruleset, { self, foe, spent: batchSpent(ctx) });
-}
-
-/**
- * 结算「使自己的所有手牌返回牌组。抽取X张卡牌。X为因本能力返回牌组的张数」
- * （高洁哲学家 / 奥夜花·释藤）。
- *
- * 为什么整段只能在 adapter 里算：返回要动 ctx.hands（手牌内容不挂在 side 上，
- * 见 withOwnHand 的隐藏信息说明），洗牌要动 ctx.piles，抽牌还带疲劳——三样都只有这里能碰。
-
- *
- * 为什么返回与抽取必须是**一条** op（见 core/effects.js 的同名注释）：
- * X 只有返回之后才知道，而入场曲的通道顺序是固定分段（伤害→召唤→…→检索→抽牌→牌库），
- * 跨通道传不出一个"刚算出来的数"；合段之后「发动N次」的 repeat 才能按序展开成
- * 返回→抽→返回→抽，而不是 返回→返回→抽→抽（第二次返回时手牌已经空了，X 变 0）。
- *
- * 位置：入场曲的最前段（先于伤害段）。卡面文字就是「先返回并抽牌，之后再按手牌判伤害」，
- * 而伤害段的条件句读的是 self 上的手牌投影（syncHandProjection），所以结算完必须
- * 重新同步一次——否则「若自己的手牌中有4张或以上费用相同的卡牌」判的还是返回前的手牌。
- */
 /**
  * 手牌投影上的改造 → 回库的牌库条目。
  *
@@ -1739,379 +1452,155 @@ function fireAttackWatchers(g, ctx, ruleset, side, attacker, attackLeader = null
   sweepWatchers(g, ctx, ruleset, other(side), 'onAttack', ['enemy'], attacker, extra);
 }
 
-/**
- * 结算【进化时】效果。
- *
- * 与入场曲走同一批底层函数（applyDamageOps + applySummonOps），差别只有两点：
- *   1. 取的是 effects.onEvolve 而不是 onPlay；
- *   2. 触发者是已经变形的场面单位，不是刚打出的卡。
- *
- * EVOLVE 动作通常不带 targetIndex，指向性效果因此走 expandEffects 的自动降级
- * （damage.js 的 pickTargets 挑最优目标）——这是有意的近似：把全部 50 张进化卡的
- * 选目标交给枚举层会乘上敌方场面大小，代价不成比例。
- *
- * 唯一的例外是 **transform 一族**：它没有降级路径（拿不到 chosenUnit 就整条不结算），
- * 所以枚举层会为它带上 targetIndex/targetZone，这里原样透传给 expandEffects。
- * 见 core/legality.js 的 evolveTransformZones。
- */
-function resolveEvolveOps(g, side, unit, ruleset, ctx, phase = 'onEvolve', action = null) {
-  // 目标由 EVOLVE 动作带进来：只有 transform 一族会带（见 core/legality.js 的
-  // evolveTransformZones）。没带就是 null，各 op 按自己的老口径降级。
-  const ops = expandEffects(effectsFor(unit.cardId), {
-    phase,
-    chosenTarget: action && Number.isInteger(action.targetIndex) ? action.targetIndex : null,
-    chosenZone: action && typeof action.targetZone === 'string' ? action.targetZone : null,
-    // 【进化时】重放入场曲的【模式】选择：虫风花进化可以选「回复自己 2 点能量点」。
-    // 与入场曲同源（expandEffects 的 modeIndicesPicked），缺省 undefined 时仍取第 0 支。
-    modeIndex: action && Number.isInteger(action.modeIndex) ? action.modeIndex : undefined,
-    modeIndexes: action && Array.isArray(action.modeIndexes) ? action.modeIndexes : undefined,
-  });
-  if (ops.length === 0) return;
-
+function makeMockEnv(g, side, ruleset, ctx) {
   const self = g.sides[side];
-  const foe = g.sides[other(side)];
-
-  const evoSpent = new Set();
-  const bounced = [];
-  const copied = [];
-  // 「使自己的牌组中的…卡牌消失。对对手的所有随从分配X点伤害，X为消失的张数」：
-  // X 是同一段能力**前半句的产物**，所以消失必须先于伤害结算。而整批牌库 op 排在
-  // 本函数末尾（牌库是下一回合的资源，不该抢在召唤/抽牌前面）。折中是只预跑
-  // vanishDeck 这一步——`only` 过滤器保证稍后那次不会把 deckBuff 再加一遍。
-  const vanished = applyDeckOps(ctx.piles[side], ops, ruleset, {
-    self, selfUnit: unit, foe, only: 'vanishDeck', spent: evoSpent,
-  }).vanished ?? 0;
-  const deaths = applyDamageOps(self, foe, ops, unit, ruleset, {
-    bounced,
-    copied,
-    extras: { deckVanished: vanished },
-    rng: ctx.rng,
-    piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
-    ctx: { spent: evoSpent },
-  });
-  settleDeaths(g, side, deaths, ruleset, ctx);
-  settleBounced(g, side, ruleset, ctx, bounced);
-  // 进化时的「复制对手手牌」与入场曲同源：温泉度假猴的 onEvolve 就是
-  // replayOnPlay，展开期会直接改读 effects.onPlay，走的就是这条路径。
-  settleCopied(g, side, ruleset, ctx, copied);
-
-  const added = applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, {
-    selfUnit: unit,
-    foe,
-    spent: evoSpent,
-  });
-  for (const u of added) {
-    g.events.push({ kind: 'SUMMON', by: side, card: u.name, attack: u.attack, health: u.health });
-  }
-  // 进化/超进化时召唤出的随从同样触发「随从进入战场时」监听（如吉尔达利娅给召出的铁甲骑士赋突进、米乌触发创造物打3）
-  for (const u of added) {
-    if (u.cardType !== 'amulet') fireUnitEnter(g, ctx, ruleset, side, u);
-  }
-  // 「从手牌复制召唤」（新时代地理学者）：形态与 summonDeck 同族，都要读手牌/牌库内容，
-  // 因此都只能在这里结算。排在内联召唤之后，与「先按卡面内联的召唤、再按条件召唤」一致。
-  resolveSummonHandCopyOps(g, side, unit, ruleset, ctx, phase);
-
-  // 进化时的检索与抽牌，理由同入场曲：卡是下一回合的资源，排在召唤之后。
-  const morphed = [];
-  const gained = applyToHandOps(ctx.hands[side], ops, ruleset, {
-    self,
-    selfUnit: unit,
-    foe,
-    rng: ctx.rng,
-    transformed: morphed,
-    spent: evoSpent,
-  });
-  for (const c of gained) g.events.push({ kind: 'TO_HAND', by: side, card: c.name, cost: c.cost });
-  settleTransformed(g, side, morphed);
-  // 进化时的「加入牌组 / 亡者同名加入手牌」：与入场曲同源，共用两个结算函数。
-  // phase 必须显式传下去：琳库露的 deckAdd 挂在 onSuperEvolve 上，按默认 onPlay 展开会是空的。
-  resolveDeckAddOps(g, side, unit, ruleset, ctx, undefined, undefined, phase);
-  resolveFromDestroyedOps(g, side, unit, ruleset, ctx, undefined, undefined, phase);
-  resolveUndeadReturnOps(g, side, unit, ruleset, ctx, undefined, undefined, phase);
-  const dr = applyDrawOps(ctx.piles[side], ctx.hands[side], ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: unit, foe, spent: evoSpent });
-  if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
-  if (dr.fatigue > 0) applyFatigue(g, side, dr.fatigue);
-  applyDeckOps(ctx.piles[side], ops, ruleset, { self, selfUnit: unit, foe, spent: evoSpent });
-  g.events.push({
-    kind: phase === 'onSuperEvolve' ? 'SUPER_EVOLVE_EFFECT' : 'EVOLVE_EFFECT',
-    by: side,
-    unit: unit.name,  });
-  checkOver(g);}
-/**
- * 把一个动作作用到指定一方身上。这是真状态变更，不是摘要。
- *
- * 刻意不做的事：不结算任何 decisionOnly 关键词；不校验「这个动作是否在候选表里」
- * （那是 loop 的职责）；对手当前 PP 只按可观察花费维护。
- *
- * @returns {{ok: boolean, note?: string}}
- */
-/**
- * 动作收口的薄包装。
- *
- * 只多做一件事：「自己发动【土之秘术】时，使本卡牌的费用-1」（10731310 召唤仆从 /
- * 10733310 饕餮魔咒）的手牌被动。土之秘术的消耗点在 core（dynamic.js 的
- * consumeEarthSigil），一次动作里可能被多段效果各消耗一次，而结算入口有十几处
- * （入场曲/攻击/谢幕曲/进化/启动…），逐个加必然漏。core 做法只有一条：
- * 把发动次数记在 player.earthRiteFired 上，这里在动作收口比对差值补发被动。
- */
-function applyToSide(g, side, action, ruleset, ctx) {
-  const beforeMe = Number(g.sides.me?.earthRiteFired) || 0;
-  const beforeOp = Number(g.sides.opponent?.earthRiteFired) || 0;
-  const r = applyToSideCore(g, side, action, ruleset, ctx);
-  const afterMe = Number(g.sides.me?.earthRiteFired) || 0;
-  const afterOp = Number(g.sides.opponent?.earthRiteFired) || 0;
-  for (let i = 0; i < afterMe - beforeMe; i += 1) {
-    applyHandPassives(g, ctx, ruleset, 'me', 'onEarthRite');
-  }
-  for (let i = 0; i < afterOp - beforeOp; i += 1) {
-    applyHandPassives(g, ctx, ruleset, 'opponent', 'onEarthRite');
-  }
-  return r;}function applyToSideCore(g, side, action, ruleset, ctx) {
-  const self = g.sides[side];
-  const foe = g.sides[other(side)];
+  const foeSide = other(side);
+  const foe = g.sides[foeSide];
   const hand = ctx.hands[side];
-  switch (action?.type) {
-    case 'PLAY_CARD': {
-      // 一次打出 = 一批：随机择签与门槛记账都在这里换新，之后所有结算段共用。
-      // 不换新的话，「随机发动2个」会跨卡片沿用上一次的抽签结果（等于变成固定分支）。
+
+  return {
+    strictChecks: true,
+    side,
+    seat: g.seat[side],
+    turnNo: g.turnBySide[side],
+    rng: ctx.rng,
+    destroyBeforeActivateWatchers: false,
+
+    payResource(s, pay, rs) {
+      payResource(s, pay, rs);
+    },
+    syncHand(s, h) {
+      syncHandProjection(s, h);
+    },
+    syncProjections(s, h) {
+      syncHandProjection(s, h);
+      syncDeckProjection(s, ctx.piles[side]);
+    },
+    withOwnHand(s, h, fn) {
+      return withOwnHand(s, h, fn);
+    },
+    nextUid() {
+      return `${side}-${ctx.uidSeq++}`;
+    },
+    damageExtras(targetRole = 'self') {
+      const refSide = targetRole === 'foe' ? foeSide : side;
+      return {
+        rng: ctx.rng,
+        piles: deckPiles(ctx, refSide),
+        handCards: handCards(ctx, refSide),
+      };
+    },
+    toHandExtras() {
+      return {
+        piles: deckPiles(ctx, side),
+        handCards: handCards(ctx, side),
+      };
+    },
+    initPlayBatch(spent) {
       ctx.pickBook = new Map();
-      ctx.pickSpent = new Set();
-      const card = hand[action.handIndex];
-      if (!card) return { ok: false, note: 'hand_index_out_of_range' };
-      // 【激奏_N】/【结晶_N】：这次打出走哪个模式。缺省 normal，旧动作形状不变。
-      const playMode = action.playMode ?? 'normal';
-      // 折成「这次实际生效的卡」：类型与 effects 都换成该模式的定义。
-      // 与 core/legality.js 共用 dynamic.playAsCard——两处各写一套的话，
-      // 合法性按激奏算、真实结算按本体算，评分依据与对局结果直接对不上账。
-      const asCard = playAsCard(card, playMode);
-      if (playMode !== 'normal' && asCard === card) {
-        return { ok: false, note: 'invalid_play_mode' };
-      }
-      // 有效费用：【魔力增幅时】能把费用一路降到 0，卡面数字不可信。
-      // 【爆能强化_N】：PP 够时**强制**改付 N，与卡面费用和减费都无关（所以放在
-      // 扣费前判定，读到的必须是「此前」的 PP）。付不付得起也按**实付**判：
-      // 卡面 12 费、爆能 8 费而手上只有 8 PP 时，这张牌是打得出去的。
-      // 「自己的随从的【爆能强化】不会发动」：不发动就不必付 N，按普通费用打出。
-      // 只对随从生效——法术的爆能强化不是入场曲。
-      // 激奏/结晶是互斥的另一条用法，不是强化，所以它们不与爆能强化叠加。
-      const statics = emblemStatics(self);
-      const muteFollower = asCard.type === 'follower';
-      const noEnhance = muteFollower && statics.has('suppressEnhance');
-      const enhanced = playMode === 'normal' && !noEnhance ? (activeEnhanceCost(card, self) || false) : false;
-      const pm = playModesOf(card, self, ruleset).find((m) => m.mode === playMode);
-      const pay = noEnhance && playMode === 'normal'
-        ? effectiveCost(card, self, ruleset)
-        : (pm ? pm.cost : playCost(card, self, ruleset));
-      if (pay > self.resource) return { ok: false, note: 'not_enough_resource' };
-      // 场地格是随从与护符共享的：护符留在场上占格，否则【启动】/倒计数类护符
-      // 打完就消失，整类卡牌在引擎里等于不存在。
-      // 判的是**这个模式的落场类型**：结晶落的是护符，场地满时它同样打不出去，
-      // 而激奏落的是法术，不占格。
-      const onField = self.board.length + (self.amulets?.length ?? 0);
-      if ((asCard.type === 'follower' || asCard.type === 'amulet') && onField >= ruleset.boardMax) {
-        return { ok: false, note: 'board_full' };
-      }
-      payResource(self, pay, ruleset);
-      hand.splice(action.handIndex, 1);
-      // 【连击】等 PLAY_CARD 计数器在**建单位之前**累加：本卡自身算 1 张。
-      // 卡面是「本回合中已打出的卡牌数量」，打出第 3 张时读到的连击就是 3，
-      // 【连击_3】照常触发（用户裁定）。此前把累加排在全部效果结算之后、并在
-      // ruleset 里把措辞解释成「此前已打出的数量」，等于要求 payoff 卡排到第 4 张，
-      // 与真实规则相反——那是 bug，不是设计。
-      //
-      // 为什么必须早到**建单位之前**而不仅是「入场曲之前」：
-      // 「X 为自己的【连击】」这类形状是在 makeUnit → projectUnit 里**一次算定**的
-      // （例：屠戮破魔虫 10113140 的【入场曲】本随从+X/+0）。排在 makeUnit 之后，
-      // 单位身材就永远读到打出前的连击，少 1 点。实测（tmp_attack_probe.mjs）：
-      // combo 0→1 时攻击力是 0，应为 1。
-      //   · 手牌已 splice，spellboost 的 bumpHandCounters 遍历**打完后的手牌**，
-      //     本卡不会给自己 +1；
-      //   · 入场曲里检索/抽牌进手的新卡仍排在这次累加之后，不会被本卡计入增幅；
-      //   · 入场曲被抑制（【入场曲】不会发动）时也照常累加——「使用了一张卡」发生了。
-      // 记 asCard：激奏/结晶改变的是**这张卡这一次的类别**（法术/护符），「使用法术时」
-      // 这类计数若仍按本体从者记，就与真实规则相反。
-      // withOwnHand：inc.to==='hand' 的计数（【魔力增幅】）落在**每张手牌实体各自**的
-      // counters 上，而手牌挂在 ctx.hands、不在 side 上。不挂上去，bumpHandCounters 会
-      // 遍历到 undefined 而**静默不累加**，「本卡的增幅次数」永远为 0——不报错，只是 X 恒为 0。
-      withOwnHand(self, ctx.hands[side], () =>
-        bumpCounters(self, 'PLAY_CARD', asCard, ruleset),
+      ctx.pickSpent = spent;
+    },
+    beforeOnPlayDamage(asCard, action, enhanced, _selfUnit, shiftedHandIndex) {
+      withOwnHand(self, hand, () =>
+        resolveReturnHandOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced, shiftedHandIndex),
       );
-      let selfUnit = null;
-      if (asCard.type === 'follower') {
-        // 传 self：细剑的「【入场曲】【连击_3】本随从获得【疾驰】」要按此刻的
-        // 连击数现算（bumpCounters 已在上面执行，combo 含本张牌）。
-        const grants = grantsFor(card, ruleset, self);
-        // 召唤失调：只有当回合就有突进标记的才立刻能动
-        selfUnit = makeUnit(card, ruleset, `${side}-${ctx.uidSeq++}`, grants.includes('rush'), self);
-        // makeUnit 内部又以无 player 上下文重算了一次 grants（按「漏算优于误算」
-        // 保守处理，条件关键词一律不授），这里用带上下文的版本覆盖回来，
-        // 否则单位上场后 grants 里缺 rush，后面的监听句/评分都读不到。
-        selfUnit.grants = grants;
-        // 「若本随从已与卡牌【融合】」（超进化时的条件句）：融合次数记在手牌卡上
-        // （legality 的 FUSION 分支），入场时抄成单位实例的 fusedCount，
-        // so 门槛 gate src:'sourceFused' 只读场面即可，不必反查手牌。
-        if (Number(card.fused) > 0) selfUnit.fusedCount = Number(card.fused);
-        // 融合**种类**数：X 的一种来源（「X为与本卡牌【融合】的种类」）。
-        // 与 fusedCount 是两件事——同一种财宝融两张是 2 张、1 种。
-        if (Array.isArray(card.fusedKinds) && card.fusedKinds.length > 0) {
-          selfUnit.fusedKindCount = card.fusedKinds.length;
+    },
+    expandPlayOps(asCard, action, enhanced) {
+      return playOps(
+        asCard,
+        {
+          chosenTarget: action.targetIndex,
+          chosenZone: action.targetZone,
+          ...modeSelOf(action),
+          enhance: enhanced,
+        },
+        ctx,
+      );
+    },
+    runPlayDamage(ops, card, _asCard, _action, _enhanced, selfUnit, spent) {
+      const evolvedBefore = new Set(self.board.filter((u) => u.evolved));
+      const bounced = [];
+      const copied = [];
+      const deaths = withOwnHand(self, hand, () =>
+        applyDamageOps(self, foe, ops, selfUnit, ruleset, {
+          card,
+          ctx: { spent },
+          bounced,
+          copied,
+          piles: deckPiles(ctx, side),
+          handCards: handCards(ctx, side),
+          rng: ctx.rng,
+        }),
+      );
+      for (const u of self.board) {
+        if (u.evolved && !evolvedBefore.has(u)) {
+          g.events.push({
+            kind: 'EVOLVE',
+            by: side,
+            unit: u.name,
+            mode: u.superEvolved ? 'super' : 'normal',
+            source: 'effect',
+          });
         }
-        self.board.push(selfUnit);
-        // 【协作】= 随从登场的次数，打出的当然算。召唤/亡者召还/瞬念召唤的落点在
-        // core/summon.js 里，同一个 UNIT_ENTER 事件；漏一处就会低估协作。
-        bumpCounters(self, 'UNIT_ENTER', selfUnit, ruleset);
-      } else if (asCard.type === 'amulet') {
-        // 护符单独放一个区：不能被攻击、不能被选为随从效果的目标，也不参与进化。
-        // 混进 board 会让所有「攻击第 N 个随从」的索引语义被护符污染。
-        const aug = makeUnit(card, ruleset, `${side}-${ctx.uidSeq++}`, false, self);
-        aug.cardType = 'amulet';
-        aug.canAttack = false;
-        // 结晶护符是**由随从卡变来的**，makeUnit 会把本体攻击力/血量抄过来，
-        // 而护符没有攻击力。不清零，评分里的场面攻击力就会凭空多出本体的数值。
-        if (playMode !== 'normal') {
-          aug.attack = 0;
-          aug.health = 1;
-          aug.maxHealth = 1;
-          // 结晶护符的效果是它自己的一份定义（吟唱/谢幕曲/启动），与本体随从无关。
-          // 直接挂在单位上：effectsOf 优先读 .effects，比登记 cardId 表更安全
-          // ——cardId 仍是本体的随从 id，登记进去会污染之后对同一 id 的查询。
-          aug.effects = effectsOf(asCard);
-        }
-        // 【吟唱_N】：倒计数在**自己回合开始时**递减（见 tickCountdowns），不是结束时。
-        // 归零即破坏。N 由卡库给出，引擎不认识「吟唱」这个词。
-        // 没有这个字段的护符是永久的，不受影响。
-        // 结晶的吟唱写在 crystallize.amulet.countdown 里，所以读 asCard。
-        const cdv = Number(effectsOf(asCard)?.countdown);
-        if (Number.isFinite(cdv) && cdv > 0) aug.countdown = cdv;
-        // 【土之印】护符自带 1 个堆叠（stack=1）。只占一格场地，
-        // 「土之印+N」把 N 加到这张护符上而不是再铺 N 张（见 core/dynamic.js）。
-        initEarthSigil(aug, ruleset);
-        if (!self.amulets) self.amulets = [];
-        self.amulets.push(aug);
-        // 护符也是「入场者」：它的入场曲里凡是以「自己 / 其他卡牌」为参照的句式
-        // （破坏的荒野「1张**其他**卡牌」、崇高的天书「自己的1张其他护符」）都必须
-        // 能认出这张护符本身，否则「其他」会退化成「包括自己」，卡一打出就自毁。
-        // selfUnit 只在这段结算里有意义，之后随从专属的分支都另有 type 判定。
-        selfUnit = aug;
       }
-
-      // 手牌投影在此刻同步一次：打出本卡后手牌已经变了，而入场曲里的条件句
-      // （「若自己的手牌中的法术的张数为2张或以上」）读的是**打完之后**的手牌。
-      // 只同步投影数字，卡名与身份仍留在 ctx.hands——与 settleTimingPhase 同一口径。
-      syncHandProjection(self, hand);
-      // 牌库同理：「若自己的牌组中没有重复卡牌」读的是**打完之后**的牌库（抽牌已发生）。
-      syncDeckProjection(self, ctx.piles[side]);
-
-      // 入场曲的伤害类效果。计数器已在上一段累加完毕，所以这里读到的是**含本卡**的值。
-      // 「自己的随从的【入场曲】不会发动」时整段跳过：入场曲是**一组**结算点
-      // （伤害/召唤/检索/抽牌…），只堵其中一个等于没堵，所以用同一个开关包住。
-      const noOnPlay = muteFollower && statics.has('suppressOnPlay');
-      // 入场曲结算前的纹章快照：愚者（10534110）的纹章由**本卡入场曲**授予，而
-      // fireUnitEnter 在入场曲之后才广播。不把入场前的集合传下去，第 1 张愚者就会
-      // 打掉自己刚授予的纹章那 2 点上限（20-2N），与官方时序 20-2(N-1) 相反。
-      const emblemsBeforeOnPlay = new Set(self.emblems ?? []);
-      // 【连击】等 PLAY_CARD 计数器已在**建单位之前**累加（见上面 hand.splice 之后的块），
-      // 所以入场曲这里读到的已经是**含本卡**的值。
-      if (!noOnPlay) {
-        // 「使自己的所有手牌返回牌组。抽取X张…」：入场曲里唯一会整手重写的一段，
-        // 必须排在伤害段之前——卡面顺序就是「先返回并抽牌，之后再按手牌判伤害」，
-        // 后面几段的门槛读的是**新**手牌（该函数在末尾自己重算手牌/牌库投影）。
-        withOwnHand(self, ctx.hands[side], () =>
-          resolveReturnHandOps(
-            g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced,
-            // 与 extractAndCallSummonHandCopy 同一条偏移规则：`targetHandIndex` 记的是
-            // **打出前**的手牌下标，而打出的那张已在上面 splice 掉，
-            // 比它大的下标都要往前挪一格。少了这一步会静默指错一张牌。
-            Number.isInteger(action.targetHandIndex)
-              ? (action.targetHandIndex > action.handIndex
-                ? action.targetHandIndex - 1
-                : action.targetHandIndex)
-              : undefined,
-          ),
-        );
-
-        // 手牌只在**这一瞬间**挂到 self 上：同一条通道还负责「使自己的手牌中的
-        // 所有梦魇·卡牌的费用-2」（op=handCost），而 side 上刻意不挂手牌
-        // （见 withOwnHand 的隐藏信息说明）。挂-结算-立刻删，别留到后面几个
-        // resolve* 里——那会让本回合后续结算误把手牌当成可读信息。
-        withOwnHand(self, ctx.hands[side], () =>
-          resolveDamageOps(
-            g,
-            side,
-            asCard,
-            ruleset,
-            ctx,
-            selfUnit,
-            action.targetIndex,
-            modeSelOf(action),
-            enhanced,
-            action.targetZone,
-          ),
-        );
-
-        // 入场曲的召唤类效果。同源：core/summon.js。顺序固定「先伤害后召唤」。
-        resolveSummonOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced, selfUnit);
-        // 「从牌组随机召唤」需要牌库内容，只能在 adapter 里结算。
-        resolveSummonDeckOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
-        // 【亡者召还_N】需要死亡名册，同样只有 adapter 有；与召唤同阶段。
-        resolveUndeadReturnOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
-        // 「召唤随机N种与被破坏的护符同名的护符」：同样读名册，但落点是护符区。
-        resolveSummonAmuletByRosterOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
-        // 「选择自己的手牌中的1张…，召唤对应数量的复制随从」（精神武艺·迦尔拉）：
-        // 与上面几条同族，都要读手牌内容，因此只能在 adapter 结算。此前只在
-        // resolveEvolveOps 里接过这条 op，入场曲上写了就是**静默的哑弹**
-        // （expandEffects 会照常给出 op，但没人消费它）。
-        resolveSummonHandCopyOps(
-          g, side, selfUnit ?? asCard, ruleset, ctx, 'onPlay',
-          // 挑哪一张手牌是动作携带的选择，但 `targetHandIndex` 记的是**打出前**的
-          // 手牌下标，而打出的那张已在上面 splice 掉——比它大的下标都要往前挪一格。
-          // 少了这一步，「挑手牌右边那张」会静默指向左边那张，而且不报错。
-          Number.isInteger(action.targetHandIndex)
-            ? (action.targetHandIndex > action.handIndex
-              ? action.targetHandIndex - 1
-              : action.targetHandIndex)
-            : undefined,
-        );
+      settleDeaths(g, side, deaths, ruleset, ctx);
+      settleBounced(g, side, ruleset, ctx, bounced);
+      settleCopied(g, side, ruleset, ctx, copied);
+      checkOver(g);
+    },
+    afterPlaySummon(added, asCard, action, enhanced, selfUnit, _ops, _emblemsBefore, shiftedHandIndex) {
+      for (const u of added) {
+        g.events.push({ kind: 'SUMMON', by: side, card: u.name, attack: u.attack, health: u.health });
       }
-
-      // 注：PLAY_CARD 计数器已在入场曲之前累加（见上），这里不再重复累加。
-      // 检索/抽牌仍排在它之后：进手牌的卡是下一回合的资源，不能回头给本回合的连击/增幅凑数。
-      if (!noOnPlay) {
-        resolveToHandOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced, selfUnit);
-        resolveDeckAddOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
-        resolveFromDestroyedOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
-
-        // 抽牌同样排在计数器之后（同一条理由），且放在检索之后：卡面文字里
-        // 「抽取N张」通常写在「加入手牌」之后，结算顺序照抄。
-        resolveDrawOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
-        // 改牌库身材同样排在抽牌之后（同一条理由）。
-        resolveDeckOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
+      for (const u of added) {
+        if (u.cardType !== 'amulet') fireUnitEnter(g, ctx, ruleset, side, u);
       }
-
-      // 监听器广播放在最后：本卡自己的入场曲先结算完，其他卡的「进入战场时」再反应。
-      // 入场曲已经把本卡打死（自毁代价）时就不再广播——它没能真正站上场。
-      // 只认**随从**：卡面写的是「随从进入战场时」，护符不在此列。
-      // 判 asCard：激奏是当法术用的，本体根本没有「进入战场」这回事。
-      if (asCard.type === 'follower' && selfUnit && selfUnit.health > 0) {
-        fireUnitEnter(g, ctx, ruleset, side, selfUnit, { onlyEmblems: emblemsBeforeOnPlay });
-        // 「自己使用随从时」是另一个时点：召唤与【瞬念召唤】都不算「使用」。
-        firePlayMinion(g, ctx, ruleset, side, selfUnit);
+      checkOver(g);
+      resolveSummonDeckOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
+      resolveUndeadReturnOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
+      resolveSummonAmuletByRosterOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
+      resolveSummonHandCopyOps(g, side, selfUnit ?? asCard, ruleset, ctx, 'onPlay', shiftedHandIndex);
+    },
+    afterPlayToHand(gained, morphed, asCard, action, enhanced, _selfUnit, ops, spent) {
+      for (const c of gained) {
+        g.events.push({ kind: 'TO_HAND', by: side, card: c.name, cost: c.cost });
       }
-      // 「自己使用法术时」：只有法术卡算，随从/护符不算。
-      // 把这张卡本身当作入场者传下去，监听器才有东西可判（如「玛纳利亚·法术」）。
-      // 激奏正是「作为法术使用」，所以它同样会触发——用 asCard 判才判得对。
-      if (asCard.type === 'spell') {
-        sweepWatchers(g, ctx, ruleset, side, 'onSpellCast', ['ally'], card);
+      settleTransformed(g, side, morphed);
+      resolveDeckAddOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
+      resolveFromDestroyedOps(g, side, asCard, ruleset, ctx, modeSelOf(action), enhanced);
+      const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), {
+        self,
+        foe,
+        spent,
+      });
+      if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
+      if (dr.discarded > 0) g.events.push({ kind: 'DISCARD', by: side, count: dr.discarded, reason: 'hand_full' });
+      if (dr.fatigue > 0) {
+        applyFatigue(g, side, dr.fatigue);
+        checkOver(g);
       }
-      // 「自己通过【爆能强化】使用卡牌时，…」：条件只取决于**这一手有没有走爆能强化**，
-      // 与用了随从还是法术无关，所以单列一个时点。
-      if (enhanced) {
-        sweepWatchers(g, ctx, ruleset, side, 'onEnhanceUse', ['ally'], card);
-      }
-
-      // 事件里记**实付**费用：爆能强化时它才是这一手真正花掉的 PP，
-      // 记成卡面费用会让存档回放和日志对不上账。
-      // playMode 只在走激奏/结晶时出现，日志里一眼能看出这一手是哪种用法。
+      applyDeckOps(ctx.piles[side], ops, ruleset, { self, foe, spent });
+    },
+    settleDeaths(role, deaths) {
+      const targetSide = role === 'foe' ? foeSide : side;
+      settleDeaths(g, targetSide, deaths, ruleset, ctx);
+    },
+    fireUnitEnter(u, extra) {
+      fireUnitEnter(g, ctx, ruleset, side, u, extra);
+    },
+    firePlayMinion(u) {
+      firePlayMinion(g, ctx, ruleset, side, u);
+    },
+    fireAttackWatchers(a, attackLeader) {
+      fireAttackWatchers(g, ctx, ruleset, side, a, attackLeader);
+    },
+    sweepWatchers(phaseKey, buckets, entrant) {
+      sweepWatchers(g, ctx, ruleset, side, phaseKey, buckets, entrant);
+    },
+    applyHandPassives(phase, u) {
+      applyHandPassives(g, ctx, ruleset, side, phase, { entrant: u });
+    },
+    onPlayCardAfter(card, selfUnit, pay, enhanced, playMode) {
       g.events.push({
         kind: 'PLAY_CARD',
         by: side,
@@ -2121,376 +1610,112 @@ function applyToSide(g, side, action, ruleset, ctx) {
         ...(playMode === 'normal' ? {} : { playMode }),
       });
       if (side === 'opponent') g.playedByOpponent.push(card.name);
-      // 手牌被动：「自己使用卡牌时，使本卡牌的费用-1（回合结束前）」（10914120
-      // 香风的变貌·飞燕）。放在本卡**已经离手**之后，所以它改的是剩下那些手牌；
-      // 「自己使用卡牌时」不排除本卡自己，但本卡此刻已不在手上，自然不会响应自己。
       applyHandPassives(g, ctx, ruleset, side, 'onPlayCard', { entrant: selfUnit });
-      // 「自己使用其他卡牌时，若战场上有原始费用为X的其他卡牌，则本护符的倒计数-1」
-      // （10503210 大遊戯世界）。在本卡**入场之后**扫场，这样才能看到它带进来的场面变化，
-      // 同时把刚入场的它自己（selfUnit）显式排除——卡面第二句的「其他卡牌」不含
-      // 「使用的卡牌」本身，否则打出一张同费随从就等于自匹配、等于白送一次减计数。
-      applyOwnCardPlayedCountdown(g, ctx, ruleset, side, card, selfUnit);
-      return { ok: true };
-    }
-    case 'ATTACK': {
-      const a = self.board[action.attackerIndex];
-      if (!a) return { ok: false, note: 'attacker_missing' };
-      if (!a.canAttack || a.attack <= 0) return { ok: false, note: 'cannot_attack' };
-      // 攻击限制状态两维皆封时任何目标都不合法（与 legality.attackableIndices 同一条）。
-      // 只封一维的情况不在这里拦：随从目标由下面 LEADER 之外的分支判「不能攻击随从」，
-      // 主战者目标由 canHitLeader 里的 leader 维判。
-      if (cannotAttackAtAll(a)) return { ok: false, note: 'cannot_attack_by_effect' };
-      if (action.targetKind === 'LEADER') {
-        // 【无视守护】必须在这里也豁免：legality.leaderIsOpen 已经放过，
-        // 结算层再挡一次就是两个引擎的合法集分叉——枚举给得出、结算拒掉，
-        // 表现为「合法动作被执行层拒绝」，在自对弈里会被算成一次无谓的失败。
-        if (!hasGrant(a, 'ignoreGuard') && foe.board.some((u) => hasGrant(u, 'guard') && !hasGrant(u, 'stealth'))) {
-          return { ok: false, note: 'guard_blocks_leader' };
-        }
-        if (!canHitLeader(a)) return { ok: false, note: 'rush_cannot_hit_leader' };
-        // 【攻击时】先于战斗伤害结算。打主战者时「交战对手」就是对方主战者。
-        const atkOps = expandEffects(effectsFor(a.cardId), { phase: 'onAttack' });
-        if (atkOps.length > 0) {
-          const deaths = applyDamageOps(self, foe, atkOps, a, ruleset, { attackTarget: null, attackLeader: true });
-          settleDeaths(g, side, deaths, ruleset, ctx);
-        }
-        // 监听器（纹章）的「…攻击时，…」在这里反应，同样先于战斗伤害。
-        fireAttackWatchers(g, ctx, ruleset, side, a, true);
-        // 战斗伤害也走 hurtLeader：主战者身上可能挂着「受到的伤害+N」
-        // （10474120），只让效果伤害吃加伤、普通攻击不吃，就是算错斩杀线。
-        const dealt = hurtLeader(foe, a.attack);
-        // 【虹吸】：造成攻击伤害时我方主战者回等量生命（打主战者同样有效）。
-        // 回的是**实际造成的伤害**，不是面板攻击力：加了伤就多回那一点。
-        if (hasGrant(a, 'drain')) {
-          // 主战者回血封顶（与 damage.js 的 applyHealOp 同口径）。
-          const cap = Math.max(Number(self.maxHealth ?? ruleset?.leaderHealth ?? 20), self.health);
-          self.health = Math.min(self.health + dealt, cap);
-        }
-        // 「自己的随从在自己的上一回合中攻击过主战者」这类门槛判的是**上一回合**的
-        // 进攻记录。这里只记本回合（语义标记，一次即成立）；回合切换时由 END_TURN
-        // 把它物化成 attackedLeaderLastTurn 供下一回合的结算读。
-        self.attackedLeaderThisTurn = true;
-        // 与上面那条的区别：这一条是「本回合有随从进行过攻击」，随从互殴也算。
-        // 纹章的「若本回合中自己的随从没有进行过攻击」判的是后者。
-        self.attackedThisTurn = true;
-        g.events.push({ kind: 'ATTACK', by: side, attacker: a.name, target: 'LEADER', damage: dealt });
-      } else {
-        // 攻击限制状态封住「随从」这一维（「无法攻击随从」）：随从目标整体不合法。
-        if (!attackPolicyOf(a).followers) return { ok: false, note: 'cannot_attack_follower_by_effect' };
-        const d = foe.board[action.targetIndex];
-        if (!d) return { ok: false, note: 'target_missing' };
-        // 同 LEADER 分支：带【无视守护】的攻击者不受「必须先打守卫」约束，
-        // 威慑/潜行仍不可主动指定（与 legality.attackableIndices 第二条同口径）。
-        const guards = hasGrant(a, 'ignoreGuard')
-          ? []
-          : foe.board.filter((u) => hasGrant(u, 'guard') && !hasGrant(u, 'stealth'));
-        if (guards.length > 0 && !hasGrant(d, 'guard')) return { ok: false, note: 'must_attack_guard' };
-        if (hasGrant(d, 'ward') || hasGrant(d, 'stealth')) return { ok: false, note: 'target_untargetable' };
-        const atkOps = expandEffects(effectsFor(a.cardId), { phase: 'onAttack' });
-        if (atkOps.length > 0) {
-          const deaths = applyDamageOps(self, foe, atkOps, a, ruleset, { attackTarget: d, attackLeader: false });
-          settleDeaths(g, side, deaths, ruleset, ctx);
-        }
-        // 监听器（纹章）的「…攻击时，…」：打随从同样广播，与攻击目标无关——
-        // 卡面写的是「攻击时」，不是「攻击随从时」。
-        fireAttackWatchers(g, ctx, ruleset, side, a, false);
-        // 【交战时】：独立时点，只在随从对随从的战斗中发动（打主战者不发动）。
-        // 双方各自的能力都发动，攻击方先结算，attackTarget 指向持有者的交战对手。
-        const clashSelfOps = expandEffects(effectsFor(a.cardId), { phase: 'onClash' });
-        const clashFoeOps = expandEffects(effectsFor(d.cardId), { phase: 'onClash' });
-        if (clashSelfOps.length > 0) {
-          const deaths = applyDamageOps(self, foe, clashSelfOps, a, ruleset, { attackTarget: d, attackLeader: false });
-          settleDeaths(g, side, deaths, ruleset, ctx);
-        }
-        // 攻击方已离场时战斗不复存在，守方的交战时能力不再发动。
-        if (clashFoeOps.length > 0 && foe.board.includes(d) && d.health > 0 && a.health > 0) {
-          const deaths = applyDamageOps(foe, self, clashFoeOps, d, ruleset, { attackTarget: a, attackLeader: false });
-          settleDeaths(g, other(side), deaths, ruleset, ctx);
-        }
-        // 攻击时/交战时能力可能先把某一方打死：战斗伤害整笔不发生。
-        // 攻击者照样算「本回合已攻击过」——这是规则，不是遗漏。
-        // 所以标记放在早退判断之前：这个分支也会 return，但打得过招就是打得过招。
-        self.attackedThisTurn = true;
-        if (!foe.board.includes(d) || d.health <= 0 || !self.board.includes(a) || a.health <= 0) {
-          const still0 = self.board.find((u) => u.uid === a.uid);
-          if (still0) {
-            spendAttack(still0);
-            if (hasGrant(still0, 'stealth')) still0.grants = still0.grants.filter((x) => x !== 'stealth');
-          }
-          checkOver(g);
-          return { ok: true };
-        }
-        const dmgToDefender = a.attack;
-        const dmgToAttacker = d.attack;
-        // 屏障有没有挡下这一击必须在结算前取：damageUnit 会把 barrier 从 grants 里摘掉。
-        const barrierBlocked = hasGrant(d, 'barrier');
-        const attackerBarrier = hasGrant(a, 'barrier');
-        let defenderDied = damageUnit(d, dmgToDefender);
-        damageUnit(a, dmgToAttacker);
-        // 普通攻击不走 applyDamageOps，所以「受到伤害」的原料要在这里补：
-        // 被屏障全免的那一边不算受伤（与 core 的判据一致）。
-        const clashDamaged = [];
-        if (!barrierBlocked && dmgToDefender > 0) clashDamaged.push(d);
-        if (!attackerBarrier && dmgToAttacker > 0) clashDamaged.push(a);
-        // 【虹吸】：按攻击力全额回血（过量伤害也算）。屏障抵消=没造成伤害，不回。
-        if (hasGrant(a, 'drain') && !barrierBlocked) {
-          const cap = Math.max(Number(self.maxHealth ?? ruleset?.leaderHealth ?? 20), self.health);
-          self.health = Math.min(self.health + a.attack, cap);
-        }
-        // 【毁灭】：交战中造成攻击伤害后无视数值直接破坏对方随从；攻击者已阵亡也结算。
-        // 必须在收集尸体之前判定，且此时 d 仍在数组里。
-        if (!defenderDied && (hasGrant(a, 'destroy') || hasGrant(a, 'bane')) && !hasGrant(d, 'immuneDestroy')) {
-          d.health = 0;
-          defenderDied = true;
-        }
-        // 守方反击触发【毁灭/必杀】同样直接破坏攻击方随从（被屏障或免破坏挡住时例外）
-        if (a.health > 0 && dmgToAttacker > 0 && !attackerBarrier && (hasGrant(d, 'destroy') || hasGrant(d, 'bane')) && !hasGrant(a, 'immuneDestroy')) {
-          a.health = 0;
-        }
-        // 【超进化】攻击敌方随从而**将其破坏**时，给予敌方主战者 1 点伤害。
-        // 判据是「这一击真的破坏了守方」——屏障全免、守方没死都不算；
-        // 必杀（【毁灭】）造成的破坏同样算，因为卡面说的是「破坏时」。
-        // 走 hurtLeader 而不是直接减血：主战者侧加伤要一并算进去。
-        if (SUPER_EVOLVE_ATTACK_DAMAGE && defenderDied && a.superEvolved) hurtLeader(foe, 1);
-        g.events.push({
-          kind: 'ATTACK', by: side, attacker: a.name, target: d.name,
-          damage: dmgToDefender, retaliation: dmgToAttacker, defenderDied,        });
-        // 先把尸体从场面摘掉，再统一记墓地 + 触发【谢幕曲】：谢幕曲结算时
-        // 「自己的随从」不该再包含刚死的那一个，否则它的召唤/增益会作用到自己身上。
-        const deadFoe = foe.board.filter((u) => u.health <= 0);
-        const deadSelf = self.board.filter((u) => u.health <= 0);
-        foe.board = foe.board.filter((u) => u.health > 0);
-        self.board = self.board.filter((u) => u.health > 0);
-        settleDeaths(g, side, { foeDeaths: deadFoe, selfDeaths: deadSelf, damaged: clashDamaged }, ruleset, ctx);
-      }
-      // 攻击后的状态：无论死没死都要落到「本回合已攻击过」
-      const still = self.board.find((u) => u.uid === a.uid);
-      if (still) {
-        spendAttack(still);
-        if (hasGrant(still, 'stealth')) {
-          still.grants = still.grants.filter((x) => x !== 'stealth');
- // 攻击后解除潜行
-        }
-      }
-      checkOver(g);
-      return { ok: true };
-    }
-
-    case 'EVOLVE': {
-      const u = self.board[action.attackerIndex];
-      if (!u) return { ok: false, note: 'unit_missing' };
-      if (u.evolved) return { ok: false, note: 'already_evolved' };
-      if (self.evolvedThisTurn) return { ok: false, note: 'already_evolved_this_turn' };
-      const evo = ruleset.evolution;
-      if (!evo) return { ok: false, note: 'ruleset_has_no_evolution' };
-      const seat = g.seat[side];
-      const turnNo = g.turnBySide[side];
-      const superMode = action.mode === 'super';
-      const spec = superMode ? evo.superEvolve : evo.evolve;
-      if (!spec) return { ok: false, note: 'mode_not_in_ruleset' };
-      if (turnNo < (spec.fromTurn?.[seat] ?? Infinity)) return { ok: false, note: 'evolution_not_open' };
-      const pool = superMode ? 'sepRemaining' : 'epRemaining';
-      if ((self[pool] ?? 0) <= 0) return { ok: false, note: 'no_evolution_point' };
-
-      self[pool] -= 1;
-      u.attack += spec.atk ?? 0;
-      u.maxHealth += spec.life ?? 0;
-      u.health += spec.life ?? 0;
-      u.evolved = true;
-      // 超进化要留独立标记：「为超进化后的随从」「超进化后的随从」这类条件句
-      // 与普通进化不是一回事，只靠 evolved 无法区分。
-      if (superMode) {
-        u.superEvolved = true;
-        // 【超进化当回合免伤 + 免破坏】：规则上超进化随从在自己这回合**不会受伤、也不会
-        // 被破坏**。两个标记一起挂 tempGrants，由 resolveTurnEnd 的 revertTempBuffs 在
-        // 持有者回合结束时统一清空（时限只有「回合结束前」这一种粒度）：
-        //   - immuneDamage  ← 伤害；判定收口在 core/damage.js 的 damageUnit；
-        //   - immuneDestroy ← 破坏（含必杀/【毁灭】）；判定收口在 applyDestroyOp 与攻击结算。
-        u.tempGrants = SUPER_EVOLVE_IMMUNE
-          ? [...(u.tempGrants ?? []), 'immuneDamage', 'immuneDestroy']
-          : (u.tempGrants ?? []);
-      }
-      self.evolvedThisTurn = true;
-      // ruleset 里写的是关键词名，经 grantsOf 翻成场面标记再落到单位上
-      const marks = (spec.grants ?? []).flatMap((n) => ruleset.grantsOf(n) ?? [n]);
-      // 【突进】是**当回合**的时限授予：进化这一回合能行动但打不了主战者，到自己回合
-      // 结束时失效，下回合恢复正常（可以打脸）。
-      // 不能写进永久的 `grants`——canHitLeader 的判据是 hasGrant(u,'rush')，
-      // 写进 grants 会让主动进化过的随从**永久**打不了脸。而且它还会与
-      // core/damage.js evolveByEffect（走 tempGrants）口径不一致：
-      // 同样是进化，效果进化出来的能打脸、手动进化的永远不能。
-      // 到期由本函数末尾（resolveTurnEnd）的 revertTempBuffs 统一回收。
-      // 已回退到 grants：现行 V 表（data/phi-learned-d130-pw.json）是在「永久 rush」
-      // 的旧语义下训练的，改成 tempGrants 虽符合真实规则，却使 V 表与引擎失配，
-      // 实测 r12mixAT0 75.43 → 52.77（heur 臂 44.60 → 44.33 不变，见 tmp_heur_temp.log）。
-      // 要修这条 fidelity bug，必须同时重训 V 表。
-      u.grants = [...new Set([...u.grants, ...marks])];
-      if (marks.includes('rush')) u.canAttack = !u.hasAttackedThisTurn;
-      // 【进化时】效果：与入场曲同源（core/damage.js + core/summon.js）。
-      // 必须在 bumpCounters 之前——效果读到的计数器要是「进化前」的值。
-      // 超进化是独立的第二个时点：两张卡面分别写「进化时」「超进化时」，
-      // 超进化只结算前者会漏掉一半（超进化的重头戏恰好在后者）。
-      // 但「【超进化时】改为X」是**替换**而非追加，所以相位列表由
-      // core/effects.js 的 evolutionPhases 统一给出，不在这里写死。
-      // 手牌同样只在这一瞬间挂上：进化时效果里的「使自己的所有手牌发动N次
-      // 魔力增幅」落在**每张手牌实体各自**的 counters 上，与打牌时同一条通道
-      // （见 withOwnHand 与 PLAY_CARD 的 bumpCounters 说明）。
-      withOwnHand(self, ctx.hands[side], () => {
-        for (const phase of evolutionPhases(effectsFor(u.cardId), action.mode)) {
-          resolveEvolveOps(g, side, u, ruleset, ctx, phase, action);
-        }
-        // 进化次数是【奥义】【解放奥义】的门槛计数。
-        bumpCounters(self, 'EVOLVE', null, ruleset);
+    },
+    afterActivateToHand(morphed, u, ops, actSpent) {
+      settleTransformed(g, side, morphed);
+      const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), {
+        self,
+        selfUnit: u,
+        foe,
+        spent: actSpent,
       });
+      if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
+      if (dr.discarded > 0) g.events.push({ kind: 'DISCARD', by: side, count: dr.discarded, reason: 'hand_full' });
+      if (dr.fatigue > 0) applyFatigue(g, side, dr.fatigue);
+      applyDeckOps(ctx.piles[side], ops, ruleset, { self, selfUnit: u, foe, spent: actSpent });
+      checkOver(g);
+    },
+    beforeEvolveDamage(evoOps, u, evoSpent) {
+      const bounced = [];
+      const copied = [];
+      const vanished = applyDeckOps(ctx.piles[side], evoOps, ruleset, {
+        self,
+        selfUnit: u,
+        foe,
+        only: 'vanishDeck',
+        spent: evoSpent,
+      }).vanished ?? 0;
+      return {
+        bounced,
+        copied,
+        extras: { deckVanished: vanished },
+      };
+    },
+    afterEvolveDamage(evoDeaths, preExtras) {
+      settleDeaths(g, side, evoDeaths, ruleset, ctx);
+      settleBounced(g, side, ruleset, ctx, preExtras.bounced);
+      settleCopied(g, side, ruleset, ctx, preExtras.copied);
+    },
+    afterEvolveSummon(evoAdded, u, phase) {
+      for (const a of evoAdded) {
+        g.events.push({ kind: 'SUMMON', by: side, card: a.name, attack: a.attack, health: a.health });
+      }
+      for (const a of evoAdded) {
+        if (a.cardType !== 'amulet') fireUnitEnter(g, ctx, ruleset, side, a);
+      }
+      resolveSummonHandCopyOps(g, side, u, ruleset, ctx, phase);
+    },
+    afterEvolveToHand(gained, morphed, evoOps, u, phase, evoSpent) {
+      for (const c of gained) {
+        g.events.push({ kind: 'TO_HAND', by: side, card: c.name, cost: c.cost });
+      }
+      settleTransformed(g, side, morphed);
+      resolveDeckAddOps(g, side, u, ruleset, ctx, undefined, undefined, phase);
+      resolveFromDestroyedOps(g, side, u, ruleset, ctx, undefined, undefined, phase);
+      resolveUndeadReturnOps(g, side, u, ruleset, ctx, undefined, undefined, phase);
+      const dr = applyDrawOps(ctx.piles[side], hand, evoOps, ruleset, (c) => toHandCard(c, ruleset), {
+        self,
+        selfUnit: u,
+        foe,
+        spent: evoSpent,
+      });
+      if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
+      if (dr.fatigue > 0) applyFatigue(g, side, dr.fatigue);
+      applyDeckOps(ctx.piles[side], evoOps, ruleset, { self, selfUnit: u, foe, spent: evoSpent });
+      g.events.push({
+        kind: phase === 'onSuperEvolve' ? 'SUPER_EVOLVE_EFFECT' : 'EVOLVE_EFFECT',
+        by: side,
+        unit: u.name,
+      });
+      checkOver(g);
+    },
+    onEvolveAfter(u, superMode, action) {
       g.events.push({ kind: 'EVOLVE', by: side, unit: u.name, mode: action.mode ?? 'normal' });
-      // 手牌被动：「自己的随从（超）进化时，使本卡牌的费用-1」（10212120 妖精击剑士 /
-      // 10241110 庇护的智龙 / 10721110 曲行工兵 / 10862120 深渊探究者·维切 /
-      // 10612310 向女王献花）。「自己的随从进化时」**也涵盖超进化**，所以普通进化与
-      // 超进化都广播 onAllyEvolve；只有写了「超进化时」的那几张多拿一个 onAllySuperEvolve。
       applyHandPassives(g, ctx, ruleset, side, 'onAllyEvolve', { entrant: u });
       if (superMode) {
         applyHandPassives(g, ctx, ruleset, side, 'onAllySuperEvolve', { entrant: u });
-        // 反方向：「对手的随从超进化时，本随从获得【疾驰】」（10302110 / 10303110）。
-        // 监听者住在**另一方**的手牌里，所以要拿 other(side) 去扫。
-        applyHandPassives(g, ctx, ruleset, other(side), 'onEnemySuperEvolve', { entrant: u });
+        applyHandPassives(g, ctx, ruleset, foeSide, 'onEnemySuperEvolve', { entrant: u });
       }
-      return { ok: true };
-    }
-
-    case 'FUSION': {
-      // 【融合】：把另一张符合类别的手牌融进本卡。本卡**留在手上**，材料进墓地。
-      // 融合动作本身通常不结算任何东西，它只是打上印记，收益要到本卡打出时才兑现
-      // （「若已与本卡牌【融合】」、「X 为与本卡牌融合的种类」）。例外是赛菲那种
-      // 「与本卡牌【融合】时，消耗自己 2 点能量点，召唤 1 个…」——提取器记在 onFuse。
-      const card = hand[action.handIndex];
-      if (!card) return { ok: false, note: 'hand_index_out_of_range' };
-      const fus = effectsOf(card)?.fusion;
-      if (!fus) return { ok: false, note: 'card_has_no_fusion' };
-      if (card.fusedThisTurn === true) return { ok: false, note: 'already_fused_this_turn' };
-      const mat = hand[action.materialIndex];
-      if (!mat || action.materialIndex === action.handIndex) return { ok: false, note: 'material_missing' };
-      if (!fusionMaterialOk(mat, fus.material)) return { ok: false, note: 'material_type_mismatch' };
-      const pay = Number(fus.cost ?? 0);
-      if (pay > self.resource) return { ok: false, note: 'not_enough_resource' };
-
-      payResource(self, pay, ruleset);
-      hand.splice(action.materialIndex, 1);
-      card.fused = (card.fused ?? 0) + 1;
-      card.fusedThisTurn = true;
-      // 融合**种类**：按材料 cardId 去重（同一种财宝融两张 → 张数 2、种类 1）。
-      // 「X为与本卡牌【融合】的种类」读的是这一份，不是 fused。
-      {
-        const kinds = Array.isArray(card.fusedKinds) ? card.fusedKinds : [];
-        const mid = String(mat.cardId ?? mat.id ?? '');
-        if (mid && !kinds.includes(mid)) kinds.push(mid);
-        card.fusedKinds = kinds;
+    },
+    onEarthRite(role, delta) {
+      const targetSide = role === 'foe' ? foeSide : side;
+      for (let i = 0; i < delta; i += 1) {
+        applyHandPassives(g, ctx, ruleset, targetSide, 'onEarthRite');
       }
-
-      if (fus.onFuse && typeof fus.onFuse === 'object') {
-        const ops = expandEffects({ onPlay: fus.onFuse });
-        if (ops.length) {
-          const deaths = applyDamageOps(self, foe, ops, null, ruleset, {
-            rng: ctx.rng,
-            piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
-          });
-          settleDeaths(g, side, deaths, ruleset, ctx);
-          applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { foe });
-          checkOver(g);
-        }
-      }
-
-      g.events.push({ kind: 'FUSION', by: side, card: card.name, material: mat.name, cost: pay });
-      // 「自己【融合】财宝·卡牌时，…」：时点在材料已进墓地之后，入场者是**材料卡**
-      // （不是留在手上的本卡）。合法性和这里的调用顺序必须一致。
-      sweepWatchers(g, ctx, ruleset, side, 'onFuse', ['ally'], mat);
-      return { ok: true };
-    }
-
-    case 'ACTIVATE': {
-      // 【启动】：付自身费用换一次效果，每卡每回合一次。自毁类（破坏本卡牌）从场面移除。
-      // 索引读的是护符区（amuletIndex），不是随从区：护符不占随从索引。
-      const list = self.amulets ?? [];
-      const u = list[action.amuletIndex ?? action.attackerIndex];
-      if (!u) return { ok: false, note: 'unit_missing' };
-      const act = effectsOf(u)?.activate;
-      if (!act) return { ok: false, note: 'card_has_no_activate' };
-      if (u.hasActivatedThisTurn === true) return { ok: false, note: 'already_activated_this_turn' };
-      const pay = Number(act.cost ?? 0);
-      if (pay > self.resource) return { ok: false, note: 'not_enough_resource' };
-      payResource(self, pay, ruleset);
-      u.hasActivatedThisTurn = true;
-      // 「本回合中自己【启动】过证据·护符」：座位级时点标记，判据读 dynamic.js 的
-      // activatedTribe 门槛。按护符的**类型标签**（tribe）记，不按卡名——证据是护符的类型，
-      // 硬编码「神域的物证」会让未来任何新证据护符漏算。
-      // 记在效果结算**之前**：卡面「若本回合中启动过…」同样管辖这次启动自身的后续结算。
-      {
-        const tags = Array.isArray(u.tribe) && u.tribe.length ? u.tribe.map(String) : ['*'];
-        const prev = Array.isArray(self.activatedTribesThisTurn) ? self.activatedTribesThisTurn : [];
-        self.activatedTribesThisTurn = [...new Set([...prev, ...tags])];
-      }
-      const ops = expandEffects(effectsOf(u), {
-        phase: 'onActivate',
-        chosenTarget: action.targetIndex,
-        chosenZone: action.targetZone,      });
-      if (ops.length) {
-        const actSpent = new Set();
-        const deaths = applyDamageOps(self, foe, ops, u, ruleset, {
-          rng: ctx.rng,
-          piles: deckPiles(ctx, side), handCards: handCards(ctx, side),
-          ctx: { spent: actSpent },
-        });
-        settleDeaths(g, side, deaths, ruleset, ctx);
-        applySummonOps(self, ops, ruleset, () => `${side}-${ctx.uidSeq++}`, { selfUnit: u, foe, spent: actSpent });
-        const morphed = [];
-        applyToHandOps(hand, ops, ruleset, { self, selfUnit: u, foe, rng: ctx.rng, transformed: morphed, piles: deckPiles(ctx, side), handCards: handCards(ctx, side), chosenHandIndex: action.handIndex, spent: actSpent });
-        settleTransformed(g, side, morphed);
-        // 抽牌：与入场曲同一份规则（core/draw.js）。启动类护符里「抽取1张卡牌」
-        // 很常见（如阳光耳饰），漏掉会让这类启动变成纯亏牌的无效动作。
-        const dr = applyDrawOps(ctx.piles[side], hand, ops, ruleset, (c) => toHandCard(c, ruleset), { self, selfUnit: u, foe, spent: actSpent });
-        if (dr.drawn > 0) g.events.push({ kind: 'DRAW', by: side, count: dr.drawn });
-        if (dr.discarded > 0) {
-          g.events.push({ kind: 'DISCARD', by: side, count: dr.discarded, reason: 'hand_full' });
-        }
-        if (dr.fatigue > 0) applyFatigue(g, side, dr.fatigue);
-        applyDeckOps(ctx.piles[side], ops, ruleset, { self, selfUnit: u, foe, spent: actSpent });
-        checkOver(g);
-      }
-
-      g.events.push({ kind: 'ACTIVATE', by: side, unit: u.name, cost: pay });
-      // 「自己【启动】证据·护符时，…」：入场者是**被启动的那张护符**（启动没有发动者单位），
-      // 「证据·护符」由 entrantMatches 判 tribe，与 destroy 通道同一套判据。
-      // 放在效果结算之后：监听器看到的是启动已经生效后的场面。
-      sweepWatchers(g, ctx, ruleset, side, 'onAllyActivate', ['ally'], u);
-      // 「在手牌中发动。自己【启动】证据·护符时，本随从的攻击力与生命值交换。本随从+1/+0。」
-      // 走统一的手牌被动通道（applyHandPassives）：它改的是**这张手牌卡自己**的
-      // 数值/费用投影，不动场面——卡还没上场。只声明了 handActive 的卡会响应。
-      applyHandPassives(g, ctx, ruleset, side, 'onAllyActivate', { entrant: u });
-      // 自毁在效果之后：卡面写的是「破坏本卡牌，然后…」，效果已经结算完了。
-      // 自毁同样触发【谢幕曲】——护符的谢幕曲（如「抽取2张卡牌」）就是靠这条路径
-      // 兑现的，漏掉会让带吟唱再自毁的护符变成纯哑弹。
-      if (act.selfDestroy) {
-        const at = list.indexOf(u);
-        if (at >= 0) list.splice(at, 1);
-        settleDeaths(g, side, { foeDeaths: [], selfDeaths: [u] }, ruleset, ctx);
-      }
-      return { ok: true };
-    }
-
-    case 'USE_EXTRA_PP':
-      // 后攻补偿：启用「透支 1 点当前 PP」。规则见 applyUseExtraPp 上方的说明。
-      // 单独成一个动作类型，而不是在扣费时自动借：真实对局里多数启用都会被退还，
-      // 「什么时候启用」是玩家的决策，不能替玩家决定。
-      return applyUseExtraPp(g, ruleset, side);
-
-    case 'END_TURN':
-      // 回合结束阶段：触发结算 + 吟唱倒计数。放在这里而不是 doAction 里，
-      // 是为了让 core/legality.js 的浅模拟走同一条路径、看到同一个局面。
+    },
+    onEvent(ev) {
+      g.events.push(ev);
+    },
+    checkOver() {
+      checkOver(g);
+    },
+    onEndTurn() {
       resolveTurnEnd(g, ctx, ruleset, side);
-      return { ok: true };
+    },
+  };
+}
 
-    default:
-      return { ok: false, note: `unsupported_action_type: ${action?.type}` };
-  }}
+/**
+ * 把一个动作作用到指定一方身上。这是真状态变更，不是摘要（经共享内核 executeTurnAction 收口）。
+ *
+ * @returns {{ok: boolean, note?: string}}
+ */
+function applyToSide(g, side, action, ruleset, ctx) {
+  const self = g.sides[side];
+  const foe = g.sides[other(side)];
+  return executeTurnAction(self, foe, ctx.hands[side], action, ruleset, makeMockEnv(g, side, ruleset, ctx));
+}
 // ---------------------------------------------------------------- 回合
 function drawCard(g, ctx, ruleset, side) {
   const s = g.sides[side];
@@ -2770,34 +1995,6 @@ function settleTimingPhase(g, ctx, ruleset, side, phase) {
  * 卡面标记来自 core/effects.js 的 CARD_EFFECT_PATCH，本函数只认
  * `onOwnCardPlayed.countdownDec`，不改任何具体卡的行为。
  */
-function applyOwnCardPlayedCountdown(g, ctx, ruleset, side, played, entrant) {
-  const s = g.sides[side];
-  if (!s || !Array.isArray(s.amulets) || s.amulets.length === 0) return;
-  const x = Number(played?.originalCost ?? played?.cost);
-  if (!Number.isFinite(x)) return; // 拿不到原始费用：不猜，宁可不减（漏算优于误算）
-  const costOf = (u) => Number(u?.originalCost ?? u?.cost);
-  const foe = g.sides[other(side)];
-  const dying = [];
-  // 匹配一个候选列表：**只**排除本手刚打出的那张牌（entrant）。
-  // 被判定的护符自己**参与**匹配（裁定见上方注释 1b）。
-  const matchAt = (list) => (list ?? [])
-    .some((u) => u && u !== entrant && costOf(u) === x);
-  for (const a of s.amulets) {
-    const dec = effectsOf(a)?.onOwnCardPlayed?.countdownDec;
-    if (!Array.isArray(dec) || dec.length === 0) continue;
-    if (!Number.isFinite(a.countdown)) continue;
-    const inSelf = matchAt(s.board) || matchAt(s.amulets);
-    const inFoe = matchAt(foe?.board) || matchAt(foe?.amulets);
-    if (!inSelf && !inFoe) continue;
-    a.countdown -= 1;
-    if (a.countdown <= 0) dying.push(a);
-  }
-  if (dying.length) {
-    s.amulets = s.amulets.filter((a) => !dying.includes(a));
-    settleDeaths(g, side, { foeDeaths: [], selfDeaths: dying }, ruleset, ctx);
-  }
-}
-
 function tickCountdowns(g, ctx, ruleset, side) {
   const s = g.sides[side];
 
@@ -3003,18 +2200,6 @@ function resolveTranscend(g, ctx, ruleset, side, timing = 'ownTurnStart') {
 //   2. 启用后进「透支」形态：只有当某次支付**不借这 1 点就付不出**时，才真正消耗一次使用次数
 //   3. 本回合结束时还没花掉 ⇒ 退还 PP、**使用次数不变**、钥匙回到 available
 //   4. 一局最多 totalUses 次；用掉之后**不会**自动再来一次，要等自己第 refreshAtOwnTurn 回合重解锁
-const extraPpGrant = (ruleset) => Math.max(1, Math.trunc(Number(ruleset?.extraPp?.grantsResource ?? 1)));
-const extraPpTotal = (ruleset) => Math.max(1, Math.trunc(Number(ruleset?.extraPp?.totalUses ?? 1)));
-
-/**
- * 一次**真实支付**：扣 PP、记账，并把「透支来的那 1 点」的命运结算掉。
- *
- * 三处扣费（打出 / 融合 / 启动）都必须走这里。不能只在打出时判：融合与启动同样吃 PP，
- * 漏接一处，那条路径上的透支就永远被退还 —— 后攻方等于白拿 1 PP，而使用次数永远不消耗。
- *
- * 判据是 `cost > before - grantsResource`，翻译过来就是「不借那 1 点就付不出」。
- * 这就是 `_commit_extra_pp_for_cost` 的 `cost > mana - 1`，只是把 mana 取成扣费**前**的余额。
- */
 function payResource(self, pay, ruleset) {
   const before = Math.max(0, Math.trunc(Number(self.resource) || 0));
   const cost = Math.max(0, Math.trunc(Number(pay) || 0));
@@ -3029,33 +2214,6 @@ function payResource(self, pay, ruleset) {
   // 钥匙已经被吃掉。再要一把只能靠退款或第 N 回合重解锁 —— 不在这里自动续上，
   // 否则「一局 2 次」会退化成「每回合 1 次」。
   x.available = false;
-}
-
-/**
- * 启用透支：这是**一个独立动作**，不自动生效。
- *
- * 真实对局里 1077 次启用中有 728 次因为本回合没用上而退还 —— 「什么时候启用」本身
- * 就是玩家的决策。自动启用会把「先启用、后决定」这一步从决策空间里抹掉，
- * 于是策略永远学不到「留到关键回合再透支」。
- */
-function applyUseExtraPp(g, ruleset, side) {
-  const xp = ruleset?.extraPp;
-  if (!xp) return { ok: false, note: 'no_extra_pp_in_ruleset' };
-  if (g.seat?.[side] !== (xp.side ?? 'second')) return { ok: false, note: 'extra_pp_not_this_seat' };
-  const s = g.sides[side];
-  const x = s.extraPp;
-  if (!x) return { ok: false, note: 'no_extra_pp_state' };
-  if (x.pending === true) return { ok: false, note: 'extra_pp_already_pending' };
-  if (x.usedThisTurn === true) return { ok: false, note: 'extra_pp_already_used_this_turn' };
-  if (x.available !== true) return { ok: false, note: 'extra_pp_not_available' };
-  if ((Number(x.uses) || 0) >= extraPpTotal(ruleset)) return { ok: false, note: 'extra_pp_exhausted' };
-  // 只加「本回合的当前 PP」，maxResource 不动（raisesCap:false）：
-  // 1/1 → 2/1 是合法的 —— 右边那个 1 才是上限，透支不会把它推高。
-  s.resource = Math.max(0, Math.trunc(Number(s.resource) || 0)) + extraPpGrant(ruleset);
-  x.pending = true;
-  x.available = false;
-  x.usedThisTurn = true;
-  return { ok: true };
 }
 
 /** 开始某一方的回合：资源重置与增长、召唤失调解除、抽牌。
