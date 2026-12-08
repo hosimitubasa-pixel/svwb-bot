@@ -16,6 +16,7 @@
 #     --src logs/train/pw_d142pool,logs/train/pw_d142pool_1,... \
 #     --out data/phi-learned-d142-mlp.json --hidden 64 --epochs 40
 import argparse
+import copy
 import json
 import math
 import sys
@@ -59,6 +60,7 @@ def main() -> int:
     ap.add_argument("--reg-hp", type=float, default=0.0, help="reg 模式下终局血量差的权重（0=只用胜负）")
     ap.add_argument("--deck-index", type=int, default=0)
     ap.add_argument("--deck-name", default="")
+    ap.add_argument("--no-early-best", action="store_true", help="关闭按 holdout loss 恢复最佳 epoch 权重")
     args = ap.parse_args()
 
     srcs = [s.strip() for s in args.src.split(",") if s.strip()]
@@ -122,8 +124,15 @@ def main() -> int:
             jj = ii + 1 + rng.integers(0, m - 1 - ii, size=cnt)
             keep = ii < jj
             ii, jj = ii[keep], jj[keep]
-        pa.append(order[s + ii])
-        pb.append(order[s + jj])
+        a_idx = order[s + ii]
+        b_idx = order[s + jj]
+        strict = (Y[a_idx, 0] > Y[b_idx, 0]) | (
+            (Y[a_idx, 0] == Y[b_idx, 0]) & (Y[a_idx, 4] > Y[b_idx, 4])
+        )
+        if not np.any(strict):
+            continue
+        pa.append(a_idx[strict])
+        pb.append(b_idx[strict])
     if not pa:
         raise SystemExit("没有生成任何偏好对")
     Pa = np.concatenate(pa)
@@ -175,7 +184,12 @@ def main() -> int:
         Pa_h, Pb_h = Pa[:20000], Pb[:20000]
 
     BATCH = 4096
-    best = None
+    best_hold_loss = float("inf")
+    best_ep = 0
+    best_state = None
+    Pa_h_t = torch.from_numpy(Pa_h.astype(np.int64))
+    Pb_h_t = torch.from_numpy(Pb_h.astype(np.int64))
+    idx_ho = torch.arange(n, dtype=torch.int64)[torch.from_numpy(is_hold.astype(np.bool_))]
     # reg 模式的目标：t = (胜 +1 / 负 -1) * reg_scale，可选叠加终局血量差
     reg_t = None
     if args.loss == "reg":
@@ -213,6 +227,19 @@ def main() -> int:
             opt.step()
             tot += float(loss.detach())
             steps += 1
+        with torch.no_grad():
+            if args.loss == "reg":
+                if int(idx_ho.numel()) > 0:
+                    hold_loss = float(torch.nn.functional.mse_loss(net(Xt[idx_ho]).squeeze(-1), reg_t_t[idx_ho]))
+                else:
+                    hold_loss = tot / max(1, steps)
+            else:
+                v_ho = net(Xt).squeeze(-1)
+                hold_loss = float(torch.nn.functional.softplus(-(v_ho[Pa_h_t] - v_ho[Pb_h_t]) / T).mean())
+        if hold_loss < best_hold_loss:
+            best_hold_loss = hold_loss
+            best_ep = ep
+            best_state = copy.deepcopy(net.state_dict())
         if ep == 1 or ep % 5 == 0 or ep == args.epochs:
             if args.loss == "reg":
                 with torch.no_grad():
@@ -225,13 +252,17 @@ def main() -> int:
                      + 0.5 * np.sum(win_v[:, None] == lose_v[None, :]))
                     / (win_v.size * lose_v.size)
                 )
-                extra = f"auc={auc:.4f}"
+                extra = f"auc={auc:.4f} holdMse={hold_loss:.2f}"
             else:
                 extra = (
                     f"trainAcc={pair_acc(Pa[tr_pair_mask][:200000], Pb[tr_pair_mask][:200000]):.4f} "
-                    f"holdAcc={pair_acc(Pa_h, Pb_h):.4f}"
+                    f"holdAcc={pair_acc(Pa_h, Pb_h):.4f} holdLoss={hold_loss:.4f}"
                 )
             print(f"[fit] ep {ep}/{args.epochs} loss={tot / max(1, steps):.4f} {extra}", flush=True)
+
+    if not args.no_early_best and best_state is not None:
+        net.load_state_dict(best_state)
+        print(f"[early-best] restored epoch={best_ep} holdLoss={best_hold_loss:.4f}", flush=True)
 
     # ---- 导出参数 ----
     lin1 = net[0]
@@ -305,6 +336,7 @@ def main() -> int:
             "trainPairs": int(n_tr),
             "games": int(games),
             "holdAcc": float(hold_acc),
+            "bestEpoch": int(best_ep),
             "epochs": int(args.epochs),
             "lr": float(args.lr),
             "temp": float(T),

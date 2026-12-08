@@ -40,3 +40,7 @@ data/cards/art/
 # 本地模型备份与实机进程地址缓存（不入库）
 data/*.bak.json
 tools/live_host/_battle_model_addr.json
+
+# Rust / N-API 原生构建产物
+native/*/target/
+native/*/*.node

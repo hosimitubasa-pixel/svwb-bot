@@ -172,7 +172,7 @@ export function phiVector(state, opts = {}) {
   if (sigilW !== 0) {
     out[IDX['w.sigil']] = (sigilCount(me) - sigilCount(opp) * W.oppUnitDiscount) * sigilW;
   }
-  const handWeight = Number(opts?.handWeight ?? 0) || 0;
+  const handWeight = Number(opts?.handWeight ?? W.handWeight ?? 0) || 0;
   if (handWeight !== 0) {
     out[IDX['w.hand']] = handValue(me.hand, opts) * handWeight;
   }

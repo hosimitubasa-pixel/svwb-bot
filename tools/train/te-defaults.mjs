@@ -182,6 +182,11 @@ export function makeTeLeaf(baseFn, overrides = {}) {
   let ticoNormalEvolved0 = 0;
   let foolNormalEvolved0 = 0;
   let restMaxSb0 = -1;
+  let foeBigUnits0 = 0;
+  let foeBoardCount0 = 0;
+  let hasPlayable0 = false;
+  let cheapRhyme0 = 0;
+  const cheapBoostDrawMap0 = new Map();
   const ROYAL_GROW_IDS = new Set([11021110, 11022110, 11023110, 11024110]);
   const RABBIT_HIGH_IDS = new Set([11064110, 11062310, 10864120, 11063110]);
   // `root.me.deckCount` 是 ③ 过牌项的**唯一可靠口径**：手牌差会被「摸到就立刻打出」抵消，
@@ -228,6 +233,11 @@ export function makeTeLeaf(baseFn, overrides = {}) {
     ticoNormalEvolved: () => ticoNormalEvolved0,
     foolNormalEvolved: () => foolNormalEvolved0,
     restMaxSb: () => restMaxSb0,
+    foeBigUnits: () => foeBigUnits0,
+    foeBoardCount: () => foeBoardCount0,
+    hasPlayable: () => hasPlayable0,
+    cheapRhyme: () => cheapRhyme0,
+    cheapBoostDrawReady: (cid) => cheapBoostDrawMap0.get(Number(cid)) ?? 0,
     me: { deckCount: () => deck },
   };
   const valueFn = buildTeLeaf(baseFn, { ...cfg, lethal: 1000, root });
@@ -284,13 +294,58 @@ export function makeTeLeaf(baseFn, overrides = {}) {
     foeMaxHp0 = Number(st?.opponent?.maxHealth ?? 20) || 20;
     if (cfg.foolReserveSuperW) superEp0 = sepNow;
     if (cfg.comboGateW) combo0 = Number(st?.me?.counters?.combo ?? 0) || 0;
-    if (cfg.cheapNoClearHoldBias || cfg.wasteSpellW) {
+    if (cfg.cheapNoClearHoldBias || cfg.wasteSpellW || cfg.foolBigClearW || cfg.foolAroHoldW || cfg.foolPassPenaltyW) {
       let top = 0;
+      let bigCnt = 0;
+      let bdCnt = 0;
       for (const u of Array.isArray(st?.opponent?.board) ? st.opponent.board : []) {
         if (!u || !((Number(u.health) || 0) > 0)) continue;
-        top = Math.max(top, Number(u.attack ?? u.atk) || 0, Number(u.health) || 0);
+        const ua = Number(u.attack ?? u.atk) || 0;
+        const uh = Number(u.health) || 0;
+        bdCnt += 1;
+        top = Math.max(top, ua, uh);
+        if (ua >= 4 || uh >= 5) bigCnt += 1;
       }
       foeTopThreat = top;
+      foeBigUnits0 = bigCnt;
+      foeBoardCount0 = bdCnt;
+    }
+    if (cfg.foolPassPenaltyW || cfg.foolCheapDrawPlanW || cfg.foolPreWashHoldW) {
+      const BOOST_DISCOUNT_IDS = new Set([10534120, 10832110, 10532120]);
+      const effCostOf = (c) => {
+        const raw = Number(c?.cost ?? 99);
+        const cid = Number(c?.cardId ?? c?.id);
+        if (!BOOST_DISCOUNT_IDS.has(cid)) return raw;
+        const sb = Number(c?.counters?.spellboost ?? 0) || 0;
+        return Math.max(0, raw - sb);
+      };
+      if (cfg.foolPassPenaltyW) {
+        const amuList0 = Array.isArray(st?.me?.amulets) ? st.me.amulets : [];
+        const handPlayable = handList0.some((c) => effCostOf(c) <= pp0);
+        const canActivate = pp0 >= 1 && amuList0.some((a) => {
+          if (!a || a.hasActivatedThisTurn === true) return false;
+          const aid = Number(a?.cardId ?? a?.id);
+          return aid === 11003210 || aid === 90001210;
+        });
+        hasPlayable0 = handPlayable || canActivate;
+      }
+      if (cfg.foolCheapDrawPlanW || cfg.foolPreWashHoldW) {
+        cheapRhyme0 = 0;
+        cheapBoostDrawMap0.clear();
+        for (const c of handList0) {
+          const cid = Number(c?.cardId ?? c?.id);
+          const costNow = effCostOf(c);
+          const sbNow = Number(c?.counters?.spellboost ?? 0) || 0;
+          if (cid === 10532120 && costNow <= 1) {
+            cheapRhyme0 += 1;
+            cheapBoostDrawMap0.set(cid, (cheapBoostDrawMap0.get(cid) ?? 0) + 1);
+          } else if (cid === 10832110 && costNow <= 1) {
+            cheapBoostDrawMap0.set(cid, (cheapBoostDrawMap0.get(cid) ?? 0) + 1);
+          } else if (cid === 10833310 && sbNow >= 5) {
+            cheapBoostDrawMap0.set(cid, (cheapBoostDrawMap0.get(cid) ?? 0) + 1);
+          }
+        }
+      }
     }
     if (cfg.wasteSpellW || cfg.controlHealW) myHp0 = Number(st?.me?.health ?? 20) || 0;
     if (cfg.reserveSuperMultiW) {
@@ -400,6 +455,9 @@ export function teProfileForDeck(deck) {
   const ids = new Set(entries.map((c) => String(c?.id ?? c?.cardId ?? '')).filter(Boolean));
   const names = new Set(entries.map((c) => String(c?.name ?? '')).filter(Boolean));
   const hasCard = (id, name) => ids.has(String(id)) || names.has(String(name));
+  const deckName = String(deck?.nameZh ?? deck?.name ?? '');
+  const deckCls = String(deck?.class ?? deck?.cls ?? '');
+  const deckArch = String(deck?.archetype ?? '');
 
   if (hasCard('10714110', '操量的安纳提玛·达斯特迪兹') || hasCard('10714120', '冰界鹿王')) {
     return { ...TE_DEFAULTS, extraPpEarlyUntil: 4 };
@@ -428,6 +486,8 @@ export function teProfileForDeck(deck) {
       activateOrderW: 12,
       activateBeforeQuestW: 18,
       controlHealW: 7,
+      bigLeftW: 1.35,
+      mustClearAtkW: 16,
       drawLowW: 4,
       drawW: 0,
       lowHand: 5,
@@ -441,15 +501,18 @@ export function teProfileForDeck(deck) {
       worldEarlyW: 14,
       foolHoldForSuperW: 108,
       foolReserveSuperW: 72,
-      foolPreWashHoldW: 64,
+      foolPreWashHoldW: 42,
       foolPostWashDrawW: 52,
       foolSevoBeforeDrawW: 80,
       ticoEvoBonusW: 26,
-      foolRestGateW: 0,
-      foolOverdrawW: 95,
-      foolInheritHoldW: 44,
-      foolAroHoldW: 56,
+      foolRestGateW: 34,
+      foolOverdrawW: 110,
+      foolInheritHoldW: 36,
+      foolAroHoldW: 48,
       foolHoldBigOnly: 1,
+      foolPassPenaltyW: 84,
+      foolCheapDrawPlanW: 28,
+      foolBigClearW: 36,
     };
   }
   const isEarthrite = Number(deck?.phi?.sigilWeight ?? 0) > 0 || hasCard('10031210', '魔女的炼金炉');
@@ -534,7 +597,7 @@ export function teProfileForDeck(deck) {
   // 证据皇家（含表里侦探·诺·莱芙 / 安逸爱好家 / 纯真卖报人）：偏控制、重回血、先启动再问答、留超进化给武皇斩 15
   const isEvidenceRoyal = hasCard('11024110', '表里侦探·诺·莱芙') || hasCard('11023110', '安逸爱好家');
   if (isEvidenceRoyal) {
-    return {
+    const baseEvidenceRoyal = {
       ...TE_DEFAULTS,
       comboW: 0,
       comboGateW: 0,
@@ -558,6 +621,27 @@ export function teProfileForDeck(deck) {
       activateBeforeQuestW: 18,
       handGrowW: 2.5,
     };
+    const isCtrlEvidenceRoyal =
+      hasCard('10804110', '阿尔比昂巴哈姆特') ||
+      hasCard('10804120', '高洁的黑翼·奥莉薇') ||
+      /控制/.test(deckName) ||
+      deckArch === 'control';
+    if (isCtrlEvidenceRoyal) {
+      return {
+        ...baseEvidenceRoyal,
+        controlHealW: 7,
+        bigLeftW: 1.3,
+        faceW: 1.2,
+        handGrowW: 3.0,
+        lowHand: 6,
+        drawLowW: 7,
+        drawW: 0,
+        emblemW: 18,
+        activateBeforeQuestW: 18,
+        reserveSuperMultiW: 28,
+      };
+    }
+    return baseEvidenceRoyal;
   }
   // 兔教（含地害三恶·拉碧妲赫特 / 荒废的繁殖 / 地害加工者）：高节奏抢血、铺3/3进化突进兔施压、6T拉碧妲赫特纹章、替死鬼保护
   const isRabbitBishop = hasCard('11064110', '地害三恶·拉碧妲赫特') || hasCard('11062310', '荒废的繁殖');
@@ -585,7 +669,65 @@ export function teProfileForDeck(deck) {
       bigLeftW: 0.7, // 偏抢血与压迫，适当降低非致命小怪解场拖慢节奏
     };
   }
-  return {
+  // 节奏妖（含兽语侦探·诺榭 / 鸟兽述怀）：前期铺1费滚雪球抢血，T6 诺榭超进化全场+2/+0施压，直伤疾驰收尾
+  const isTempoElf = hasCard('11014110', '兽语侦探·诺榭') || hasCard('11012310', '鸟兽述怀');
+  if (isTempoElf) {
+    return {
+      ...TE_DEFAULTS,
+      comboW: 0,
+      comboGateW: 0,
+      emblemTrigW: 0,
+      rushKeepW: 0,
+      cheapNoClearHoldBias: 0,
+      anaHoldCheapW: 0,
+      emblemOverComboW: 0,
+      extraPpEarlyAnaW: 0,
+      extraPpEarlyW: 0,
+      extraPpKeepW: 0,
+      emblemW: 18,
+      worldEarlyW: 16,
+      superEffW: 6,
+      evolveTargetW: 5,
+      faceW: 4.5,
+      nearLethalBonus: 65,
+      nearLethalHp: 10,
+      bigLeftW: 0.75,
+      lowHand: 5,
+      drawLowW: 6,
+      drawW: 0,
+    };
+  }
+  // 人灭仇 / 融合仇（含人灭三恶·兰佩吉 / 最凶恶的收容）：前期囤证据稳血控场，T9 兰佩吉融合后半减对手生命上限，衔接疾驰斩杀
+  const isRampageNemesis = hasCard('11074110', '人灭三恶·兰佩吉') || hasCard('11073310', '最凶恶的收容');
+  if (isRampageNemesis) {
+    return {
+      ...TE_DEFAULTS,
+      comboW: 0,
+      comboGateW: 0,
+      emblemTrigW: 0,
+      rushKeepW: 0,
+      cheapNoClearHoldBias: 0,
+      anaHoldCheapW: 0,
+      emblemOverComboW: 0,
+      extraPpEarlyAnaW: 0,
+      foolMaxHpDropW: 40,
+      controlHealW: 7,
+      emblemW: 20,
+      activateBeforeQuestW: 14,
+      bigLeftW: 1.25,
+      superEffW: 6,
+      evolveTargetW: 5,
+      faceW: 2.0,
+      nearLethalBonus: 60,
+      nearLethalHp: 10,
+      lowHand: 6,
+      drawLowW: 6,
+      drawW: 0,
+      extraPpEarlyUntil: 5,
+      extraPpEarlyW: 12,
+    };
+  }
+  const nonComboBase = {
     ...TE_DEFAULTS,
     comboW: 0,
     comboGateW: 0,
@@ -595,6 +737,104 @@ export function teProfileForDeck(deck) {
     anaHoldCheapW: 0,
     emblemOverComboW: 0,
     extraPpEarlyAnaW: 0,
+  };
+
+  // 控制跳费龙（含波摇花·夕夜 / 天噬三恶 / 阿尔比昂巴哈姆特 / 水龙神的慈雨 / 尼普顿 或名含 控制）
+  const isDragonDeck = deckCls.includes('龙') || hasCard('10042310', '龙之启示');
+  const isCtrlRampDragon =
+    isDragonDeck &&
+    (hasCard('10544120', '波摇花·夕夜') ||
+      hasCard('11044110', '天噬三恶·莱特欧芙') ||
+      hasCard('10243110', '苍海的制裁·尼普顿') ||
+      hasCard('10804110', '阿尔比昂巴哈姆特') ||
+      hasCard('11041310', '水龙神的慈雨') ||
+      /控制/.test(deckName) ||
+      deckArch === 'control');
+  if (isCtrlRampDragon) {
+    return {
+      ...nonComboBase,
+      emblemW: 22,
+      controlHealW: 8,
+      bigLeftW: 1.3,
+      superEffW: 6,
+      evolveTargetW: 5,
+      faceW: 1.5,
+      nearLethalBonus: 55,
+      nearLethalHp: 10,
+      lowHand: 6,
+      drawLowW: 7,
+      drawW: 0,
+      extraPpEarlyUntil: 5,
+      extraPpEarlyW: 8,
+    };
+  }
+
+  // 通用快攻模板（海盗皇家、快攻梦魇、打脸龙及通用 aggro）
+  const isAggroDeck =
+    hasCard('10924110', '逆行的罪人·巴巴洛丝') ||
+    /快攻|打脸|海盗|アグロ|フェイス|海賊/.test(deckName) ||
+    deckArch === 'aggro';
+  if (isAggroDeck) {
+    return {
+      ...nonComboBase,
+      extraPpEarlyW: 0,
+      extraPpKeepW: 0,
+      faceW: 4.5,
+      nearLethalBonus: 70,
+      nearLethalHp: 10,
+      bigLeftW: 0.72,
+      emblemW: 14,
+      superEffW: 5,
+      evolveTargetW: 4,
+      lowHand: 5,
+      drawLowW: 6,
+      drawW: 0,
+    };
+  }
+
+  // 普通跳费龙（含龙之启示或佐伊且非快攻）
+  if (isDragonDeck && (hasCard('10042310', '龙之启示') || hasCard('10444120', '世界的伙伴·佐伊'))) {
+    return {
+      ...nonComboBase,
+      controlHealW: 5,
+      emblemW: 18,
+      bigLeftW: 1.15,
+      superEffW: 6,
+      evolveTargetW: 5,
+      faceW: 2.5,
+      nearLethalBonus: 60,
+      nearLethalHp: 10,
+      lowHand: 6,
+      drawLowW: 6,
+      drawW: 0,
+      extraPpEarlyUntil: 4,
+      extraPpEarlyW: 6,
+    };
+  }
+
+  // 通用控制兜底模板（含其它控制变种）
+  if (deckArch === 'control' || /控制|コントロール|龟/.test(deckName)) {
+    return {
+      ...nonComboBase,
+      controlHealW: 7,
+      bigLeftW: 1.3,
+      emblemW: 18,
+      superEffW: 6,
+      evolveTargetW: 5,
+      faceW: 1.2,
+      nearLethalBonus: 45,
+      nearLethalHp: 8,
+      handGrowW: 2.5,
+      lowHand: 6,
+      drawLowW: 7,
+      drawW: 0,
+      extraPpEarlyUntil: 5,
+      extraPpEarlyW: 8,
+    };
+  }
+
+  return {
+    ...nonComboBase,
     extraPpEarlyUntil: 4,
     emblemW: 8,
     extraPpEarlyW: 4,

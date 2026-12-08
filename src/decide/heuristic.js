@@ -38,6 +38,8 @@ export const VALUE = {
   // 缺的只是价格。注意它必须与 `handWeight` 一起开：单开 handWeight 只会让手牌
   // 更值钱、更不肯出牌，反而加剧病症。法术卡没有 atk/hp，1 费法术的
   // `handCardValue` 仅 ≈0.5，所以留出的平衡空间很小，别从大值起步。
+  // 手牌机会成本默认 0（仅当显式传 opts.handWeight 或卡组 phi.handWeight 时计入）。
+  handWeight: 0.0,
   boostWeight: 0.0,
   lethal: 1000, // 斩杀
   evolveGain: 1.6, // 进化带来的数值增益折算
@@ -525,7 +527,7 @@ export function positionValue(state, opts = {}) {
     }
   }
   // 旁路而不是乘 0：这个函数在真实对局里每步都要进，多算一遍 Σ 手牌是白花的。
-  const handWeight = Number(opts?.handWeight ?? 0) || 0;
+  const handWeight = Number(opts?.handWeight ?? W.handWeight ?? 0) || 0;
   // 两条路互斥：开了 `boostEffectWeight` 就用「按效果兑现」口径，否则走历史的计数器口径。
   let boost = Number(opts?.boostEffectWeight ?? 0) !== 0
     ? boostEffectHandValue(me.hand, state, opts)

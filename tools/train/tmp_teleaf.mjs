@@ -24,7 +24,7 @@ import { rememberEffects } from '../../src/core/effects.js';
 import { applyActionLocally, canHitLeader, enumerateActions } from '../../src/core/legality.js';
 import { evolveTargetQuality } from '../../src/decide/evolve-target.js';
 import { phiVector, PHI_VECTOR_NAMES } from '../../src/decide/phi-vector.js';
-import { teProfileForDeck } from './te-defaults.mjs';
+import { teProfileForDeck, makeTeLeaf } from './te-defaults.mjs';
 
 let pass = 0;
 let fail = 0;
@@ -1032,8 +1032,8 @@ console.log('\n=== ⑭ 回归：曲千代普通进化无疾驰/超进化有疾�
 
   // 5) teProfileForDeck(154) 与愚者专有 A7 留牌/留超进化/两阶段控牌/琪可普通进化分工/爆牌护栏回归
   const prof154 = teProfileForDeck(decks[154]);
-  eq('teProfileForDeck(154) 识别愚者增幅（v4：foolSuperEvoW=90, foolPreWashHoldW=64, foolPostWashDrawW=52, foolSevoBeforeDrawW=80）',
-    prof154.foolSuperEvoW * 1000000 + prof154.foolPreWashHoldW * 10000 + prof154.foolPostWashDrawW * 100 + prof154.foolSevoBeforeDrawW, 90645280);
+  eq('teProfileForDeck(154) 识别愚者增幅（v5：foolSuperEvoW=90, foolPreWashHoldW=42, foolPostWashDrawW=52, foolSevoBeforeDrawW=80）',
+    prof154.foolSuperEvoW * 1000000 + prof154.foolPreWashHoldW * 10000 + prof154.foolPostWashDrawW * 100 + prof154.foolSevoBeforeDrawW, 90425280);
   const profFoolCauldron = teProfileForDeck({ cards: [{ id: '10534110', count: 3 }, { id: '10031210', count: 2 }] });
   eq('外挂魔女的炼金炉(10031210)的愚者增幅仍优先识别为愚者增幅（不误判土法）', profFoolCauldron.foolSuperEvoW, 90);
   const fnFool = buildTeLeaf(base, {
@@ -1109,6 +1109,68 @@ console.log('\n=== ⑭ 回归：曲千代普通进化无疾驰/超进化有疾�
   eq('愚者增幅：已洗10张但未洗满20张前，非必死时把第2颗超进化交给余韵/琪可 ⇒ 罚 72',
     fnFoolWash20({ turn: 8, mySeat: 'first', me: { health: 20, deckCount: 25, hand: [], board: [{ cardId: '10532120', superEvolved: true, attack: 5, health: 4 }] }, opponent: { board: [] } }, [{ type: 'EVOLVE', attackerIndex: 0, mode: 'super' }]),
     -62);
+
+  // 7) v5 反空过 / 防爆牌 / 刷满增幅 0-1 费过牌规划 / 明越花&暴风破解大怪 专项回归
+  const fnFoolV5 = buildTeLeaf(base, {
+    foolPassPenaltyW: 84, foolPreWashHoldW: 42, foolOverdrawW: 110,
+    foolAroHoldW: 48, foolBigClearW: 36, foolRestGateW: 34,
+    foolPostWashDrawW: 52, foolCheapDrawPlanW: 28, foolHoldBigOnly: 1,
+    root: {
+      pp: () => 4, hasPlayable: () => true, foeBoardCount: () => 1,
+      foeTopThreat: () => 4, foeBigUnits: () => 1,
+      foolWashed: () => false, foolInHand: () => 1, hand: () => 5,
+      restMaxSb: () => 2,
+      me: { deckCount: () => 24 },
+    },
+  });
+  eq('愚者增幅v5：T4 有牌可打且敌方站场时纯空过重罚 84+29=113',
+    fnFoolV5({ turn: 4, mySeat: 'first', me: { health: 20, resource: 4, deckCount: 24, hand: [{ cardId: '10534110' }], board: [] }, opponent: { board: [{ attack: 4, health: 4 }] } }, []),
+    -103);
+  eq('愚者增幅v5：洗牌前手牌8张+抽1达9张(下回合自然抽必爆1张)防爆罚 61',
+    fnFoolV5({ turn: 5, mySeat: 'first', me: { health: 20, resource: 0, deckCount: 23, hand: [{}, {}, {}, {}, {}, {}, {}, {}], board: [] }, opponent: { board: [] } }, [{ type: 'PLAY_CARD', cardId: 10031310 }]),
+    -51);
+  eq('愚者增幅v5：明越花·阿罗点杀 4/4 大怪豁免憋牌罚分并获解大怪奖励 +36',
+    fnFoolV5({ turn: 6, mySeat: 'first', me: { health: 20, resource: 0, deckCount: 24, hand: [], board: [{ cardId: '10534120' }] }, opponent: { board: [] } }, [{ type: 'PLAY_CARD', cardId: 10534120 }]),
+    46);
+  const fnFoolV5Post = buildTeLeaf(base, {
+    foolPostWashDrawW: 52, foolCheapDrawPlanW: 28, foolOverdrawW: 110,
+    root: {
+      pp: () => 6, hasPlayable: () => true, foolWashed: () => true,
+      hand: () => 4, cheapBoostDrawReady: (cid) => (Number(cid) === 10833310 ? 1 : 0),
+      me: { deckCount: () => 30 },
+    },
+  });
+  eq('愚者增幅v5：洗牌后不爆牌打出刷满5增幅1费小憩(抽2)获安全抽+104及规划奖励+28',
+    fnFoolV5Post({ turn: 8, mySeat: 'first', me: { health: 20, resource: 4, deckCount: 28, hand: [{}, {}, {}, {}], board: [] }, opponent: { board: [] } }, [{ type: 'PLAY_CARD', cardId: 10833310 }]),
+    142);
+  // 8) v5.1 动态减费识别与苍奏之四清大怪专项回归
+  const tlDyn = makeTeLeaf(base, {
+    comboW: 0, comboGateW: 0, drawW: 0, drawLowW: 0, drawOptionW: 0, cheapNoClearHoldBias: 0,
+    foolPostWashDrawW: 52, foolCheapDrawPlanW: 28, foolOverdrawW: 110,
+  });
+  tlDyn.refresh({
+    turn: 8, mySeat: 'first',
+    me: { resource: 4, deckCount: 28, deckAddedCount: 10, hand: [{ cardId: '10832110', cost: 5, counters: { spellboost: 0 } }], board: [], amulets: [], emblems: [] },
+    opponent: { board: [], maxHealth: 20, health: 20 },
+  });
+  const sSammyAfter = { turn: 8, mySeat: 'first', me: { health: 20, resource: 3, deckCount: 26, hand: [{}, {}, {}], board: [] }, opponent: { board: [] } };
+  const valNoDiscount = tlDyn.valueFn(sSammyAfter, [{ type: 'PLAY_CARD', cardId: 10832110 }]);
+  tlDyn.refresh({
+    turn: 8, mySeat: 'first',
+    me: { resource: 4, deckCount: 28, deckAddedCount: 10, hand: [{ cardId: '10832110', cost: 5, counters: { spellboost: 4 } }], board: [], amulets: [], emblems: [] },
+    opponent: { board: [], maxHealth: 20, health: 20 },
+  });
+  const valWithDiscount = tlDyn.valueFn(sSammyAfter, [{ type: 'PLAY_CARD', cardId: 10832110 }]);
+  eq('愚者增幅v5.1：makeTeLeaf 通过 counters.spellboost 识别已刷到1费的萨米&玛莉并触发 +28 规划奖励',
+    valWithDiscount - valNoDiscount,
+    28);
+  const fnTatraClear = buildTeLeaf(base, {
+    foolBigClearW: 36,
+    root: { foeBigUnits: () => 2, me: { deckCount: () => 24 } },
+  });
+  eq('愚者增幅v5.1：苍奏之四(90034340)扫清敌方2只大怪获大怪清场奖励 +36',
+    fnTatraClear({ turn: 7, mySeat: 'first', me: { health: 20, deckCount: 24, hand: [], board: [] }, opponent: { board: [] } }, [{ type: 'PLAY_CARD', cardId: 90034340 }]),
+    46);
 
   // === 2026-12-03 拉拉土决策调优回归单测 ===
   // 1) applyDestroyOp 未指定目标时对敌方随从按威胁度选最大目标（6/6 优先于 1/4）

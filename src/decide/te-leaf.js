@@ -484,6 +484,12 @@ export function buildTeLeaf(baseFn, cfg = {}) {
   const foolAroHoldW = Number(cfg.foolAroHoldW ?? 0) || 0;
   // ㊸ 仅憋大过牌开关（0=原规则同时憋小抽牌；1=只憋大过牌小憩/萨米/余韵，放行 1 费智慧光辉/物证/理想国前期滤薄牌库刷增幅）
   const foolHoldBigOnly = Number(cfg.foolHoldBigOnly ?? 0) || 0;
+  // ㊹ 愚者反空过与费用利用率惩罚（严格大于憋牌罚分，禁止 T2–T5 有牌可打却白白空过）
+  const foolPassPenaltyW = Number(cfg.foolPassPenaltyW ?? 0) || 0;
+  // ㊺ 刷满增幅 0/1 费过牌（1 费小憩 / 0-1 费萨米&玛莉 / 0-1 费余韵）不爆牌规划使用奖励
+  const foolCheapDrawPlanW = Number(cfg.foolCheapDrawPlanW ?? 0) || 0;
+  // ㊻ 明越花·阿罗 (10534120) / 暴风破 (10831310 / 10131320) 点杀敌方大怪奖励
+  const foolBigClearW = Number(cfg.foolBigClearW ?? 0) || 0;
   const FOOL_BIG_DRAW_IDS = new Set([10833310, 10832110, 10531310, 10532120]); // 钢铁的小憩 / 快乐绽花·萨米&玛莉 / 明越花的转变 / 余韵俳谐师
   const FOOL_ANY_DRAW_IDS = new Set([10833310, 10832110, 10531310, 10532120, 10031310]); // 另含 智慧光辉
   const FOOL_SPELL_IDS = new Set([10031310, 10831310, 11032310, 10803310, 10832310, 11033310, 10833310, 90031310, 90034340, 90034350, 10531310]);
@@ -554,6 +560,7 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     || foolHoldForSuperW || foolReserveSuperW
     || foolPreWashHoldW || foolPostWashDrawW || foolSevoBeforeDrawW
     || ticoEvoBonusW || foolRestGateW || foolOverdrawW || foolInheritHoldW || foolAroHoldW
+    || foolPassPenaltyW || foolCheapDrawPlanW || foolBigClearW
     || (faceW && facePreEvoMul !== 1);
   if (!on) return baseFn;
 
@@ -1553,7 +1560,7 @@ export function buildTeLeaf(baseFn, cfg = {}) {
       }
     }
 
-    // ㊷ 明越花·阿罗 (10534120) 斩杀组件保护：无敌方高威胁大怪（topThreat<=4）且非斩杀时，严禁把 0~2 费阿罗当 4/4 白板送掉，留给斩杀回合进化点己方变 4/4 疾驰
+    // ㊷ 明越花·阿罗 (10534120) 斩杀组件保护：无敌方高威胁大怪（topThreat<=3）且非斩杀时，严禁把 0~2 费阿罗当 4/4 白板送掉，留给斩杀回合进化点己方变 4/4 疾驰
     if (foolAroHoldW && Array.isArray(path) && path.length) {
       const aroPlays = path.filter((a) => a?.type === 'PLAY_CARD' && Number(a.cardId ?? a.id) === 10534120).length;
       if (aroPlays > 0) {
@@ -1562,15 +1569,33 @@ export function buildTeLeaf(baseFn, cfg = {}) {
         const foeAtkNow = alive(foe?.board).reduce((acc, u) => acc + atkOf(u), 0);
         const handNow = Array.isArray(me?.hand) ? me.hand.length : 0;
         const aroLeftInHand = (Array.isArray(me?.hand) ? me.hand : []).filter((c) => Number(c?.cardId ?? c?.id) === 10534120).length;
-        // 只要不是快爆手牌（<=7）且敌方无大怪要解（topThreat<=4）且非致命压力，若打光阿罗（手牌剩0张）⇒ 重罚
-        if (topThreat0 <= 4 && foeAtkNow * 2 < myHpNow && handNow <= 7 && aroLeftInHand === 0) {
+        // 只要不是快爆手牌（<=7）且敌方无大怪要解（topThreat<=3）且非致命压力，若打光阿罗（手牌剩0张）⇒ 重罚
+        if (topThreat0 <= 3 && foeAtkNow * 2 < myHpNow && handNow <= 7 && aroLeftInHand === 0) {
           d += foolAroHoldW * aroPlays;
         }
       }
     }
 
-    // ㉟/㊱/㊲/㊵ 愚者增幅两阶段控牌节拍 + 爆牌护栏（超进化前划水憋大过牌，洗 10 后不爆牌猛过牌冲 8~9T 斩杀）
-    if (foolPreWashHoldW || foolPostWashDrawW || foolSevoBeforeDrawW || foolOverdrawW) {
+    // ㊻ 明越花·阿罗 / 暴风破 / 苍奏之四点杀或扫清敌方大怪正向奖励（attack>=4 或 health>=5）
+    if (foolBigClearW && Array.isArray(path) && path.length) {
+      const bigClearPlays = path.filter((a) => {
+        if (a?.type !== 'PLAY_CARD') return false;
+        const cid = Number(a.cardId ?? a.id);
+        return cid === 10534120 || cid === 10831310 || cid === 10131320 || cid === 90034340;
+      }).length;
+      if (bigClearPlays > 0) {
+        const isBigUnit = (u) => atkOf(u) >= 4 || (Number(u?.health) || 0) >= 5;
+        const foeBig0 = typeof root?.foeBigUnits === 'function' ? rootNum(root.foeBigUnits) : 0;
+        const foeBig1 = alive(foe?.board).filter(isBigUnit).length;
+        const clearedBig = Math.max(0, foeBig0 - foeBig1);
+        if (clearedBig > 0) {
+          d -= foolBigClearW * Math.min(clearedBig, bigClearPlays);
+        }
+      }
+    }
+
+    // ㉟/㊱/㊲/㊵/㊹/㊺ 愚者增幅两阶段控牌节拍 + 爆牌护栏 + 反空过 + 0/1费满增幅过牌规划
+    if (foolPreWashHoldW || foolPostWashDrawW || foolSevoBeforeDrawW || foolOverdrawW || foolPassPenaltyW || foolCheapDrawPlanW) {
       const alreadyWashed = typeof root?.foolWashed === 'function' ? root.foolWashed() === true : false;
       const didSuperFoolNow = Array.isArray(path) && path.some((a) => a?.type === 'EVOLVE' && (a.mode === 'super' || a.superEvolve === true))
         && alive(me?.board).some((u) => Number(u?.cardId ?? u?.id) === 10534110 && u.superEvolved === true);
@@ -1582,6 +1607,25 @@ export function buildTeLeaf(baseFn, cfg = {}) {
       // 紧急寻愚者模式：已到超进化回合却既没洗 10 手里又没琳库露 ⇒ 不惜爆牌全力过牌/哲学家换手牌把琳库露捞出来！
       const urgentFindFool = !washedEffective && !hadFoolHand && turnNow >= superTurn;
 
+      // ㊹ 空过惩罚（严格高于憋牌惩罚）：有可用费用且手上有可打动作时，禁止纯空过白挨打；同时轻罚严重闲置费用
+      if (foolPassPenaltyW && turnNow >= 2) {
+        const rootPp0 = typeof root?.pp === 'function' ? rootNum(root.pp) : (Number(me?.maxResource ?? 0) || 0);
+        const hasPlayable0 = typeof root?.hasPlayable === 'function' ? root.hasPlayable() === true : false;
+        const remPpNow = Number(me?.resource ?? 0) || 0;
+        const foeCnt0 = typeof root?.foeBoardCount === 'function' ? rootNum(root.foeBoardCount) : alive(foe?.board).length;
+        const hasTatraNow = (Array.isArray(me?.hand) ? me.hand : []).some((c) => Number(c?.cardId ?? c?.id) === 10834110);
+        if (rootPp0 >= 2 && hasPlayable0) {
+          if (!Array.isArray(path) || path.length === 0) {
+            d += foolPassPenaltyW;
+            if (foeCnt0 > 0 || alive(foe?.board).length > 0) {
+              d += Math.round(foolPassPenaltyW * 0.35);
+            }
+          } else if (turnNow >= 3 && rootPp0 >= 3 && remPpNow >= 3 && !(washedEffective && remPpNow >= 6 && hasTatraNow)) {
+            d += Math.round(foolPassPenaltyW * 0.12) * Math.min(4, remPpNow - 2);
+          }
+        }
+      }
+
       // ㉟ 洗牌前憋过牌（钢铁的小憩 / 萨米&玛莉 / 余韵俳谐师 / 明越花的转变；以及高洁哲学家 10932120 严禁洗前把刷好增幅的牌洗回牌库）：
       if (foolPreWashHoldW && !washedEffective && !urgentFindFool && Array.isArray(path) && path.length) {
         const rootHand0 = rootNum(root.hand);
@@ -1591,13 +1635,24 @@ export function buildTeLeaf(baseFn, cfg = {}) {
         // 规则 A：大过牌（小憩/萨米/余韵）只要手握琳库露，或处于超进化前且手牌 >= 3（且手牌未濒临 8~9 张爆满），一律留到洗 10 后爆发！
         const holdBig = lowPressure && rootHand0 <= 7 && (hadFoolHand || (turnNow < superTurn && rootHand0 >= 3));
         if (holdBig) {
-          let spentBigDraw = 0;
+          const cheapRhymeReady = typeof root?.cheapRhyme === 'function' ? rootNum(root.cheapRhyme) : 0;
+          const hasFoeUnit = alive(foe?.board).length > 0 || (typeof root?.foeBoardCount === 'function' && rootNum(root.foeBoardCount) > 0);
+          let rhymeDiscountUsed = 0;
+          let fullHoldCount = 0;
+          let halfHoldCount = 0;
           for (const a of path) {
             if (a?.type === 'PLAY_CARD' && FOOL_BIG_DRAW_IDS.has(Number(a.cardId ?? a.id))) {
-              spentBigDraw += 1;
+              const cid = Number(a.cardId ?? a.id);
+              if (cid === 10532120 && rhymeDiscountUsed < cheapRhymeReady && (hasFoeUnit || rootHand0 >= 7)) {
+                halfHoldCount += 1;
+                rhymeDiscountUsed += 1;
+              } else {
+                fullHoldCount += 1;
+              }
             }
           }
-          if (spentBigDraw > 0) d += foolPreWashHoldW * spentBigDraw;
+          if (fullHoldCount > 0) d += foolPreWashHoldW * fullHoldCount;
+          if (halfHoldCount > 0) d += Math.round(foolPreWashHoldW * 0.4) * halfHoldCount;
         }
         // 高洁哲学家 (10932120)：超进化前打出会把手里刷好增幅的小憩/萨米/余韵/坦忒拉与琳库露全洗回牌库清零，非必死时严禁提前打出
         if (lowPressure) {
@@ -1623,6 +1678,29 @@ export function buildTeLeaf(baseFn, cfg = {}) {
       const estHand = handNow + deckCutTotal;
       const overdrawNow = Math.max(0, estHand - 9);
       const safeDraw = Math.max(0, deckCutTotal - overdrawNow);
+      const worldPopNext = (Array.isArray(me?.amulets) ? me.amulets : [])
+        .filter((a) => Number(a?.cardId ?? a?.id) === 10503210 && Number(a?.countdown) === 1).length;
+      const nextTurnEst = Math.min(9, estHand) + 1 + worldPopNext * 2;
+      const overdrawNext = Math.max(0, nextTurnEst - 9);
+
+      // ㊺ 刷满增幅 0/1 费过牌规划使用奖励（洗牌后且严格不爆牌时，优先用完 1 费小憩 / 0-1 费萨米 / 0-1 费余韵）
+      if (foolCheapDrawPlanW && washedEffective && !urgentFindFool && overdrawNow === 0 && overdrawNext === 0 && Array.isArray(path) && path.length) {
+        const usedMap = new Map();
+        let cheapUsed = 0;
+        for (const a of path) {
+          if (a?.type !== 'PLAY_CARD') continue;
+          const cid = Number(a.cardId ?? a.id);
+          if (cid !== 10832110 && cid !== 10532120 && cid !== 10833310) continue;
+          const readyCnt = typeof root?.cheapBoostDrawReady === 'function' ? rootNum(() => root.cheapBoostDrawReady(cid)) : 0;
+          const curUsed = usedMap.get(cid) ?? 0;
+          if (curUsed < readyCnt) {
+            usedMap.set(cid, curUsed + 1);
+            cheapUsed += 1;
+          }
+        }
+        if (cheapUsed > 0) d -= foolCheapDrawPlanW * cheapUsed;
+      }
+
       if (foolPostWashDrawW && (washedEffective || urgentFindFool)) {
         if (urgentFindFool) {
           // 紧急捞琳库露：只要真从牌库抽牌（即便手牌满需爆 1 张）或打高洁哲学家重抽整手牌，全部高额奖励！
@@ -1689,15 +1767,11 @@ export function buildTeLeaf(baseFn, cfg = {}) {
       }
       if (foolOverdrawW && !urgentFindFool) {
         if (overdrawNow > 0) {
-          d += (washedEffective ? foolOverdrawW : foolOverdrawW * 0.75) * overdrawNow;
+          d += Math.round(foolOverdrawW * (washedEffective ? 1.0 : 0.90)) * overdrawNow;
         }
         // 预判下回合开始时的自然抽 1 + 场上 countdown===1 大游戏世界炸开抽 2，防止回合末停在 7~9 张导致下回合必烧牌
-        const worldPopNext = (Array.isArray(me?.amulets) ? me.amulets : [])
-          .filter((a) => Number(a?.cardId ?? a?.id) === 10503210 && Number(a?.countdown) === 1).length;
-        const nextTurnEst = Math.min(9, estHand) + 1 + worldPopNext * 2;
-        const overdrawNext = Math.max(0, nextTurnEst - 9);
         if (overdrawNext > 0) {
-          d += Math.round(foolOverdrawW * (washedEffective ? 0.55 : 0.4)) * overdrawNext;
+          d += Math.round(foolOverdrawW * 0.55) * overdrawNext;
         }
       }
 

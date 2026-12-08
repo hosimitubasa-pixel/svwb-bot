@@ -28152,7 +28152,7 @@
     "tribe": [],
     "hasTribe": false,
     "text": "【入场曲】召唤1个『大海虎鲸』。",
-    "evoText": "【进化时】选择自己的1张手牌，舍弃该手牌。使自己获得『纹章：波摇花·夕夜』。",
+    "evoText": "【进化时】选择自己的1张手牌，舍弃该手牌。使自己的能量点最大值+1。使自己获得『纹章：波摇花·夕夜』。",
     "flavour": "呼哈……我是悠游花神的波摇花夕夜。 若是“做吉梦的游戏”，就由我来教你。 那么，来打发入睡之前的时间吧。 ——【波摇花的游戏】，其六",
     "keywords": [
       "入场曲"
@@ -28163,7 +28163,7 @@
     ],
     "evoKeywordValues": [],
     "questions": [],
-    "rawSkillText": "【<color=Keyword>入场曲</color>】召唤1个『<color=Keyword>大海虎鲸</color>』。\n<hr><ev>【<color=Keyword>进化时</color>】选择自己的1张手牌，舍弃该手牌。使自己获得『纹章：波摇花·夕夜』。</ev>",
+    "rawSkillText": "【<color=Keyword>入场曲</color>】召唤1个『<color=Keyword>大海虎鲸</color>』。\n<hr><ev>【<color=Keyword>进化时</color>】选择自己的1张手牌，舍弃该手牌。使自己的能量点最大值+1。使自己获得『纹章：波摇花·夕夜』。</ev>",
     "evoResourceId": "105441201",
     "effects": {
       "onPlay": {
@@ -28190,6 +28190,12 @@
         "emblemGain": [
           {
             "name": "波摇花·夕夜"
+          }
+        ],
+        "restore": [
+          {
+            "what": "maxPp",
+            "amount": 1
           }
         ]
       }
