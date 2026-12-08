@@ -9,6 +9,7 @@ use crate::decide::search::{argmax_index, opponent_swing};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
+use std::sync::Arc;
 
 pub const ROLLOUT_MAX_STEPS: usize = 12;
 pub const ROLLOUT_THREAT_WEIGHT: f64 = 0.5;

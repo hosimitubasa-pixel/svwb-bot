@@ -1,0 +1,7 @@
+# 本机构建基线（B4-3 性能）：开启后 phi_learned 列主序 MLP、哈希与内存拷贝可用上
+# 本机 AVX2/FMA/BMI2（目标机 i7-12700KF → alderlake）。
+#
+# 注意：产物绑定本机指令集，换到旧 CPU 上会非法指令崩溃。
+# 需要分发给其他机器时，改成 `-C target-cpu=x86-64-v3`（AVX2 基线）重新构建。
+[build]
+rustflags = ["-C", "target-cpu=native"]

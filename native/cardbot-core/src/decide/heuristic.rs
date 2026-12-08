@@ -716,13 +716,14 @@ pub const BIT_GRANTS_ORDER: [(u32, &str, f64); 10] = [
 
 #[derive(Debug, Clone, Copy)]
 pub struct ResolvedKeywords<'a> {
-  pub bit_weights: [f64; 10],
+  pub bit_weights: [f64; 11],
   pub custom: Option<&'a HashMap<String, f64>>,
 }
 
 impl<'a> ResolvedKeywords<'a> {
   pub const DEFAULT: Self = Self {
-    bit_weights: [2.6, 1.2, 2.0, 1.5, 1.0, 1.0, 1.0, 1.5, 0.8, 1.0],
+    // 槽位与 grant_flags bit0..10 一一对齐（bit8 = BANE 权重为 0，等价于原先落空）
+    bit_weights: [2.6, 1.2, 2.0, 1.5, 1.0, 1.0, 1.0, 1.5, 0.0, 0.8, 1.0],
     custom: None,
   };
 
@@ -731,9 +732,9 @@ impl<'a> ResolvedKeywords<'a> {
     let Some(m) = custom_kw else {
       return Self::DEFAULT;
     };
-    let mut bit_weights = [0.0_f64; 10];
-    for (idx, &(_, name, _)) in BIT_GRANTS_ORDER.iter().enumerate() {
-      bit_weights[idx] = m.get(name).copied().unwrap_or(0.0);
+    let mut bit_weights = [0.0_f64; 11];
+    for &(bit, name, _) in BIT_GRANTS_ORDER.iter() {
+      bit_weights[bit.trailing_zeros() as usize] = m.get(name).copied().unwrap_or(0.0);
     }
     Self {
       bit_weights,
@@ -742,22 +743,24 @@ impl<'a> ResolvedKeywords<'a> {
   }
 }
 
+/// `BIT_GRANTS_ORDER` 覆盖的 bit 集合（bit0..bit7、bit9、bit10；bit8 是 BANE 无权重）。
+const GRANTS_WEIGHTED_MASK: u32 = 0x6FF;
+
 #[inline]
 pub fn grants_value_mask_fast(
   grants_mask: u32,
   extra_grants: &[String],
   rk: &ResolvedKeywords<'_>,
 ) -> f64 {
-  if grants_mask == 0 && extra_grants.is_empty() {
+  // 位跳转（tzcnt + blsr）：只访问置位的权重，浮点累加顺序与逐项遍历完全一致。
+  let mut m = grants_mask & GRANTS_WEIGHTED_MASK;
+  if m == 0 && extra_grants.is_empty() {
     return 0.0;
   }
   let mut s = 0.0_f64;
-  if grants_mask != 0 {
-    for (idx, &(bit, _, _)) in BIT_GRANTS_ORDER.iter().enumerate() {
-      if (grants_mask & bit) != 0 {
-        s += rk.bit_weights[idx];
-      }
-    }
+  while m != 0 {
+    s += rk.bit_weights[m.trailing_zeros() as usize];
+    m &= m - 1;
   }
   if !extra_grants.is_empty() {
     if let Some(m) = rk.custom {

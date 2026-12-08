@@ -207,10 +207,8 @@ impl FastGateTerm {
       }
       Self::ActivatedTribe { tribe, negate } => {
         let ok = match tribe.as_deref() {
-          Some(tr) if !tr.is_empty() => {
-            self_side.cold.activated_tribes_this_turn.iter().any(|t| t == tr)
-          }
-          _ => !self_side.cold.activated_tribes_this_turn.is_empty(),
+          Some(tr) if !tr.is_empty() => self_side.activated_tribes_this_turn.contains(tr),
+          _ => !self_side.activated_tribes_this_turn.is_empty(),
         };
         (ok, *negate)
       }
@@ -266,7 +264,7 @@ impl FastGateTerm {
         negate,
       } => {
         let mut n = 0_i32;
-        for (_, tribes) in self_side.cold.enter_log.0.iter() {
+        for (_, tribes) in self_side.enter_log.0.iter() {
           if tribe.is_empty() || tribes.iter().any(|t| t == tribe.as_ref()) {
             n += 1;
           }
@@ -1233,6 +1231,20 @@ pub fn execute_fast_phase1(
   ctx: &FastExecCtx<'_>,
 ) -> (DamageOpsResult, u64) {
   execute_fast_phase1_inner(batch, self_side, FoeAccess::Rw(foe), ruleset, reg, ctx)
+}
+
+/// 仅自身批次的 phase1（`batch.touches_foe == false` 时避免对对手态做 COW）。
+#[inline]
+pub fn execute_fast_phase1_self_only(
+  batch: &CompiledBatch,
+  self_side: &mut PlayerState,
+  foe: &PlayerState,
+  ruleset: &Ruleset,
+  reg: &CardRegistry,
+  ctx: &FastExecCtx<'_>,
+) -> (DamageOpsResult, u64) {
+  debug_assert!(!batch.touches_foe);
+  execute_fast_phase1_inner(batch, self_side, FoeAccess::Ro(foe), ruleset, reg, ctx)
 }
 
 fn execute_fast_phase1_inner(
@@ -2620,6 +2632,31 @@ pub fn execute_fast_post_damage<U: FnMut(&str, &PlayerState) -> Arc<str>>(
   )
 }
 
+/// 仅自身批次的 post-damage（`batch.touches_foe == false` 时避免对对手态做 COW）。
+#[inline]
+pub fn execute_fast_post_damage_self_only<U: FnMut(&str, &PlayerState) -> Arc<str>>(
+  batch: &CompiledBatch,
+  self_side: &mut PlayerState,
+  foe: &PlayerState,
+  ruleset: &Ruleset,
+  reg: &CardRegistry,
+  ctx: &FastExecCtx<'_>,
+  spent_mask: u64,
+  next_uid: U,
+) -> FastSummoned {
+  debug_assert!(!batch.touches_foe);
+  execute_fast_post_damage_inner(
+    batch,
+    self_side,
+    FoeAccess::Ro(foe),
+    ruleset,
+    reg,
+    ctx,
+    spent_mask,
+    next_uid,
+  )
+}
+
 fn execute_fast_post_damage_inner<U: FnMut(&str, &PlayerState) -> Arc<str>>(
   batch: &CompiledBatch,
   self_side: &mut PlayerState,
@@ -2750,8 +2787,8 @@ fn execute_fast_post_damage_inner<U: FnMut(&str, &PlayerState) -> Arc<str>>(
       };
       let su_cur = ctx
         .self_unit
-        .and_then(|r| resolve_actor_zt(Some(r), self_side, foe))
-        .and_then(|zt| read_ro(zt, self_side, foe))
+        .and_then(|r| resolve_actor_zt(Some(r), self_side, foe_ro))
+        .and_then(|zt| read_ro(zt, self_side, foe_ro))
         .or_else(|| match ctx.self_unit {
           Some(ActorRef::Detached(u)) => Some(u),
           _ => None,

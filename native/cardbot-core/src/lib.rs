@@ -1,5 +1,11 @@
 pub mod core;
 pub mod decide;
+pub mod profile;
+
+/// 全局分配器：mimalloc 取代 Windows 默认 LFH 堆。搜索热点里 `GameState::clone()`
+/// （`Arc::make_mut`）与大量短命 `Vec`/`String` 走这条路径，默认堆抖动明显。
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 use crate::core::legality::{apply_action_locally, enumerate_actions};
 use crate::core::registry::CardRegistry;
@@ -436,6 +442,12 @@ pub fn eval_te_leaf_batch(req_json: String) -> napi::Result<String> {
   };
   let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
 
+  profile::dump(&format!(
+    "evalTeLeafBatch n={} parallel={}",
+    req.items.len(),
+    req.parallel == Some(true)
+  ));
+  profile::reset(); // 每批报表只反映本批，避免跨 tier 累加
   let out = json!({
     "results": results,
     "elapsedMs": elapsed_ms,
@@ -522,6 +534,12 @@ pub fn search_turn_ends_batch(req_json: String) -> napi::Result<String> {
   };
   let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
   let search_ms_total: f64 = results.iter().map(|r| r.ms).sum();
+  profile::dump(&format!(
+    "searchTurnEndsBatch n={} parallel={}",
+    req.items.len(),
+    req.parallel == Some(true)
+  ));
+  profile::reset(); // 每批报表只反映本批，避免跨 tier 累加
 
   let out = json!({
     "results": results,

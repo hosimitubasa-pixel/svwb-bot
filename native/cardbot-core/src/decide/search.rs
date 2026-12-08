@@ -6,6 +6,7 @@ use crate::core::states::has_grant;
 use crate::decide::heuristic::{
   grants_value_mask_fast, score_action_gs, EvalOpts, ResolvedKeywords,
 };
+use crate::profile::{self, Bucket};
 
 pub const SEARCH_THREAT_WEIGHT: f64 = 0.5;
 pub const SEARCH_FACE_AGAINST_ME: f64 = 1.1;
@@ -30,17 +31,20 @@ struct SwingUnit {
 impl SwingUnit {
   #[inline]
   fn from_unit(u: &Unit) -> Self {
-    let is_guard =
-      has_grant(u, grant_flags::GUARD) || u.keywords.iter().any(|k| k == "守护");
+    let is_guard = has_grant(u, grant_flags::GUARD)
+      || (!u.keywords.is_empty() && u.keywords.iter().any(|k| k == "守护"));
+    // 注意 JS `unitValue` 调用默认 `boardValue([u])`（atkWeight=1.5, hpWeight=0.5, KEYWORD_VALUE）
+    let kw_val = grants_value_mask_fast(u.grants, u.extra_grants(), &ResolvedKeywords::DEFAULT);
     Self {
       atk: u.attack,
       hp: u.health,
-      // 注意 JS `unitValue` 调用默认 `boardValue([u])`（atkWeight=1.5, hpWeight=0.5, KEYWORD_VALUE）
-      kw_val: grants_value_mask_fast(u.grants, u.extra_grants(), &ResolvedKeywords::DEFAULT),
+      kw_val,
       is_guard,
     }
   }
 
+  /// 对齐 JS `unitValue(u) = boardValue([u])`：必须按**当前**血量取值——
+  /// 目标被前一个攻击者打残后价值会下降，预算成常量会偏离 `search.js`。
   #[inline]
   fn value(&self) -> f64 {
     ((self.atk as f64) * 1.5 + (self.hp as f64) * 0.5) + self.kw_val
@@ -48,10 +52,13 @@ impl SwingUnit {
 }
 
 fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp: i32) -> OpponentSwing {
-  theirs.sort_unstable_by(|a, b| b.atk.cmp(&a.atk));
+  if theirs.len() > 1 {
+    theirs.sort_unstable_by(|a, b| b.atk.cmp(&a.atk));
+  }
 
   let mut hp = start_hp as f64;
   let mut gain = 0.0_f64;
+  let mut guard_count = mine.iter().filter(|u| u.is_guard).count();
 
   for attacker in theirs.iter_mut() {
     if hp <= 0.0 {
@@ -62,7 +69,7 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
       continue;
     }
 
-    let has_guard = mine.iter().any(|u| u.hp > 0 && u.is_guard);
+    let has_guard = guard_count > 0;
     let mut best_idx: Option<usize> = None;
     let mut best_g = f64::NEG_INFINITY;
     let mut best_killed = false;
@@ -114,6 +121,9 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
     gain += best_g;
     if best_killed {
       mine[ti].hp = 0;
+      if mine[ti].is_guard {
+        guard_count -= 1;
+      }
     } else {
       mine[ti].hp = (mine[ti].hp - atk).max(0);
     }
@@ -131,16 +141,15 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
 /// 对齐 `src/decide/search.js` 的 `opponentSwing(next)`。
 #[inline]
 pub fn opponent_swing(next: &GameState) -> OpponentSwing {
+  let _p_swing = profile::scope(Bucket::LeafSwing);
+  if next.opponent.board.is_empty() {
+    return OpponentSwing {
+      gain: 0.0,
+      lethal: next.me.health <= 0,
+    };
+  }
   const STACK_CAP: usize = 12;
   if next.me.board.len() <= STACK_CAP && next.opponent.board.len() <= STACK_CAP {
-    let mut mine_buf = [SwingUnit::default(); STACK_CAP];
-    let mut mine_len = 0_usize;
-    for u in next.me.board.iter() {
-      if u.health > 0 {
-        mine_buf[mine_len] = SwingUnit::from_unit(u);
-        mine_len += 1;
-      }
-    }
     let mut theirs_buf = [SwingUnit::default(); STACK_CAP];
     let mut theirs_len = 0_usize;
     for u in next.opponent.board.iter() {
@@ -149,21 +158,41 @@ pub fn opponent_swing(next: &GameState) -> OpponentSwing {
         theirs_len += 1;
       }
     }
+    if theirs_len == 0 {
+      return OpponentSwing {
+        gain: 0.0,
+        lethal: next.me.health <= 0,
+      };
+    }
+    let mut mine_buf = [SwingUnit::default(); STACK_CAP];
+    let mut mine_len = 0_usize;
+    for u in next.me.board.iter() {
+      if u.health > 0 {
+        mine_buf[mine_len] = SwingUnit::from_unit(u);
+        mine_len += 1;
+      }
+    }
     return eval_swing_slices(
       &mut mine_buf[..mine_len],
       &mut theirs_buf[..theirs_len],
       next.me.health,
     );
   }
-  let mut mine: Vec<SwingUnit> = next
-    .me
+  let mut theirs: Vec<SwingUnit> = next
+    .opponent
     .board
     .iter()
     .filter(|u| u.health > 0)
     .map(SwingUnit::from_unit)
     .collect();
-  let mut theirs: Vec<SwingUnit> = next
-    .opponent
+  if theirs.is_empty() {
+    return OpponentSwing {
+      gain: 0.0,
+      lethal: next.me.health <= 0,
+    };
+  }
+  let mut mine: Vec<SwingUnit> = next
+    .me
     .board
     .iter()
     .filter(|u| u.health > 0)
@@ -178,7 +207,9 @@ pub fn apply_lethal_plan(state: &GameState, actions: &[Action], scores: &mut [f6
     return false;
   }
   let mut lb = 0_i32;
-  let mut face_idx = Vec::new();
+  let mut face_buf = [0_usize; 12];
+  let mut face_len = 0_usize;
+  let mut face_heap: Option<Vec<usize>> = None;
   for (i, a) in actions.iter().enumerate() {
     if a.action_type != "ATTACK" || a.target_kind.as_deref() != Some("LEADER") {
       continue;
@@ -186,12 +217,23 @@ pub fn apply_lethal_plan(state: &GameState, actions: &[Action], scores: &mut [f6
     if let Some(u) = a.attacker_index.and_then(|ai| state.me.board.get(ai)) {
       lb += u.attack.max(0);
     }
-    face_idx.push(i);
+    if let Some(h) = face_heap.as_mut() {
+      h.push(i);
+    } else if face_len < 12 {
+      face_buf[face_len] = i;
+      face_len += 1;
+    } else {
+      let mut h = Vec::with_capacity(20);
+      h.extend_from_slice(&face_buf);
+      h.push(i);
+      face_heap = Some(h);
+    }
   }
-  if face_idx.is_empty() || lb < opp_hp {
+  let idxs: &[usize] = face_heap.as_deref().unwrap_or(&face_buf[..face_len]);
+  if idxs.is_empty() || lb < opp_hp {
     return false;
   }
-  for i in face_idx {
+  for &i in idxs {
     scores[i] += SEARCH_LETHAL_PLAN_BONUS;
   }
   true

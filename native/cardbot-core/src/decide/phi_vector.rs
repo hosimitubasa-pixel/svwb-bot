@@ -2,10 +2,9 @@ use crate::core::dynamic::effective_cost as effective_cost_dyn;
 use crate::core::registry::{parse_value_specs, CardRegistry};
 use crate::core::state::{GameState, HandCardInput, PlayerInput, StateInput};
 use crate::decide::heuristic::{
-  alive_units, board_value_gs_alive, board_value_units, boost_hand_value, boost_hand_value_gs,
+  alive_units, board_value_units, boost_hand_value, boost_hand_value_gs, grants_value_mask_fast,
   hand_value, hand_value_gs, sigil_count, sigil_count_gs, EvalOpts, ResolvedKeywords, Weights,
 };
-use std::collections::HashSet;
 
 pub const PHI_VECTOR_DIM: usize = 36;
 pub const PHI_VECTOR_VERSION: u32 = 2;
@@ -156,14 +155,13 @@ pub fn phi_vector(state: &StateInput, opts: &EvalOpts, reg: &CardRegistry) -> [f
   out[28] = opp_sigil as f32;
 
   if let Some(key_cards) = opts.key_cards.as_ref().filter(|k| !k.is_empty()) {
-    let want: HashSet<&str> = key_cards.iter().map(|s| s.as_str()).collect();
     let max_res = me.max_resource.unwrap_or(0.0);
     let mut in_hand = 0_i32;
     let mut ready = 0_i32;
     if let Some(hand) = me.hand.as_ref() {
       for c in hand.iter().flatten() {
         let cid = c.resolved_card_id().unwrap_or("");
-        if !want.contains(cid) {
+        if cid.is_empty() || !key_cards.iter().any(|k| k.as_str() == cid) {
           continue;
         }
         in_hand += 1;
@@ -248,9 +246,34 @@ pub fn phi_vector_gs_with_ctx(
   let opp_hp = opp.health as f64;
   let my_hp = me.health as f64;
 
-  // ---- A 段 ----
-  let b_me = board_value_gs_alive(&me.board, w, rk);
-  let b_opp = board_value_gs_alive(&opp.board, w, rk);
+  // ---- A + B 段合并：双方场面各只扫一遍 ----
+  let mut b_me = 0.0_f64;
+  let mut my_atk = 0_i32;
+  let mut my_hp_sum = 0_i32;
+  let mut my_cnt = 0_i32;
+  for u in me.board.iter() {
+    if u.health > 0 {
+      b_me = (b_me + ((u.attack as f64) * w.atk_weight + (u.health as f64) * w.hp_weight))
+        + grants_value_mask_fast(u.grants, u.extra_grants(), rk);
+      my_atk += u.attack;
+      my_hp_sum += u.health;
+      my_cnt += 1;
+    }
+  }
+  let mut b_opp = 0.0_f64;
+  let mut opp_atk = 0_i32;
+  let mut opp_hp_sum = 0_i32;
+  let mut opp_cnt = 0_i32;
+  for u in opp.board.iter() {
+    if u.health > 0 {
+      b_opp = (b_opp + ((u.attack as f64) * w.atk_weight + (u.health as f64) * w.hp_weight))
+        + grants_value_mask_fast(u.grants, u.extra_grants(), rk);
+      opp_atk += u.attack;
+      opp_hp_sum += u.health;
+      opp_cnt += 1;
+    }
+  }
+
   out[0] = (b_me * w.unit_weight) as f32;
   out[1] = (b_opp * w.unit_weight * w.opp_unit_discount) as f32;
   out[2] = (opp_hp * w.face_damage) as f32;
@@ -273,28 +296,6 @@ pub fn phi_vector_gs_with_ctx(
   };
   let boost_val = boost_hand_value_gs(me.hand.as_deref().map(|v| v.as_slice()), w, opts, reg);
   out[6] = boost_val as f32;
-
-  // ---- B 段 ----
-  let mut my_atk = 0_i32;
-  let mut my_hp_sum = 0_i32;
-  let mut my_cnt = 0_i32;
-  for u in me.board.iter() {
-    if u.health > 0 {
-      my_atk += u.attack;
-      my_hp_sum += u.health;
-      my_cnt += 1;
-    }
-  }
-  let mut opp_atk = 0_i32;
-  let mut opp_hp_sum = 0_i32;
-  let mut opp_cnt = 0_i32;
-  for u in opp.board.iter() {
-    if u.health > 0 {
-      opp_atk += u.attack;
-      opp_hp_sum += u.health;
-      opp_cnt += 1;
-    }
-  }
 
   out[7] = my_hp as f32;
   out[8] = opp_hp as f32;
@@ -325,26 +326,6 @@ pub fn phi_vector_gs_with_ctx(
   out[27] = my_sigil as f32;
   out[28] = opp_sigil as f32;
 
-  if let Some(key_cards) = opts.key_cards.as_ref().filter(|k| !k.is_empty()) {
-    let max_res = me.max_resource;
-    let mut in_hand = 0_i32;
-    let mut ready = 0_i32;
-    if let Some(hand) = me.hand.as_deref() {
-      for c in hand {
-        if c.card_id.is_empty() || !key_cards.iter().any(|k| k.as_str() == c.card_id.as_ref()) {
-          continue;
-        }
-        in_hand += 1;
-        let pay = effective_cost_dyn(c, me, reg);
-        if pay <= max_res {
-          ready += 1;
-        }
-      }
-    }
-    out[29] = in_hand as f32;
-    out[30] = ready as f32;
-  }
-
   out[IDX_TERMINAL] = if opp_hp <= 0.0 {
     1.0
   } else if my_hp <= 0.0 {
@@ -353,7 +334,7 @@ pub fn phi_vector_gs_with_ctx(
     0.0
   };
 
-  // ---- E 段 ----
+  // ---- E 段 + 关键牌单次手牌扫描 ----
   out[32] = opp.max_health as f32;
 
   let mut emb_val = 0.0_f64;
@@ -361,26 +342,70 @@ pub fn phi_vector_gs_with_ctx(
     if e.expired {
       continue;
     }
-    emb_val += if e.name.contains("审讯") { 0.25 } else { 1.0 };
+    emb_val += if e.name.len() >= 6 && e.name.contains("审讯") {
+      0.25
+    } else {
+      1.0
+    };
   }
   out[33] = emb_val as f32;
 
-  let mut sb_sum = 0.0_f64;
+  let mut in_hand = 0_i32;
+  let mut ready = 0_i32;
+  let mut sb_sum = 0_i32;
   let mut big_draw_held = 0_i32;
   if let Some(hand) = me.hand.as_deref() {
+    let key_cards_opt = opts.key_cards.as_ref().filter(|k| !k.is_empty());
+    let mut key_nums = [0_u32; 16];
+    let mut key_nums_len = 0_usize;
+    let mut all_keys_numeric = false;
+    if let Some(kc) = key_cards_opt {
+      if kc.len() <= 16 {
+        all_keys_numeric = true;
+        for k in kc {
+          if let Ok(n) = k.parse::<u32>() {
+            if n != 0 {
+              key_nums[key_nums_len] = n;
+              key_nums_len += 1;
+            } else {
+              all_keys_numeric = false;
+              break;
+            }
+          } else {
+            all_keys_numeric = false;
+            break;
+          }
+        }
+      }
+    }
+    let max_res = me.max_resource;
     for c in hand {
       let sb = c.counters.get("spellboost").copied().unwrap_or(0);
       if sb > 0 {
-        sb_sum += sb as f64;
+        sb_sum += sb;
       }
-      if matches!(
-        c.cid_num(),
-        10833310 | 10832110 | 10532120 | 10531310
-      ) {
+      let cid_n = c.cid_num();
+      if matches!(cid_n, 10833310 | 10832110 | 10532120 | 10531310) {
         big_draw_held += 1;
+      }
+      if let Some(kc) = key_cards_opt {
+        let matched = if all_keys_numeric && cid_n != 0 {
+          key_nums[..key_nums_len].contains(&cid_n)
+        } else {
+          !c.card_id.is_empty() && kc.iter().any(|k| k.as_str() == c.card_id.as_ref())
+        };
+        if matched {
+          in_hand += 1;
+          let pay = effective_cost_dyn(c, me, reg);
+          if pay <= max_res {
+            ready += 1;
+          }
+        }
       }
     }
   }
+  out[29] = in_hand as f32;
+  out[30] = ready as f32;
   out[34] = sb_sum as f32;
   out[35] = big_draw_held as f32;
 

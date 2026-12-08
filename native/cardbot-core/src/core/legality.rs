@@ -14,6 +14,7 @@ use crate::core::effects::{
 use crate::core::emblem::tick_emblems;
 use crate::core::fast_ops::{execute_fast_batch, CompiledBatch, FastExecCtx};
 use crate::core::randompick::resolve_random_pick_ops_cow;
+use crate::profile;
 use crate::core::registry::{
   compute_op_flags, hand_active_bits, op_flags, phase_bits, zone_bit_of_target, zone_bits,
   zones_mask_of_decl, CardRegistry, StaticCard,
@@ -762,8 +763,8 @@ pub fn enumerate_actions_into(
       if board_full && matches!(pm.card_type, Some(CardType::Follower) | Some(CardType::Amulet)) {
         continue;
       }
-      let as_card = if pm.mode == "normal" {
-        Cow::Borrowed(card)
+      let as_card: Cow<'_, HandCard> = if pm.mode == "normal" {
+        Cow::Borrowed(card.as_ref())
       } else {
         play_as_card(card, Some(pm.mode), reg)
       };
@@ -3182,6 +3183,21 @@ impl StepEnv for ShallowEnv {
     sim_apply_hand_passives(owner, phase, ent_u, ruleset, reg);
   }
 
+  fn on_earth_rite_self(
+    &self,
+    me: &mut PlayerState,
+    _foe_arc: &mut Arc<PlayerState>,
+    delta: i32,
+    ruleset: &Ruleset,
+    reg: &CardRegistry,
+  ) {
+    // `role == "self"` 分支只碰己方手牌被动，`_opp` 从未被读，
+    // 因此无需 `Arc::make_mut(&mut state.opponent)` 触发对手态 COW。
+    for _ in 0..delta {
+      sim_apply_hand_passives(me, "onEarthRite", None, ruleset, reg);
+    }
+  }
+
   fn after_activate_to_hand(
     &self,
     me: &mut PlayerState,
@@ -3253,8 +3269,14 @@ pub fn apply_action_locally(
   ruleset: &Ruleset,
   reg: &CardRegistry,
 ) -> GameState {
-  let mut next = state.clone();
-  let mut env = ShallowEnv::default();
-  execute_turn_action(&mut next, action, ruleset, reg, &mut env);
+  let mut next = {
+    let _t = profile::scope(profile::Bucket::ApplyClone);
+    state.clone()
+  };
+  {
+    let _t = profile::scope(profile::Bucket::ApplyExec);
+    let mut env = ShallowEnv::default();
+    execute_turn_action(&mut next, action, ruleset, reg, &mut env);
+  }
   next
 }

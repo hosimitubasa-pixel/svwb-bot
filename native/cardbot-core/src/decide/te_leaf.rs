@@ -582,6 +582,7 @@ fn cheap_boost_slot(cid: u32) -> Option<usize> {
 /// 回合起点快照，严格对齐 `tools/train/te-defaults.mjs` `refresh(st)`。
 #[derive(Debug, Clone, Default)]
 pub struct TeRootSnapshot {
+  pub is_active: bool,
   pub active_groups: u32,
   pub big: usize,
   pub hand: usize,
@@ -1005,8 +1006,7 @@ impl TeRootSnapshot {
     {
       ag |= AG_EXTRA_PP;
     }
-    if cfg.use_combo_need
-      || cfg.combo_w != 0.0
+    if cfg.combo_w != 0.0
       || cfg.combo_gate_w != 0.0
       || cfg.emblem_over_combo_w != 0.0
       || cfg.emblem_combo_w != 0.0
@@ -1079,6 +1079,7 @@ impl TeRootSnapshot {
       ag |= AG_FOOL_PHASE;
     }
     r.active_groups = ag;
+    r.is_active = cfg.is_active();
 
     r
   }
@@ -1094,7 +1095,7 @@ pub fn eval_te_leaf(
   ruleset: &Ruleset,
   reg: &CardRegistry,
 ) -> f64 {
-  if !cfg.is_active() {
+  if !root.is_active {
     return base_v;
   }
   if base_v.abs() >= cfg.lethal {
@@ -1394,27 +1395,35 @@ pub fn eval_te_leaf(
     }
   }
 
-  // ⑧-pre 连击引擎计数
-  let mut gate_fire = 0_i32;
-  if (ag & AG_COMBO_GATE) != 0 && cfg.use_combo_need && !path.is_empty() {
-    let mut n = root.combo0;
-    for a in path {
-      if a.action_type != "PLAY_CARD" {
-        continue;
-      }
-      n += 1;
-      if a.card_idx.is_some() || a.card_id.is_some() {
-        if let Some(need) = combo_need_of_idx(a.card_idx, a.card_id.as_deref(), reg, true) {
-          if need > 0 && n >= need {
-            gate_fire += 1;
-          }
+  // ⑧-pre 连击引擎计数（按需惰性计算，非连击/未抽牌节点零开销）
+  let mut gate_fire_cache: Option<i32> = None;
+  let get_gate_fire = |cache: &mut Option<i32>| -> i32 {
+    if let Some(v) = *cache {
+      return v;
+    }
+    let mut gf = 0_i32;
+    if cfg.use_combo_need && !path.is_empty() {
+      let mut n = root.combo0;
+      for a in path {
+        if a.action_type != "PLAY_CARD" {
+          continue;
         }
-        if cfg.use_combo_bonus {
-          n += combo_bonus_of_idx(a.card_idx, a.card_id.as_deref(), reg);
+        n += 1;
+        if a.card_idx.is_some() || a.card_id.is_some() {
+          if let Some(need) = combo_need_of_idx(a.card_idx, a.card_id.as_deref(), reg, true) {
+            if need > 0 && n >= need {
+              gf += 1;
+            }
+          }
+          if cfg.use_combo_bonus {
+            n += combo_bonus_of_idx(a.card_idx, a.card_id.as_deref(), reg);
+          }
         }
       }
     }
-  }
+    *cache = Some(gf);
+    gf
+  };
 
   let has_deck_for_draw = me.deck_count.is_some();
   let deck_cut_total = if let Some(d_now) = me.deck_count {
@@ -1458,7 +1467,7 @@ pub fn eval_te_leaf(
           let exempt_on = cfg.engine_draw_exempt != 0.0;
           let cap_per_fire = if cfg.draw_cap != 0.0 { cfg.draw_cap } else { 2.0 };
           let engine_drawn = if exempt_on {
-            (high_raw as f64).min((gate_fire as f64) * cap_per_fire)
+            (high_raw as f64).min((get_gate_fire(&mut gate_fire_cache) as f64) * cap_per_fire)
           } else {
             0.0
           };
@@ -1573,8 +1582,11 @@ pub fn eval_te_leaf(
       }
     }
 
-    if cfg.combo_gate_w != 0.0 && gate_fire > 0 {
-      d -= cfg.combo_gate_w * (gate_fire as f64);
+    if cfg.combo_gate_w != 0.0 {
+      let gf = get_gate_fire(&mut gate_fire_cache);
+      if gf > 0 {
+        d -= cfg.combo_gate_w * (gf as f64);
+      }
     }
   }
 
@@ -1712,7 +1724,7 @@ pub fn eval_te_leaf(
         && not_near_lethal
         && no_big_threat
         && !played_elegant
-        && gate_fire <= 1
+        && get_gate_fire(&mut gate_fire_cache) <= 1
       {
         let ammo_played = path
           .iter()

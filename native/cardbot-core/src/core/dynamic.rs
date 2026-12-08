@@ -457,21 +457,43 @@ pub fn bump_hand_counters(
   if name.is_empty() || amount == 0 {
     return;
   }
-  let any_hit = player
-    .hand
-    .as_ref()
-    .is_some_and(|h| h.iter().any(|c| hand_card_has_counter(c, name, reg)));
-  if !any_hit {
-    return;
-  }
-  let Some(hand) = player.hand_mut() else {
+  // 单次扫描：先用位图记录命中手牌，再只对命中项做 COW 写。
+  let Some(hand_ro) = player.hand.as_deref() else {
     return;
   };
-  for h in hand.iter_mut() {
-    if !hand_card_has_counter(h, name, reg) {
-      continue;
+  let hlen = hand_ro.len();
+  if hlen == 0 {
+    return;
+  }
+  if hlen <= 16 {
+    let mut mask = 0_u16;
+    for (i, c) in hand_ro.iter().enumerate() {
+      if hand_card_has_counter(c, name, reg) {
+        mask |= 1_u16 << i;
+      }
     }
-    Arc::make_mut(h).counters.add(name, amount);
+    if mask == 0 {
+      return;
+    }
+    if let Some(hand) = player.hand_mut() {
+      let mut m = mask;
+      while m != 0 {
+        let i = m.trailing_zeros() as usize;
+        Arc::make_mut(&mut hand[i]).counters.add(name, amount);
+        m &= m - 1;
+      }
+    }
+    return;
+  }
+  if !hand_ro.iter().any(|c| hand_card_has_counter(c, name, reg)) {
+    return;
+  }
+  if let Some(hand) = player.hand_mut() {
+    for h in hand.iter_mut() {
+      if hand_card_has_counter(h, name, reg) {
+        Arc::make_mut(h).counters.add(name, amount);
+      }
+    }
   }
 }
 
@@ -561,7 +583,7 @@ pub fn bump_counters_fast(
   }
   if action_type == "UNIT_ENTER" {
     if let Some(nm) = card_name.filter(|s| !s.is_empty()) {
-      if !player.cold.enter_log.contains_key(nm) {
+      if !player.enter_log.contains_key(nm) {
         if let Some(na) = card_name_arc {
           let ta = card_tribe_arc.cloned().unwrap_or_else(empty_arc_vec);
           player.enter_log_mut().insert_arc(na.clone(), ta);
@@ -1008,9 +1030,9 @@ fn gate_core(
       let Some(p) = player else { return false };
       let tribe = gate.get("tribe").and_then(|v| v.as_str()).unwrap_or("");
       if tribe.is_empty() {
-        !p.cold.activated_tribes_this_turn.is_empty()
+        !p.activated_tribes_this_turn.is_empty()
       } else {
-        p.cold.activated_tribes_this_turn.iter().any(|t| t == tribe)
+        p.activated_tribes_this_turn.contains(tribe)
       }
     }
     "counter" => {
@@ -1161,7 +1183,7 @@ fn gate_core(
       };
       let tribe = gate.get("tribe").and_then(|v| v.as_str()).unwrap_or("");
       let mut n = 0_i32;
-      for tribes in p.cold.enter_log.values() {
+      for tribes in p.enter_log.values() {
         if !tribe.is_empty() && !tribes.iter().any(|t| t == tribe) {
           continue;
         }

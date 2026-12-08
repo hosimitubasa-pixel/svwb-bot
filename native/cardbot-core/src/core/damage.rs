@@ -523,7 +523,7 @@ fn eval_amount(
     "enterTribeDistinct" => {
       let tribe = obj.get("tribe").and_then(|v| v.as_str()).unwrap_or("");
       let mut n = 0_i32;
-      for tribes in self_side.cold.enter_log.values() {
+      for tribes in self_side.enter_log.values() {
         if !tribe.is_empty() && !tribes.iter().any(|t| t == tribe) {
           continue;
         }
@@ -2192,7 +2192,7 @@ fn apply_discard_op(player: &mut PlayerState, op: &Value) -> i32 {
     }
   };
 
-  let Some(hand) = player.hand_mut() else {
+  let Some(hand) = player.hand.as_mut().map(Arc::make_mut) else {
     if where_obj.is_some() {
       return 0;
     }
@@ -2264,7 +2264,7 @@ fn apply_discard_op(player: &mut PlayerState, op: &Value) -> i32 {
   }
 
   if where_obj.is_some() {
-    let Some(pos) = hand.iter().position(matches_card) else {
+    let Some(pos) = hand.iter().position(|c| matches_card(c)) else {
       return 0;
     };
     hand.remove(pos);

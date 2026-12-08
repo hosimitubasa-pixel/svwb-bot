@@ -5,16 +5,18 @@ use crate::core::dynamic::{
 };
 use crate::core::effects::{
   effects_for, effects_of_card, effects_of_unit, evolution_phases_fixed, expand_effects,
-  expand_for_idx_cached_fast, ExpandOpts,
+  expand_for_idx_cached_fast, expand_for_unit_cached_fast, ExpandOpts,
 };
 use crate::core::emblem::emblem_static_flags;
 use crate::core::fast_ops::{
-  execute_fast_batch, execute_fast_phase1, execute_fast_post_damage, CompiledBatch, FastExecCtx,
+  execute_fast_batch, execute_fast_batch_self_only, execute_fast_phase1,
+  execute_fast_phase1_self_only, execute_fast_post_damage, execute_fast_post_damage_self_only,
+  CompiledBatch, FastExecCtx,
 };
 use crate::core::legality::alloc_fast_uid;
 use crate::core::registry::{
-  compute_op_flags, op_flags, phase_bits, CardRegistry, StaticCard, EMBLEM_SUPPRESS_ENHANCE,
-  EMBLEM_SUPPRESS_ON_PLAY,
+  compute_op_flags, hand_active_bits, op_flags, phase_bits, CardRegistry, StaticCard,
+  EMBLEM_SUPPRESS_ENHANCE, EMBLEM_SUPPRESS_ON_PLAY,
 };
 use crate::core::ruleset::Ruleset;
 use crate::core::state::{
@@ -26,6 +28,7 @@ use crate::core::states::{
 };
 use crate::core::summon::apply_summon_ops;
 use crate::core::tohand::{apply_to_hand_ops, ToHandCtx};
+use crate::profile;
 use serde_json::{json, Value};
 use std::borrow::Cow;
 use std::collections::HashSet;
@@ -382,7 +385,101 @@ pub trait StepEnv {
     ruleset: &Ruleset,
     reg: &CardRegistry,
   );
+  /// `role == "self"` 的窄入口：默认实现沿用 `on_earth_rite`（语义完全等价），
+  /// 只关心己方手牌被动的环境可覆盖它以跳过对手态的 COW。
+  fn on_earth_rite_self(
+    &self,
+    me: &mut PlayerState,
+    foe_arc: &mut Arc<PlayerState>,
+    delta: i32,
+    ruleset: &Ruleset,
+    reg: &CardRegistry,
+  ) {
+    self.on_earth_rite(me, Arc::make_mut(foe_arc), "self", delta, ruleset, reg);
+  }
   fn on_end_turn(&self, state: &mut GameState, ruleset: &Ruleset, reg: &CardRegistry);
+}
+
+#[inline]
+fn unit_needs_death_settle(u: &Unit, reg: &CardRegistry) -> bool {
+  if u.vanished || u.death_summon_self().is_some() {
+    return true;
+  }
+  !expand_for_unit_cached_fast(u, "onDeath", None, reg).0.is_empty()
+}
+
+fn tick_own_card_played_countdown(
+  self_side: &mut PlayerState,
+  foe: &PlayerState,
+  played: &HandCard,
+  entrant_uid: Option<&str>,
+  reg: &CardRegistry,
+) -> Vec<Unit> {
+  if self_side.amulets.is_empty() {
+    return Vec::new();
+  }
+  // 先判定「有没有能倒计数的护符」，没有就完全跳过 4 个区域的匹配扫描。
+  let amulet_has_cd_dec = |a: &Unit| -> bool {
+    if a.silenced || a.countdown.is_none() {
+      return false;
+    }
+    if a.custom_effects().is_none() {
+      if let Some(sc) = a
+        .card_idx
+        .and_then(|i| reg.cards.get(i as usize))
+        .or_else(|| if a.card_id.is_empty() { None } else { reg.get_by_id(&a.card_id) })
+      {
+        return sc.has_own_card_played_countdown;
+      }
+    }
+    effects_for(&a.card_id, reg)
+      .or_else(|| effects_of_unit(a, reg))
+      .and_then(|e| e.get("onOwnCardPlayed"))
+      .and_then(|p| p.get("countdownDec"))
+      .and_then(|v| v.as_array())
+      .is_some_and(|arr| !arr.is_empty())
+  };
+  if !self_side.amulets.iter().any(&amulet_has_cd_dec) {
+    return Vec::new();
+  }
+  let x = played.original_cost.unwrap_or(played.cost);
+  let match_at = |list: &[Unit]| -> bool {
+    list
+      .iter()
+      .any(|u| entrant_uid.is_none_or(|eu| u.uid.as_ref() != eu) && u.original_cost == x)
+  };
+  let any_match = match_at(&self_side.board)
+    || match_at(&self_side.amulets)
+    || match_at(&foe.board)
+    || match_at(&foe.amulets);
+  if !any_match {
+    return Vec::new();
+  }
+
+  let mut dying_idxs = Vec::new();
+  for (i, a) in self_side.amulets_mut().iter_mut().enumerate() {
+    if !amulet_has_cd_dec(a) {
+      continue;
+    }
+    let Some(cd) = a.countdown else { continue };
+    a.countdown = Some(cd - 1);
+    if cd - 1 <= 0 {
+      dying_idxs.push(i);
+    }
+  }
+  if dying_idxs.is_empty() {
+    return Vec::new();
+  }
+  dying_idxs.sort_unstable_by(|a, b| b.cmp(a));
+  let mut dying = Vec::with_capacity(dying_idxs.len());
+  {
+    let ams = self_side.amulets_mut();
+    for i in dying_idxs {
+      dying.push(ams.remove(i));
+    }
+  }
+  dying.reverse();
+  dying
 }
 
 /// 10503210 大游戏世界 倒计数（对齐 `src/core/step-engine.js` `applyOwnCardPlayedCountdown`）。
@@ -395,71 +492,8 @@ pub fn apply_own_card_played_countdown(
   reg: &CardRegistry,
   env: &dyn StepEnv,
 ) {
-  if self_side.amulets.is_empty()
-    || !self_side.amulets.iter().any(|a| a.countdown.is_some())
-  {
-    return;
-  }
-  let x = played.original_cost.unwrap_or(played.cost);
-  let match_at = |list: &[Unit]| -> bool {
-    list
-      .iter()
-      .any(|u| entrant_uid.is_none_or(|eu| u.uid.as_ref() != eu) && u.original_cost == x)
-  };
-  let any_match = match_at(&self_side.board)
-    || match_at(&self_side.amulets)
-    || match_at(&foe.board)
-    || match_at(&foe.amulets);
-
-  let mut dying_idxs = Vec::new();
-  if any_match && !self_side.amulets.is_empty() {
-    let amulet_has_cd_dec = |a: &Unit| -> bool {
-      if a.silenced {
-        return false;
-      }
-      if a.custom_effects().is_none() {
-        if let Some(sc) = a
-          .card_idx
-          .and_then(|i| reg.cards.get(i as usize))
-          .or_else(|| if a.card_id.is_empty() { None } else { reg.get_by_id(&a.card_id) })
-        {
-          return sc.has_own_card_played_countdown;
-        }
-      }
-      effects_for(&a.card_id, reg)
-        .or_else(|| effects_of_unit(a, reg))
-        .and_then(|e| e.get("onOwnCardPlayed"))
-        .and_then(|p| p.get("countdownDec"))
-        .and_then(|v| v.as_array())
-        .is_some_and(|arr| !arr.is_empty())
-    };
-    let any_dec = self_side
-      .amulets
-      .iter()
-      .any(|a| a.countdown.is_some() && amulet_has_cd_dec(a));
-    if any_dec {
-      for (i, a) in self_side.amulets_mut().iter_mut().enumerate() {
-        if !amulet_has_cd_dec(a) {
-          continue;
-        }
-        let Some(cd) = a.countdown else { continue };
-        a.countdown = Some(cd - 1);
-        if cd - 1 <= 0 {
-          dying_idxs.push(i);
-        }
-      }
-    }
-  }
-  if !dying_idxs.is_empty() {
-    dying_idxs.sort_unstable_by(|a, b| b.cmp(a));
-    let mut dying = Vec::with_capacity(dying_idxs.len());
-    {
-      let ams = self_side.amulets_mut();
-      for i in dying_idxs {
-        dying.push(ams.remove(i));
-      }
-    }
-    dying.reverse();
+  let dying = tick_own_card_played_countdown(self_side, foe, played, entrant_uid, reg);
+  if !dying.is_empty() {
     env.settle_deaths(
       self_side,
       foe,
@@ -532,7 +566,7 @@ fn execute_turn_action_core<E: StepEnv>(
   }
 
   let self_side = &mut state.me;
-  let foe = &mut state.opponent;
+  let foe_arc = &mut state.opponent;
 
   match action.action_type.as_ref() {
     "PLAY_CARD" => {
@@ -698,6 +732,7 @@ fn execute_turn_action_core<E: StepEnv>(
         EmblemIdSet::from_emblems(&self_side.emblems)
       };
       let mut batch_spent_opt: Option<HashSet<String>> = None;
+      let mut has_pending_play_deaths = false;
       let shifted_hand_index = action
         .target_hand_index
         .map(|thi| if thi > hand_index { thi - 1 } else { thi });
@@ -705,6 +740,7 @@ fn execute_turn_action_core<E: StepEnv>(
       if !no_on_play {
         let (ops, ops_flags, fast_opt) = env.expand_play_ops(&as_card, action, enhanced, reg);
         if let Some(batch) = fast_opt {
+          let _fast = profile::scope(profile::Bucket::PlayFast);
           let fctx = FastExecCtx {
             card: Some(&card),
             entrant: None,
@@ -715,18 +751,42 @@ fn execute_turn_action_core<E: StepEnv>(
             chosen_zone: action.target_zone.as_deref(),
           };
           let mut seq = 0_usize;
-          let (deaths, summoned) = execute_fast_batch(
-            batch,
-            self_side,
-            foe,
-            ruleset,
-            reg,
-            &fctx,
-            |_, s| alloc_fast_uid(s, &mut seq),
-            true,
-          );
-          env.set_pending_play_deaths(deaths);
-          if !summoned.is_empty() {
+          let (deaths, summoned) = if !batch.touches_foe {
+            execute_fast_batch_self_only(
+              batch,
+              self_side,
+              foe_arc,
+              ruleset,
+              reg,
+              &fctx,
+              |_, s| alloc_fast_uid(s, &mut seq),
+              true,
+            )
+          } else {
+            execute_fast_batch(
+              batch,
+              self_side,
+              Arc::make_mut(foe_arc),
+              ruleset,
+              reg,
+              &fctx,
+              |_, s| alloc_fast_uid(s, &mut seq),
+              true,
+            )
+          };
+          if !deaths.foe_deaths.is_empty()
+            || !deaths.self_deaths.is_empty()
+            || !deaths.damaged.is_empty()
+          {
+            has_pending_play_deaths = true;
+            env.set_pending_play_deaths(deaths);
+          }
+          if !summoned.is_empty()
+            && (side_has_phase_fast(self_side, phase_bits::ON_UNIT_ENTER, reg)
+              || side_has_phase_fast(foe_arc, phase_bits::ON_UNIT_ENTER, reg))
+          {
+            has_pending_play_deaths = true;
+            let foe = Arc::make_mut(foe_arc);
             summoned.for_each_live_board(|u| {
               let ent = ActorRef::SelfBoard(u.uid.clone());
               env.fire_unit_enter(
@@ -740,6 +800,8 @@ fn execute_turn_action_core<E: StepEnv>(
             });
           }
         } else if !ops.is_empty() {
+          let _slow = profile::scope(profile::Bucket::PlaySlow);
+          profile::note_slow_card(card.card_id.as_ref());
           let batch_spent = batch_spent_opt.get_or_insert_with(HashSet::new);
           let has_summon = (ops_flags & op_flags::HAS_SUMMON) != 0;
           let has_undead = (ops_flags & op_flags::HAS_UNDEAD) != 0;
@@ -748,9 +810,10 @@ fn execute_turn_action_core<E: StepEnv>(
           let has_damage_or_other = (ops_flags & op_flags::HAS_DAMAGE_OR_OTHER) != 0;
 
           if has_damage_or_other {
+            has_pending_play_deaths = true;
             env.run_play_damage(
               self_side,
-              foe,
+              Arc::make_mut(foe_arc),
               &ops,
               &card,
               self_unit_ref.as_ref(),
@@ -763,6 +826,8 @@ fn execute_turn_action_core<E: StepEnv>(
           }
 
           if has_summon {
+            has_pending_play_deaths = true;
+            let foe = Arc::make_mut(foe_arc);
             let base_len = self_side.board.len() + self_side.amulets.len();
             let mut seq = 0_usize;
             let cid_s = if card.card_id.is_empty() { "x" } else { card.card_id.as_ref() };
@@ -795,7 +860,7 @@ fn execute_turn_action_core<E: StepEnv>(
           } else if has_undead {
             env.after_play_summon(
               self_side,
-              foe,
+              Arc::make_mut(foe_arc),
               &[],
               &ops,
               &emblems_before,
@@ -814,7 +879,7 @@ fn execute_turn_action_core<E: StepEnv>(
               let to_hand_ctx = ToHandCtx {
                 self_side: Some(self_side),
                 self_unit: su_clone.as_ref(),
-                foe: Some(foe),
+                foe: Some(foe_arc.as_ref()),
                 card: Some(&card),
                 spent: batch_spent,
                 chosen_hand_index: shifted_hand_index,
@@ -826,7 +891,14 @@ fn execute_turn_action_core<E: StepEnv>(
             }
           }
           if has_draw {
-            env.after_play_to_hand(self_side, foe, &ops, batch_spent, ruleset, reg);
+            env.after_play_to_hand(
+              self_side,
+              Arc::make_mut(foe_arc),
+              &ops,
+              batch_spent,
+              ruleset,
+              reg,
+            );
           }
         }
       }
@@ -841,24 +913,34 @@ fn execute_turn_action_core<E: StepEnv>(
             _ => false,
           };
           if alive {
-            env.fire_unit_enter(
-              self_side,
-              foe,
-              su_ref,
-              Some(&emblems_before),
-              ruleset,
-              reg,
-            );
-            env.fire_play_minion(self_side, foe, su_ref, ruleset, reg);
+            has_pending_play_deaths = true;
+            if side_has_phase_fast(self_side, phase_bits::ON_UNIT_ENTER, reg)
+              || side_has_phase_fast(foe_arc, phase_bits::ON_UNIT_ENTER, reg)
+            {
+              env.fire_unit_enter(
+                self_side,
+                Arc::make_mut(foe_arc),
+                su_ref,
+                Some(&emblems_before),
+                ruleset,
+                reg,
+              );
+            }
+            if side_has_phase_fast(self_side, phase_bits::ON_PLAY_MINION, reg)
+              || side_has_phase_fast(foe_arc, phase_bits::ON_PLAY_MINION, reg)
+            {
+              env.fire_play_minion(self_side, Arc::make_mut(foe_arc), su_ref, ruleset, reg);
+            }
           }
         }
       }
       if as_type == CardType::Spell && side_has_phase_fast(self_side, phase_bits::ON_SPELL_CAST, reg)
       {
+        has_pending_play_deaths = true;
         let card_ent = ActorRef::Detached(detached_unit_from_card(&card));
         env.sweep_watchers(
           self_side,
-          foe,
+          Arc::make_mut(foe_arc),
           "onSpellCast",
           &["ally"],
           Some(&card_ent),
@@ -867,10 +949,11 @@ fn execute_turn_action_core<E: StepEnv>(
         );
       }
       if enhanced.is_some() && side_has_phase_fast(self_side, phase_bits::ON_ENHANCE_USE, reg) {
+        has_pending_play_deaths = true;
         let card_ent = ActorRef::Detached(detached_unit_from_card(&card));
         env.sweep_watchers(
           self_side,
-          foe,
+          Arc::make_mut(foe_arc),
           "onEnhanceUse",
           &["ally"],
           Some(&card_ent),
@@ -879,16 +962,27 @@ fn execute_turn_action_core<E: StepEnv>(
         );
       }
 
-      env.flush_play_deaths(self_side, foe, ruleset, reg);
-      apply_own_card_played_countdown(
-        self_side,
-        foe,
-        &card,
-        self_uid_opt.as_deref(),
-        ruleset,
-        reg,
-        env,
-      );
+      if has_pending_play_deaths {
+        env.flush_play_deaths(self_side, Arc::make_mut(foe_arc), ruleset, reg);
+      }
+      if !self_side.amulets.is_empty() {
+        let dying =
+          tick_own_card_played_countdown(self_side, foe_arc, &card, self_uid_opt.as_deref(), reg);
+        if !dying.is_empty() {
+          env.settle_deaths(
+            self_side,
+            Arc::make_mut(foe_arc),
+            "self",
+            DamageOpsResult {
+              foe_deaths: Vec::new(),
+              self_deaths: dying,
+              damaged: Vec::new(),
+            },
+            ruleset,
+            reg,
+          );
+        }
+      }
       StepResult::success()
     }
 
@@ -932,7 +1026,8 @@ fn execute_turn_action_core<E: StepEnv>(
         } else {
           hand_index
         };
-        if let Some(c_mut) = hand.get_mut(new_card_idx) {
+        if let Some(c_arc) = hand.get_mut(new_card_idx) {
+          let c_mut = Arc::make_mut(c_arc);
           c_mut.fused += 1;
           c_mut.fused_this_turn = true;
           if !mat_snap.card_id.is_empty()
@@ -949,6 +1044,7 @@ fn execute_turn_action_core<E: StepEnv>(
         let wrap = json!({ "onPlay": on_fuse });
         let fuse_ops = expand_effects(Some(&wrap), &ExpandOpts::default(), reg);
         if !fuse_ops.is_empty() {
+          let foe = Arc::make_mut(foe_arc);
           let mut fuse_spent = HashSet::new();
           let mut dmg_opts = DamageOpts {
             card: None,
@@ -997,16 +1093,18 @@ fn execute_turn_action_core<E: StepEnv>(
         }
       }
 
-      let mat_ent = ActorRef::Detached(detached_unit_from_card(&mat_snap));
-      env.sweep_watchers(
-        self_side,
-        foe,
-        "onFuse",
-        &["ally"],
-        Some(&mat_ent),
-        ruleset,
-        reg,
-      );
+      if side_has_phase_fast(self_side, phase_bits::ON_FUSE, reg) {
+        let mat_ent = ActorRef::Detached(detached_unit_from_card(&mat_snap));
+        env.sweep_watchers(
+          self_side,
+          Arc::make_mut(foe_arc),
+          "onFuse",
+          &["ally"],
+          Some(&mat_ent),
+          ruleset,
+          reg,
+        );
+      }
       StepResult::success()
     }
 
@@ -1060,17 +1158,16 @@ fn execute_turn_action_core<E: StepEnv>(
       env.pay_resource(self_side, pay, ruleset);
       self_side.amulets_mut()[u_idx].has_activated_this_turn = true;
       if u_tribe.is_empty() {
-        if !self_side.activated_tribes_this_turn.iter().any(|x| x == "*") {
-          self_side.activated_tribes_mut().push("*".to_string());
-        }
+        self_side.activated_tribes_this_turn.push_str("*");
       } else {
         for t in u_tribe.iter() {
-          if !self_side.activated_tribes_this_turn.contains(t) {
-            self_side.activated_tribes_mut().push(t.clone());
-          }
+          self_side.activated_tribes_this_turn.push_str(t);
         }
       }
 
+      // 只有「onAllyActivate / OTHER 手牌被动」才会被 `onAllyActivate` 广播命中，
+      // 宽泛地用 `HAND_ACTIVE` 会让任意增幅/土印手牌误触发 `amulets[u_idx].clone()`。
+      let want_ha = hand_active_bits::bit_for_phase("onAllyActivate") | hand_active_bits::OTHER;
       let has_watcher_before = side_has_phase_fast(self_side, phase_bits::ON_ALLY_ACTIVATE, reg);
       let has_hand_passive_before = self_side.hand.as_ref().is_some_and(|h| {
         h.iter().any(|hc| {
@@ -1080,7 +1177,10 @@ fn execute_turn_action_core<E: StepEnv>(
                 .card_idx
                 .and_then(|i| reg.cards.get(i as usize))
                 .or_else(|| reg.get_by_id(&hc.card_id))
-                .is_some_and(|sc| (sc.phase_mask & phase_bits::HAND_ACTIVE) != 0))
+                .is_some_and(|sc| {
+                  (sc.phase_mask & phase_bits::HAND_ACTIVE) != 0
+                    && (sc.hand_active_phase_mask & want_ha) != 0
+                }))
         })
       });
       let mut det_unit_opt: Option<Unit> = if has_watcher_before || has_hand_passive_before {
@@ -1119,24 +1219,59 @@ fn execute_turn_action_core<E: StepEnv>(
           chosen_target: action.target_index,
           chosen_zone: action.target_zone.as_deref(),
         };
-        let (act_deaths, spent_mask) =
-          execute_fast_phase1(batch, self_side, foe, ruleset, reg, &fctx);
-        env.settle_deaths(self_side, foe, "self", act_deaths, ruleset, reg);
+        let (act_deaths, spent_mask) = if batch.touches_foe {
+          execute_fast_phase1(
+            batch,
+            self_side,
+            Arc::make_mut(foe_arc),
+            ruleset,
+            reg,
+            &fctx,
+          )
+        } else {
+          execute_fast_phase1_self_only(batch, self_side, foe_arc, ruleset, reg, &fctx)
+        };
+        if !act_deaths.foe_deaths.is_empty()
+          || !act_deaths.self_deaths.is_empty()
+          || !act_deaths.damaged.is_empty()
+        {
+          env.settle_deaths(
+            self_side,
+            Arc::make_mut(foe_arc),
+            "self",
+            act_deaths,
+            ruleset,
+            reg,
+          );
+        }
         if !batch.summon_ops.is_empty()
           || !batch.to_hand_ops.is_empty()
           || !batch.draw_ops.is_empty()
         {
           let mut uid_seq = 0_usize;
-          let _ = execute_fast_post_damage(
-            batch,
-            self_side,
-            foe,
-            ruleset,
-            reg,
-            &fctx,
-            spent_mask,
-            |_, s| alloc_fast_uid(s, &mut uid_seq),
-          );
+          let _ = if batch.touches_foe {
+            execute_fast_post_damage(
+              batch,
+              self_side,
+              Arc::make_mut(foe_arc),
+              ruleset,
+              reg,
+              &fctx,
+              spent_mask,
+              |_, s| alloc_fast_uid(s, &mut uid_seq),
+            )
+          } else {
+            execute_fast_post_damage_self_only(
+              batch,
+              self_side,
+              foe_arc,
+              ruleset,
+              reg,
+              &fctx,
+              spent_mask,
+              |_, s| alloc_fast_uid(s, &mut uid_seq),
+            )
+          };
         }
       } else if !ops.is_empty() {
         let mut act_spent = HashSet::new();
@@ -1155,14 +1290,26 @@ fn execute_turn_action_core<E: StepEnv>(
           };
           let act_deaths = apply_damage_ops(
             self_side,
-            foe,
+            Arc::make_mut(foe_arc),
             &ops,
             Some(&u_actor),
             ruleset,
             reg,
             &mut dmg_opts,
           );
-          env.settle_deaths(self_side, foe, "self", act_deaths, ruleset, reg);
+          if !act_deaths.foe_deaths.is_empty()
+            || !act_deaths.self_deaths.is_empty()
+            || !act_deaths.damaged.is_empty()
+          {
+            env.settle_deaths(
+              self_side,
+              Arc::make_mut(foe_arc),
+              "self",
+              act_deaths,
+              ruleset,
+              reg,
+            );
+          }
         }
 
         if (ops_flags & op_flags::HAS_SUMMON) != 0 {
@@ -1174,7 +1321,7 @@ fn execute_turn_action_core<E: StepEnv>(
           };
           apply_summon_ops(
             self_side,
-            foe,
+            Arc::make_mut(foe_arc),
             &ops,
             ruleset,
             reg,
@@ -1191,7 +1338,7 @@ fn execute_turn_action_core<E: StepEnv>(
             let to_hand_ctx = ToHandCtx {
               self_side: Some(self_side),
               self_unit: su_cur.as_ref(),
-              foe: Some(foe),
+              foe: Some(foe_arc.as_ref()),
               card: None,
               spent: &act_spent,
               chosen_hand_index: action.hand_index,
@@ -1203,7 +1350,7 @@ fn execute_turn_action_core<E: StepEnv>(
           }
         }
         if (ops_flags & op_flags::HAS_DRAW) != 0 {
-          env.after_activate_to_hand(self_side, foe, &ops, &act_spent, ruleset, reg);
+          env.after_activate_to_hand(self_side, Arc::make_mut(foe_arc), &ops, &act_spent, ruleset, reg);
         }
       }
 
@@ -1218,7 +1365,10 @@ fn execute_turn_action_core<E: StepEnv>(
                   .card_idx
                   .and_then(|i| reg.cards.get(i as usize))
                   .or_else(|| reg.get_by_id(&hc.card_id))
-                  .is_some_and(|sc| (sc.phase_mask & phase_bits::HAND_ACTIVE) != 0))
+                  .is_some_and(|sc| {
+                    (sc.phase_mask & phase_bits::HAND_ACTIVE) != 0
+                      && (sc.hand_active_phase_mask & want_ha) != 0
+                  }))
           })
         });
       if (has_watcher || has_hand_passive) && det_unit_opt.is_none() {
@@ -1231,18 +1381,21 @@ fn execute_turn_action_core<E: StepEnv>(
           if (has_watcher || has_hand_passive) && det_unit_opt.is_none() {
             det_unit_opt = Some(gone.clone());
           }
-          env.settle_deaths(
-            self_side,
-            foe,
-            "self",
-            DamageOpsResult {
-              foe_deaths: Vec::new(),
-              self_deaths: vec![gone],
-              damaged: Vec::new(),
-            },
-            ruleset,
-            reg,
-          );
+          // 无亡语/无消失标记的护符收口不会改动任何状态，跳过 `Arc::make_mut(foe_arc)`。
+          if unit_needs_death_settle(&gone, reg) {
+            env.settle_deaths(
+              self_side,
+              Arc::make_mut(foe_arc),
+              "self",
+              DamageOpsResult {
+                foe_deaths: Vec::new(),
+                self_deaths: vec![gone],
+                damaged: Vec::new(),
+              },
+              ruleset,
+              reg,
+            );
+          }
         }
       }
 
@@ -1251,7 +1404,7 @@ fn execute_turn_action_core<E: StepEnv>(
         if has_watcher {
           env.sweep_watchers(
             self_side,
-            foe,
+            Arc::make_mut(foe_arc),
             "onAllyActivate",
             &["ally"],
             Some(&ent_ref),
@@ -1267,18 +1420,20 @@ fn execute_turn_action_core<E: StepEnv>(
       if !env.destroy_before_activate_watchers() && self_destroy {
         if let Some(pos) = self_side.amulets.iter().position(|x| x.uid == u_uid) {
           let gone = self_side.amulets_mut().remove(pos);
-          env.settle_deaths(
-            self_side,
-            foe,
-            "self",
-            DamageOpsResult {
-              foe_deaths: Vec::new(),
-              self_deaths: vec![gone],
-              damaged: Vec::new(),
-            },
-            ruleset,
-            reg,
-          );
+          if unit_needs_death_settle(&gone, reg) {
+            env.settle_deaths(
+              self_side,
+              Arc::make_mut(foe_arc),
+              "self",
+              DamageOpsResult {
+                foe_deaths: Vec::new(),
+                self_deaths: vec![gone],
+                damaged: Vec::new(),
+              },
+              ruleset,
+              reg,
+            );
+          }
         }
       }
       StepResult::success()
@@ -1320,12 +1475,12 @@ fn execute_turn_action_core<E: StepEnv>(
         )
       };
       let any_attack_watcher = side_has_phase_fast(self_side, phase_bits::ON_ATTACK, reg)
-        || side_has_phase_fast(foe, phase_bits::ON_ATTACK, reg);
+        || side_has_phase_fast(foe_arc, phase_bits::ON_ATTACK, reg);
 
       if action.target_kind.as_deref() == Some("LEADER") {
         if env.strict_checks() {
           if !a_ignore_guard
-            && foe
+            && foe_arc
               .board
               .iter()
               .any(|u| has_grant(u, grant_flags::GUARD) && !has_grant(u, grant_flags::STEALTH))
@@ -1336,6 +1491,7 @@ fn execute_turn_action_core<E: StepEnv>(
             return StepResult::err("rush_cannot_hit_leader");
           }
         }
+        let foe = Arc::make_mut(foe_arc);
         if !a_has_on_attack && !any_attack_watcher {
           let cur_atk;
           let has_drain;
@@ -1435,12 +1591,12 @@ fn execute_turn_action_core<E: StepEnv>(
           return StepResult::err("target_missing");
         };
         let (d_uid, d_card_idx, d_card_id, d_has_on_clash) = {
-          let Some(d_ref) = foe.board.get(tgt_idx) else {
+          let Some(d_ref) = foe_arc.board.get(tgt_idx) else {
             return StepResult::err("target_missing");
           };
           if env.strict_checks() {
             let has_guard = !a_ignore_guard
-              && foe
+              && foe_arc
                 .board
                 .iter()
                 .any(|u| has_grant(u, grant_flags::GUARD) && !has_grant(u, grant_flags::STEALTH));
@@ -1459,6 +1615,7 @@ fn execute_turn_action_core<E: StepEnv>(
           )
         };
 
+        let foe = Arc::make_mut(foe_arc);
         let mut ai_opt = Some(att_idx);
         let mut di_opt = Some(tgt_idx);
         if a_has_on_attack || any_attack_watcher || a_has_on_clash || d_has_on_clash {
@@ -1895,17 +2052,34 @@ fn execute_turn_action_core<E: StepEnv>(
               chosen_zone: action.target_zone.as_deref(),
             };
             let mut uid_seq = 0_usize;
-            let (evo_deaths, evo_summoned) = execute_fast_batch(
-              batch,
-              self_side,
-              foe,
-              ruleset,
-              reg,
-              &fctx,
-              |_, s| alloc_fast_uid(s, &mut uid_seq),
-              true,
-            );
-            if !evo_summoned.is_empty() {
+            let (evo_deaths, evo_summoned) = if !batch.touches_foe {
+              execute_fast_batch_self_only(
+                batch,
+                self_side,
+                foe_arc,
+                ruleset,
+                reg,
+                &fctx,
+                |_, s| alloc_fast_uid(s, &mut uid_seq),
+                true,
+              )
+            } else {
+              execute_fast_batch(
+                batch,
+                self_side,
+                Arc::make_mut(foe_arc),
+                ruleset,
+                reg,
+                &fctx,
+                |_, s| alloc_fast_uid(s, &mut uid_seq),
+                true,
+              )
+            };
+            if !evo_summoned.is_empty()
+              && (side_has_phase_fast(self_side, phase_bits::ON_UNIT_ENTER, reg)
+                || side_has_phase_fast(foe_arc, phase_bits::ON_UNIT_ENTER, reg))
+            {
+              let foe = Arc::make_mut(foe_arc);
               evo_summoned.for_each_live_board(|a| {
                 let ent = ActorRef::SelfBoard(a.uid.clone());
                 env.fire_unit_enter(self_side, foe, &ent, None, ruleset, reg);
@@ -1915,7 +2089,14 @@ fn execute_turn_action_core<E: StepEnv>(
               || !evo_deaths.self_deaths.is_empty()
               || !evo_deaths.damaged.is_empty()
             {
-              env.settle_deaths(self_side, foe, "self", evo_deaths, ruleset, reg);
+              env.settle_deaths(
+                self_side,
+                Arc::make_mut(foe_arc),
+                "self",
+                evo_deaths,
+                ruleset,
+                reg,
+              );
             }
             continue;
           }
@@ -1938,7 +2119,7 @@ fn execute_turn_action_core<E: StepEnv>(
             };
             apply_damage_ops(
               self_side,
-              foe,
+              Arc::make_mut(foe_arc),
               &evo_ops,
               Some(&u_actor),
               ruleset,
@@ -1958,7 +2139,7 @@ fn execute_turn_action_core<E: StepEnv>(
             };
             let evo_added = apply_summon_ops(
               self_side,
-              foe,
+              Arc::make_mut(foe_arc),
               &evo_ops,
               ruleset,
               reg,
@@ -1968,7 +2149,7 @@ fn execute_turn_action_core<E: StepEnv>(
               &mut None,
             );
             if !evo_added.is_empty() {
-              env.after_evolve_summon(self_side, foe, &evo_added, ruleset, reg);
+              env.after_evolve_summon(self_side, Arc::make_mut(foe_arc), &evo_added, ruleset, reg);
             }
           }
 
@@ -1978,7 +2159,7 @@ fn execute_turn_action_core<E: StepEnv>(
               let to_hand_ctx = ToHandCtx {
                 self_side: Some(self_side),
                 self_unit: su_cur.as_ref(),
-                foe: Some(foe),
+                foe: Some(foe_arc.as_ref()),
                 card: None,
                 spent: &evo_spent,
                 chosen_hand_index: None,
@@ -1996,7 +2177,7 @@ fn execute_turn_action_core<E: StepEnv>(
           {
             env.after_evolve_to_hand(
               self_side,
-              foe,
+              Arc::make_mut(foe_arc),
               &evo_ops,
               &evo_spent,
               evo_deaths,
@@ -2033,6 +2214,10 @@ fn execute_turn_action_core<E: StepEnv>(
 }
 
 /// 统一执行一步回合内动作，并在收口按 `earthRiteFired` 差值广播手牌被动（对齐 `step-engine.js` `executeTurnAction`）。
+///
+/// 最外层的 `_kind` 计时把 `apply_exec` 按动作类型拆成 `play_card` / `attack` /
+/// `evolve` / `activate` / `fusion` / `exec_other`（`PLAY_CARD` 内部再拆
+/// `play_fast` / `play_slow`）；profiling 关闭时它只是一个 `None`。
 pub fn execute_turn_action<E: StepEnv>(
   state: &mut GameState,
   action: &Action,
@@ -2040,16 +2225,16 @@ pub fn execute_turn_action<E: StepEnv>(
   reg: &CardRegistry,
   env: &mut E,
 ) -> StepResult {
+  let _kind = profile::scope(profile::action_bucket(action.action_type.as_ref()));
   let before_self = state.me.earth_rite_fired;
   let before_foe = state.opponent.earth_rite_fired;
   let r = execute_turn_action_core(state, action, ruleset, reg, env);
   let after_self = state.me.earth_rite_fired;
   let after_foe = state.opponent.earth_rite_fired;
   if after_self > before_self {
-    env.on_earth_rite(
+    env.on_earth_rite_self(
       &mut state.me,
       &mut state.opponent,
-      "self",
       after_self - before_self,
       ruleset,
       reg,
@@ -2058,7 +2243,7 @@ pub fn execute_turn_action<E: StepEnv>(
   if after_foe > before_foe {
     env.on_earth_rite(
       &mut state.me,
-      &mut state.opponent,
+      Arc::make_mut(&mut state.opponent),
       "foe",
       after_foe - before_foe,
       ruleset,

@@ -541,6 +541,25 @@ function runTier2(entries, turnStates, ruleset) {
       `vs Rust seq search speedup=${(seqWallMs / Math.max(1e-6, parWallMs)).toFixed(2)}x`,
   );
 
+  // 可选低噪声基准：CARDBOT_BENCH_REPEAT=N 时把 C-bench 单线程纯搜索再跑 N 遍，
+  // 打印 min/median/max（本机实测同二进制日内漂移可达 ±10%，单次采样不足以判定微优化收益）。
+  const repeat = Number(process.env.CARDBOT_BENCH_REPEAT || 0);
+  if (repeat > 0) {
+    const samples = [grpC.rustSearchAvgMs];
+    for (let i = 0; i < repeat; i++) {
+      const repRaw = searchTurnEndsBatch(JSON.stringify({ items: grpC.reqItems, parallel: false }));
+      const rep = JSON.parse(repRaw);
+      samples.push(rep.searchMsTotal / grpC.reqItems.length);
+    }
+    const sorted = [...samples].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    console.log(
+      `[C-bench-8000 bench] repeats=${samples.length} min=${sorted[0].toFixed(3)}ms ` +
+        `median=${median.toFixed(3)}ms max=${sorted[sorted.length - 1].toFixed(3)}ms ` +
+        `samples=[${samples.map((v) => v.toFixed(3)).join(', ')}]`,
+    );
+  }
+
   const okA = grpA.maxExactErr < EPS && grpA.tolRate >= MATCH_MIN_RATE;
   const okB = grpB.maxExactErr < EPS && grpB.tolRate >= MATCH_MIN_RATE;
   const okC = grpC.maxExactErr < EPS && grpC.tolRate >= MATCH_MIN_RATE;
@@ -660,8 +679,11 @@ async function main() {
   const rng = makeRng(20260309);
   const { tier1Samples, turnStates, extraRolloutStates } = await sampleStatesAndPaths(entries, cards, ruleset, rng);
 
-  const ok1 = runTier1(entries, tier1Samples);
+  const ok1 = process.env.CARDBOT_BENCH_ONLY === '1' ? true : runTier1(entries, tier1Samples);
   const ok2 = runTier2(entries, turnStates, ruleset);
+  if (process.env.CARDBOT_BENCH_ONLY === '1') {
+    return;
+  }
   // Tier 3 覆盖 10 强局面 + svwb-龟-证据皇家-01
   const rolloutStates = [...turnStates.slice(0, 110), ...extraRolloutStates];
   const ok3 = runTier3(entries, rolloutStates, ruleset);

@@ -71,6 +71,113 @@ pub fn intern_counter_key(k: &str) -> CounterKey {
   }
 }
 
+#[inline]
+pub fn intern_tribe_key(k: &str) -> CounterKey {
+  match k {
+    "*" => CounterKey::Static("*"),
+    "证据" => CounterKey::Static("证据"),
+    "土之印" => CounterKey::Static("土之印"),
+    "机械" => CounterKey::Static("机械"),
+    "自然" => CounterKey::Static("自然"),
+    "财宝" => CounterKey::Static("财宝"),
+    "人偶" => CounterKey::Static("人偶"),
+    "创造物" => CounterKey::Static("创造物"),
+    "妖精" => CounterKey::Static("妖精"),
+    "士兵" => CounterKey::Static("士兵"),
+    "指挥官" => CounterKey::Static("指挥官"),
+    "学院" => CounterKey::Static("学院"),
+    "宴乐" => CounterKey::Static("宴乐"),
+    "武装" => CounterKey::Static("武装"),
+    "象棋" => CounterKey::Static("象棋"),
+    "八狱" => CounterKey::Static("八狱"),
+    "死者" => CounterKey::Static("死者"),
+    _ => CounterKey::Shared(Arc::from(k)),
+  }
+}
+
+/// 栈内联已启动护符种族集合（<=4 个零堆分配，保持插入顺序对齐 JSON 对拍）。
+///
+/// 该字段原属 `PlayerCold`，每次 ACTIVATE 写入都会经 `Arc::make_mut` 深拷
+/// 整副墓地（`cemetery_entries` 里每条含 2 个 `String` + 1 个 `Vec<String>`）；
+/// 移到 `PlayerState` 本体后搜索期 `PlayerCold` 恒为只读零拷贝。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ActivatedTribes {
+  inline: [CounterKey; 4],
+  len: u8,
+  overflow: Option<Box<Vec<CounterKey>>>,
+}
+
+impl Default for ActivatedTribes {
+  #[inline]
+  fn default() -> Self {
+    Self {
+      inline: std::array::from_fn(|_| CounterKey::Static("")),
+      len: 0,
+      overflow: None,
+    }
+  }
+}
+
+impl ActivatedTribes {
+  #[inline]
+  pub fn is_empty(&self) -> bool {
+    self.len == 0 && self.overflow.as_deref().is_none_or(|v| v.is_empty())
+  }
+
+  #[inline]
+  pub fn len(&self) -> usize {
+    (self.len as usize) + self.overflow.as_deref().map_or(0, Vec::len)
+  }
+
+  #[inline]
+  pub fn contains(&self, s: &str) -> bool {
+    let ilen = (self.len as usize).min(4);
+    for k in &self.inline[..ilen] {
+      if k.as_str() == s {
+        return true;
+      }
+    }
+    if let Some(ov) = self.overflow.as_deref() {
+      for k in ov {
+        if k.as_str() == s {
+          return true;
+        }
+      }
+    }
+    false
+  }
+
+  #[inline]
+  pub fn push_str(&mut self, s: &str) {
+    if self.contains(s) {
+      return;
+    }
+    let key = intern_tribe_key(s);
+    let ilen = self.len as usize;
+    if ilen < 4 {
+      self.inline[ilen] = key;
+      self.len = (ilen + 1) as u8;
+    } else {
+      self
+        .overflow
+        .get_or_insert_with(|| Box::new(Vec::with_capacity(4)))
+        .push(key);
+    }
+  }
+
+  #[inline]
+  pub fn iter(&self) -> impl Iterator<Item = &str> {
+    let ilen = (self.len as usize).min(4);
+    self.inline[..ilen].iter().map(CounterKey::as_str).chain(
+      self
+        .overflow
+        .as_deref()
+        .into_iter()
+        .flat_map(|v| v.iter().map(CounterKey::as_str)),
+    )
+  }
+}
+
 pub type SmallHandCounters = SmallCounters<1>;
 pub type SmallPlayerCounters = SmallCounters<8>;
 
@@ -1143,8 +1250,6 @@ impl EnterLog {
 pub struct PlayerCold {
   pub name: Arc<str>,
   pub hero_class: Arc<str>,
-  pub activated_tribes_this_turn: Vec<String>,
-  pub enter_log: EnterLog,
   pub deck_added_count: i32,
   pub deck_unique: Option<bool>,
   pub hand_costs: Option<Vec<i32>>,
@@ -1164,8 +1269,6 @@ impl Default for PlayerCold {
     Self {
       name: empty_arc_str(),
       hero_class: empty_arc_str(),
-      activated_tribes_this_turn: Vec::new(),
-      enter_log: EnterLog::default(),
       deck_added_count: 0,
       deck_unique: None,
       hand_costs: None,
@@ -1185,6 +1288,8 @@ impl Default for PlayerCold {
 #[derive(Debug, Clone)]
 pub struct PlayerState {
   pub cold: Arc<PlayerCold>,
+  pub enter_log: Arc<EnterLog>,
+  pub activated_tribes_this_turn: ActivatedTribes,
   pub health: i32,
   pub max_health: i32,
   pub damage_up: i32,
@@ -1214,6 +1319,8 @@ impl Default for PlayerState {
   fn default() -> Self {
     Self {
       cold: Arc::default(),
+      enter_log: Arc::default(),
+      activated_tribes_this_turn: ActivatedTribes::default(),
       health: 0,
       max_health: 0,
       damage_up: 0,
@@ -1274,7 +1381,7 @@ impl PlayerState {
 
   #[inline]
   pub fn enter_log_mut(&mut self) -> &mut EnterLog {
-    &mut self.cold_mut().enter_log
+    Arc::make_mut(&mut self.enter_log)
   }
 
   #[inline]
@@ -1288,8 +1395,8 @@ impl PlayerState {
   }
 
   #[inline]
-  pub fn activated_tribes_mut(&mut self) -> &mut Vec<String> {
-    &mut self.cold_mut().activated_tribes_this_turn
+  pub fn activated_tribes_mut(&mut self) -> &mut ActivatedTribes {
+    &mut self.activated_tribes_this_turn
   }
 }
 
@@ -2139,6 +2246,11 @@ impl PlayerState {
           .collect()
       });
 
+    let mut activated_tribes_this_turn = ActivatedTribes::default();
+    for t in json_string_vec(obj.get("activatedTribesThisTurn")) {
+      activated_tribes_this_turn.push_str(&t);
+    }
+
     let cold = Arc::new(PlayerCold {
       name: obj
         .get("name")
@@ -2152,8 +2264,6 @@ impl PlayerState {
         .filter(|s| !s.is_empty())
         .map(Arc::from)
         .unwrap_or_else(empty_arc_str),
-      activated_tribes_this_turn: json_string_vec(obj.get("activatedTribesThisTurn")),
-      enter_log,
       deck_added_count: json_i32(obj.get("deckAddedCount"), 0),
       deck_unique: obj.get("deckUnique").and_then(|x| x.as_bool()),
       hand_costs,
@@ -2173,6 +2283,8 @@ impl PlayerState {
 
     Self {
       cold,
+      enter_log: Arc::new(enter_log),
+      activated_tribes_this_turn,
       health: json_i32(obj.get("health"), 0),
       max_health: json_i32(obj.get("maxHealth"), 20),
       damage_up: json_i32(obj.get("damageUp"), 0),
@@ -2395,7 +2507,7 @@ impl PlayerState {
       "attackedLeaderThisTurn": self.attacked_leader_this_turn,
       "attackedLeaderLastTurn": self.cold.attacked_leader_last_turn,
       "earthRiteFired": self.earth_rite_fired,
-      "activatedTribesThisTurn": &self.cold.activated_tribes_this_turn,
+      "activatedTribesThisTurn": self.activated_tribes_this_turn.iter().collect::<Vec<_>>(),
       "deckCount": self.deck_count,
       "fatigue": self.fatigue,
       "handCount": self.hand_count,

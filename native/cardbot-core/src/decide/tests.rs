@@ -31,6 +31,48 @@ fn load_env() -> (CardRegistry, Ruleset) {
   (reg, rs)
 }
 
+/// `profile_*` 系列测试共用的中局局面（nodeCap=8000 下 `nodes≈900`）。
+fn profile_state_val() -> serde_json::Value {
+  json!({
+    "turn": 7,
+    "mySeat": "second",
+    "me": {
+      "health": 16, "maxHealth": 20, "resource": 7, "maxResource": 7,
+      "epRemaining": 1, "sepRemaining": 1, "evolvedThisTurn": false, "superEvolveUnlocked": true,
+      "deckCount": 20, "cemeteryCount": 8,
+      "cemeteryNames": ["魔女的炼金炉", "解谜旋律", "小型怪兽", "戏法女巫", "诺茵华薇儿的审讯"],
+      "enterLog": { "魔女的炼金炉": ["土之印"], "迷歌侦探": [] },
+      "counters": { "combo": 0, "evolved": 2 },
+      "hand": [
+        { "cardId": "10031210", "name": "魔女的炼金炉", "type": "amulet", "cost": 1, "originalCost": 1, "tribe": ["土之印"] },
+        { "cardId": "11032310", "name": "解谜旋律", "type": "spell", "cost": 1, "originalCost": 1 },
+        { "cardId": "10732120", "name": "甜蜜猎食者", "type": "follower", "cost": 2, "originalCost": 2, "attack": 2, "health": 2 },
+        { "cardId": "10733110", "name": "甜美存在", "type": "follower", "cost": 4, "originalCost": 4, "attack": 4, "health": 4 },
+        { "cardId": "10734110", "name": "万食的安纳提玛·拉拉安瑟姆", "type": "follower", "cost": 6, "originalCost": 6, "attack": 6, "health": 6 },
+        { "cardId": "10534110", "name": "漫步的《愚者》·琳库露", "type": "follower", "cost": 1, "originalCost": 1, "attack": 1, "health": 1, "counters": { "spellboost": 2 } }
+      ],
+      "board": [
+        { "uid": "m0", "cardId": "10732120", "name": "甜蜜猎食者", "attack": 2, "health": 2, "maxHealth": 2, "canAttack": true, "summonedThisTurn": false },
+        { "uid": "m1", "cardId": "11034110", "name": "迷歌侦探", "attack": 4, "health": 4, "maxHealth": 4, "canAttack": true, "summonedThisTurn": false }
+      ],
+      "amulets": [
+        { "uid": "a0", "cardId": "90001210", "name": "神域的物证", "cost": 1, "health": 1, "maxHealth": 1, "tribe": ["证据"] }
+      ],
+      "emblems": [
+        { "name": "诺茵华薇儿的审讯", "expired": false, "countdown": 2 }
+      ]
+    },
+    "opponent": {
+      "health": 18, "maxHealth": 20, "deckCount": 21,
+      "cemeteryNames": ["随从A", "随从B", "随从C"],
+      "board": [
+        { "uid": "o0", "cardId": "e1", "attack": 3, "health": 3, "maxHealth": 3, "grants": ["guard"] },
+        { "uid": "o1", "cardId": "e2", "attack": 4, "health": 5, "maxHealth": 5, "grants": [] }
+      ]
+    }
+  })
+}
+
 #[test]
 fn test_unit_and_board_threat_ordering_and_silence() {
   let (reg, _) = load_env();
@@ -376,44 +418,7 @@ fn profile_turn_ends_breakdown() {
 
   let (reg, rs) = load_env();
   let model = PhiModel::load_from_path(&repo_path("data/phi-learned-fool-v2-pw.json")).unwrap();
-  let st_val = json!({
-    "turn": 7,
-    "mySeat": "second",
-    "me": {
-      "health": 16, "maxHealth": 20, "resource": 7, "maxResource": 7,
-      "epRemaining": 1, "sepRemaining": 1, "evolvedThisTurn": false, "superEvolveUnlocked": true,
-      "deckCount": 20, "cemeteryCount": 8,
-      "cemeteryNames": ["魔女的炼金炉", "解谜旋律", "小型怪兽", "戏法女巫", "诺茵华薇儿的审讯"],
-      "enterLog": { "魔女的炼金炉": ["土之印"], "迷歌侦探": [] },
-      "counters": { "combo": 0, "evolved": 2 },
-      "hand": [
-        { "cardId": "10031210", "name": "魔女的炼金炉", "type": "amulet", "cost": 1, "originalCost": 1, "tribe": ["土之印"] },
-        { "cardId": "11032310", "name": "解谜旋律", "type": "spell", "cost": 1, "originalCost": 1 },
-        { "cardId": "10732120", "name": "甜蜜猎食者", "type": "follower", "cost": 2, "originalCost": 2, "attack": 2, "health": 2 },
-        { "cardId": "10733110", "name": "甜美存在", "type": "follower", "cost": 4, "originalCost": 4, "attack": 4, "health": 4 },
-        { "cardId": "10734110", "name": "万食的安纳提玛·拉拉安瑟姆", "type": "follower", "cost": 6, "originalCost": 6, "attack": 6, "health": 6 },
-        { "cardId": "10534110", "name": "漫步的《愚者》·琳库露", "type": "follower", "cost": 1, "originalCost": 1, "attack": 1, "health": 1, "counters": { "spellboost": 2 } }
-      ],
-      "board": [
-        { "uid": "m0", "cardId": "10732120", "name": "甜蜜猎食者", "attack": 2, "health": 2, "maxHealth": 2, "canAttack": true, "summonedThisTurn": false },
-        { "uid": "m1", "cardId": "11034110", "name": "迷歌侦探", "attack": 4, "health": 4, "maxHealth": 4, "canAttack": true, "summonedThisTurn": false }
-      ],
-      "amulets": [
-        { "uid": "a0", "cardId": "90001210", "name": "神域的物证", "cost": 1, "health": 1, "maxHealth": 1, "tribe": ["证据"] }
-      ],
-      "emblems": [
-        { "name": "诺茵华薇儿的审讯", "expired": false, "countdown": 2 }
-      ]
-    },
-    "opponent": {
-      "health": 18, "maxHealth": 20, "deckCount": 21,
-      "cemeteryNames": ["随从A", "随从B", "随从C"],
-      "board": [
-        { "uid": "o0", "cardId": "e1", "attack": 3, "health": 3, "maxHealth": 3, "grants": ["guard"] },
-        { "uid": "o1", "cardId": "e2", "attack": 4, "health": 5, "maxHealth": 5, "grants": [] }
-      ]
-    }
-  });
+  let st_val = profile_state_val();
   let gs = GameState::from_json(&st_val, &reg);
   let eval_opts = EvalOpts::default();
   let te_cfg = TeLeafConfig::default();
@@ -516,4 +521,112 @@ fn profile_turn_ends_breakdown() {
     "[PROFILE] FastBatch compiled={}/{} | dummy={} h={} df={:.1} | clone={:.2}us enum={:.2}us play_apply={:.2}us atk_apply={:.2}us eval={:.2}us hash={:.2}us | search nodes={} pruned={} deduped={} ms={:.3}ms us/node={:.2}us",
     fb_ok, fb_tot, dummy, h_sum & 1, d_f, clone_us, enum_us, apply_us, att_apply_us, eval_us, hash_us, res.nodes, res.pruned, res.deduped, search_ms, (search_ms * 1000.0) / (res.nodes.max(1) as f64)
   );
+}
+
+/// 分桶计时：`cargo test --release -- --ignored --nocapture profile_turn_ends_buckets`
+///
+/// 输出 `func/root_*/node_*/leaf_*/apply_*` 各桶的 `ms`、`us/call`、`us/node`、`%func`，
+/// 用于把 `C-bench-8000` 的单局面耗时拆到具体阶段；`未分桶` = 插桩未覆盖的残余。
+#[test]
+#[ignore]
+fn profile_turn_ends_buckets() {
+  use crate::profile::{self, Bucket};
+
+  let (reg, rs) = load_env();
+  let model = PhiModel::load_from_path(&repo_path("data/phi-learned-fool-v2-pw.json")).unwrap();
+  let st_val = profile_state_val();
+  let gs = GameState::from_json(&st_val, &reg);
+  let eval_opts = EvalOpts::default();
+  let te_cfg = TeLeafConfig::default();
+  let mut te_opts = TurnEndsOpts::default();
+  te_opts.node_cap = 8000;
+  te_opts.per_first_cap = 600;
+  te_opts.threat_weight = 1.0;
+
+  let mut active_te = te_cfg.clone();
+  active_te.big_left_w = 1.35;
+  active_te.fool_post_wash_draw_w = 52.0;
+
+  let run = || {
+    enumerate_turn_ends(
+      &gs,
+      &rs,
+      &reg,
+      &eval_opts,
+      Some(&model),
+      0.5,
+      &active_te,
+      &te_opts,
+      None,
+    )
+  };
+
+  // 预热：让缓存/分支预测/内存页都热起来，再开始计数
+  let warm = run();
+  assert!(warm.nodes > 0);
+  let warm_ms = warm.ms;
+
+  profile::force_enable();
+  profile::reset();
+  let iters = 20_usize;
+  let mut nodes = 0_usize;
+  let mut wall_ms = 0.0_f64;
+  let mut per_run: Vec<f64> = Vec::with_capacity(iters);
+  for _ in 0..iters {
+    let res = run();
+    nodes += res.nodes;
+    wall_ms += res.ms;
+    per_run.push(res.ms);
+  }
+  eprintln!("{}", profile::report("turn_ends"));
+
+  per_run.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+  let func_ms = profile::bucket_ns(Bucket::Func) as f64 / 1e6;
+  eprintln!(
+    "[PROF][turn_ends] 稳态: min={:.3} 中位={:.3} 均={:.3} ms/state | 首轮(冷)={:.3}ms | nodes/state={:.1} | func 桶={:.3}ms",
+    per_run[0],
+    per_run[iters / 2],
+    wall_ms / iters as f64,
+    warm_ms,
+    nodes as f64 / iters as f64,
+    func_ms
+  );
+  // 分桶必须覆盖住实测总时长（至少 50%），否则说明插桩点缺失/漂移
+  assert!(
+    func_ms >= wall_ms * 0.5,
+    "func 桶 {:.3}ms 未覆盖实测 {:.3}ms 的一半",
+    func_ms,
+    wall_ms
+  );
+  assert!(profile::bucket_ns(Bucket::NodeEval) > 0);
+  assert!(profile::bucket_ns(Bucket::NodeApply) > 0);
+
+  // apply_exec 分解自检：动作分类桶必须覆盖每一次 execute_turn_action
+  let applies = profile::count_of(Bucket::ApplyExec);
+  let mut kinds = 0_u64;
+  for b in [
+    Bucket::PlayCard,
+    Bucket::Attack,
+    Bucket::Evolve,
+    Bucket::Activate,
+    Bucket::Fusion,
+    Bucket::ExecOther,
+  ] {
+    kinds += profile::count_of(b);
+  }
+  let (slow_hits, slow_distinct) = profile::slow_card_total();
+  eprintln!(
+    "[PROF][turn_ends] apply: calls={} ({:.2}/node) us/apply={:.3} | 分类覆盖={} play_fast={} play_slow={} | slow_cards={}件/{}种",
+    applies,
+    applies as f64 / (nodes as f64 / iters as f64).max(1.0),
+    profile::bucket_ns(Bucket::ApplyExec) as f64 / 1e3 / applies.max(1) as f64,
+    kinds,
+    profile::count_of(Bucket::PlayFast),
+    profile::count_of(Bucket::PlaySlow),
+    slow_hits,
+    slow_distinct
+  );
+  assert!(applies > 0);
+  assert_eq!(kinds, applies, "动作分类桶未覆盖全部 apply_exec 调用");
+  profile::force_disable();
 }

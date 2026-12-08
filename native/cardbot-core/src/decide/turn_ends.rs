@@ -7,6 +7,7 @@ use crate::decide::heuristic::{EvalOpts, ResolvedKeywords, Weights};
 use crate::decide::phi_learned::{base_leaf_value_gs_with_ctx, PhiModel};
 use crate::decide::search::opponent_swing;
 use crate::decide::te_leaf::{eval_te_leaf, TeLeafConfig, TeRootSnapshot};
+use crate::profile::{self, Bucket};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
@@ -448,22 +449,29 @@ fn write_unit_card_key(card_idx: Option<u16>, card_id: &str, h: &mut Hash128) {
 fn hash_unit_sig(u: &Unit, h: &mut Hash128) {
   h.write_sep(0x11);
   write_unit_card_key(u.card_idx, &u.card_id, h);
-  h.write_i32(u.attack);
-  h.write_i32(u.health);
-  h.write_i32(u.max_health);
-  h.write_u8(u.evolved as u8);
-  h.write_u8(u.super_evolved as u8);
-  h.write_u8(u.can_attack as u8);
-  h.write_u8(u.has_attacked_this_turn as u8);
-  h.write_u8(u.silenced as u8);
-  h.write_i32(u.attacks_left);
-  h.write_u32(u.grants);
+  // 数值字段按 64 位打包写入：混合次数从 9 次降到 4 次（仅影响 seen 去重键）。
+  h.write_u64(((u.attack as u32 as u64) << 32) | (u.health as u32 as u64));
+  h.write_u64(((u.max_health as u32 as u64) << 32) | (u.attacks_left as u32 as u64));
+  let flags = (u.evolved as u64)
+    | ((u.super_evolved as u64) << 1)
+    | ((u.can_attack as u64) << 2)
+    | ((u.has_attacked_this_turn as u64) << 3)
+    | ((u.silenced as u64) << 4);
+  h.write_u64((flags << 32) | (u.grants as u64));
   h.write_u32(u.temp_grants);
-  if !u.extra_grants().is_empty() {
-    let mut eg: Vec<&str> = u.extra_grants().iter().map(|s| s.as_str()).collect();
-    eg.sort_unstable();
-    for s in eg {
-      h.write_str(s);
+  let eg = u.extra_grants();
+  if !eg.is_empty() {
+    if eg.len() == 1 {
+      h.write_u32(1);
+      h.write_str(&eg[0]);
+    } else {
+      let mut set = CommutativeSetHash::new();
+      for s in eg {
+        let mut sh = Hash128::new();
+        sh.write_str(s);
+        set.add(sh.finish());
+      }
+      set.finish_into(h);
     }
   }
 }
@@ -535,16 +543,19 @@ fn equiv_action_hash(a: &Action, st: &GameState) -> u128 {
         let clen = c.counters.len();
         if clen == 1 {
           if let Some((k, v)) = c.counters.iter().next() {
+            h.write_u32(1);
             h.write_str(k);
             h.write_i32(v);
           }
         } else if clen > 1 {
-          let mut ctrs: Vec<(&str, i32)> = c.counters.iter().collect();
-          ctrs.sort_unstable_by(|x, y| x.0.cmp(y.0));
-          for (k, v) in ctrs {
-            h.write_str(k);
-            h.write_i32(v);
+          let mut set = CommutativeSetHash::new();
+          for (k, v) in c.counters.iter() {
+            let mut ch = Hash128::new();
+            ch.write_str(k);
+            ch.write_i32(v);
+            set.add(ch.finish());
           }
+          set.finish_into(&mut h);
         }
         hash_target_sig(a, st, &mut h);
         h.write_str(a.play_mode.as_deref().unwrap_or(""));
@@ -635,36 +646,42 @@ fn equiv_action_hash(a: &Action, st: &GameState) -> u128 {
   h.finish()
 }
 
-#[inline]
-fn sort_small<T: Ord>(s: &mut [T]) {
-  for i in 1..s.len() {
-    let mut j = i;
-    while j > 0 && s[j] < s[j - 1] {
-      s.swap(j, j - 1);
-      j -= 1;
+struct CommutativeSetHash {
+  sum1: u64,
+  sum2: u64,
+  count: u32,
+}
+
+impl CommutativeSetHash {
+  #[inline(always)]
+  fn new() -> Self {
+    Self {
+      sum1: 0,
+      sum2: 0,
+      count: 0,
+    }
+  }
+
+  #[inline(always)]
+  fn add(&mut self, elem_hash: u128) {
+    let lo = elem_hash as u64;
+    let hi = (elem_hash >> 64) as u64;
+    self.sum1 = self.sum1.wrapping_add(hi);
+    self.sum2 = self.sum2.wrapping_add(lo);
+    self.count += 1;
+  }
+
+  #[inline(always)]
+  fn finish_into(self, h: &mut Hash128) {
+    h.write_u32(self.count);
+    if self.count > 0 {
+      h.write_u64(self.sum1);
+      h.write_u64(self.sum2);
     }
   }
 }
 
-#[inline]
-fn card_sort_key<'a>(card_idx: Option<u16>, card_id: &'a str) -> (u16, &'a str) {
-  match card_idx {
-    Some(idx) if idx != u16::MAX => (idx, ""),
-    _ => (u16::MAX, card_id),
-  }
-}
-
-#[inline]
-fn write_card_sort_key(k: (u16, &str), h: &mut Hash128) {
-  if k.0 != u16::MAX {
-    h.write_u16(k.0);
-  } else {
-    h.write_u16(u16::MAX);
-    h.write_str(k.1);
-  }
-}
-
-/// 零字符串分配 canonical 状态指纹（字段集合与排序语义严格对齐 `turn-ends.js` `hashState`）。
+/// 零排序、零堆分配、交换律 canonical 状态指纹（字段集合与无序多重集语义严格对齐 `turn-ends.js` `hashState`）。
 pub fn hash_state_128(st: &GameState, include_combo: bool) -> u128 {
   let mut h = Hash128::new();
   let me = &st.me;
@@ -680,280 +697,107 @@ pub fn hash_state_128(st: &GameState, include_combo: bool) -> u128 {
   );
   h.write_i32(me.deck_count.unwrap_or(-1));
 
-  // Hand sorted canonically（手牌 <= 12 时走零堆分配栈数组）
+  // Hand（交换律累加）
   h.write_sep(0x31);
+  let mut hand_set = CommutativeSetHash::new();
   if let Some(hand) = me.hand.as_deref() {
-    let n = hand.len();
-    if n == 0 {
-      h.write_usize(0);
-    } else if n <= 12 {
-      let mut hk = [((u16::MAX, ""), 0_i32, 0_i32, 0_i32, 0_i32); 12];
-      for (i, c) in hand.iter().enumerate() {
-        hk[i] = (
-          card_sort_key(c.card_idx, c.card_id.as_ref()),
-          c.cost,
-          c.attack,
-          c.health,
-          c.counters.get("spellboost").copied().unwrap_or(0),
-        );
-      }
-      sort_small(&mut hk[..n]);
-      h.write_usize(n);
-      for &(ck, cost, atk, hp, sb) in &hk[..n] {
-        write_card_sort_key(ck, &mut h);
-        h.write_u64(((cost as u32 as u64) << 32) | (atk as u32 as u64));
-        h.write_u64(((hp as u32 as u64) << 32) | (sb as u32 as u64));
-      }
-    } else {
-      let mut hk: Vec<((u16, &str), i32, i32, i32, i32)> = hand
-        .iter()
-        .map(|c| {
-          (
-            card_sort_key(c.card_idx, c.card_id.as_ref()),
-            c.cost,
-            c.attack,
-            c.health,
-            c.counters.get("spellboost").copied().unwrap_or(0),
-          )
-        })
-        .collect();
-      hk.sort_unstable();
-      h.write_usize(hk.len());
-      for (ck, cost, atk, hp, sb) in hk {
-        write_card_sort_key(ck, &mut h);
-        h.write_u64(((cost as u32 as u64) << 32) | (atk as u32 as u64));
-        h.write_u64(((hp as u32 as u64) << 32) | (sb as u32 as u64));
-      }
+    for c in hand {
+      let mut eh = Hash128::new();
+      write_unit_card_key(c.card_idx, c.card_id.as_ref(), &mut eh);
+      eh.write_u64(((c.cost as u32 as u64) << 32) | (c.attack as u32 as u64));
+      let sb = c.counters.get("spellboost").copied().unwrap_or(0);
+      eh.write_u64(((c.health as u32 as u64) << 32) | (sb as u32 as u64));
+      hand_set.add(eh.finish());
     }
-  } else {
-    h.write_usize(0);
   }
+  hand_set.finish_into(&mut h);
 
-  // Alive boards sorted canonically（场面 <= 8 时走零堆分配栈数组）
-  let hash_board = |board: &[Unit], tag: u8, h: &mut Hash128| {
+  // Alive boards（交换律累加）
+  #[inline(always)]
+  fn hash_board_comm(board: &[Unit], tag: u8, h: &mut Hash128) {
     h.write_sep(tag);
-    if board.is_empty() {
-      h.write_usize(0);
-      return;
-    }
-    if board.len() <= 8 {
-      let mut bk = [((u16::MAX, ""), 0_i32, 0_i32, 0_u8); 8];
-      let mut n = 0_usize;
-      for u in board {
-        if u.health > 0 {
-          let flags = (u.can_attack as u8)
-            | (((u.has_attacked_this_turn || u.attacked_this_turn) as u8) << 1)
-            | ((u.evolved as u8) << 2)
-            | ((u.super_evolved as u8) << 3);
-          bk[n] = (card_sort_key(u.card_idx, u.card_id.as_ref()), u.attack, u.health, flags);
-          n += 1;
-        }
-      }
-      sort_small(&mut bk[..n]);
-      h.write_usize(n);
-      for &(ck, atk, hp, flags) in &bk[..n] {
-        write_card_sort_key(ck, h);
-        h.write_u64(((atk as u32 as u64) << 32) | (hp as u32 as u64));
-        h.write_u8(flags);
-      }
-    } else {
-      let mut bk: Vec<((u16, &str), i32, i32, u8)> = board
-        .iter()
-        .filter(|u| u.health > 0)
-        .map(|u| {
-          let flags = (u.can_attack as u8)
-            | (((u.has_attacked_this_turn || u.attacked_this_turn) as u8) << 1)
-            | ((u.evolved as u8) << 2)
-            | ((u.super_evolved as u8) << 3);
-          (card_sort_key(u.card_idx, u.card_id.as_ref()), u.attack, u.health, flags)
-        })
-        .collect();
-      bk.sort_unstable();
-      h.write_usize(bk.len());
-      for (ck, atk, hp, flags) in bk {
-        write_card_sort_key(ck, h);
-        h.write_u64(((atk as u32 as u64) << 32) | (hp as u32 as u64));
-        h.write_u8(flags);
+    let mut set = CommutativeSetHash::new();
+    for u in board {
+      if u.health > 0 {
+        let mut eh = Hash128::new();
+        write_unit_card_key(u.card_idx, u.card_id.as_ref(), &mut eh);
+        eh.write_u64(((u.attack as u32 as u64) << 32) | (u.health as u32 as u64));
+        let flags = (u.can_attack as u8)
+          | (((u.has_attacked_this_turn || u.attacked_this_turn) as u8) << 1)
+          | ((u.evolved as u8) << 2)
+          | ((u.super_evolved as u8) << 3);
+        eh.write_u8(flags);
+        set.add(eh.finish());
       }
     }
-  };
-  hash_board(&me.board, 0x32, &mut h);
-  hash_board(&op.board, 0x33, &mut h);
+    set.finish_into(h);
+  }
+  hash_board_comm(&me.board, 0x32, &mut h);
+  hash_board_comm(&op.board, 0x33, &mut h);
 
-  // Own amulets sorted
+  // Own amulets（交换律累加）
   h.write_sep(0x34);
-  if me.amulets.is_empty() {
-    h.write_usize(0);
-  } else if me.amulets.len() <= 8 {
-    let mut amu = [((u16::MAX, ""), 0_i32, 0_i32, 0_i32, 0_u8); 8];
-    let n = me.amulets.len();
-    for (i, a) in me.amulets.iter().enumerate() {
-      amu[i] = (
-        card_sort_key(a.card_idx, a.card_id.as_ref()),
-        a.stack.unwrap_or(0).max(0),
-        if a.health_defined { a.health } else { -1 },
-        a.countdown.unwrap_or(-1),
-        a.has_activated_this_turn as u8,
-      );
-    }
-    sort_small(&mut amu[..n]);
-    h.write_usize(n);
-    for &(ck, st_k, hp, cd, act) in &amu[..n] {
-      write_card_sort_key(ck, &mut h);
-      h.write_u64(((st_k as u32 as u64) << 32) | (hp as u32 as u64));
-      h.write_u64(((cd as u32 as u64) << 8) | (act as u64));
-    }
-  } else {
-    let mut amu: Vec<((u16, &str), i32, i32, i32, u8)> = me
-      .amulets
-      .iter()
-      .map(|a| {
-        (
-          card_sort_key(a.card_idx, a.card_id.as_ref()),
-          a.stack.unwrap_or(0).max(0),
-          if a.health_defined { a.health } else { -1 },
-          a.countdown.unwrap_or(-1),
-          a.has_activated_this_turn as u8,
-        )
-      })
-      .collect();
-    amu.sort_unstable();
-    h.write_usize(amu.len());
-    for (ck, st_k, hp, cd, act) in amu {
-      write_card_sort_key(ck, &mut h);
-      h.write_u64(((st_k as u32 as u64) << 32) | (hp as u32 as u64));
-      h.write_u64(((cd as u32 as u64) << 8) | (act as u64));
-    }
+  let mut own_amu_set = CommutativeSetHash::new();
+  for a in me.amulets.iter() {
+    let mut eh = Hash128::new();
+    write_unit_card_key(a.card_idx, a.card_id.as_ref(), &mut eh);
+    let st_k = a.stack.unwrap_or(0).max(0);
+    let hp = if a.health_defined { a.health } else { -1 };
+    let cd = a.countdown.unwrap_or(-1);
+    eh.write_u64(((st_k as u32 as u64) << 32) | (hp as u32 as u64));
+    eh.write_u64(((cd as u32 as u64) << 8) | (a.has_activated_this_turn as u64));
+    own_amu_set.add(eh.finish());
   }
+  own_amu_set.finish_into(&mut h);
 
-  // Foe amulets sorted
+  // Foe amulets（交换律累加）
   h.write_sep(0x35);
-  if op.amulets.is_empty() {
-    h.write_usize(0);
-  } else if op.amulets.len() <= 8 {
-    let mut famu = [((u16::MAX, ""), 0_i32, 0_i32, 0_i32); 8];
-    let n = op.amulets.len();
-    for (i, a) in op.amulets.iter().enumerate() {
-      famu[i] = (
-        card_sort_key(a.card_idx, a.card_id.as_ref()),
-        a.stack.unwrap_or(0).max(0),
-        if a.health_defined { a.health } else { -1 },
-        a.countdown.unwrap_or(-1),
-      );
-    }
-    sort_small(&mut famu[..n]);
-    h.write_usize(n);
-    for &(ck, st_k, hp, cd) in &famu[..n] {
-      write_card_sort_key(ck, &mut h);
-      h.write_u64(((st_k as u32 as u64) << 32) | (hp as u32 as u64));
-      h.write_i32(cd);
-    }
-  } else {
-    let mut famu: Vec<((u16, &str), i32, i32, i32)> = op
-      .amulets
-      .iter()
-      .map(|a| {
-        (
-          card_sort_key(a.card_idx, a.card_id.as_ref()),
-          a.stack.unwrap_or(0).max(0),
-          if a.health_defined { a.health } else { -1 },
-          a.countdown.unwrap_or(-1),
-        )
-      })
-      .collect();
-    famu.sort_unstable();
-    h.write_usize(famu.len());
-    for (ck, st_k, hp, cd) in famu {
-      write_card_sort_key(ck, &mut h);
-      h.write_u64(((st_k as u32 as u64) << 32) | (hp as u32 as u64));
-      h.write_i32(cd);
-    }
+  let mut foe_amu_set = CommutativeSetHash::new();
+  for a in op.amulets.iter() {
+    let mut eh = Hash128::new();
+    write_unit_card_key(a.card_idx, a.card_id.as_ref(), &mut eh);
+    let st_k = a.stack.unwrap_or(0).max(0);
+    let hp = if a.health_defined { a.health } else { -1 };
+    let cd = a.countdown.unwrap_or(-1);
+    eh.write_u64(((st_k as u32 as u64) << 32) | (hp as u32 as u64));
+    eh.write_i32(cd);
+    foe_amu_set.add(eh.finish());
   }
+  foe_amu_set.finish_into(&mut h);
 
-  // Active emblems sorted
+  // Active emblems（交换律累加）
   h.write_sep(0x36);
-  if me.emblems.is_empty() {
-    h.write_usize(0);
-  } else if me.emblems.len() <= 8 && me.emblems.iter().all(|e| e.sim_fired.is_empty()) {
-    let mut emb = [("", 0_i32, &[] as &[usize]); 8];
-    let mut n = 0_usize;
-    for e in me.emblems.iter() {
-      if !e.expired {
-        emb[n] = (e.name.as_str(), e.countdown.unwrap_or(-1), e.unfired.as_slice());
-        n += 1;
+  let mut emb_set = CommutativeSetHash::new();
+  for e in me.emblems.iter() {
+    if !e.expired {
+      let mut eh = Hash128::new();
+      eh.write_str(e.name.as_str());
+      eh.write_i32(e.countdown.unwrap_or(-1));
+      eh.write_usize(e.unfired.len());
+      for &idx in &e.unfired {
+        eh.write_usize(idx);
       }
-    }
-    sort_small(&mut emb[..n]);
-    h.write_usize(n);
-    for &(nm, cd, unf) in &emb[..n] {
-      h.write_str(nm);
-      h.write_i32(cd);
-      h.write_usize(unf.len());
-      for &idx in unf {
-        h.write_usize(idx);
+      let mut sf_set = CommutativeSetHash::new();
+      for s in &e.sim_fired {
+        let mut sh = Hash128::new();
+        sh.write_str(s.as_str());
+        sf_set.add(sh.finish());
       }
-      h.write_usize(0);
-    }
-  } else {
-    let mut emb: Vec<(&str, i32, &[usize], Vec<&str>)> = me
-      .emblems
-      .iter()
-      .filter(|e| !e.expired)
-      .map(|e| {
-        let mut sf: Vec<&str> = e.sim_fired.iter().map(|s| s.as_str()).collect();
-        sf.sort_unstable();
-        (
-          e.name.as_str(),
-          e.countdown.unwrap_or(-1),
-          e.unfired.as_slice(),
-          sf,
-        )
-      })
-      .collect();
-    emb.sort_unstable();
-    h.write_usize(emb.len());
-    for (nm, cd, unf, sf) in emb {
-      h.write_str(nm);
-      h.write_i32(cd);
-      h.write_usize(unf.len());
-      for &idx in unf {
-        h.write_usize(idx);
-      }
-      h.write_usize(sf.len());
-      for s in sf {
-        h.write_str(s);
-      }
+      sf_set.finish_into(&mut eh);
+      emb_set.add(eh.finish());
     }
   }
+  emb_set.finish_into(&mut h);
 
-  // Activated tribes sorted
+  // Activated tribes（交换律累加）
   h.write_sep(0x37);
-  let tr_len = me.cold.activated_tribes_this_turn.len();
-  if tr_len == 0 {
-    h.write_usize(0);
-  } else if tr_len <= 8 {
-    let mut tr = [""; 8];
-    for (i, s) in me.cold.activated_tribes_this_turn.iter().enumerate() {
-      tr[i] = s.as_str();
-    }
-    sort_small(&mut tr[..tr_len]);
-    h.write_usize(tr_len);
-    for t in &tr[..tr_len] {
-      h.write_str(t);
-    }
-  } else {
-    let mut tr: Vec<&str> = me
-      .cold
-      .activated_tribes_this_turn
-      .iter()
-      .map(|s| s.as_str())
-      .collect();
-    tr.sort_unstable();
-    h.write_usize(tr.len());
-    for t in tr {
-      h.write_str(t);
-    }
+  let mut tr_set = CommutativeSetHash::new();
+  for t in me.activated_tribes_this_turn.iter() {
+    let mut eh = Hash128::new();
+    eh.write_str(t);
+    tr_set.add(eh.finish());
   }
+  tr_set.finish_into(&mut h);
 
   if include_combo {
     h.write_sep(0x38);
@@ -1030,14 +874,14 @@ fn compose_seen_key(
   state_h: u128,
 ) -> u128 {
   let mut h = Hash128::new();
-  h.write_i32(first_index.map_or(-1, |i| i as i32));
-  h.write_i32(g_val);
-  h.write_u8(sevo_tag);
-  h.write_u8(act_order_tag);
-  h.write_u32((state_h >> 96) as u32);
-  h.write_u32((state_h >> 64) as u32);
-  h.write_u32((state_h >> 32) as u32);
-  h.write_u32(state_h as u32);
+  let fi = first_index.map_or(-1_i32, |i| i as i32) as u32 as u64;
+  let meta = (fi << 32)
+    | ((g_val as u16 as u64) << 16)
+    | ((sevo_tag as u64) << 8)
+    | (act_order_tag as u64);
+  h.write_u64(meta);
+  h.write_u64((state_h >> 64) as u64);
+  h.write_u64(state_h as u64);
   h.finish()
 }
 
@@ -1052,8 +896,13 @@ pub fn enumerate_turn_ends(
   opts: &TurnEndsOpts,
   custom_leaf: Option<&dyn Fn(&GameState, &[Action]) -> f64>,
 ) -> TurnEndsResult {
+  let _p_func = profile::scope(Bucket::Func);
+  profile::bump_calls(1);
   let t0 = Instant::now();
-  let root_snap = TeRootSnapshot::from_state(state0, te_cfg, reg);
+  let root_snap = {
+    let _p_snap = profile::scope(Bucket::RootSnap);
+    TeRootSnapshot::from_state(state0, te_cfg, reg)
+  };
   let default_eval_w = Weights::default();
   let eval_w = eval_opts.weights.as_ref().unwrap_or(&default_eval_w);
   let eval_rk = ResolvedKeywords::from_custom(eval_opts.keywords.as_ref());
@@ -1073,11 +922,14 @@ pub fn enumerate_turn_ends(
   }
 
   let eval_leaf = |s: &GameState, path: &[Action]| -> f64 {
+    let _p_eval = profile::scope(Bucket::NodeEval);
+    profile::bump_leaves(1);
     let raw_v = if let Some(f) = custom_leaf {
       f(s, path)
     } else {
       let base_v =
         base_leaf_value_gs_with_ctx(s, eval_opts, eval_w, &eval_rk, model, lambda, reg);
+      let _p_te = profile::scope(Bucket::LeafTe);
       eval_te_leaf(s, path, base_v, te_cfg, &root_snap, ruleset, reg)
     };
     let after_threat = if opts.threat_weight > 0.0 {
@@ -1179,8 +1031,10 @@ pub fn enumerate_turn_ends(
   };
 
   let seen: Option<FxHashSet<u128>> = if opts.dedupe != 0 {
+    // 单局节点数通常只有几百，预分配 8K 槽（~278KB）会直接打穿 L1d；按 1024 封顶后
+    // 溢出时 HashMap 自行倍增，总代价更低。
     let init_cap = if opts.node_cap > 0 {
-      opts.node_cap.clamp(256, 8192)
+      opts.node_cap.clamp(256, 1024)
     } else {
       256
     };
@@ -1322,6 +1176,7 @@ pub fn enumerate_turn_ends(
     ao_st: u8,
   ) {
     ctx.nodes += 1;
+    profile::bump_nodes(1);
     if depth > ctx.deepest {
       ctx.deepest = depth;
     }
@@ -1331,6 +1186,7 @@ pub fn enumerate_turn_ends(
     }
 
     let stop_val = (ctx.eval_leaf)(st, moves);
+    let mut p_book = profile::scope(Bucket::NodeBook);
     ctx.ends += 1;
     if ctx.track_clear {
       note_clear_fast(
@@ -1385,6 +1241,8 @@ pub fn enumerate_turn_ends(
       }
     }
 
+    drop(p_book.take());
+
     let over_max = depth >= ctx.opts.max_moves;
     let decided = st.opponent.health <= 0 || st.me.health <= 0;
     let raw = if !over_max && !decided {
@@ -1393,7 +1251,10 @@ pub fn enumerate_turn_ends(
       } else {
         Vec::with_capacity(28)
       };
-      enumerate_actions_into(st, ctx.ruleset, ctx.reg, true, &mut buf);
+      {
+        let _p_enum = profile::scope(Bucket::NodeEnum);
+        enumerate_actions_into(st, ctx.ruleset, ctx.reg, true, &mut buf);
+      }
       Some(buf)
     } else {
       None
@@ -1405,6 +1266,7 @@ pub fn enumerate_turn_ends(
       depth >= ctx.min_stop_depth
     };
 
+    let mut p_stop = profile::scope(Bucket::NodeBook);
     if can_stop {
       ctx.any_stop = true;
       ctx.stops += 1;
@@ -1437,6 +1299,7 @@ pub fn enumerate_turn_ends(
       ctx.shallow_index = first_index;
       ctx.shallow_moves = Some(moves.clone());
     }
+    drop(p_stop.take());
 
     let Some(mut raw) = raw else {
       return;
@@ -1460,7 +1323,7 @@ pub fn enumerate_turn_ends(
 
       for a in raw.drain(..) {
         if need_dedupe {
-          let k = equiv_action_hash(&a, st);
+          let k = profile::scoped(Bucket::NodeHash, || equiv_action_hash(&a, st));
           let is_new = if let Some(set) = eq_heap.as_mut() {
             set.insert(k)
           } else if eq_stack[..eq_stack_len].contains(&k) {
@@ -1476,7 +1339,9 @@ pub fn enumerate_turn_ends(
           }
         }
 
-        let ns = apply_action_locally(st, &a, ctx.ruleset, ctx.reg);
+        let ns = profile::scoped(Bucket::NodeApply, || {
+          apply_action_locally(st, &a, ctx.ruleset, ctx.reg)
+        });
         let n_play_now = if a.action_type == "PLAY_CARD" {
           st.me.counters.get("combo").copied().unwrap_or(0) + 1
         } else {
@@ -1488,6 +1353,7 @@ pub fn enumerate_turn_ends(
         moves.push(a);
 
         if let Some(seen_set) = ctx.seen.as_mut() {
+          let mut p_hash = profile::scope(Bucket::NodeHash);
           let h = compose_seen_key(
             first_index,
             g_next,
@@ -1495,7 +1361,9 @@ pub fn enumerate_turn_ends(
             ao_tag_from_state(next_ao),
             hash_state_128(&ns, ctx.include_combo_hash),
           );
-          if !seen_set.insert(h) {
+          let is_new = seen_set.insert(h);
+          drop(p_hash.take());
+          if !is_new {
             ctx.deduped += 1;
             moves.pop();
             continue;
@@ -1525,20 +1393,14 @@ pub fn enumerate_turn_ends(
       return;
     }
 
-    let mut eq_seen: FxHashSet<u128> =
-      FxHashSet::with_capacity_and_hasher(raw.len(), BuildHasherDefault::default());
-    let mut unique_acts: Vec<Action> = Vec::with_capacity(raw.len());
-    for a in raw.drain(..) {
-      let k = equiv_action_hash(&a, st);
-      if eq_seen.insert(k) {
-        unique_acts.push(a);
-      } else {
-        ctx.pruned += 1;
-      }
-    }
-    if depth < ctx.act_bufs.len() {
-      ctx.act_bufs[depth] = raw;
-    }
+    let need_dedupe = raw.len() > 1;
+    let mut eq_stack = [0_u128; 24];
+    let mut eq_stack_len = 0_usize;
+    let mut eq_heap: Option<FxHashSet<u128>> = if need_dedupe && raw.len() > 24 {
+      Some(FxHashSet::with_capacity_and_hasher(raw.len(), BuildHasherDefault::default()))
+    } else {
+      None
+    };
 
     let clearing = {
       let t = assess_threat(st, ctx.opts.clear_turn);
@@ -1546,15 +1408,37 @@ pub fn enumerate_turn_ends(
     };
     let pp0 = pp_of(st);
     let mut min_clear_cost = i32::MAX;
-    let mut kids: Vec<(Action, GameState, ChildKind, i32)> = Vec::with_capacity(unique_acts.len());
-    for a in unique_acts {
-      let ns = apply_action_locally(st, &a, ctx.ruleset, ctx.reg);
-      let kind = classify_child(st, &ns);
-      let cost = (pp0 - pp_of(&ns)).max(0);
+    let mut kids: Vec<(Action, GameState, ChildKind, i32)> = Vec::with_capacity(raw.len());
+    for a in raw.drain(..) {
+      if need_dedupe {
+        let k = profile::scoped(Bucket::NodeHash, || equiv_action_hash(&a, st));
+        let is_new = if let Some(set) = eq_heap.as_mut() {
+          set.insert(k)
+        } else if eq_stack[..eq_stack_len].contains(&k) {
+          false
+        } else {
+          eq_stack[eq_stack_len] = k;
+          eq_stack_len += 1;
+          true
+        };
+        if !is_new {
+          ctx.pruned += 1;
+          continue;
+        }
+      }
+      let (ns, kind, cost) = profile::scoped(Bucket::NodeApply, || {
+        let ns = apply_action_locally(st, &a, ctx.ruleset, ctx.reg);
+        let kind = classify_child(st, &ns);
+        let cost = (pp0 - pp_of(&ns)).max(0);
+        (ns, kind, cost)
+      });
       if kind == ChildKind::Clear && cost < min_clear_cost {
         min_clear_cost = cost;
       }
       kids.push((a, ns, kind, cost));
+    }
+    if depth < ctx.act_bufs.len() {
+      ctx.act_bufs[depth] = raw;
     }
 
     for (a, ns, kind, cost) in kids {
@@ -1586,6 +1470,7 @@ pub fn enumerate_turn_ends(
       let next_draws = if kind == ChildKind::Draw { draws + 1 } else { 0 };
 
       if let Some(seen_set) = ctx.seen.as_mut() {
+        let mut p_hash = profile::scope(Bucket::NodeHash);
         let h = compose_seen_key(
           first_index,
           g_next,
@@ -1593,7 +1478,9 @@ pub fn enumerate_turn_ends(
           ao_tag_from_state(next_ao),
           hash_state_128(&ns, ctx.include_combo_hash),
         );
-        if !seen_set.insert(h) {
+        let is_new = seen_set.insert(h);
+        drop(p_hash.take());
+        if !is_new {
           ctx.deduped += 1;
           moves.pop();
           continue;
@@ -1618,6 +1505,7 @@ pub fn enumerate_turn_ends(
     }
   }
 
+  let mut p_root_enum = profile::scope(Bucket::RootEnum);
   let top_raw = enumerate_actions(state0, ruleset, reg);
   let mut top_index: FxHashMap<u128, usize> =
     FxHashMap::with_capacity_and_hasher(top_raw.len(), BuildHasherDefault::default());
@@ -1631,6 +1519,7 @@ pub fn enumerate_turn_ends(
       top_index.insert(turn_ends_action_hash(a), i);
     }
   }
+  drop(p_root_enum.take());
 
   let top_clearing = if opts.prune != 0 {
     let t = assess_threat(state0, opts.clear_turn);
@@ -1647,22 +1536,25 @@ pub fn enumerate_turn_ends(
     if a.action_type == "END_TURN" {
       continue;
     }
-    let eqk = equiv_action_hash(a, state0);
+    let eqk = profile::scoped(Bucket::NodeHash, || equiv_action_hash(a, state0));
     if !top_eq_seen.insert(eqk) {
       pruned += 1;
       continue;
     }
-    let ns = apply_action_locally(state0, a, ruleset, reg);
-    let kind = if opts.prune != 0 {
-      classify_child(state0, &ns)
-    } else {
-      ChildKind::Other
-    };
-    let cost = if opts.prune != 0 {
-      (top_pp - pp_of(&ns)).max(0)
-    } else {
-      0
-    };
+    let (ns, kind, cost) = profile::scoped(Bucket::RootApply, || {
+      let ns = apply_action_locally(state0, a, ruleset, reg);
+      let kind = if opts.prune != 0 {
+        classify_child(state0, &ns)
+      } else {
+        ChildKind::Other
+      };
+      let cost = if opts.prune != 0 {
+        (top_pp - pp_of(&ns)).max(0)
+      } else {
+        0
+      };
+      (ns, kind, cost)
+    });
     if kind == ChildKind::Clear && cost < top_min_clear {
       top_min_clear = cost;
     }
@@ -1710,9 +1602,7 @@ pub fn enumerate_turn_ends(
     clear_best,
     per_first_best,
     per_first_min_best,
-    act_bufs: (0..(opts.max_moves + 2))
-      .map(|_| Vec::with_capacity(28))
-      .collect(),
+    act_bufs: (0..(opts.max_moves + 2)).map(|_| Vec::new()).collect(),
   };
 
   let mut top_count = 0_usize;
@@ -1737,6 +1627,7 @@ pub fn enumerate_turn_ends(
       state0.me.counters.get("combo").copied().unwrap_or(0) + 1,
     );
     if let Some(seen_set) = ctx.seen.as_mut() {
+      let mut p_hash = profile::scope(Bucket::NodeHash);
       let h = compose_seen_key(
         idx,
         g_top,
@@ -1744,7 +1635,9 @@ pub fn enumerate_turn_ends(
         0,
         hash_state_128(&ns, include_combo_hash),
       );
-      if !seen_set.insert(h) {
+      let is_new = seen_set.insert(h);
+      drop(p_hash.take());
+      if !is_new {
         ctx.deduped += 1;
         continue;
       }
@@ -1794,6 +1687,7 @@ pub fn enumerate_turn_ends(
   }
 
   // 顶层 END_TURN 候选
+  let mut p_tail = profile::scope(Bucket::Tail);
   let end_val = eval_leaf(state0, &[]);
   ctx.ends += 1;
   if track_clear {
@@ -1906,6 +1800,7 @@ pub fn enumerate_turn_ends(
   } else {
     !ctx.aborted
   };
+  drop(p_tail.take());
 
   TurnEndsResult {
     index: ctx.best_index,
