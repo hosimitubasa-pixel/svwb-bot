@@ -159,12 +159,40 @@ function withDefaults(cfg) {
   return p;
 }
 
-/** 单个单位的威胁度。数值本身无单位，只用来排序和加权求和。 */
-export function unitThreat(unit, cfg = {}) {
-  const hp = hpOf(unit);
-  if (hp <= 0) return 0;
+/**
+ * 高攻单位的威胁度地板：攻击力 ≥ 这条线就算「残血也必须解」。
+ *
+ * 为什么要有：`minThreat` 是一道硬门槛（≈4/4 = 6.0），4/5 的剑王被打成 4/3 后
+ * 威胁度 4+1.5 = 5.5 < 6 直接掉成 0 分，与 3/3 士兵（4.5）在叶面上无法区分
+ * ⇒ 「已经打残的大怪」不再值得继续处理，解一半反而成了最优。
+ */
+export const THREAT_FLOOR_ATK = 4;
+/** 「价值引擎」（每回合持续铺崽 / 持续回血）的额外威胁乘数。 */
+export const THREAT_VALUE_ENGINE_MUL = 1.35;
+/** 剑王·罗德诺艾尔四世：每回合持续铺 2/2 突进毁灭衍生，本身是价值引擎。 */
+export const SWORD_KING_CARD_ID = 10624110;
+/** 吸血 / 虹吸：每脚都在替对手回血。 */
+export const THREAT_DRAIN_BONUS = 0.75;
+
+/** 单位卡面是否带「给我方主战者回血」（每回合白赚血 ⇒ 优先解）。 */
+function healsSelfLeader(unit) {
+  if (unit?.silenced === true) return false;
+  let fx;
+  try {
+    fx = effectsOf(unit);
+  } catch {
+    return false;
+  }
+  const heal = fx?.heal;
+  if (!Array.isArray(heal)) return false;
+  return heal.some((h) => h && (h.to === 'selfLeader' || h.to === 'allyLeader'));
+}
+
+/** 单个单位的威胁度（血量可被外部覆盖，供回合末伤害投影使用）。 */
+function unitThreatHp(unit, hpRaw, p) {
+  const hp = Number(hpRaw) || 0;
+  if (hp <= 0 || hpOf(unit) <= 0) return 0;
   const atk = atkOf(unit);
-  const p = withDefaults(cfg);
   let t = atk + 0.5 * hp;
 
   // 「在场会有效果的」——用户点名的鹿王（onTurnEnd 按自身攻击力分配伤害）权重最高。
@@ -180,7 +208,8 @@ export function unitThreat(unit, cfg = {}) {
   // 免伤 + 免破坏同时挂着 ⇒ 本回合**解不掉**，罚它等于逼 A7 白交牌。
   // 注：在「我方回合开始」的状态里这条分支实测不可达（`revertTempBuffs` 在他们各自
   // 回合末就把标记清了），保留是为了回合中途的推演里不会误罚。
-  if (hasMark(unit, 'immuneDamage') && hasMark(unit, 'immuneDestroy')) t *= p.immuneMul;
+  const bothImmune = hasMark(unit, 'immuneDamage') && hasMark(unit, 'immuneDestroy');
+  if (bothImmune) t *= p.immuneMul;
 
   // 威胁异能。
   const kws = kwsOf(unit);
@@ -190,22 +219,100 @@ export function unitThreat(unit, cfg = {}) {
   if (atk <= 1 && !scary) t *= p.trashMul;
   // 「其它优先解高攻」：按超过门槛的攻击力再线性加码，8/8 才能排到 4/4 前面。
   if (atk > p.highAtkFrom) t += p.highAtkW * (atk - p.highAtkFrom);
+
+  // 吸血/虹吸：场攻相同但净收益高出一整段。
+  const drain = hasMark(unit, 'drain') || kws.includes('吸血') || kws.includes('虹吸');
+  if (drain) t += THREAT_DRAIN_BONUS * atk;
+  // 持续产出的价值引擎（剑王 / 每回合给我方主战者回血）：
+  // 留着它不只是这点身材，而是每回合再赚一次。
+  if (Number(unit?.cardId ?? unit?.id) === SWORD_KING_CARD_ID || healsSelfLeader(unit)) {
+    t *= THREAT_VALUE_ENGINE_MUL;
+  }
+
+  // 高攻残血单位不低于门槛。免伤 + 免破坏（根本解不掉）不适用。
+  if (atk >= THREAT_FLOOR_ATK && !bothImmune) t = Math.max(t, p.minThreat);
   return t;
+}
+
+/** 单个单位的威胁度。数值本身无单位，只用来排序和加权求和。 */
+export function unitThreat(unit, cfg = {}) {
+  return unitThreatHp(unit, hpOf(unit), withDefaults(cfg));
+}
+
+// =========================================================================
+// 回合末伤害投影：冰界鹿王 `onTurnEnd`（`enemyFollowerAll` + `distribute`，
+// `amountSpec = selfAttack`）。纯读投影，不跑 `END_TURN`（那会真的翻回合）。
+//
+// 口径与 `src/core/damage.js` 的 `distributeDamage` 逐点对齐：
+//   · 按登场顺序取第一个活着的敌方单位，每次扣 1 点；
+//   · 【屏障】白挡一次（消耗 1 点），之后照常扣；
+//   · 【免伤】打不进去，但仍然消耗伤害（它永远占着「第一个活着的位置」）
+//     ⇒ 整池伤害被吞掉；
+//   · 打空全场的余量不转移给主战者（`to: enemyFollowerAll`）。
+// =========================================================================
+
+/** 冰界鹿王：回合末按自身攻击力对敌方全体随从分配伤害。 */
+export const DEER_KING_CARD_ID = 10714120;
+
+/** 我方回合末鹿王将要打出的伤害总量（存活、未沉默的鹿王攻击力之和）。 */
+export function deerEotPool(meBoard) {
+  return alive(meBoard)
+    .filter((u) => u?.silenced !== true && Number(u?.cardId ?? u?.id) === DEER_KING_CARD_ID)
+    .reduce((s, u) => s + Math.max(0, atkOf(u)), 0);
+}
+
+/** 把 `pool` 点回合末伤害投影到敌方随从血量上；无伤害/空场返回 null。 */
+export function projectEotFoeHealth(foeBoard, pool) {
+  const board = Array.isArray(foeBoard) ? foeBoard : [];
+  const total = Math.max(0, Number(pool) || 0);
+  if (total <= 0 || board.length === 0) return null;
+  const hp = board.map((u) => hpOf(u));
+  if (!hp.some((h) => h > 0)) return null;
+  let rem = total;
+  for (let i = 0; i < board.length; i += 1) {
+    if (rem <= 0) break;
+    const u = board[i];
+    if (hp[i] <= 0) continue;
+    if (hasMark(u, 'immuneDamage')) break;
+    if (hasMark(u, 'barrier')) {
+      rem -= 1;
+      if (rem <= 0) break;
+    }
+    const d = Math.min(rem, Math.max(0, hp[i]));
+    hp[i] -= d;
+    rem -= d;
+  }
+  return hp;
+}
+
+/** 我方回合末投影后的敌方总场攻（⑬ 用）。 */
+export function projectedFoeAtk(foeBoard, pool) {
+  const board = Array.isArray(foeBoard) ? foeBoard : [];
+  const hp = projectEotFoeHealth(board, pool);
+  if (!hp) return alive(board).reduce((s, u) => s + atkOf(u), 0);
+  return board.reduce((s, u, i) => (hp[i] > 0 ? s + atkOf(u) : s), 0);
 }
 
 /**
  * 敌方场面的威胁快照。
+ * @param {Array} board 敌方场面
+ * @param {Object} cfg 威胁度参数
+ * @param {Array<number>} [hpOverlay] 逐位覆盖血量（回合末伤害投影用）
  * @returns {{ total: number, count: number, units: Array<{unit: object, threat: number}> }}
  *   `total` = 所有**达到 `minThreat` 门槛**的单位威胁之和；`count` = 这些单位的个数；
  *   `units` = 逐个明细（诊断用）。
  */
-export function boardThreat(board, cfg = {}) {
+export function boardThreat(board, cfg = {}, hpOverlay = null) {
   const p = withDefaults(cfg);
   const units = [];
   let total = 0;
   let count = 0;
-  for (const u of alive(board)) {
-    const t = unitThreat(u, p);
+  const list = Array.isArray(board) ? board : [];
+  for (let i = 0; i < list.length; i += 1) {
+    const u = list[i];
+    const hp = Array.isArray(hpOverlay) && hpOverlay[i] !== undefined ? hpOverlay[i] : hpOf(u);
+    if (Number(hp) <= 0) continue;
+    const t = unitThreatHp(u, hp, p);
     units.push({ unit: u, threat: t });
     if (t >= p.minThreat) {
       total += t;
@@ -257,6 +364,11 @@ export function buildTeLeaf(baseFn, cfg = {}) {
   const drawW = Number(cfg.drawW ?? 0) || 0;
   const drawLowW = Number(cfg.drawLowW ?? 0) || 0;
   const lowHand = Number(cfg.lowHand ?? 0) || 0;
+  // ㉝ 「神域的物证」`90001210`：1 费启动抽 1 + 自我消灭。它的补牌**不缩牌库**
+  // （`deckCutTotal` 恒 0、净增手牌 = 0），③ 的低手牌档奖励完全看不见它
+  // ⇒ 手牌不足时手里压着它等于白压一张。按张数给「本回合用掉」的奖励。
+  const evidenceHoldPenalty = Number(cfg.evidenceHoldPenalty ?? 0) || 0;
+  const EVIDENCE_CARD_ID = 90001210;
   const comboW = Number(cfg.comboW ?? 0) || 0;
   // ⑧ 连击门槛兑现：`comboGateW` 每「一次真的吃到自己门槛」的奖励分。
   // 查表钩子由调用方注入（`src/decide/combo-gate.js` 的 `makeComboNeedOf`），
@@ -561,6 +673,7 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     || foolPreWashHoldW || foolPostWashDrawW || foolSevoBeforeDrawW
     || ticoEvoBonusW || foolRestGateW || foolOverdrawW || foolInheritHoldW || foolAroHoldW
     || foolPassPenaltyW || foolCheapDrawPlanW || foolBigClearW
+    || evidenceHoldPenalty
     || (faceW && facePreEvoMul !== 1);
   if (!on) return baseFn;
 
@@ -581,9 +694,16 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     const foe = s?.opponent ?? {};
     let d = 0;
 
+    // 回合末伤害投影：鹿王 10714120 的 `onTurnEnd`（按自身攻击力分配伤害）在
+    // `END_TURN` 结算时才落地，而叶面停在「我方还在行动」的中间态。不投影的话
+    // 「鹿王扫场后全清」的路线读到的是**满场**敌人 ⇒ ①/⑬ 照旧判罚、
+    // `opponentSwing` 还可能直接判死（−1000）。已翻面（`activePlayer !== 'me'`）
+    // 说明 END_TURN 早跑过，再投影等于重复结算。
+    const eotPool = s?.activePlayer === 'me' ? deerEotPool(me?.board) : 0;
+
     // ① 解场：残留单位按威胁度加权求和 + 「解一半」追加罚。
     if (bigLeftW || halfClearW) {
-      const t = boardThreat(foe.board, threatCfg);
+      const t = boardThreat(foe.board, threatCfg, projectEotFoeHealth(foe.board, eotPool));
       if (bigLeftW && t.count > 0) d += bigLeftW * t.total;
       if (halfClearW && t.count > 0) {
         const rootCount = rootNum(root.bigCount);
@@ -596,9 +716,12 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     // ⑬ 「没斩杀就必须清场」（见声明段的根因分析）。
     //   用**总场攻**而不是 `boardThreat`：致命性来自「每只小怪都能踢到脸上」，
     //   与它有没有威胁异能、够不够 `minThreat` 无关。斩杀局面已被上面的硬夹拦掉。
+    //   有鹿王时看的是**回合末扫完之后**还压过来的场攻。
     if (mustClearAtkW) {
       const myHpNow = Number(me?.health) || 0;
-      const foeAtk = alive(foe.board).reduce((a, u) => a + (atkOf(u) || 0), 0);
+      const foeAtk = eotPool > 0
+        ? projectedFoeAtk(foe.board, eotPool)
+        : alive(foe.board).reduce((a, u) => a + (atkOf(u) || 0), 0);
       if (myHpNow > 0 && foeAtk > 0 && foeAtk * mustClearHpMul >= myHpNow) {
         d += mustClearAtkW * foeAtk;
       }
@@ -899,12 +1022,17 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     const hasDeckForDraw = Number.isFinite(deckNowForDraw) && typeof root?.me?.deckCount === 'function';
     const deckCutTotal = hasDeckForDraw ? Math.max(0, rootNum(root.me.deckCount) - deckNowForDraw) : 0;
 
-    if (drawW || drawLowW) {
+    if (drawW || drawLowW || evidenceHoldPenalty) {
       const handNow = Array.isArray(me.hand) ? me.hand.length : 0;
       const rootHand = rootNum(root.hand);
       const hasDeck = hasDeckForDraw;
       const deckCut = deckCutTotal;
       const handGain = Math.max(0, handNow - rootHand);
+      // ④ 被压场时「补牌」的边际价值必须压下来：手牌 7 时再 +4 张不如用 6/6 换掉
+      // 对面的 4/5 剑王（Game 1 T9）。敌方场攻 ≥ 4 时把低手牌阈值从 `lowHand`
+      // （连击妖档位 7）压到 5，多出来的两张按「过牌罚分」计价。
+      const foeAtkNow = alive(foe.board).reduce((a, u) => a + (atkOf(u) || 0), 0);
+      const lowHandEff = lowHand > 0 && foeAtkNow >= 4 ? Math.min(lowHand, 5) : lowHand;
       // 摸牌数：优先牌库减少量；无牌库减少时退回手牌净增（用于低手牌档奖励衍生弹药，以及无 deckCount 的合成单测）。
       const drawn = deckCut > 0 ? deckCut : handGain;
       if (drawn > 0) {
@@ -914,10 +1042,10 @@ export function buildTeLeaf(baseFn, cfg = {}) {
         //     超出部分再进高档判断。
         //   · 高手牌档（drawW 罚分）只罚**真正的牌库抽牌**（`hasDeck` 时取 `deckCut`），
         //     不罚鹿王给 2 张 0 费奥秘 / 魅禄给 2 张妖精这类衍生弹药生成（`deckCut === 0`）。
-        const lowCap = drawLowW && lowHand > 0
-          ? (handNow < lowHand
+        const lowCap = drawLowW && lowHandEff > 0
+          ? (handNow < lowHandEff
             ? drawn
-            : (rootHand < lowHand ? Math.min(drawn, Math.max(1, lowHand - rootHand)) : 0))
+            : (rootHand < lowHandEff ? Math.min(drawn, Math.max(1, lowHandEff - rootHand)) : 0))
           : 0;
         if (lowCap > 0) {
           d -= drawLowW * lowCap;
@@ -929,6 +1057,14 @@ export function buildTeLeaf(baseFn, cfg = {}) {
           const engineDrawn = exemptOn ? Math.min(highRaw, gateFire * (Number(cfg.drawCap ?? 0) || 2)) : 0;
           d += drawW * Math.max(0, highRaw - engineDrawn);
         }
+      }
+
+      // ㉝ 「神域的物证」补位：它的启动抽牌**不缩牌库**（`deckCut` 恒 0、净增手牌 = 0），
+      // ③ 的低手牌档奖励完全看不见它 ⇒ 手牌不足时手里压着它等于白压一张。
+      if (evidenceHoldPenalty && lowHandEff > 0 && handNow < lowHandEff) {
+        const n = (Array.isArray(me.hand) ? me.hand : [])
+          .filter((c) => Number(c?.cardId ?? c?.id) === EVIDENCE_CARD_ID).length;
+        if (n > 0) d -= evidenceHoldPenalty * n;
       }
     }
 
@@ -1039,10 +1175,18 @@ export function buildTeLeaf(baseFn, cfg = {}) {
     //   叶面看不见「这一脚是妖精踢的」，只能给「它还活着」定价 —— 存活即资源，
     //   死掉（撞死换场）或没打出来都不给分。权重需压过 1 点脸伤（`faceW × 1`）。
     if (rushKeepW) {
-      const kept = alive(me.board).filter(
+      const keptUnits = alive(me.board).filter(
         (u) => atkOf(u) <= 1 && kwsOf(u).some((k) => RUSH_KEYWORDS.includes(k)),
-      ).length;
-      if (kept > 0) d -= rushKeepW * kept;
+      );
+      // 留 1 攻突进是为了下回合还能换东西；但如果**现在**就能白换掉对面一只
+      // ≥2 攻的单位（必杀/毁灭突进 1 换 N，或对面 4/1 这种残血大怪），「留着」
+      // 反而是错的方向 —— Game 4 T4 的妖精就是这么被保下来的。
+      const hasTrade = keptUnits.some((k) => {
+        const bane = hasMark(k, 'bane') || hasMark(k, 'destroy')
+          || kwsOf(k).some((kw) => kw === '必杀' || kw === '毁灭' || kw === '剧毒');
+        return alive(foe.board).some((f) => atkOf(f) >= 2 && (bane || atkOf(k) >= hpOf(f)));
+      });
+      if (keptUnits.length > 0 && !hasTrade) d -= rushKeepW * keptUnits.length;
     }
 
     // ② 斩杀：本回合打掉的主战者生命 + 压进斩杀线的固定奖励。
@@ -1325,7 +1469,11 @@ export function buildTeLeaf(baseFn, cfg = {}) {
       const myHp0 = typeof root?.myHp === 'function' ? rootNum(root.myHp) : null;
       const myHpNow = Number(me?.health ?? 0) || 0;
       if (myHp0 !== null && myHpNow > myHp0) {
-        d -= controlHealW * (myHpNow - myHp0);
+        // ㉒-b 高血线时「再回一点」几乎没有价值：Game 0 对手 T3 就是拿一次回血
+        // 盖过了清场。血量已经 ≥16 且对面还有场面时，回血收益乘 0.25。
+        const foeAtkNow = alive(foe.board).reduce((a, u) => a + (atkOf(u) || 0), 0);
+        const healMul = myHp0 >= 16 && foeAtkNow >= 2 ? 0.25 : 1;
+        d -= controlHealW * healMul * (myHpNow - myHp0);
       }
       // 血量偏低（<=12）时，每多保住 1 点血量额外加权，促使选择虹吸/回血路线
       if (myHp0 !== null && myHp0 <= 12 && myHpNow > myHp0) {

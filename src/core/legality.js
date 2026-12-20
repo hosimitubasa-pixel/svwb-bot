@@ -7,7 +7,7 @@
 // 动作类型、资源池名、进化回合门槛全部读自它。core 只认 grants 标记，不认关键词字面。
 
 import { actionKey } from './types.js';
-import { playCost, usesEnhance, resetTurnCounters, fusionMaterialOk, playModesOf, playAsCard, summonHandCopyPool, gatePasses } from './dynamic.js';
+import { playCost, usesEnhance, resetTurnCounters, fusionMaterialOk, playModesOf, playAsCard, summonHandCopyPool, gatePasses, hasEvidenceAmuletSlot, isEvidenceAmuletCard } from './dynamic.js';
 import { expandEffects, effectsFor, effectsOf } from './effects.js';
 import { damageUnit, applyDamageOps, revertTempBuffs, entrantMatches, expireMarkedDeaths, hurtLeader } from './damage.js';
 import { applySummonOps } from './summon.js';
@@ -394,16 +394,15 @@ function forkSide(p) {
  *   - 存在守护（guard）时，只能攻击守护
  *   - 否则排除威慑（ward）与潜行（stealth）——它们无法被主动指定
  */
+/** 有效【守护】：同时持有【潜行】或【威慑】时自身不可被主动指定，不参与守护阻挡。 */
+const isActiveGuard = (m) => has(m, 'guard') && !has(m, 'stealth') && !has(m, 'ward');
+
 function attackableIndices(board, attacker) {
   // 攻击限制状态只封住「随从」这一维时，可选随从集合为空（「无法攻击随从」）。
   // 旧口径的 cannotAttack 场 states.js 里等价于两维皆封，这里一并落到空集。
   if (!attackPolicyOf(attacker).followers) return [];
-  // 守护单位若同时带【潜行】，它既不可被主动指定，也不构成「必须先打守护」的约束
-  // ——潜行是隐身状态，不参与守护。旧口径把这种单位直接塞进 guards 返回，导致枚举
-  // 产出「攻击 过度守护者·莉欧娜(guard|stealth)」，执行层再按 stealth 拒绝
-  // （`target_untargetable`），整局被判负重开：vs39 实测 120 个有效局外另有 26/60 次。
   const guards = board
-    .map((m, i) => (has(m, 'guard') && !has(m, 'stealth') ? i : -1))
+    .map((m, i) => (isActiveGuard(m) ? i : -1))
     .filter((i) => i >= 0);
   // 「可以无视【守护】进行攻击」：守护不再限制选择，威慑 潜行照旧无法被指定。
   if (guards.length > 0 && !has(attacker, 'ignoreGuard')) return guards;
@@ -455,8 +454,8 @@ export function leaderFaceDamage(state) {
   const myBoard = Array.isArray(me.board) ? me.board : [];
   const oppBoard = Array.isArray(opp.board) ? opp.board : [];
   // 守护存在时只能攻击守护，除非某只打手带「可以无视【守护】进行攻击」。
-  // 潜行单位不计入守护（与 `attackableIndices` 同口径）。
-  const guarded = oppBoard.some((m) => (m?.health ?? 0) > 0 && has(m, 'guard') && !has(m, 'stealth'));
+  // 潜行与威慑单位不计入有效守护（与 `attackableIndices` 同口径）。
+  const guarded = oppBoard.some((m) => (m?.health ?? 0) > 0 && isActiveGuard(m));
   if (guarded && !myBoard.some((u) => (u?.health ?? 0) > 0 && has(u, 'ignoreGuard'))) return 0;
   let face = 0;
   for (const u of myBoard) {
@@ -852,6 +851,8 @@ export function enumerateActions(state, ruleset) {
   // 者 adapter（mock-game.js：onField = board + amulets）会拒绝，两引擎的合法动作集当场分叉。
   const onField = me.board.length + (me.amulets?.length ?? 0);
   const boardFull = onField >= (ruleset.boardMax ?? Infinity);
+  // 己方已有【证据】栏位时，证据护符入场是合并进那一格（不占新格），满场也能打。
+  const evidenceSlotOpen = boardFull && hasEvidenceAmuletSlot(me);
   me.hand.forEach((card, handIndex) => {
     // 按「当前有效费用」判断，不能读卡面静态 cost：【魔力增幅时】能把费用一路降到 0，
     // 卡面写着高费的卡照样打得出去。
@@ -866,7 +867,13 @@ export function enumerateActions(state, ruleset) {
       if (pm.cost > me.resource) continue;
       // 随从与护符都占场地；只有法术不留场，不受上限约束。
       // 判的是 *这个模式的落场类型 *：结晶打的是护符，场地满时它同样不能打。
-      if (boardFull && (pm.cardType === 'follower' || pm.cardType === 'amulet')) continue;
+      // 例外：【证据】护符合并进已有证据栏位，不占新格。
+      if (boardFull && (pm.cardType === 'follower' || pm.cardType === 'amulet')) {
+        const mergesEvidence = pm.cardType === 'amulet'
+          && evidenceSlotOpen
+          && isEvidenceAmuletCard(card.tribe, card.keywords, card.type);
+        if (!mergesEvidence) continue;
+      }
       // 这个模式下实际生效的卡：类型与 effects 都已换成该模式的定义。
       // 目标枚举与分支枚举都必须读它，否则「普通打出要选目标、激奏是随机打」
       // 这类卡会枚举出对手根本不存在的选择。
@@ -980,10 +987,10 @@ export function enumerateActions(state, ruleset) {
     for (const targetIndex of targets) {
       out.push({ type: 'ATTACK', attackerIndex, targetKind: 'UNIT', targetIndex });
     }
-    // 守护封锁打脸；同时带【潜行】的守卫自己不可被指定，不构成封锁
+    // 守护封锁打脸；同时带【潜行】或【威慑】的守卫自己不可被指定，不构成封锁
     // （与 `leaderFaceDamage` / 结算层 `guard_blocks_leader` 同口径）。
     const leaderIsOpen =
-      !opp.board.some((x) => has(x, 'guard') && !has(x, 'stealth')) || has(m, 'ignoreGuard');
+      !opp.board.some((x) => isActiveGuard(x)) || has(m, 'ignoreGuard');
     if (leaderIsOpen && canHitLeader(m)) {
       out.push({ type: 'ATTACK', attackerIndex, targetKind: 'LEADER' });
     }

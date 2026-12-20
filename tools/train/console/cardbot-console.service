@@ -1,0 +1,15 @@
+[Unit]
+Description=Cardbot Rust sampling and MLP console
+
+[Service]
+WorkingDirectory=%h/cardbot
+ExecStart=%h/cardbot/.venv/bin/python -u tools/train/console/server.py
+Environment=PYTHONUTF8=1
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

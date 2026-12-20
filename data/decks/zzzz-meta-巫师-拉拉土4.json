@@ -7,7 +7,7 @@
   "prior": 0.03,
   "source": {
     "site": "gamewith+rotation-104plus-tuned",
-    "note": "第10弹社区最新标准拉拉土(100%轮换合法，13x3+1奇美拉)：配v3专属MLP Pairwise V表phi-learned-d156-pw.json(hidden=64,λ=0.5)，跨双独立盲测Seed对4大满血V表主力256局53.52%(Seed A 52.3%/Seed B 54.7%，较新引擎纯Φ 41.41%增+12.11pp)"
+    "note": "第10弹社区最新标准拉拉土(100%轮换合法，13x3+1奇美拉)：配v3专属MLP Pairwise V表phi-learned-d156-pw.json(hidden=64,λ=0.5)，跨双独立盲测Seed对4大满血V表主力256局53.52%(Seed A 52.3%/Seed B 54.7%，较新引擎纯Φ 41.41%增+12.11pp) | 2026-12-09 同组件微调(+歌剧助手+1/+劫焰奇美拉+1/-元素支配者-1/-可爱杰作-1, 15强实盘50.0%->56.8%)"
   },
   "signature": [
     "万食的安纳提玛·拉拉安瑟姆",
@@ -22,90 +22,20 @@
     "2": 12,
     "3": 3,
     "4": 6,
-    "5": 3,
+    "5": 5,
     "6": 3,
-    "7": 3,
-    "8": 4
+    "7": 2,
+    "8": 3
   },
-  "avgCost": 3.73,
+  "avgCost": 3.6,
   "winCondition": "前期通过魔女的炼金炉、理想国·涅格尔赫亚、审讯、无聊顾问与迷歌侦探建立土之印与启动赚费回血引擎；中盘用歌剧助手/甜美存在/饕餮魔咒解场并准时拍下万食的安纳提玛·拉拉安瑟姆滚6/6灵气场面压制；终盘用高土之印层数的劫焰奇美拉清场斩杀。",
   "counterplay": [],
   "decklist": [
     {
       "id": "10031210",
+      "cardId": "10031210",
       "name": "魔女的炼金炉",
-      "count": 3
-    },
-    {
-      "id": "11032310",
-      "name": "解谜旋律",
-      "count": 3
-    },
-    {
-      "id": "10731120",
-      "name": "小型怪兽",
-      "count": 3
-    },
-    {
-      "id": "10732120",
-      "name": "甜蜜猎食者",
-      "count": 3
-    },
-    {
-      "id": "11031120",
-      "name": "戏法女巫",
-      "count": 3
-    },
-    {
-      "id": "11033310",
-      "name": "诺茵华薇儿的审讯",
-      "count": 3
-    },
-    {
-      "id": "10732110",
-      "name": "迷人怪兽",
-      "count": 3
-    },
-    {
-      "id": "11034110",
-      "name": "迷歌侦探·诺茵华薇儿",
-      "count": 3
-    },
-    {
-      "id": "10733310",
-      "name": "饕餮魔咒",
-      "count": 3
-    },
-    {
-      "id": "10733110",
-      "name": "甜美存在",
-      "count": 3
-    },
-    {
-      "id": "10734110",
-      "name": "万食的安纳提玛·拉拉安瑟姆",
-      "count": 3
-    },
-    {
-      "id": "10533110",
-      "name": "元素支配者",
-      "count": 3
-    },
-    {
-      "id": "10734120",
-      "name": "可爱杰作",
-      "count": 3
-    },
-    {
-      "id": "11034120",
-      "name": "劫焰奇美拉",
-      "count": 1
-    }
-  ],
-  "cards": [
-    {
-      "id": "10031210",
-      "name": "魔女的炼金炉",
+      "nameJa": "魔女の錬金釜",
       "cls": "巫师",
       "cost": 1,
       "type": "amulet",
@@ -115,7 +45,9 @@
     },
     {
       "id": "11032310",
+      "cardId": "11032310",
       "name": "解谜旋律",
+      "nameJa": "謎解く旋律",
       "cls": "巫师",
       "cost": 1,
       "type": "spell",
@@ -125,7 +57,9 @@
     },
     {
       "id": "10731120",
+      "cardId": "10731120",
       "name": "小型怪兽",
+      "nameJa": "リトルビースト",
       "cls": "巫师",
       "cost": 2,
       "type": "minion",
@@ -135,7 +69,9 @@
     },
     {
       "id": "10732120",
+      "cardId": "10732120",
       "name": "甜蜜猎食者",
+      "nameJa": "プリティープレデター",
       "cls": "巫师",
       "cost": 2,
       "type": "minion",
@@ -145,7 +81,9 @@
     },
     {
       "id": "11031120",
+      "cardId": "11031120",
       "name": "戏法女巫",
+      "nameJa": "トリックウィッチ",
       "cls": "巫师",
       "cost": 2,
       "type": "minion",
@@ -155,7 +93,9 @@
     },
     {
       "id": "11033310",
+      "cardId": "11033310",
       "name": "诺茵华薇儿的审讯",
+      "nameJa": "ノインハウエルの尋問",
       "cls": "巫师",
       "cost": 2,
       "type": "spell",
@@ -165,7 +105,9 @@
     },
     {
       "id": "10732110",
+      "cardId": "10732110",
       "name": "迷人怪兽",
+      "nameJa": "チャーミングモンスター",
       "cls": "巫师",
       "cost": 3,
       "type": "minion",
@@ -174,18 +116,10 @@
       "avgCount": 3
     },
     {
-      "id": "11034110",
-      "name": "迷歌侦探·诺茵华薇儿",
-      "cls": "巫师",
-      "cost": 4,
-      "type": "minion",
-      "count": 3,
-      "presence": 1,
-      "avgCount": 3
-    },
-    {
       "id": "10733310",
+      "cardId": "10733310",
       "name": "饕餮魔咒",
+      "nameJa": "グラトンスペル",
       "cls": "巫师",
       "cost": 4,
       "type": "spell",
@@ -194,8 +128,22 @@
       "avgCount": 3
     },
     {
+      "id": "11034110",
+      "cardId": "11034110",
+      "name": "迷歌侦探·诺茵华薇儿",
+      "nameJa": "迷歌探偵・ノインハウエル",
+      "cls": "巫师",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
       "id": "10733110",
+      "cardId": "10733110",
       "name": "甜美存在",
+      "nameJa": "スウィートエンティティ",
       "cls": "巫师",
       "cost": 5,
       "type": "minion",
@@ -204,8 +152,22 @@
       "avgCount": 3
     },
     {
+      "id": "11033110",
+      "cardId": "11033110",
+      "name": "歌剧助手",
+      "nameJa": "歌劇の助手",
+      "cls": "巫师",
+      "cost": 5,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
       "id": "10734110",
+      "cardId": "10734110",
       "name": "万食的安纳提玛·拉拉安瑟姆",
+      "nameJa": "万食のアナテマ・ララアンセム",
       "cls": "巫师",
       "cost": 6,
       "type": "minion",
@@ -215,33 +177,197 @@
     },
     {
       "id": "10533110",
+      "cardId": "10533110",
       "name": "元素支配者",
+      "nameJa": "エレメンタルガバナー",
       "cls": "巫师",
       "cost": 7,
       "type": "minion",
-      "count": 3,
+      "count": 2,
       "presence": 1,
-      "avgCount": 3
-    },
-    {
-      "id": "10734120",
-      "name": "可爱杰作",
-      "cls": "巫师",
-      "cost": 8,
-      "type": "minion",
-      "count": 3,
-      "presence": 1,
-      "avgCount": 3
+      "avgCount": 2
     },
     {
       "id": "11034120",
+      "cardId": "11034120",
       "name": "劫焰奇美拉",
+      "nameJa": "劫焔のキマイラ",
       "cls": "巫师",
       "cost": 8,
       "type": "minion",
-      "count": 1,
+      "count": 3,
       "presence": 1,
-      "avgCount": 1
+      "avgCount": 3
+    }
+  ],
+  "cards": [
+    {
+      "id": "10031210",
+      "cardId": "10031210",
+      "name": "魔女的炼金炉",
+      "nameJa": "魔女の錬金釜",
+      "cls": "巫师",
+      "cost": 1,
+      "type": "amulet",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11032310",
+      "cardId": "11032310",
+      "name": "解谜旋律",
+      "nameJa": "謎解く旋律",
+      "cls": "巫师",
+      "cost": 1,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10731120",
+      "cardId": "10731120",
+      "name": "小型怪兽",
+      "nameJa": "リトルビースト",
+      "cls": "巫师",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10732120",
+      "cardId": "10732120",
+      "name": "甜蜜猎食者",
+      "nameJa": "プリティープレデター",
+      "cls": "巫师",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11031120",
+      "cardId": "11031120",
+      "name": "戏法女巫",
+      "nameJa": "トリックウィッチ",
+      "cls": "巫师",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11033310",
+      "cardId": "11033310",
+      "name": "诺茵华薇儿的审讯",
+      "nameJa": "ノインハウエルの尋問",
+      "cls": "巫师",
+      "cost": 2,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10732110",
+      "cardId": "10732110",
+      "name": "迷人怪兽",
+      "nameJa": "チャーミングモンスター",
+      "cls": "巫师",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10733310",
+      "cardId": "10733310",
+      "name": "饕餮魔咒",
+      "nameJa": "グラトンスペル",
+      "cls": "巫师",
+      "cost": 4,
+      "type": "spell",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11034110",
+      "cardId": "11034110",
+      "name": "迷歌侦探·诺茵华薇儿",
+      "nameJa": "迷歌探偵・ノインハウエル",
+      "cls": "巫师",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10733110",
+      "cardId": "10733110",
+      "name": "甜美存在",
+      "nameJa": "スウィートエンティティ",
+      "cls": "巫师",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "11033110",
+      "cardId": "11033110",
+      "name": "歌剧助手",
+      "nameJa": "歌劇の助手",
+      "cls": "巫师",
+      "cost": 5,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "10734110",
+      "cardId": "10734110",
+      "name": "万食的安纳提玛·拉拉安瑟姆",
+      "nameJa": "万食のアナテマ・ララアンセム",
+      "cls": "巫师",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10533110",
+      "cardId": "10533110",
+      "name": "元素支配者",
+      "nameJa": "エレメンタルガバナー",
+      "cls": "巫师",
+      "cost": 7,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
+      "id": "11034120",
+      "cardId": "11034120",
+      "name": "劫焰奇美拉",
+      "nameJa": "劫焔のキマイラ",
+      "cls": "巫师",
+      "cost": 8,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
     }
   ],
   "phi": {

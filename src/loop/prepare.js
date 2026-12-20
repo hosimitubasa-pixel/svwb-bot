@@ -8,7 +8,9 @@
 
 import { loadDecks } from '../knowledge/decks.js';
 import { inferDecks, selectCounterplay } from '../knowledge/infer.js';
-import { buildCandidates } from '../decide/heuristic.js';
+import { nativeCandidates } from '../core/native.js';
+import { config } from '../../config.js';
+import { summarize } from '../decide/heuristic.js';
 import { renderTurn } from '../observe/render.js';
 import { triggeredLessons } from '../memory/lessons.js';
 
@@ -29,7 +31,10 @@ export function prepareTurn(state, ruleset, lessonLib = null) {
   const lib = loadDecks();
   const inference = inferDecks(state, lib);
   const counterplay = selectCounterplay(inference, lib);
-  const candidates = buildCandidates(state, ruleset);
+  const candidates = nativeCandidates(state, config.maxCandidates).map(({ next, ...candidate }) => ({
+    ...candidate,
+    summary: summarize(state, candidate.action, next, ruleset),
+  }));
 
   // 只有触发条件成立的 active 经验才会进入 prompt
   // candidates 一并传下去：有的触发器（漏掉更优动作）必须看候选评分才能判定

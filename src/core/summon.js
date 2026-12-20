@@ -12,7 +12,17 @@
 // （两者存在不同数组）。当前一律先伤害后召唤。对「先伤害后召唤」的卡完全正确；
 // 对「先召唤后伤害」的卡会漏算自己衍生物的伤亡，方向上属于**低估**，可接受。
 
-import { gatePasses, gateSatisfied, payConsumeGate, initEarthSigil, bumpCounters, evolveByEffect } from './dynamic.js';
+import {
+  gatePasses,
+  gateSatisfied,
+  payConsumeGate,
+  hasEvidenceAmuletSlot,
+  initEarthSigil,
+  isEvidenceAmuletCard,
+  placeAmuletWithStacking,
+  bumpCounters,
+  evolveByEffect,
+} from './dynamic.js';
 
 /**
  * 「召唤随机1个『A』或『B』」：把同一组的候选折成实际召唤的那一条。
@@ -98,9 +108,11 @@ export function applySummonOps(side, ops, ruleset, nextUid, opts = {}) {
     // 「召唤1张『X』」的目标可以是护符（海盗旗、月影指环…）。护符不能攻击、
     // 不参与进化，且带【吟唱_N】倒计数——这些都靠 op.type/countdown 内联过来。
     const isAmulet = !copySrc && op.type === 'amulet';
-    const keywords = copySrc
+    const noLastWords = op.loseLastWords === true || copySrc?.noLastWords === true;
+    const rawKeywords = copySrc
       ? [...(copySrc.keywords ?? [])]
       : (Array.isArray(op.keywords) ? op.keywords : []);
+    const keywords = noLastWords ? rawKeywords.filter((k) => k !== '谢幕曲') : rawKeywords;
     // 关键词 → 场面标记。**复制体只继承本随从当前已经带上的场面标记**
     // （守护 / 疾驰 / 屏障…）——「复制」复制的是场面状态，不是卡面。
     // 这里不能再叠加 `keywords → grantsOf` 的投影：`keywords` 是卡面词提取，会把
@@ -197,9 +209,15 @@ export function applySummonOps(side, ops, ruleset, nextUid, opts = {}) {
     const copiedEvolved = copySrc && !preEvo ? copySrc.evolved === true : false;
     const copiedSuperEvolved = copySrc && !preEvo ? copySrc.superEvolved === true : false;
 
+    // 【证据】护符是合并进已有栏位（不占新格）：满场时也必须放行，否则「效果召唤证据」
+    // 在 5 格满场时会被 cap 拦掉，与真实规则相反。
+    const evidCard = isAmulet && isEvidenceAmuletCard(identity.tribe, keywords, 'amulet');
+
     for (let i = 0; i < count; i += 1) {
+      // 逐次判：本次召唤自己就可能把「没有证据栏位」变成「有」，下一次它就能合并了。
+      const mergeIntoEvidence = evidCard && hasEvidenceAmuletSlot(side);
       // 场面满了就不再召唤。真实规则是「放不下就不登场」，不是替换。
-      if (used() >= cap) break;
+      if (!mergeIntoEvidence && used() >= cap) break;
       const uMarks = marks.slice();
       const uTempMarks = tempMarks.slice();
       const canActNow = uMarks.includes('rush') || uMarks.includes('canHitLeader')
@@ -232,6 +250,7 @@ export function applySummonOps(side, ops, ruleset, nextUid, opts = {}) {
         // 召唤复制体必须完整继承来源随从的当前状态（含身材、进化、超进化、词条等）。
         evolved: copiedEvolved,
         ...(copiedSuperEvolved ? { superEvolved: true } : {}),
+        ...(noLastWords ? { noLastWords: true } : {}),
       };
       if (isAmulet) {
         u.cardType = 'amulet';
@@ -241,8 +260,11 @@ export function applySummonOps(side, ops, ruleset, nextUid, opts = {}) {
         // 【土之印】护符自带 1 个土之印堆叠（stack=1，只占一格场地）。
         // 不走 player.counters：土之秘术读的是场面，镜像两份迟早漂移。
         initEarthSigil(u, ruleset);
-        if (!side.amulets) side.amulets = [];
-        side.amulets.push(u);
+        // 证据护符合并进已有栏位（stack 累加、重置本回合启动锁），其余护符追加新栏位。
+        const placed = placeAmuletWithStacking(side, u, ruleset);
+        added.push(placed.unit);
+        // 异名证据接管栏位时旧卡离场：这条通道拿不到收尸回调，旧卡的【消失时】不会
+        // 结算——已知偏差，与「效果召唤不发动入场曲」同一取舍。
       } else {
         side.board.push(u);
         // 【协作】数的是「随从登场」，召唤出来的也算（含衍生物、亡者召还、瞬念召唤——

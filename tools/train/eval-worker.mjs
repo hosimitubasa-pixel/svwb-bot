@@ -4,7 +4,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { loadRuleset } from '../../src/knowledge/ruleset.js';
 import { loadCards } from '../../src/knowledge/cards.js';
 import { rememberEffects } from '../../src/core/effects.js';
-import { enumerateActions } from '../../src/core/legality.js';
+import { enumerateActions, applyActionLocally } from '../../src/core/legality.js';
 import { actionKey } from '../../src/core/types.js';
 import { createMockAdapter } from '../../src/adapter/mock-game.js';
 import { KEYWORD_VALUE, positionValue } from '../../src/decide/heuristic.js';
@@ -13,6 +13,7 @@ import { phiVector } from '../../src/decide/phi-vector.js';
 import { createDecider, buildMulligan, buildTeContext } from './decider-factory.mjs';
 import { makeTeOpts } from './te-defaults.mjs';
 import { normalizeDeck } from './meta-pool.mjs';
+import { rustSearchTurnEnds } from './rust-bridge.mjs';
 
 const ruleset = await loadRuleset();
 const cards = loadCards();
@@ -22,10 +23,11 @@ const oppEntries = Array.isArray(workerData?.oppEntries) ? workerData.oppEntries
 const oppArm = String(workerData?.oppArm ?? 'heurTuned');
 const oppTeNodeCap = Number(workerData?.oppTeNodeCap ?? 12000);
 const maxTurns = Number(workerData?.maxTurns ?? 45);
+const backend = String(workerData?.backend ?? 'rust');
 
 const oppDecks = oppEntries.map((e) => normalizeDeck(e.deck, e.key));
 const oppDeciders = oppDecks.map((d) =>
-  createDecider(oppArm, { deck: d, ruleset, cards, modelPath: 'auto', teNodeCap: oppTeNodeCap }),
+  createDecider(oppArm, { deck: d, ruleset, cards, modelPath: 'auto', teNodeCap: oppTeNodeCap, backend }),
 );
 
 const harvestOppCache = new Map();
@@ -36,7 +38,7 @@ function getHarvestOppDeciders(harvestOppArm) {
     harvestOppCache.set(
       arm,
       oppDecks.map((d) =>
-        createDecider(arm, { deck: d, ruleset, cards, modelPath: 'auto', teNodeCap: oppTeNodeCap }),
+        createDecider(arm, { deck: d, ruleset, cards, modelPath: 'auto', teNodeCap: oppTeNodeCap, backend }),
       ),
     );
   }
@@ -61,7 +63,7 @@ function hasNewCardInHand(cur, prev) {
 }
 
 /** 回合内动作计划缓存包装器：避免同一回合无新抽牌时反复枚举 TurnEnds，同时确保 .reset() 可干净复原。 */
-function makeCachedTeDecider(teLeaf, teOpts, r12Pick, rs) {
+function makeCachedTeDecider(searchTurnEndsFn, r12Pick, rs) {
   let planTurn = -1;
   let planQueue = [];
   let planDeckCount = -1;
@@ -97,8 +99,7 @@ function makeCachedTeDecider(teLeaf, teOpts, r12Pick, rs) {
       }
     }
     reset();
-    teLeaf.refresh(st);
-    const r = enumerateTurnEnds(st, rs, teOpts);
+    const r = searchTurnEndsFn(st);
     if (r.exact && Number.isInteger(r.index) && acts[r.index]) {
       planTurn = curTurn;
       planDeckCount = curDeckCount;
@@ -119,7 +120,7 @@ let cachedMyKey = '';
 let cachedMyDecider = null;
 
 function getMyDecider(myDeck, { meArm, modelPath, lambdaOverride, disableArchetypePhi, teNodeCap, deckKey }) {
-  const key = `${deckKey}|${meArm}|${modelPath ?? 'auto'}|${lambdaOverride ?? 'def'}|${disableArchetypePhi ? 1 : 0}|${teNodeCap}`;
+  const key = `${backend}|${deckKey}|${meArm}|${modelPath ?? 'auto'}|${lambdaOverride ?? 'def'}|${disableArchetypePhi ? 1 : 0}|${teNodeCap}`;
   if (key !== cachedMyKey || !cachedMyDecider) {
     cachedMyDecider = createDecider(meArm, {
       deck: myDeck,
@@ -129,6 +130,7 @@ function getMyDecider(myDeck, { meArm, modelPath, lambdaOverride, disableArchety
       lambdaOverride: lambdaOverride ?? null,
       disableArchetypePhi: Boolean(disableArchetypePhi),
       teNodeCap,
+      backend,
     });
     cachedMyKey = key;
   }
@@ -148,7 +150,7 @@ function ensureRoster(rosterKey, rosterDecks) {
 }
 
 function getRosterDecider(idx, armName, teNodeCap, modelPath = 'auto') {
-  const key = `${idx}|${armName}|${teNodeCap}|${modelPath}`;
+  const key = `${backend}|${idx}|${armName}|${teNodeCap}|${modelPath}`;
   if (!cachedRosterDeciders.has(key)) {
     cachedRosterDeciders.set(
       key,
@@ -158,6 +160,7 @@ function getRosterDecider(idx, armName, teNodeCap, modelPath = 'auto') {
         cards,
         modelPath,
         teNodeCap,
+        backend,
       }),
     );
   }
@@ -339,18 +342,26 @@ parentPort.on('message', async (msg) => {
         disableArchetypePhi: Boolean(disableArchetypePhi),
         teNodeCap,
         perFirstCap: 600,
+        backend,
       });
+
+      const makeSearchFn = (teOpts) => (backend === 'rust'
+        ? (st) => rustSearchTurnEnds(st, ctx.rustPayloads, teOpts)
+        : (st) => {
+            ctx.teLeaf.refresh(st);
+            return enumerateTurnEnds(st, ruleset, teOpts);
+          });
 
       const useR12Only = meArm === 'r12mix';
       const mainDecider = useR12Only
         ? Object.assign((st) => ctx.r12Pick(st), { reset: () => {} })
-        : makeCachedTeDecider(ctx.teLeaf, ctx.teOpts, ctx.r12Pick, ruleset);
+        : makeCachedTeDecider(makeSearchFn(ctx.teOpts), ctx.r12Pick, ruleset);
 
       const forkTeOpts = makeTeOpts(ctx.teLeaf.valueFn, {
         nodeCap: forkNodeCap,
         perFirstCap: forkPerFirstCap,
       });
-      const rawForkA7 = makeCachedTeDecider(ctx.teLeaf, forkTeOpts, ctx.r12Pick, ruleset);
+      const rawForkA7 = makeCachedTeDecider(makeSearchFn(forkTeOpts), ctx.r12Pick, ruleset);
       let forkStartTurn = -1;
       const forkDecider = (st) => {
         if (useR12Only) return ctx.r12Pick(st);
@@ -463,15 +474,25 @@ parentPort.on('message', async (msg) => {
           const acts = enumerateActions(st, ruleset);
           if (acts.length < 2) continue;
 
-          ctx.teLeaf.refresh(st);
-          const r = enumerateTurnEnds(st, ruleset, { ...ctx.teOpts, perFirst: 1 });
-          const pf = r.perFirst;
-          if (!(pf instanceof Map) || pf.size < 2) continue;
-
+          let r;
           const items = [];
-          for (const [idx, entry] of pf.entries()) {
-            if (!Number.isInteger(idx) || idx < 0 || idx >= acts.length || !entry?.st) continue;
-            items.push({ idx, action: acts[idx], v: Number(entry.v ?? -Infinity), endSt: entry.st });
+          if (backend === 'rust') {
+            r = rustSearchTurnEnds(st, ctx.rustPayloads, ctx.teOpts, { perFirst: 1 });
+            if (!Array.isArray(r.perFirst) || r.perFirst.length < 2) continue;
+            for (const entry of r.perFirst) {
+              const idx = entry?.firstIndex;
+              if (!Number.isInteger(idx) || idx < 0 || idx >= acts.length) continue;
+              items.push({ idx, action: acts[idx], v: Number(entry.v ?? -Infinity), moves: entry.moves, endSt: null });
+            }
+          } else {
+            ctx.teLeaf.refresh(st);
+            r = enumerateTurnEnds(st, ruleset, { ...ctx.teOpts, perFirst: 1 });
+            const pf = r.perFirst;
+            if (!(pf instanceof Map) || pf.size < 2) continue;
+            for (const [idx, entry] of pf.entries()) {
+              if (!Number.isInteger(idx) || idx < 0 || idx >= acts.length || !entry?.st) continue;
+              items.push({ idx, action: acts[idx], v: Number(entry.v ?? -Infinity), moves: entry.moves, endSt: entry.st });
+            }
           }
           items.sort((a, b) => b.v - a.v);
 
@@ -493,8 +514,20 @@ parentPort.on('message', async (msg) => {
 
           const group = [];
           for (const item of picked) {
-            const vec = Array.from(phiVector(item.endSt, ctx.harvestOpts));
-            const leafPhi = positionValue(item.endSt, { weights: ctx.harvestOpts.weights, keywords: KEYWORD_VALUE });
+            let endSt = item.endSt;
+            if (!endSt) {
+              endSt = st;
+              if (Array.isArray(item.moves) && item.moves.length > 0) {
+                for (const mv of item.moves) {
+                  endSt = applyActionLocally(endSt, mv, ruleset);
+                  if (mv?.type === 'END_TURN' || endSt.winner) break;
+                }
+              } else if (item.action?.type !== 'END_TURN') {
+                endSt = applyActionLocally(endSt, item.action, ruleset);
+              }
+            }
+            const vec = Array.from(phiVector(endSt, ctx.harvestOpts));
+            const leafPhi = positionValue(endSt, { weights: ctx.harvestOpts.weights, keywords: KEYWORD_VALUE });
 
             const fad = makeAdapter();
             let fok = true;

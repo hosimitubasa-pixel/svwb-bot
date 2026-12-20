@@ -35,7 +35,12 @@
     {
       "id": "10573310",
       "name": "诚心的尽小花",
-      "count": 3
+      "count": 2
+    },
+    {
+      "id": "10974110",
+      "name": "束刃的罪人·卡特斯罗特",
+      "count": 1
     },
     {
       "id": "10574120",
@@ -126,9 +131,20 @@
       "cls": "复仇者",
       "cost": 1,
       "type": "spell",
-      "count": 3,
+      "count": 2,
       "presence": 1,
-      "avgCount": 3
+      "avgCount": 2
+    },
+    {
+      "id": "10974110",
+      "name": "束刃的罪人·卡特斯罗特",
+      "nameJa": "截断の罪人・カットスロート",
+      "cls": "复仇者",
+      "cost": 1,
+      "type": "minion",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
     },
     {
       "id": "10574120",

@@ -6,6 +6,9 @@ use crate::core::states::has_grant;
 use crate::decide::heuristic::{
   grants_value_mask_fast, score_action_gs, EvalOpts, ResolvedKeywords,
 };
+use crate::decide::te_leaf::{
+  deer_eot_pool, eot_projection_applicable, project_eot_foe_health,
+};
 use crate::profile::{self, Bucket};
 
 pub const SEARCH_THREAT_WEIGHT: f64 = 0.5;
@@ -26,6 +29,10 @@ struct SwingUnit {
   hp: i32,
   kw_val: f64,
   is_guard: bool,
+  can_evolve: bool,
+  face: bool,
+  trade: bool,
+  sep: bool,
 }
 
 impl SwingUnit {
@@ -40,6 +47,10 @@ impl SwingUnit {
       hp: u.health,
       kw_val,
       is_guard,
+      can_evolve: !u.evolved && !u.super_evolved && !crate::core::states::cannot_attack_at_all(u),
+      face: crate::core::states::attack_policy_of(u).leader,
+      trade: crate::core::states::attack_policy_of(u).followers,
+      sep:false,
     }
   }
 
@@ -49,9 +60,47 @@ impl SwingUnit {
   fn value(&self) -> f64 {
     ((self.atk as f64) * 1.5 + (self.hp as f64) * 0.5) + self.kw_val
   }
+
+  /// 与 `from_unit` 同口径，但血量可被回合末投影覆盖（鹿王的 `onTurnEnd` 扫场）。
+  #[inline]
+  fn from_unit_hp(u: &Unit, hp: i32) -> Self {
+    let is_guard = has_grant(u, grant_flags::GUARD)
+      || (!u.keywords.is_empty() && u.keywords.iter().any(|k| k == "守护"));
+    let kw_val = grants_value_mask_fast(u.grants, u.extra_grants(), &ResolvedKeywords::DEFAULT);
+    Self {
+      atk: u.attack,
+      hp,
+      kw_val,
+      is_guard,
+      can_evolve: !u.evolved && !u.super_evolved && !crate::core::states::cannot_attack_at_all(u),
+      face: crate::core::states::attack_policy_of(u).leader,
+      trade: crate::core::states::attack_policy_of(u).followers,
+      sep:false,
+    }
+  }
 }
 
-fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp: i32) -> OpponentSwing {
+pub(crate) fn public_evo_bonus(state:&GameState)->i32 {
+  use crate::core::state::Seat;
+  let opp=&state.opponent;
+  let second=state.my_seat==Seat::First;
+  let turn=state.turn+i32::from(!second);
+  if opp.sep_remaining>0 && (opp.super_evolve_unlocked || turn>=if second {6}else{7}) {3}
+  else if opp.ep_remaining>0 && turn>=if second {4}else{5} {2}
+  else {0}
+}
+
+fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], state: &GameState) -> OpponentSwing {
+  let start_hp=state.me.health;
+  let extra=public_evo_bonus(state);
+  if extra>0 {
+    if let Some(a)=theirs.iter_mut().filter(|u| u.can_evolve && u.hp>0 && u.atk>0)
+      .max_by_key(|u|u.atk) {
+      a.atk+=extra;
+      a.hp+=extra;
+      a.sep=extra==3;
+    }
+  }
   if theirs.len() > 1 {
     theirs.sort_unstable_by(|a, b| b.atk.cmp(&a.atk));
   }
@@ -80,13 +129,13 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
       if target.hp <= 0 {
         continue;
       }
-      if has_guard && !target.is_guard {
+      if !attacker.trade || has_guard && !target.is_guard {
         continue;
       }
       let target_hp = target.hp.max(0);
       let killed = atk >= target_hp;
       let back = target.atk.max(0);
-      let attacker_dies = back >= attacker.hp;
+      let attacker_dies = !attacker.sep && back >= attacker.hp;
       let tv = target.value();
       let killed_value = if killed {
         tv
@@ -94,7 +143,7 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
         tv * SEARCH_MAIM_RATIO * ((atk as f64) / (target_hp.max(1) as f64))
       };
       let loss_value = if attacker_dies { atk_val } else { 0.0 };
-      let g = killed_value - loss_value;
+      let g = killed_value - loss_value + if killed && attacker.sep { SEARCH_FACE_AGAINST_ME } else { 0. };
       if best_idx.is_none() || g > best_g {
         best_idx = Some(ti);
         best_g = g;
@@ -103,7 +152,7 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
       }
     }
 
-    let face_gain = if has_guard {
+    let face_gain = if has_guard || !attacker.face {
       f64::NEG_INFINITY
     } else {
       (atk as f64) * SEARCH_FACE_AGAINST_ME
@@ -120,6 +169,7 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
 
     gain += best_g;
     if best_killed {
+      if attacker.sep {hp-=1.;}
       mine[ti].hp = 0;
       if mine[ti].is_guard {
         guard_count -= 1;
@@ -139,6 +189,12 @@ fn eval_swing_slices(mine: &mut [SwingUnit], theirs: &mut [SwingUnit], start_hp:
 }
 
 /// 对齐 `src/decide/search.js` 的 `opponentSwing(next)`。
+///
+/// 回合末投影：叶面常停在「我方还在行动」的中间态，此时冰界鹿王 10714120 的
+/// `onTurnEnd`（按自身攻击力分配伤害）还没结算。不投影的话，靠鹿王扫场解干净
+/// 的路线会被按**满场**敌人判成必死（吃 −1000），于是「出鹿王解场」永远输给
+/// 「出个守护硬挡」。这里只做纯读投影（`project_eot_foe_health`），不跑
+/// `END_TURN`（那会把回合真的翻过去，见 STATUS §8.4）。
 #[inline]
 pub fn opponent_swing(next: &GameState) -> OpponentSwing {
   let _p_swing = profile::scope(Bucket::LeafSwing);
@@ -148,13 +204,22 @@ pub fn opponent_swing(next: &GameState) -> OpponentSwing {
       lethal: next.me.health <= 0,
     };
   }
+  let foe_hp_overlay: Option<Vec<i32>> = if eot_projection_applicable(next) {
+    project_eot_foe_health(&next.opponent.board, deer_eot_pool(&next.me.board))
+  } else {
+    None
+  };
+  debug_assert!(foe_hp_overlay
+    .as_ref()
+    .is_none_or(|o| o.len() == next.opponent.board.len()));
   const STACK_CAP: usize = 12;
   if next.me.board.len() <= STACK_CAP && next.opponent.board.len() <= STACK_CAP {
     let mut theirs_buf = [SwingUnit::default(); STACK_CAP];
     let mut theirs_len = 0_usize;
-    for u in next.opponent.board.iter() {
-      if u.health > 0 {
-        theirs_buf[theirs_len] = SwingUnit::from_unit(u);
+    for (i, u) in next.opponent.board.iter().enumerate() {
+      let hp = foe_hp_overlay.as_ref().map_or(u.health, |o| o[i]);
+      if u.health > 0 && hp > 0 {
+        theirs_buf[theirs_len] = SwingUnit::from_unit_hp(u, hp);
         theirs_len += 1;
       }
     }
@@ -175,15 +240,18 @@ pub fn opponent_swing(next: &GameState) -> OpponentSwing {
     return eval_swing_slices(
       &mut mine_buf[..mine_len],
       &mut theirs_buf[..theirs_len],
-      next.me.health,
+      next,
     );
   }
   let mut theirs: Vec<SwingUnit> = next
     .opponent
     .board
     .iter()
-    .filter(|u| u.health > 0)
-    .map(SwingUnit::from_unit)
+    .enumerate()
+    .filter_map(|(i, u)| {
+      let hp = foe_hp_overlay.as_ref().map_or(u.health, |o| o[i]);
+      (u.health > 0 && hp > 0).then(|| SwingUnit::from_unit_hp(u, hp))
+    })
     .collect();
   if theirs.is_empty() {
     return OpponentSwing {
@@ -198,7 +266,7 @@ pub fn opponent_swing(next: &GameState) -> OpponentSwing {
     .filter(|u| u.health > 0)
     .map(SwingUnit::from_unit)
     .collect();
-  eval_swing_slices(&mut mine, &mut theirs, next.me.health)
+  eval_swing_slices(&mut mine, &mut theirs, next)
 }
 
 pub fn apply_lethal_plan(state: &GameState, actions: &[Action], scores: &mut [f64]) -> bool {

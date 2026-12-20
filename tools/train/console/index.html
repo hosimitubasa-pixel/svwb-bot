@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardbot · 云端训练</title><link rel="stylesheet" href="/app.css">
+<body>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="34" viewBox="0 0 34 34" fill="none"><rect x="1" y="7" width="18" height="23" rx="4" transform="rotate(-13 1 7)" fill="#86e4bd"/><rect x="11" y="3" width="20" height="26" rx="4" stroke="#143a36" stroke-width="2" fill="white"/><path fill="#159a72" d="m21 8 6 8-6 8-6-8z"/></svg>Cardbot <span>云端训练</span></div><div class="host"><i id="online"></i><span id="host">连接中</span></div></div></header>
+<main class="wrap">
+<div class="title"><div><div class="eyebrow">RUST ENGINE　/　93 维 MLP</div><label class="choose">切换卡组<select id="pick" aria-label="切换训练卡组"></select></label><div id="rosterTools"><button id="addDeck">＋ 新增卡组</button><button id="editDeck">编辑卡组</button><button id="removeDeck">移出循环</button></div>
+<dialog id="editor" aria-labelledby="editorTitle">
+<div class="bar"><strong id="editorTitle"></strong><button id="closeEditor" aria-label="关闭">×</button></div>
+<p id="inherit"></p>
+<label>卡组名称<input id="deckName" maxlength="48"></label>
+<div class="pool"><div><label>可用卡牌<input id="cardSearch" type="search" placeholder="搜索名称、费用或卡牌 ID"></label><div id="available"></div></div>
+<div><div class="bar"><b id="deckSize"></b><button id="emptyDeck">清空草稿</button></div><div id="included"></div></div></div>
+<p>保存后重建全部对阵，重新排名和采样。旧模型、样本和记录保留在原目录。</p>
+<div class="bar"><span id="editError" role="alert"></span><button id="saveDeck">保存卡组</button></div>
+</dialog><div id="familyInfo" class="muted"></div><div id="desc" class="muted"></div></div><span id="phase" class="badge">连接中</span></div>
+<button id="return" hidden></button>
+<p id="notice" hidden></p>
+<section id="externalPanel" class="external" hidden><div class="bar"><h2 id="extTitle">当前任务总览</h2><small id="extBadge" class="badge"></small></div><p id="extDesc" class="muted"></p><div id="extTrain" class="ext-grid"></div><div id="extEval" class="scroll"></div><pre id="extLog" hidden></pre></section>
+<div class="grid">
+<section class="progress"><div class="bar"><h2>采样进度</h2><span class="muted" id="source"></span></div>
+<div class="numbers"><b id="count">—</b><span id="total"></span><strong id="percent"></strong></div>
+<div class="track"><div id="fill"></div></div>
+<div class="stats"><div>最近速度<b id="rate">—</b></div><div>本机样本<b id="samples">—</b></div><div>本段预计剩余<b id="eta">—</b></div></div>
+<div class="bar"><h3>分片状态</h3><small id="tileUnit">每格 100 局</small></div>
+<div id="tiles"></div>
+<div class="legend"><span><i></i>待采样</span><span><i class="doing"></i>执行中</span><span><i class="local"></i>本机完成</span><span><i class="cloud"></i>已上传</span></div>
+<div id="current"></div>
+</section>
+<section class="controls"><h2>任务设置</h2>
+<form id="params"><fieldset id="fields">
+<label>存储位置<select id="storage"><option value="disk">实例磁盘</option><option value="cloud">Google Cloud Storage</option></select></label>
+<label id="cloudfield" hidden>存储桶与目录<input id="uri" placeholder="gs://my-bucket/elite18/r1" autocomplete="off"></label>
+<div class="pair"><label>起始编号<input id="start" type="number" min="0" step="100" required></label><label>结束编号（不含）<input id="stop" type="number" min="100" step="100" required></label></div>
+<div class="pair"><label>采样线程<input id="threads" type="number" min="1" required></label><label>训练轮次<input id="epochs" type="number" min="1" max="300" required></label></div>
+<label>连续训练轮数<input id="rounds" type="number" value="1" min="1" max="20" required></label>
+<p class="hint" id="hint"></p></fieldset>
+<button data-job="league" class="primary">▶　全池循环 · 优先提升最低胜率</button>
+<button data-job="pipeline">仅循环当前卡组</button><div class="pair"><button data-job="sample">仅采样</button><button data-job="train">训练并验收</button></div>
+<button data-job="evaluate">验收已有候选</button>
+<div class="pair"><button data-job="check" class="text">检查连接</button><button id="cancel" type="button" class="stop">停止任务</button></div></form></section>
+<section class="training"><div class="bar"><h2>模型训练</h2><small id="epoch"></small></div><p>128 → 128 → 64　 ·　 SiLU　 ·　 混合损失　 ·　 独立特征屏蔽</p><div id="models"></div></section>
+<section class="matrix"><div class="bar"><h2>全池实战排名</h2><button id="stopLeague" class="stop" type="button">停止全池循环</button></div>
+<p id="leagueState"></p><p id="diagnosis"></p>
+<div class="scroll"><table><thead><tr><th>卡组</th><th>场次</th><th>胜率</th><th>先手</th><th>后手</th><th>调度</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p>每套与其余 <span id="oppCount"></span> 套各打 100 局。连续两轮提升后仍垫底时检查特征覆盖、验证损失与实战增益。通过检查后跳过该卡组，保留其对手资格。</p></section>
+<section class="matrix">
+<div class="bar"><h2>对战胜率矩阵</h2><button type="button" id="rankOnly" data-job="rank">仅更新矩阵</button></div>
+<p id="matchSource"></p>
+<div id="scale">行是我方，列是对手 <span class="strong">≥60%</span><span class="good">＞50%</span><span class="even">50%</span><span class="weak">＜50%</span><span class="bad">≤40%</span></div>
+<p id="matchDetail"></p>
+<div class="scroll" id="heatScroll"><table id="matchups" aria-label="全池对战胜率"></table></div>
+<p>每组 100 局，先后手各半。胜率按胜场除以总局数，平局计入分母。横线为内战，圆点为缺少数据。相同配置复用已完成的排名。</p></section>
+<section class="matrix"><div class="bar"><h2>当前卡组采样与模型验收</h2><small id="cycle"></small></div>
+<p id="audit"></p><p id="decision"></p><div class="scroll"><table><thead><tr><th>对手</th><th>采样局数</th><th>实战</th><th>先手</th><th>后手</th><th>现役</th><th>候选</th><th>变化</th><th>候选先手</th><th>候选后手</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<p>采样统计来自实例上的原始对局。验收另用相同种子，每个对手每版各 100 局，先后手各半。总胜率提升超过 1 个百分点时自动部署至云端，下一轮生效。</p></section>
+<section class="log"><div class="bar"><h2>运行日志</h2><small>UTC　·　自动刷新</small></div><pre id="log"></pre></section>
+</div>
+<footer><span id="resources"></span><span id="version"></span></footer>
+</main>
+<dialog id="login"><form id="auth"><h2>连接训练实例</h2><p>请在实例 SSH 终端查看访问码。</p><pre>cat ~/cardbot/.console-token</pre><label>控制台访问码<input id="secret" type="password" autocomplete="current-password" required></label><button class="primary">连接</button><p id="autherr"></p></form></dialog>
+<script src="/app.js"></script></body></html>

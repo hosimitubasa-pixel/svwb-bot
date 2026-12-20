@@ -688,11 +688,43 @@ pub fn score_candidates_rollout(
   }
 
   let _ = effects_of_unit;
-  let best_index = if scores.is_empty() {
+  let mut best_index = if scores.is_empty() {
     0
   } else {
     argmax_index(&scores)
   };
+  // 面临敌方场面致死威胁且仍有可打/可攻/可进化动作时，严禁被 END_TURN 静态估值倒挂误选为直接挂机
+  if actions
+    .get(best_index)
+    .is_some_and(|a| a.action_type == "END_TURN")
+  {
+    let non_end_best = actions
+      .iter()
+      .enumerate()
+      .filter(|(_, a)| a.action_type != "END_TURN")
+      .max_by(|(ia, _), (ib, _)| scores[*ia].total_cmp(&scores[*ib]))
+      .map(|(i, _)| i);
+    if let Some(alt_idx) = non_end_best {
+      let foe_atk: i32 = state
+        .opponent
+        .board
+        .iter()
+        .filter(|u| u.health > 0)
+        .map(|u| u.attack.max(0))
+        .sum();
+      let under_lethal =
+        opponent_swing(state).lethal || (state.me.health > 0 && foe_atk >= state.me.health);
+      let has_action = actions.iter().any(|a| {
+        matches!(
+          a.action_type.as_ref(),
+          "PLAY_CARD" | "ATTACK" | "EVOLVE" | "SUPER_EVOLVE" | "ACTIVATE"
+        )
+      });
+      if under_lethal && has_action {
+        best_index = alt_idx;
+      }
+    }
+  }
   let action = actions.get(best_index).cloned();
 
   RolloutDecision {

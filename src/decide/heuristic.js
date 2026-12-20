@@ -207,7 +207,8 @@ export const KEYWORD_VALUE = {
   aura: 1.0, // 灵气：不能被对手指定
   barrier: 1.0, // 屏障：白挡一次伤害
   destroy: 1.5, // 毁灭：交换时无视对方血量
-  drain: 0.8, // 虹吸：每次攻击都回血
+  bane: 1.5, // 必杀：交换时直接毁灭对方单位（与毁灭同源，原先整个关键词无定价）
+  drain: 2.5, // 虹吸：每次攻击都回血（比毁灭更值钱：不用换掉也能赚）
   cantBeAttacked: 1.0, // 不能被攻击
 };
 
@@ -479,7 +480,9 @@ export function positionValue(state, opts = {}) {
         const hit = Array.isArray(tr)
           ? tr.some((x) => String(x ?? '').includes('证据'))
           : String(tr ?? '').includes('证据');
-        if (hit) s += 1;
+        // 证据护符合并成一个栏位、层数记在 stack：按层计价，否则「证据×3」与「证据×1」
+        // 等价，叠起来的那两层在评分里等于不存在。
+        if (hit) s += Math.max(1, Number(u?.stack) || 1);
       }
       return s;
     };

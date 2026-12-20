@@ -10,7 +10,7 @@ use crate::core::registry::{CardRegistry, EmblemDef, StaticCard};
 use crate::core::ruleset::Ruleset;
 use crate::core::state::{
   empty_arc_str, grant_flags, intern_counter_key, ActorRef, CardType, CounterKey, Emblem,
-  HandCard, PlayerState, Unit,
+  ExpireMark, HandCard, PlayerState, Unit, UnitRare,
 };
 use crate::core::states::has_grant;
 use serde_json::Value;
@@ -272,8 +272,11 @@ impl FastGateTerm {
         (n >= *min, *negate)
       }
       Self::SourceFused { min, negate } => {
-        let ok = self_unit.is_some_and(|u| u.fused_count >= *min);
-        (ok, *negate)
+        let fc = self_unit
+          .map(|u| u.fused_count)
+          .or_else(|| card.map(|c| c.fused))
+          .unwrap_or(0);
+        (fc >= *min, *negate)
       }
       Self::UnitEvolved { want, negate } => {
         let ok = self_unit.is_some_and(|u| u.evolved == *want);
@@ -468,6 +471,7 @@ impl FastWhere {
 pub enum FastDmgTo {
   EnemyLeader,
   SelfLeader,
+  SelfUnit,
   BothLeader,
   LowestLeader,
   EnemyFollowerAll,
@@ -493,6 +497,7 @@ pub enum FastDestroyTo {
   SelfOtherCardAll,
   SelfFollowerChosen,
   SelfFollowerRandom,
+  SelfCardRandom,
   SelfCard,
   AttackTarget,
   RandomEnemyFollowerExceptAttackTarget,
@@ -715,6 +720,9 @@ pub struct FastSummonOp {
   pub grants: u32,
   pub countdown: Option<i32>,
   pub count: usize,
+  pub lose_last_words: bool,
+  pub vanish_on_leave: bool,
+  pub expire: Option<ExpireMark>,
   pub gate: FastGate,
 }
 
@@ -732,6 +740,7 @@ pub struct FastToHandOp {
   pub attack: i32,
   pub health: i32,
   pub count: usize,
+  pub lose_last_words: bool,
   pub gate: FastGate,
 }
 
@@ -886,7 +895,7 @@ fn chosen_unit_fast(
 ) -> Option<ZT> {
   let zt = chosen_raw_fast(to_str, self_side, foe, chosen_target, chosen_zone)?;
   read_ro(zt, self_side, foe)
-    .filter(|u| u.health > 0)
+    .filter(|u| if matches!(zt, ZT::SelfAmulet(_) | ZT::FoeAmulet(_)) { !u.destroyed } else { u.health > 0 })
     .map(|_| zt)
 }
 
@@ -1152,6 +1161,18 @@ impl FastSummoned {
       }
     }
   }
+
+  #[inline]
+  pub fn any_live_board<F: FnMut(&Unit) -> bool>(&self, mut f: F) -> bool {
+    if let Some(h) = self.heap.as_ref() {
+      h.iter().any(|u| u.card_type != CardType::Amulet && u.health > 0 && f(u))
+    } else {
+      self.buf[..self.len]
+        .iter()
+        .flatten()
+        .any(|u| u.card_type != CardType::Amulet && u.health > 0 && f(u))
+    }
+  }
 }
 
 pub struct FastExecCtx<'a> {
@@ -1360,6 +1381,11 @@ fn execute_fast_phase1_inner(
           }
           FastDmgTo::SelfLeader => {
             hurt_leader(self_side, amt);
+          }
+          FastDmgTo::SelfUnit => {
+            if let Some(zt) = resolve_actor_zt(ctx.self_unit, self_side, foe_acc.as_ro()) {
+              strike_zt(zt, amt, self_side, &mut foe_acc, &mut result.damaged);
+            }
           }
           FastDmgTo::BothLeader => {
             hurt_leader(self_side, amt);
@@ -1717,6 +1743,59 @@ fn execute_fast_phase1_inner(
               kill_unit(false, i, self_side, &mut foe_acc);
             }
           }
+          FastDestroyTo::SelfCardRandom => {
+            let empty_f = filter.is_empty();
+            let mut cands: [(bool, usize, i32, i32); 16] = [(false, 0, 0, 0); 16];
+            let mut clen = 0_usize;
+            for (i, u) in self_side.board.iter().enumerate() {
+              if u.health > 0
+                && !same_unit_actor(false, false, i, ctx.self_unit, self_side, foe_acc.as_ro())
+                && (empty_f || filter.matches(u))
+                && clen < 16
+              {
+                cands[clen] = (false, i, u.health, u.attack);
+                clen += 1;
+              }
+            }
+            for (i, a) in self_side.amulets.iter().enumerate() {
+              if !a.destroyed
+                && !a.expired
+                && !same_unit_actor(false, true, i, ctx.self_unit, self_side, foe_acc.as_ro())
+                && (empty_f || filter.matches(a))
+                && clen < 16
+              {
+                cands[clen] = (true, i, a.health, a.attack);
+                clen += 1;
+              }
+            }
+            for _ in 0..*count {
+              if clen == 0 {
+                break;
+              }
+              let mut best_pos = 0_usize;
+              for pos in 1..clen {
+                if (cands[pos].2, cands[pos].3) < (cands[best_pos].2, cands[best_pos].3) {
+                  best_pos = pos;
+                }
+              }
+              let (is_amulet, idx, _, _) = cands[best_pos];
+              cands.copy_within((best_pos + 1)..clen, best_pos);
+              clen -= 1;
+              if is_amulet {
+                if let Some(a) = self_side.amulets.get(idx) {
+                  if !a.destroyed && (vv || !has_grant(a, grant_flags::IMMUNE_DESTROY)) {
+                    let am = &mut self_side.amulets_mut()[idx];
+                    if vv {
+                      am.vanished = true;
+                    }
+                    am.destroyed = true;
+                  }
+                }
+              } else {
+                kill_unit(false, idx, self_side, &mut foe_acc);
+              }
+            }
+          }
           FastDestroyTo::OtherFollowerRandom => {
             let mut combined: [(bool, usize, i32, i32); 16] = [(false, 0, 0, 0); 16];
             let mut clen = 0_usize;
@@ -1908,7 +1987,10 @@ fn execute_fast_phase1_inner(
         let d_atk = *atk;
         let d_hp = *hp;
         let is_temp = *temp;
-        let bump = |u: &mut Unit| {
+        let mut heals = Vec::new();
+        let mut tia_uids = Vec::new();
+        let mut lufure_uids = Vec::new();
+        let mut bump = |u: &mut Unit| {
           if u.health <= 0 {
             return;
           }
@@ -1917,6 +1999,14 @@ fn execute_fast_phase1_inner(
               return;
             }
           }
+          super::damage::record_unit_stat_gain_trigger(
+            u,
+            d_atk,
+            d_hp,
+            &mut heals,
+            &mut tia_uids,
+            &mut lufure_uids,
+          );
           u.attack = (u.attack + d_atk).max(0);
           u.health += d_hp;
           if d_hp > 0 {
@@ -2057,6 +2147,20 @@ fn execute_fast_phase1_inner(
             }
           }
         }
+        for uid in heals {
+          let own=self_side.board.iter().any(|u|u.uid==uid);
+          super::damage::heal_for_stat_gain(if own {self_side} else {foe_acc.as_mut()},1);
+        }
+        for uid in tia_uids {
+          if self_side.board.iter().any(|u| u.uid == uid) {
+            self_side.pending_tia_eve = self_side.pending_tia_eve.saturating_add(1);
+          }
+        }
+        for uid in lufure_uids {
+          if self_side.board.iter().any(|u| u.uid == uid) {
+            self_side.pending_lufure_fairy = self_side.pending_lufure_fairy.saturating_add(1);
+          }
+        }
       }
       FastDamageOp::Grant {
         to,
@@ -2086,14 +2190,14 @@ fn execute_fast_phase1_inner(
               return;
             }
           }
+          if has_rush && u.attack > 0 && !u.has_attacked_this_turn {
+            u.can_attack = true;
+          }
           if has_until {
             u.temp_grants |= marks_mask;
             return;
           }
           u.grants |= marks_mask;
-          if has_rush && u.attack > 0 && !u.has_attacked_this_turn {
-            u.can_attack = true;
-          }
         };
         #[inline]
         fn slice_tail<'a>(s: &'a [usize], limit: Option<usize>) -> &'a [usize] {
@@ -2274,11 +2378,8 @@ fn execute_fast_phase1_inner(
           match to {
             FastHealTo::SelfLeader => {
               let cap = self_side.max_health.max(self_side.health);
-              let before = self_side.health;
               self_side.health = self_side.health.max((self_side.health + amt).min(cap));
-              if self_side.health > before {
-                self_side.leader_heal_pulse += 1;
-              }
+              self_side.leader_heal_pulse += 1;
             }
             FastHealTo::SelfFollowerAll => {
               if !self_side.board.is_empty() {
@@ -2712,8 +2813,24 @@ fn execute_fast_post_damage_inner<U: FnMut(&str, &PlayerState) -> Arc<str>>(
         }
       }
 
+      // 【证据】/【土之印】护符是合并进已有栏位（不占新格）：满场时也放行，与 legality 同一口径。
+      let earth_kw = ruleset.earth_sigil_keyword();
+      let evid_card = sop.is_amulet
+        && crate::core::dynamic::is_evidence_amulet_card(
+          Some(sop.tribe.as_slice()),
+          sop.keywords.as_slice(),
+          Some(CardType::Amulet),
+        );
+      let earth_card = sop.is_amulet
+        && crate::core::dynamic::is_earth_sigil_amulet_card(
+          sop.keywords.as_slice(),
+          Some(CardType::Amulet),
+          earth_kw,
+        );
       for _ in 0..sop.count {
-        if self_side.board.len() + self_side.amulets.len() >= cap {
+        let merge_into_slot = (evid_card && crate::core::dynamic::has_evidence_amulet_slot(self_side))
+          || (earth_card && crate::core::dynamic::has_earth_sigil_slot(self_side, earth_kw));
+        if !merge_into_slot && self_side.board.len() + self_side.amulets.len() >= cap {
           break;
         }
         let uid = next_uid(sop.card_id.as_ref(), self_side);
@@ -2721,13 +2838,16 @@ fn execute_fast_post_damage_inner<U: FnMut(&str, &PlayerState) -> Arc<str>>(
           && sop.attack > 0
           && (sop.grants & (grant_flags::RUSH | grant_flags::CAN_HIT_LEADER)) != 0;
         let mut u = Unit {
-          uid,
-          card_id: sop.card_id.clone(),
+          identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+            uid,
+            card_id: sop.card_id.clone(),
+            name: sop.name.clone(),
+            cls: sop.cls.clone(),
+            tribe: sop.tribe.clone(),
+            keywords: sop.keywords.clone(),
+          }),
           card_id_num: sop.card_id_num,
           card_idx: sop.card_idx,
-          name: sop.name.clone(),
-          cls: sop.cls.clone(),
-          tribe: sop.tribe.clone(),
           card_type: if sop.is_amulet {
             CardType::Amulet
           } else {
@@ -2746,16 +2866,25 @@ fn execute_fast_post_damage_inner<U: FnMut(&str, &PlayerState) -> Arc<str>>(
           attacks_left: sop.per_turn,
           grants: sop.grants,
           temp_grants: 0,
-          keywords: sop.keywords.clone(),
+          no_last_words: sop.lose_last_words,
           evolved: false,
           super_evolved: false,
+          vanish_on_leave: sop.vanish_on_leave,
+          rare: sop.expire.as_ref().map(|ex| {
+            Box::new(UnitRare {
+              expire: Some(ex.clone()),
+              ..UnitRare::default()
+            })
+          }),
           ..Unit::default()
         };
         if sop.is_amulet {
           u.countdown = sop.countdown;
           init_earth_sigil(&mut u, ruleset);
-          self_side.amulets_mut().push(u.clone());
-          summoned.push(u);
+          // 证据护符合并进已有栏位（stack 累加、重置本回合启动锁），其余护符追加新栏位。
+          let (slot_idx, _, _) =
+            crate::core::dynamic::place_amulet_with_stacking(self_side, u, ruleset);
+          summoned.push(self_side.amulets[slot_idx].clone());
         } else {
           summoned.push(u.clone());
           self_side.board_mut().push(u);
@@ -2832,6 +2961,7 @@ fn execute_fast_post_damage_inner<U: FnMut(&str, &PlayerState) -> Arc<str>>(
             text: empty_arc_str(),
             keywords: top.keywords.clone(),
             silenced: false,
+            no_last_words: top.lose_last_words,
             fused: 0,
             fused_this_turn: false,
             fused_kinds: Vec::new(),
@@ -2913,6 +3043,7 @@ fn execute_fast_post_damage_inner<U: FnMut(&str, &PlayerState) -> Arc<str>>(
     }
 
     if self_drawn > 0 {
+      super::card_events::draw_on_own_turn(self_side);
       if let Some(d) = self_side.deck_count.as_mut() {
         *d = (*d - self_drawn).max(0);
       }
@@ -3427,12 +3558,18 @@ pub fn compile_fast_batch(
         let nm_s = obj.get("name").and_then(|v| v.as_str()).unwrap_or("token");
         let cid_opt = value_id_str(obj.get("cardId"));
         let cid_s = cid_opt.as_deref().unwrap_or(nm_s);
-        // 特判卡走原路径
-        if cid_s == "90061140" || cid_s == "11024110" {
+        // 特判卡或自带"进入战场时"自触发的卡走原路径（确保进场事件一致）
+        if matches!(
+          cid_s,
+          "90061140" | "11024110" | "11012110" | "90071130" | "10931110" | "10313110" | "10661110"
+        ) {
           return None;
         }
-        let is_amulet = obj.get("type").and_then(|v| v.as_str()) == Some("amulet");
-        let kws_vec: Vec<String> = obj
+        let sc_opt = reg.get_by_id(cid_s);
+        let is_amulet = obj.get("type").and_then(|v| v.as_str()) == Some("amulet")
+          || sc_opt.is_some_and(|sc| sc.card_type == "amulet");
+        let lose_last_words = obj.get("loseLastWords").and_then(|v| v.as_bool()) == Some(true);
+        let mut kws_vec: Vec<String> = obj
           .get("keywords")
           .and_then(|v| v.as_array())
           .map(|arr| {
@@ -3442,6 +3579,19 @@ pub fn compile_fast_batch(
               .collect()
           })
           .unwrap_or_default();
+        if let Some(sc) = sc_opt {
+          const INHERENT_KW: &[&str] = &[
+            "守护", "突进", "疾驰", "毁灭", "必杀", "吸血", "虹吸", "灵气", "威慑", "屏障",
+          ];
+          for kw in &sc.keywords {
+            if INHERENT_KW.contains(&kw.as_str()) && !kws_vec.iter().any(|k| k == kw) {
+              kws_vec.push(kw.clone());
+            }
+          }
+        }
+        if lose_last_words {
+          kws_vec.retain(|k| k != "谢幕曲");
+        }
         let mut grants = 0_u32;
         for kw in &kws_vec {
           for m in ruleset.grants_of(kw) {
@@ -3457,7 +3607,6 @@ pub fn compile_fast_batch(
         } else {
           Arc::new(kws_vec)
         };
-        let sc_opt = reg.get_by_id(cid_s);
         let name = sc_opt
           .filter(|sc| sc.name == nm_s)
           .map(|sc| sc.name_arc.clone())
@@ -3470,12 +3619,16 @@ pub fn compile_fast_batch(
           .map(|sc| sc.id)
           .unwrap_or_else(|| crate::core::state::parse_card_id_num(&card_id));
         let raw_c = obj.get("cost").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
-        let def_c = if raw_c == 0 && cid_s == "90001210" {
+        let def_c = if raw_c > 0 {
+          raw_c
+        } else if let Some(sc) = sc_opt {
+          sc.cost.max(0)
+        } else if cid_s == "90001210" {
           1
         } else {
           raw_c
         };
-        let tr_vec: Vec<String> = obj
+        let op_tr_vec: Vec<String> = obj
           .get("tribe")
           .and_then(|v| v.as_array())
           .map(|arr| {
@@ -3484,24 +3637,23 @@ pub fn compile_fast_batch(
               .filter_map(|x| x.as_str().map(|s| s.to_string()))
               .collect::<Vec<_>>()
           })
-          .filter(|v| !v.is_empty())
-          .unwrap_or_else(|| {
-            if cid_s == "90001210" {
-              vec!["证据".to_string()]
-            } else {
-              Vec::new()
-            }
-          });
-        let tribe = if tr_vec.is_empty() {
-          crate::core::state::empty_arc_vec()
+          .unwrap_or_default();
+        let tribe = if !op_tr_vec.is_empty() {
+          Arc::new(op_tr_vec)
+        } else if let Some(sc) = sc_opt.filter(|sc| !sc.tribe.is_empty()) {
+          sc.tribe_arc.clone()
+        } else if cid_s == "90001210" {
+          Arc::new(vec!["证据".to_string()])
         } else {
-          Arc::new(tr_vec)
+          crate::core::state::empty_arc_vec()
         };
         let cls_s = obj.get("cls").and_then(|v| v.as_str()).unwrap_or("");
-        let cls = if cls_s.is_empty() {
-          empty_arc_str()
-        } else {
+        let cls = if !cls_s.is_empty() {
           Arc::from(cls_s)
+        } else if let Some(sc) = sc_opt.filter(|sc| !sc.cls.is_empty()) {
+          sc.cls_arc.clone()
+        } else {
+          empty_arc_str()
         };
         let enter_key = sc_opt
           .filter(|sc| sc.name == name.as_ref())
@@ -3530,8 +3682,31 @@ pub fn compile_fast_batch(
             .and_then(|v| v.as_f64())
             .filter(|f| f.is_finite() && *f > 0.0)
             .map(|f| f as i32)
+            .or_else(|| sc_opt.and_then(|sc| sc.static_countdown).filter(|c| *c > 0))
         } else {
           None
+        };
+        let vanish_on_leave = sc_opt.is_some_and(|sc| sc.vanish_on_leave);
+        let expire = if is_amulet {
+          None
+        } else {
+          sc_opt
+            .and_then(|sc| sc.raw_effects.as_ref())
+            .and_then(|e| e.get("selfTiming"))
+            .and_then(|t| t.get("expire"))
+            .and_then(|ev| ev.as_object())
+            .map(|em| ExpireMark {
+              at: em
+                .get("at")
+                .and_then(|v| v.as_str())
+                .unwrap_or("ownTurnEnd")
+                .to_string(),
+              mode: if em.get("mode").and_then(|v| v.as_str()) == Some("destroy") {
+                "destroy".to_string()
+              } else {
+                "vanish".to_string()
+              },
+            })
         };
         summon_ops.push(FastSummonOp {
           card_id,
@@ -3551,6 +3726,9 @@ pub fn compile_fast_batch(
           grants,
           countdown,
           count: count_f as usize,
+          lose_last_words,
+          vanish_on_leave,
+          expire,
           gate,
         });
       }
@@ -3624,6 +3802,10 @@ pub fn compile_fast_batch(
             kws_vec.push(extra.to_string());
           }
         }
+        let lose_last_words = obj.get("loseLastWords").and_then(|v| v.as_bool()) == Some(true);
+        if lose_last_words {
+          kws_vec.retain(|k| k != "谢幕曲");
+        }
         let keywords = if kws_vec.is_empty() {
           crate::core::state::empty_arc_vec()
         } else {
@@ -3645,6 +3827,7 @@ pub fn compile_fast_batch(
           attack,
           health,
           count: count_f as usize,
+          lose_last_words,
           gate,
         });
       }
@@ -3670,6 +3853,7 @@ pub fn compile_fast_batch(
         let to = match to_s {
           "enemyLeader" => FastDmgTo::EnemyLeader,
           "selfLeader" => FastDmgTo::SelfLeader,
+          "selfUnit" => FastDmgTo::SelfUnit,
           "bothLeader" => FastDmgTo::BothLeader,
           "lowestLeader" => FastDmgTo::LowestLeader,
           "enemyFollowerAll" => FastDmgTo::EnemyFollowerAll,
@@ -3721,6 +3905,7 @@ pub fn compile_fast_batch(
           "selfOtherCardAll" => FastDestroyTo::SelfOtherCardAll,
           "selfFollowerChosen" => FastDestroyTo::SelfFollowerChosen,
           "selfFollowerRandom" => FastDestroyTo::SelfFollowerRandom,
+          "selfCardRandom" => FastDestroyTo::SelfCardRandom,
           "selfCard" => FastDestroyTo::SelfCard,
           "attackTarget" => FastDestroyTo::AttackTarget,
           "randomEnemyFollowerExceptAttackTarget" => {
@@ -3982,6 +4167,14 @@ pub fn compile_fast_batch(
         });
       }
       "emblemRemove" => {
+        if obj.get("all").and_then(|v| v.as_bool()) == Some(true)
+          || obj
+            .get("to")
+            .and_then(|v| v.as_str())
+            .is_some_and(|s| !s.is_empty() && s != "self")
+        {
+          return None;
+        }
         if let Some(nm) = obj.get("emblemName").and_then(|v| v.as_str()).filter(|s| !s.is_empty())
         {
           damage_ops.push(FastDamageOp::RemoveEmblem {
@@ -4052,7 +4245,7 @@ pub fn compile_fast_batch(
       }
       // 浅模拟仅评估 gate 且无其他状态修改的 op
       "deckAdd" | "deckBuff" | "deckCostHalf" | "dedupeDeck" | "vanishDeck" | "summonDeck"
-      | "copyCard" | "copyFoeHandCard" | "fromDestroyed" | "transformRandom" => {
+      | "copyCard" | "copyFoeHandCard" | "transformRandom" => {
         damage_ops.push(FastDamageOp::NoOpConsumeOnly { gate });
       }
       _ => return None,
@@ -4061,13 +4254,14 @@ pub fn compile_fast_batch(
 
   let touches_foe = draw_ops.iter().any(|d| d.to_foe)
     || damage_ops.iter().any(|op| match op {
-      FastDamageOp::Damage { to, .. } => !matches!(to, FastDmgTo::SelfLeader),
+      FastDamageOp::Damage { to, .. } => !matches!(to, FastDmgTo::SelfLeader | FastDmgTo::SelfUnit),
       FastDamageOp::Destroy { to, .. } => !matches!(
         to,
         FastDestroyTo::SelfFollowerAll
           | FastDestroyTo::SelfOtherCardAll
           | FastDestroyTo::SelfFollowerChosen
           | FastDestroyTo::SelfFollowerRandom
+          | FastDestroyTo::SelfCardRandom
           | FastDestroyTo::SelfAmuletAll
       ),
       FastDamageOp::Buff { to, .. } => !matches!(

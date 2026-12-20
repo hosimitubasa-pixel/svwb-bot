@@ -22,6 +22,7 @@
 
 import { enumerateActions, applyActionLocally } from '../core/legality.js';
 import { scoreAction, boardValue } from './heuristic.js';
+import { deerEotPool, projectEotFoeHealth } from './te-leaf.js';
 
 const POLICY = {
   argmax: 'argmax',
@@ -100,8 +101,16 @@ const aliveUnits = (board) => (Array.isArray(board) ? board.filter((u) => (u?.he
  */
 export function opponentSwing(next) {
   const mine = aliveUnits(next?.me?.board).map((u) => ({ ...u }));
-  const theirs = aliveUnits(next?.opponent?.board)
-    .map((u) => ({ ...u }))
+  // 回合末投影：叶面常停在「我方还在行动」的中间态，此时冰界鹿王 10714120 的
+  // `onTurnEnd`（按自身攻击力分配伤害）还没结算。不投影的话，靠鹿王扫场解干净
+  // 的路线会被按**满场**敌人判成必死（吃 −1000），于是「出鹿王解场」永远输给
+  // 「出个守护硬挡」。只做纯读投影，不跑 `END_TURN`（那会真的把回合翻过去）。
+  const foeBoard = Array.isArray(next?.opponent?.board) ? next.opponent.board : [];
+  const eotPool = next?.activePlayer === 'me' ? deerEotPool(next?.me?.board) : 0;
+  const hpOverlay = eotPool > 0 ? projectEotFoeHealth(foeBoard, eotPool) : null;
+  const theirs = foeBoard
+    .map((u, i) => ({ ...u, health: hpOverlay ? hpOverlay[i] : (u?.health ?? 0) }))
+    .filter((u) => (u?.health ?? 0) > 0)
     .sort((a, b) => (b.attack ?? 0) - (a.attack ?? 0));
   const leaderHp = Number(next?.me?.health ?? 0);
 

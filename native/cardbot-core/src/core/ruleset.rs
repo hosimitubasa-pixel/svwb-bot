@@ -1,4 +1,4 @@
-use crate::core::state::grant_flags;
+use crate::core::state::{grant_flags, CardType};
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -73,10 +73,15 @@ pub struct CounterIncEntry {
 pub struct Ruleset {
   pub id: String,
   pub leader_health: i32,
+  pub hand_start: usize,
+  pub hand_second_extra: usize,
   pub hand_max: usize,
   pub board_max: usize,
   pub emblem_max: usize,
+  pub resource_start: i32,
+  pub resource_per_turn: i32,
   pub resource_max: i32,
+  pub card_types: HashMap<i32, CardType>,
   pub extra_pp: Option<ExtraPpConfig>,
   pub end_turn_action_type: String,
   pub evolution: Option<EvolutionConfig>,
@@ -115,6 +120,8 @@ struct RawRuleset {
   keywords: Option<RawKeywords>,
   #[serde(default)]
   counters: HashMap<String, Value>,
+  #[serde(default)]
+  card_types: HashMap<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -123,7 +130,10 @@ struct RawLeader {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct RawHand {
+  start: Option<usize>,
+  second_player_extra: Option<usize>,
   max: Option<usize>,
 }
 
@@ -138,7 +148,10 @@ struct RawEmblem {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct RawResource {
+  start: Option<i32>,
+  per_turn: Option<i32>,
   max: Option<i32>,
 }
 
@@ -391,13 +404,30 @@ impl Ruleset {
       }
     }
 
+    let mut card_types = HashMap::new();
+    for (k, v) in &raw.card_types {
+      if let Ok(id) = k.parse::<i32>() {
+        if let Some(ct) = CardType::from_str_opt(v) {
+          card_types.insert(id, ct);
+        }
+      }
+    }
+
+    let hand_ref = raw.hand.as_ref();
+    let res_ref = raw.resource.as_ref();
+
     Ok(Self {
       id: raw.id,
       leader_health: raw.leader.and_then(|l| l.health).unwrap_or(20),
-      hand_max: raw.hand.and_then(|h| h.max).unwrap_or(9),
+      hand_start: hand_ref.and_then(|h| h.start).unwrap_or(4),
+      hand_second_extra: hand_ref.and_then(|h| h.second_player_extra).unwrap_or(0),
+      hand_max: hand_ref.and_then(|h| h.max).unwrap_or(9),
       board_max: raw.board.and_then(|b| b.max).unwrap_or(5),
       emblem_max: raw.emblem.and_then(|e| e.max).unwrap_or(5),
-      resource_max: raw.resource.and_then(|r| r.max).unwrap_or(10),
+      resource_start: res_ref.and_then(|r| r.start).unwrap_or(0),
+      resource_per_turn: res_ref.and_then(|r| r.per_turn).unwrap_or(1),
+      resource_max: res_ref.and_then(|r| r.max).unwrap_or(10),
+      card_types,
       extra_pp,
       end_turn_action_type,
       evolution,
@@ -410,6 +440,11 @@ impl Ruleset {
       other_incs,
       turn_scope_counters,
     })
+  }
+
+  #[inline]
+  pub fn type_by_id(&self, id: i32) -> Option<CardType> {
+    self.card_types.get(&id).copied()
   }
 
   #[inline]

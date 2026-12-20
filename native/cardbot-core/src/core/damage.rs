@@ -1,3 +1,4 @@
+use crate::core::deck::DeckCard;
 use crate::core::dynamic::{
   add_counter, add_earth_sigil, bump_counters, bump_hand_counters, card_counter_names,
   card_x_value, cls_name_matches, earth_sigil_total, evolve_by_effect, gate_satisfied,
@@ -33,6 +34,28 @@ pub struct DamageOpsResult {
   pub damaged: Vec<ActorRef>,
 }
 
+#[derive(Debug, Clone)]
+pub struct BouncedUnit {
+  pub card_id: Arc<str>,
+  pub name: Arc<str>,
+  pub owner_is_self: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct CopiedIntent {
+  pub from: String,
+  pub count: i32,
+}
+
+pub struct DamageFullCtx<'a> {
+  pub rng: Option<&'a mut dyn FnMut() -> f64>,
+  pub piles_own: Option<&'a [DeckCard]>,
+  pub piles_foe: Option<&'a [DeckCard]>,
+  pub bounced: Option<&'a mut Vec<BouncedUnit>>,
+  pub copied: Option<&'a mut Vec<CopiedIntent>>,
+  pub deck_vanished: i32,
+}
+
 pub struct DamageOpts<'a> {
   pub card: Option<&'a HandCard>,
   pub entrant: Option<&'a ActorRef>,
@@ -44,6 +67,8 @@ pub struct DamageOpts<'a> {
   pub hand_cards_foe: Option<&'a [Arc<HandCard>]>,
   pub chosen_target: Option<usize>,
   pub chosen_zone: Option<&'a str>,
+  pub chosen_hand_index: Option<usize>,
+  pub full: Option<DamageFullCtx<'a>>,
 }
 
 /// 目标池位置描述符，避免跨数组/borrow 冲突。
@@ -565,11 +590,14 @@ fn eval_amount(
         .iter()
         .filter(|u| u.health > 0 && hit(u))
         .count();
-      let amulets = self_side
+      // 堆叠护符（证据）占一个栏位但代表 N 张：按 `stack` 累加，否则「证据×2」会被
+      // 数成 1（11053310 诺克坦的审讯的 X 直接少算一半）。
+      let amulets: usize = self_side
         .amulets
         .iter()
-        .filter(|a| !a.expired && hit(a))
-        .count();
+        .filter(|a| !a.destroyed && !a.expired && hit(a))
+        .map(|a| a.stack.unwrap_or(1).max(1) as usize)
+        .sum();
       (units + amulets) as f64
     }
     "prevDestroyed" => extras.prev_destroyed.max(0) as f64,
@@ -600,7 +628,11 @@ fn filter_pool_indices(pool: &[Unit], where_val: Option<&Value>, reg: &CardRegis
   let w = where_val.and_then(|v| v.as_object());
   let mut out = Vec::new();
   for (i, u) in pool.iter().enumerate() {
-    if u.health <= 0 {
+    if u.card_type == CardType::Amulet {
+      if u.destroyed || u.expired {
+        continue;
+      }
+    } else if u.health <= 0 {
       continue;
     }
     if let Some(w) = w {
@@ -631,7 +663,7 @@ fn filter_pool_indices(pool: &[Unit], where_val: Option<&Value>, reg: &CardRegis
         continue;
       }
       if let Some(lw) = w.get("lastWords").and_then(|v| v.as_bool()) {
-        if lw != has_last_words_effects(effects_of_unit(u, reg)) {
+        if lw != (!u.no_last_words && has_last_words_effects(effects_of_unit(u, reg))) {
           continue;
         }
       }
@@ -658,7 +690,8 @@ fn filter_pool_indices(pool: &[Unit], where_val: Option<&Value>, reg: &CardRegis
       }
       if let Some(kw) = w.get("keyword").and_then(|v| v.as_str()) {
         let k = kw.trim();
-        if k.is_empty() || !u.keywords.iter().any(|x| x == k) {
+        let bit = grant_flags::from_keyword(k);
+        if k.is_empty() || (!u.keywords.iter().any(|x| x == k) && (bit == 0 || !has_grant(u, bit))) {
           continue;
         }
       }
@@ -783,7 +816,7 @@ fn chosen_unit_target(
 ) -> Option<ZoneTarget> {
   let zt = chosen_target_raw(self_side, foe, op, chosen_target, chosen_zone)?;
   let u = read_unit(zt, self_side, foe)?;
-  if u.health > 0 {
+  if matches!(zt, ZoneTarget::SelfAmulet(_) | ZoneTarget::FoeAmulet(_)) && !u.destroyed || u.health > 0 {
     Some(zt)
   } else {
     None
@@ -966,6 +999,12 @@ fn apply_silence_op(
       return;
     }
     u.silenced = true;
+    if u.vanish_on_leave {
+      u.vanish_on_leave=false;
+      if u.expire().is_some_and(|m|m.mode=="vanish" && m.at=="ownTurnEnd") {
+        u.rare_mut().expire=None;
+      }
+    }
     u.grants = 0;
     if !u.extra_grants().is_empty() {
       u.rare_mut().extra_grants.clear();
@@ -1093,7 +1132,7 @@ fn apply_silence_op(
   }
 }
 
-fn apply_destroy_op(
+fn apply_destroy_op<'r, 'f>(
   self_side: &mut PlayerState,
   foe: &mut PlayerState,
   op: &Value,
@@ -1104,6 +1143,7 @@ fn apply_destroy_op(
   reg: &CardRegistry,
   chosen_target: Option<usize>,
   chosen_zone: Option<&str>,
+  mut rng: Option<&'r mut (dyn FnMut() -> f64 + 'f)>,
 ) -> i32 {
   let via_vanish = op.get("via").and_then(|v| v.as_str()) == Some("vanish");
   let summon_copy = op.get("summonCopy").and_then(|v| v.as_bool()) == Some(true);
@@ -1136,21 +1176,24 @@ fn apply_destroy_op(
         let copy_atk = target_snapshot.attack.max(0);
         let copy_hp = target_snapshot.health.max(1);
         let mut copy = Unit {
-          uid: Arc::from(format!("copy-{}-{}", target_snapshot.uid, s.board.len())),
-          card_id: if target_snapshot.card_id.is_empty() {
-            Arc::from("copy")
-          } else {
-            target_snapshot.card_id.clone()
-          },
+          identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+            uid: Arc::from(format!("copy-{}-{}", target_snapshot.uid, s.board.len())),
+            card_id: if target_snapshot.card_id.is_empty() {
+              Arc::from("copy")
+            } else {
+              target_snapshot.card_id.clone()
+            },
+            name: if target_snapshot.name.is_empty() {
+              Arc::from("copy")
+            } else {
+              target_snapshot.name.clone()
+            },
+            cls: target_snapshot.cls.clone(),
+            tribe: target_snapshot.tribe.clone(),
+            keywords: target_snapshot.keywords.clone(),
+          }),
           card_id_num: target_snapshot.card_id_num,
           card_idx: target_snapshot.card_idx,
-          name: if target_snapshot.name.is_empty() {
-            Arc::from("copy")
-          } else {
-            target_snapshot.name.clone()
-          },
-          cls: target_snapshot.cls.clone(),
-          tribe: target_snapshot.tribe.clone(),
           card_type: CardType::Follower,
           cost: target_snapshot.cost,
           original_cost: target_snapshot.original_cost,
@@ -1164,7 +1207,7 @@ fn apply_destroy_op(
           has_attacked_this_turn: false,
           grants: g_marks,
           temp_grants: t_marks,
-          keywords: target_snapshot.keywords.clone(),
+          no_last_words: target_snapshot.no_last_words,
           evolved: target_snapshot.evolved,
           super_evolved: target_snapshot.super_evolved,
           rare: if target_snapshot.extra_grants().is_empty() {
@@ -1369,6 +1412,58 @@ fn apply_destroy_op(
         kill_unit(false, i, self_side, foe);
       }
     }
+    "selfCardRandom" => {
+      let mut candidates: Vec<(bool, usize, i32, i32)> = Vec::new();
+      let mut board_idxs = pool_for_cls_indices(&self_side.board, op, reg);
+      board_idxs.retain(|&i| !is_same_unit_as_actor(ZoneTarget::SelfBoard(i), self_unit, self_side, foe));
+      for i in board_idxs {
+        candidates.push((false, i, self_side.board[i].health, self_side.board[i].attack));
+      }
+      let mut amu_idxs = pool_for_cls_indices(&self_side.amulets, op, reg);
+      amu_idxs.retain(|&i| !is_same_unit_as_actor(ZoneTarget::SelfAmulet(i), self_unit, self_side, foe));
+      for i in amu_idxs {
+        candidates.push((true, i, self_side.amulets[i].health, self_side.amulets[i].attack));
+      }
+      let want = if count.is_finite() && count > 0.0 { count.trunc() as usize } else { 0 };
+      let mut amulets_killed = 0_i32;
+      if want > 0 && !candidates.is_empty() {
+        if let Some(rng_fn) = rng.as_deref_mut() {
+          for _ in 0..want {
+            if candidates.is_empty() {
+              break;
+            }
+            let r = rng_fn().clamp(0.0, 0.999999999);
+            let pick_at = ((r * (candidates.len() as f64)).floor() as usize).min(candidates.len() - 1);
+            let (is_amulet, idx, _, _) = candidates.remove(pick_at);
+            if is_amulet {
+              if let Some(a) = self_side.amulets_mut().get_mut(idx) {
+                if mark_amulet_gone(a) {
+                  amulets_killed += 1;
+                }
+              }
+            } else {
+              kill_unit(false, idx, self_side, foe);
+            }
+          }
+        } else {
+          candidates.sort_by(|a, b| a.2.cmp(&b.2).then_with(|| a.3.cmp(&b.3)));
+          for (is_amulet, idx, _, _) in candidates.into_iter().take(want) {
+            if is_amulet {
+              if let Some(a) = self_side.amulets_mut().get_mut(idx) {
+                if mark_amulet_gone(a) {
+                  amulets_killed += 1;
+                }
+              }
+            } else {
+              kill_unit(false, idx, self_side, foe);
+            }
+          }
+        }
+      }
+      if amulets_killed > 0 {
+        return killed + amulets_killed;
+      }
+    }
     "otherFollowerRandom" => {
       // 将 self + foe 统一映射到组合索引空间以维持 pickTargets 排序语义
       let mut combined: Vec<(bool, usize, i32, i32)> = Vec::new();
@@ -1414,6 +1509,11 @@ fn apply_destroy_op(
       }
       for i in 0..foe.board.len() {
         kill_unit(true, i, self_side, foe);
+      }
+    }
+    "enemyInjuredAll" => {
+      for i in 0..foe.board.len() {
+        if is_injured_unit(foe.board.get(i)) {kill_unit(true,i,self_side,foe);}
       }
     }
     "enemyFollowerAll" => {
@@ -1482,29 +1582,36 @@ fn apply_destroy_op(
         .get("where")
         .and_then(|w| w.get("tribe"))
         .and_then(|v| v.as_str());
-      let want = op
+      let mut left = op
         .get("count")
         .and_then(|v| v.as_f64())
         .filter(|f| f.is_finite() && *f > 0.0)
-        .map(|f| f as usize)
+        .map(|f| f as i32)
         .unwrap_or(1);
-      let idxs: Vec<usize> = self_side
-        .amulets
-        .iter()
-        .enumerate()
-        .filter(|(_, a)| {
-          !a.destroyed
-            && !a.expired
-            && tribe.is_none_or(|tr| a.tribe.iter().any(|t| t == tr))
-        })
-        .map(|(i, _)| i)
-        .take(want)
-        .collect();
-      if !idxs.is_empty() {
+      if left > 0 {
         let sa = self_side.amulets_mut();
-        for i in idxs {
-          if mark_amulet_gone(&mut sa[i]) {
-            killed += 1;
+        for a in sa.iter_mut() {
+          if left <= 0 {
+            break;
+          }
+          if a.destroyed || a.expired || !tribe.is_none_or(|tr| a.tribe.iter().any(|t| t == tr)) {
+            continue;
+          }
+          // 堆叠护符（证据）消耗的是**层数**，不是整张卡：证据 ×2 启动一次只是变成 ×1，
+          // 栏位保留、`has_activated_this_turn` 保持 true（本回合不许再启动剩下的 ×1）。
+          let cur = a.stack.unwrap_or(1).max(1);
+          if cur > left {
+            a.stack = Some(cur - left);
+            left = 0;
+          } else {
+            left -= cur;
+            a.stack = Some(0);
+            // 层数减到 0 是**规则状态**离场：按 11003210 裁定「证据变为0时，不会消失而是
+            // 被破坏」，所以只打 destroyed、不打 vanished——否则自指的【消失时】会误发动。
+            if !a.destroyed {
+              a.destroyed = true;
+              killed += 1;
+            }
           }
         }
       }
@@ -1529,6 +1636,118 @@ fn apply_destroy_op(
   killed
 }
 
+fn apply_transform_random_op(
+  self_side: &mut PlayerState,
+  foe: &mut PlayerState,
+  op: &Value,
+  ruleset: &Ruleset,
+  self_unit: Option<&ActorRef>,
+  chosen_target: Option<usize>,
+  chosen_zone: Option<&str>,
+  full: Option<&mut DamageFullCtx<'_>>,
+) {
+  let Some(full_ctx) = full else {
+    return;
+  };
+  let want_foe_deck = op.get("deck").and_then(|v| v.as_str()) == Some("foe");
+  let Some(src) = (if want_foe_deck {
+    full_ctx.piles_foe
+  } else {
+    full_ctx.piles_own
+  }) else {
+    return;
+  };
+  if src.is_empty() {
+    return;
+  }
+
+  let mut targets: Vec<ZoneTarget> = Vec::new();
+  match op.get("to").and_then(|v| v.as_str()).unwrap_or("") {
+    "selfFollowerAll" => {
+      for (i, u) in self_side.board.iter().enumerate() {
+        if u.health > 0 {
+          targets.push(ZoneTarget::SelfBoard(i));
+        }
+      }
+    }
+    "otherFollowerAll" => {
+      for (i, u) in self_side.board.iter().enumerate() {
+        if u.health > 0
+          && !is_same_unit_as_actor(ZoneTarget::SelfBoard(i), self_unit, self_side, foe)
+        {
+          targets.push(ZoneTarget::SelfBoard(i));
+        }
+      }
+      for (i, u) in foe.board.iter().enumerate() {
+        if u.health > 0
+          && !is_same_unit_as_actor(ZoneTarget::FoeBoard(i), self_unit, self_side, foe)
+        {
+          targets.push(ZoneTarget::FoeBoard(i));
+        }
+      }
+    }
+    _ => {
+      if let Some(zt) = chosen_unit_target(self_side, foe, op, chosen_target, chosen_zone) {
+        targets.push(zt);
+      }
+    }
+  }
+  if targets.is_empty() {
+    return;
+  }
+
+  let filter_minion = op.get("filter").and_then(|v| v.as_str()) == Some("minion");
+  let pool: Vec<&DeckCard> = if filter_minion {
+    src.iter().filter(|c| c.is_minion_raw()).collect()
+  } else {
+    src.iter().collect()
+  };
+  if pool.is_empty() {
+    return;
+  }
+
+  for zt in targets {
+    let raw = full_ctx.rng.as_mut().map_or(0.0, |f| f());
+    let frac = if raw.is_finite() {
+      raw.clamp(0.0, 0.999999)
+    } else {
+      0.0
+    };
+    let pick_idx = (frac * (pool.len() as f64)).floor() as usize;
+    let Some(pick) = pool.get(pick_idx.min(pool.len() - 1)).copied() else {
+      continue;
+    };
+    if pick.name.is_empty() || pick.health <= 0 {
+      continue;
+    }
+    if let Some(u) = read_unit_mut(zt, self_side, foe) {
+      if u.health <= 0 {
+        continue;
+      }
+      u.card_id = pick.card_id.clone();
+      u.card_id_num = pick.card_id_num;
+      u.card_idx = pick.card_idx;
+      u.name = pick.name.clone();
+      u.attack = pick.attack;
+      u.health = pick.health;
+      u.max_health = pick.health;
+      u.keywords = pick.keywords.clone();
+      let mut g = 0_u32;
+      for k in pick.keywords.iter() {
+        g |= ruleset.grants_mask_of(k);
+      }
+      u.grants = g;
+      if !u.extra_grants().is_empty() {
+        u.rare_mut().extra_grants.clear();
+      }
+      u.evolved = false;
+      if !u.has_attacked_this_turn && u.attack > 0 && (u.grants & grant_flags::RUSH) != 0 {
+        u.can_attack = true;
+      }
+    }
+  }
+}
+
 fn apply_bounce_op(
   self_side: &mut PlayerState,
   foe: &mut PlayerState,
@@ -1537,6 +1756,7 @@ fn apply_bounce_op(
   reg: &CardRegistry,
   chosen_target: Option<usize>,
   chosen_zone: Option<&str>,
+  mut bounced_out: Option<&mut Vec<BouncedUnit>>,
 ) {
   // 收集 (owner_is_foe, is_amulet, uid)
   let mut picked: Vec<(bool, bool, Arc<str>)> = Vec::new();
@@ -1647,8 +1867,105 @@ fn apply_bounce_op(
       side.board_mut()
     };
     if let Some(pos) = arr.iter().position(|u| u.uid == uid) {
+      if arr[pos].vanish_on_leave {
+        arr[pos].vanished=true;
+        arr[pos].health=0;
+        continue;
+      }
       let mut gone = arr.remove(pos);
       gone.bounced = true;
+      if let Some(out) = bounced_out.as_deref_mut() {
+        out.push(BouncedUnit {
+          card_id: gone.card_id.clone(),
+          name: gone.name.clone(),
+          owner_is_self: !is_foe,
+        });
+      }
+    }
+  }
+}
+
+pub(crate) fn heal_for_stat_gain(side: &mut PlayerState, n: i32) {
+  if n > 0 {
+    side.health = (side.health + n).min(side.max_health).max(side.health);
+    side.leader_heal_pulse += n;
+  }
+}
+
+#[inline]
+pub(crate) fn record_unit_stat_gain_trigger(
+  u: &mut Unit,
+  d_atk: i32,
+  d_hp: i32,
+  heals: &mut Vec<Arc<str>>,
+  tia_uids: &mut Vec<Arc<str>>,
+  lufure_uids: &mut Vec<Arc<str>>,
+) {
+  if u.silenced || (d_atk <= 0 && d_hp <= 0) {
+    return;
+  }
+  match u.cid_num() {
+    10361120 => heals.push(u.uid.clone()),
+    10814120 if !u.stat_gain_used_this_turn => {
+      u.stat_gain_used_this_turn = true;
+      tia_uids.push(u.uid.clone());
+    }
+    10812110 if !u.stat_gain_used_this_turn => {
+      u.stat_gain_used_this_turn = true;
+      lufure_uids.push(u.uid.clone());
+    }
+    _ => {}
+  }
+}
+
+pub(crate) fn evolve_stat_events(side: &mut PlayerState, idx: usize, super_mode: bool) {
+  if !side.board[idx].silenced {
+    match side.board[idx].cid_num() {
+      10361120 => heal_for_stat_gain(side, 1),
+      10814120 if !side.board[idx].stat_gain_used_this_turn => {
+        side.board_mut()[idx].stat_gain_used_this_turn = true;
+        side.pending_tia_eve = side.pending_tia_eve.saturating_add(1);
+      }
+      10812110 if !side.board[idx].stat_gain_used_this_turn => {
+        side.board_mut()[idx].stat_gain_used_this_turn = true;
+        side.pending_lufure_fairy = side.pending_lufure_fairy.saturating_add(1);
+      }
+      _ => {}
+    }
+  }
+  if side.board[idx].cid_num() == 10173130 && !side.board[idx].silenced {
+    for u in side
+      .board_mut()
+      .iter_mut()
+      .filter(|u| u.tribe.iter().any(|t| t == "人偶"))
+    {
+      u.grants |= grant_flags::GUARD;
+      let mut effect = u
+        .custom_effects()
+        .cloned()
+        .unwrap_or_else(|| serde_json::json!({}));
+      let hits = &mut effect["lastWords"]["damage"];
+      if !hits.is_array() {
+        *hits = serde_json::json!([]);
+      }
+      hits
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({"to":"enemyLeader","amount":2}));
+      u.rare_mut().custom_effects = Some(Arc::new(effect));
+    }
+  }
+  if super_mode && side.board.iter().any(|u| u.cid_num() == 10252110) {
+    let mut extra = 0;
+    for (i, u) in side.board_mut().iter_mut().enumerate() {
+      if i != idx && !u.silenced && u.health > 0 && u.cid_num() == 10252110 {
+        u.attack += 2;
+        extra += 2;
+      }
+    }
+    side.board_mut()[idx].attack += extra;
+    if side.board[idx].cid_num() == 10361120 && !side.board[idx].silenced {
+      heal_for_stat_gain(side, extra / 2);
     }
   }
 }
@@ -1668,7 +1985,10 @@ fn apply_buff_op(
   let req_cls = op.get("cls").and_then(|v| v.as_str()).filter(|s| !s.is_empty());
   let is_temp = op.get("until").and_then(|v| v.as_str()) == Some("endOfTurn");
 
-  let bump = |u: &mut Unit| {
+  let mut heals = Vec::new();
+  let mut tia_uids = Vec::new();
+  let mut lufure_uids = Vec::new();
+  let mut bump = |u: &mut Unit| {
     if u.health <= 0 {
       return;
     }
@@ -1677,6 +1997,7 @@ fn apply_buff_op(
         return;
       }
     }
+    record_unit_stat_gain_trigger(u, d_atk, d_hp, &mut heals, &mut tia_uids, &mut lufure_uids);
     u.attack = (u.attack + d_atk).max(0);
     u.health += d_hp;
     if d_hp > 0 {
@@ -1812,6 +2133,20 @@ fn apply_buff_op(
     }
     _ => {}
   }
+  for uid in heals {
+    let own=self_side.board.iter().any(|u|u.uid==uid);
+    heal_for_stat_gain(if own {self_side} else {foe},1);
+  }
+  for uid in tia_uids {
+    if self_side.board.iter().any(|u| u.uid == uid) {
+      self_side.pending_tia_eve = self_side.pending_tia_eve.saturating_add(1);
+    }
+  }
+  for uid in lufure_uids {
+    if self_side.board.iter().any(|u| u.uid == uid) {
+      self_side.pending_lufure_fairy = self_side.pending_lufure_fairy.saturating_add(1);
+    }
+  }
 }
 
 fn apply_grant_op(
@@ -1868,6 +2203,9 @@ fn apply_grant_op(
         return;
       }
     }
+    if has_rush && u.attack > 0 && !u.has_attacked_this_turn {
+      u.can_attack = true;
+    }
     if has_until {
       u.temp_grants |= marks_mask;
       if !marks_extra.is_empty() {
@@ -1888,9 +2226,6 @@ fn apply_grant_op(
           eg.push(m.clone());
         }
       }
-    }
-    if has_rush && u.attack > 0 && !u.has_attacked_this_turn {
-      u.can_attack = true;
     }
   };
 
@@ -2166,7 +2501,73 @@ fn apply_expire_op(
   }
 }
 
-fn apply_discard_op(player: &mut PlayerState, op: &Value) -> i32 {
+fn apply_discard_op(
+  player: &mut PlayerState,
+  foe: &mut PlayerState,
+  op: &Value,
+  opts: &mut DamageOpts<'_>,
+) -> i32 {
+  let count_id = |p: &PlayerState, cid: u32| {
+    p.hand_slice()
+      .iter()
+      .filter(|c| c.cid_num() == cid && !c.silenced)
+      .count()
+  };
+  let before = count_id(player, 10142110);
+  let before_borale = count_id(player, 10644120);
+  let before_abyss = count_id(player, 90044330);
+  let n = remove_discarded(player, op, opts.chosen_hand_index);
+  if op["vanish"] != true {
+    if before_borale > 0 {
+      let disc_borale = before_borale.saturating_sub(count_id(player, 10644120));
+      if disc_borale > 0 {
+        player.pending_borale_summon = player
+          .pending_borale_summon
+          .saturating_add(disc_borale.min(5) as u8);
+      }
+    }
+    if before_abyss > 0 {
+      let disc_abyss = before_abyss.saturating_sub(count_id(player, 90044330));
+      if disc_abyss > 0 {
+        let amt = disc_abyss as i32;
+        hurt_leader(foe, amt);
+        heal_for_stat_gain(player, amt);
+      }
+    }
+  }
+  if before > 0 && op["vanish"] != true {
+    for _ in count_id(player, 10142110)..before {
+      let len = player.board.len();
+      if len == 0 {
+        break;
+      }
+      let r = opts
+        .full
+        .as_mut()
+        .and_then(|f| f.rng.as_mut())
+        .map_or(0., |f| f());
+      let u = &mut player.board_mut()[((r * len as f64) as usize).min(len - 1)];
+      u.attack += 1;
+      if !u.silenced {
+        match u.cid_num() {
+          10361120 => heal_for_stat_gain(player, 1),
+          10814120 if !u.stat_gain_used_this_turn => {
+            u.stat_gain_used_this_turn = true;
+            player.pending_tia_eve = player.pending_tia_eve.saturating_add(1);
+          }
+          10812110 if !u.stat_gain_used_this_turn => {
+            u.stat_gain_used_this_turn = true;
+            player.pending_lufure_fairy = player.pending_lufure_fairy.saturating_add(1);
+          }
+          _ => {}
+        }
+      }
+    }
+  }
+  n
+}
+
+fn remove_discarded(player: &mut PlayerState, op: &Value, chosen_hand_index: Option<usize>) -> i32 {
   let Some(want_f) = op.get("count").and_then(|v| v.as_f64()) else {
     return 0;
   };
@@ -2273,9 +2674,27 @@ fn apply_discard_op(player: &mut PlayerState, op: &Value) -> i32 {
     return 1;
   }
 
+  let slots_free = player.board.len() + player.amulets.len() < 5;
   let n = hand.len().min(want_u);
   if n == 0 {
     return 0;
+  }
+  if want_u == 1 {
+    let pick = chosen_hand_index
+      .filter(|&i| i < hand.len())
+      .or_else(|| {
+        if slots_free {
+          hand.iter().position(|c| c.cid_num() == 10644120 && !c.silenced)
+        } else {
+          None
+        }
+      })
+      .or_else(|| hand.iter().position(|c| c.cid_num() == 90044330 && !c.silenced))
+      .unwrap_or(hand.len() - 1);
+    hand.remove(pick);
+    player.hand_count = hand.len() as i32;
+    bump_discard_cemetery(player, 1);
+    return 1;
   }
   let new_len = hand.len() - n;
   hand.truncate(new_len);
@@ -2442,7 +2861,7 @@ pub fn apply_damage_ops(
       let dyn_extras = DamageExtras {
         prev_destroyed,
         discarded: discarded_so_far,
-        deck_vanished: 0,
+        deck_vanished: opts.full.as_ref().map_or(0, |f| f.deck_vanished),
       };
       let su_ref = self_unit.and_then(|r| resolve_actor_ref(r, self_side, foe));
       let amt = raw_op
@@ -2513,12 +2932,32 @@ pub fn apply_damage_ops(
           reg,
           opts.chosen_target,
           opts.chosen_zone,
+          opts.full.as_mut().and_then(|f| f.rng.as_deref_mut()),
         );
       }
       "bounce" => {
-        apply_bounce_op(self_side, foe, op, self_unit, reg, opts.chosen_target, opts.chosen_zone);
+        apply_bounce_op(
+          self_side,
+          foe,
+          op,
+          self_unit,
+          reg,
+          opts.chosen_target,
+          opts.chosen_zone,
+          opts.full.as_mut().and_then(|f| f.bounced.as_deref_mut()),
+        );
       }
-      "copyCard" => {}
+      "copyCard" => {
+        if let Some(copied) = opts.full.as_mut().and_then(|f| f.copied.as_deref_mut()) {
+          let from = op
+            .get("from")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+          let count = op.get("count").and_then(|v| v.as_f64()).unwrap_or(1.0) as i32;
+          copied.push(CopiedIntent { from, count });
+        }
+      }
       "counter" => {
         let name = op.get("name").and_then(|v| v.as_str()).unwrap_or("");
         let amount = op.get("amount").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
@@ -2560,6 +2999,30 @@ pub fn apply_damage_ops(
         if opts.skip_after_undead_return
           && op.get("afterUndeadReturn").and_then(|v| v.as_bool()) == Some(true)
         {
+          continue;
+        }
+        if matches!(op["to"].as_str(), Some("enemyFollowerRandomCombo"|"selfFollowerRandomRush")) {
+          let rush = op["to"]=="selfFollowerRandomRush";
+          let count = if rush {1} else {self_side.counters.get("combo").copied().unwrap_or(0)};
+          let target = if rush {&mut *self_side} else {&mut *foe};
+          for _ in 0..count {
+            let mut pool = pool_for_cls_indices(&target.board, op, reg);
+            pool.retain(|&i| target.board[i].health>0);
+            if pool.is_empty() {break}
+            let rand = opts.full.as_mut().and_then(|f|f.rng.as_mut()).map_or(0.,|f|f());
+            let i=pool[((rand*pool.len() as f64) as usize).min(pool.len()-1)];
+            let u=&mut target.board_mut()[i];
+            if rush {
+              u.attack+=2;
+              u.health+=2;
+              u.max_health+=2;
+              u.grants |= grant_flags::RUSH;
+              if !u.has_attacked_this_turn {u.can_attack=true;}
+            } else {
+              u.health-=1;
+              u.max_health-=1;
+            }
+          }
           continue;
         }
         apply_buff_op(
@@ -2693,7 +3156,11 @@ pub fn apply_damage_ops(
             .enumerate()
             .filter(|(_, h)| {
               if let Some(t) = req_ty {
-                if h.card_type.map(|ct| ct.as_str()) != Some(t) {
+                let h_ty = h.card_type.map(|ct| ct.as_str()).unwrap_or("");
+                let same = h_ty == t
+                  || (h_ty == "minion" && t == "follower")
+                  || (h_ty == "follower" && t == "minion");
+                if !same {
                   return false;
                 }
               }
@@ -2707,7 +3174,13 @@ pub fn apply_damage_ops(
             .map(|(i, _)| i)
             .collect();
           if !pool.is_empty() {
-            pool.sort_by(|&a, &b| hand_ro[b].attack.cmp(&hand_ro[a].attack));
+            pool.sort_by(|&a, &b| {
+              let a_storm = hand_ro[a].keywords.iter().any(|k| k == "疾驰");
+              let b_storm = hand_ro[b].keywords.iter().any(|k| k == "疾驰");
+              b_storm
+                .cmp(&a_storm)
+                .then_with(|| hand_ro[b].attack.cmp(&hand_ro[a].attack))
+            });
             let n = op
               .get("count")
               .and_then(|v| v.as_f64())
@@ -2833,13 +3306,21 @@ pub fn apply_damage_ops(
         if amount.is_finite() && amount > 0.0 {
           let amt = amount as i32;
           match op.get("to").and_then(|v| v.as_str()).unwrap_or("") {
+            "selfUnitAndLeaderByRecovery" => {
+              if let Some(ZoneTarget::SelfBoard(i)) = self_unit.and_then(|r|actor_to_zone_target(r,self_side,foe)) {
+                let u=&mut self_side.board_mut()[i];
+                let recovered=(u.max_health-u.health).max(0);
+                if u.health>0 && recovered>0 {
+                  u.health=u.max_health;
+                  self_side.health=(self_side.health+recovered).min(self_side.max_health);
+                  self_side.leader_heal_pulse+=1;
+                }
+              }
+            }
             "selfLeader" => {
               let cap = self_side.max_health.max(self_side.health);
-              let before = self_side.health;
               self_side.health = self_side.health.max((self_side.health + amt).min(cap));
-              if self_side.health > before {
-                self_side.leader_heal_pulse += 1;
-              }
+              self_side.leader_heal_pulse += 1;
             }
             "selfFollowerAll" => {
               if !self_side.board.is_empty() {
@@ -2875,7 +3356,16 @@ pub fn apply_damage_ops(
         );
       }
       "transformRandom" => {
-        // 浅模拟无 opts.piles，整条跳过（与 damage.js L677 一致）。
+        apply_transform_random_op(
+          self_side,
+          foe,
+          op,
+          ruleset,
+          self_unit,
+          opts.chosen_target,
+          opts.chosen_zone,
+          opts.full.as_mut(),
+        );
       }
       "restore" => {
         let amt = op.get("amount").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
@@ -2941,11 +3431,35 @@ pub fn apply_damage_ops(
               sorted.first().copied().map(ZoneTarget::SelfBoard)
             }
           }
+          "selfFollowerRandom" => {
+            let mut pool = pool_for_cls_indices(&self_side.board, op, reg);
+            if op.get("excludeSelf").and_then(|v| v.as_bool()) == Some(true) {
+              pool.retain(|&i| {
+                !is_same_unit_as_actor(ZoneTarget::SelfBoard(i), self_unit, self_side, foe)
+              });
+            }
+            if op.get("unevolvedOnly").and_then(|v| v.as_bool()) == Some(true) {
+              pool.retain(|&i| !self_side.board[i].evolved);
+            }
+            if pool.is_empty() {
+              None
+            } else if let Some(rand_fn) = opts.full.as_mut().and_then(|f| f.rng.as_mut()) {
+              let k = ((rand_fn() * (pool.len() as f64)) as usize).min(pool.len() - 1);
+              Some(ZoneTarget::SelfBoard(pool[k]))
+            } else {
+              let sorted = best_own_indices(&self_side.board, pool, None);
+              sorted.first().copied().map(ZoneTarget::SelfBoard)
+            }
+          }
           _ => self_unit.and_then(|r| actor_to_zone_target(r, self_side, foe)),
         };
         if let Some(zt) = evo_target {
           let mode = op.get("mode").and_then(|v| v.as_str()).unwrap_or("normal");
           let times = op.get("times").and_then(|v| v.as_f64()).unwrap_or(1.0) as i32;
+          let d_atk = op.get("deltaAttack").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
+          let d_hp = op.get("deltaHealth").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
+          let mut evo_done = false;
+          let is_super = mode == "super";
           for _ in 0..times.max(1) {
             let ok = if let Some(u) = read_unit_mut(zt, self_side, foe) {
               evolve_by_effect(u, mode, ruleset)
@@ -2955,18 +3469,44 @@ pub fn apply_damage_ops(
             if !ok {
               break;
             }
+            evo_done = true;
             bump_counters(self_side, "EVOLVE", None, None, None, None, ruleset, reg);
+            if let ZoneTarget::SelfBoard(bi) = zt {
+              let uid = self_side.board[bi].uid.clone();
+              self_side
+                .cold_mut()
+                .pending_effect_evolves
+                .push((uid, is_super));
+            }
+          }
+          if evo_done && (d_atk != 0 || d_hp != 0) {
+            if let Some(u) = read_unit_mut(zt, self_side, foe) {
+              if u.health > 0 {
+                u.attack = (u.attack + d_atk).max(0);
+                u.health += d_hp;
+                if d_hp > 0 {
+                  u.max_health += d_hp;
+                }
+              }
+            }
           }
         }
       }
       "evolveBoard" => {
         let all = op.get("all").and_then(|v| v.as_bool()) == Some(true);
+        let mode = if op.get("mode").and_then(|v| v.as_str()) == Some("super") {
+          "super"
+        } else {
+          "normal"
+        };
+        let is_super = mode == "super";
         let mut pool: Vec<usize> = self_side
           .board
           .iter()
           .enumerate()
           .filter(|(i, u)| {
             u.health > 0
+              && (if is_super { !u.super_evolved } else { !u.evolved })
               && (all || !is_same_unit_as_actor(ZoneTarget::SelfBoard(*i), self_unit, self_side, foe))
           })
           .map(|(i, _)| i)
@@ -2980,14 +3520,13 @@ pub fn apply_damage_ops(
         let mut targets: Vec<ZoneTarget> = pool.into_iter().take(want).map(ZoneTarget::SelfBoard).collect();
         if op.get("alsoSelf").and_then(|v| v.as_bool()) == Some(true) {
           if let Some(sz) = self_unit.and_then(|r| actor_to_zone_target(r, self_side, foe)) {
-            targets.insert(0, sz);
+            let need_self = read_unit(sz, self_side, foe)
+              .is_some_and(|u| if is_super { !u.super_evolved } else { !u.evolved });
+            if need_self {
+              targets.insert(0, sz);
+            }
           }
         }
-        let mode = if op.get("mode").and_then(|v| v.as_str()) == Some("super") {
-          "super"
-        } else {
-          "normal"
-        };
         for zt in targets {
           let ok = if let Some(u) = read_unit_mut(zt, self_side, foe) {
             evolve_by_effect(u, mode, ruleset)
@@ -2996,11 +3535,18 @@ pub fn apply_damage_ops(
           };
           if ok {
             bump_counters(self_side, "EVOLVE", None, None, None, None, ruleset, reg);
+            if let ZoneTarget::SelfBoard(bi) = zt {
+              let uid = self_side.board[bi].uid.clone();
+              self_side
+                .cold_mut()
+                .pending_effect_evolves
+                .push((uid, is_super));
+            }
           }
         }
       }
       "discard" => {
-        discarded_so_far += apply_discard_op(self_side, op);
+        discarded_so_far += apply_discard_op(self_side, foe, op, opts);
       }
       "emblemGain" => {
         if let Some(emb_def) = op.get("emblem").filter(|v| !v.is_null()) {
@@ -3019,7 +3565,20 @@ pub fn apply_damage_ops(
         }
       }
       "emblemRemove" => {
-        if let Some(nm) = op
+        if op.get("all").and_then(|v| v.as_bool()) == Some(true) {
+          match op.get("to").and_then(|v| v.as_str()).unwrap_or("self") {
+            "both" => {
+              self_side.emblems_mut().clear();
+              foe.emblems_mut().clear();
+            }
+            "foe" => {
+              foe.emblems_mut().clear();
+            }
+            _ => {
+              self_side.emblems_mut().clear();
+            }
+          }
+        } else if let Some(nm) = op
           .get("emblemName")
           .and_then(|v| v.as_str())
           .filter(|s| !s.is_empty())
@@ -3131,7 +3690,8 @@ pub fn apply_damage_ops(
         }
       }
       "handCost" => {
-        apply_hand_cost_op(self_side, op);
+        if op["until"]=="opponentTurnEnd" {apply_hand_cost_op(foe,op);}
+        else {apply_hand_cost_op(self_side, op);}
       }
       "cemetery" => {
         let delta = op.get("delta").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
@@ -3291,9 +3851,62 @@ pub fn apply_damage_ops(
           "selfLeader" => {
             hurt_leader(self_side, amount);
           }
+          "selfUnit" => {
+            if let Some(zt) = self_unit.and_then(|r| actor_to_zone_target(r, self_side, foe)) {
+              strike_target(zt, amount, self_side, foe, &mut result.damaged);
+            }
+          }
           "bothLeader" => {
             hurt_leader(self_side, amount);
             hurt_leader(foe, amount);
+          }
+          "otherTargetRandom" => {
+            let mut pool = Vec::new();
+            for (i,u) in self_side.board.iter().enumerate() {
+              let z = ZoneTarget::SelfBoard(i);
+              if u.health > 0 && !is_same_unit_as_actor(z,self_unit,self_side,foe) { pool.push(z); }
+            }
+            for (i,u) in foe.board.iter().enumerate() {
+              if u.health > 0 {pool.push(ZoneTarget::FoeBoard(i));}
+            }
+            let r=opts.full.as_mut().and_then(|f|f.rng.as_mut()).map_or(0.,|f|f());
+            match (r*(pool.len()+2) as f64) as usize {
+              0 => {hurt_leader(foe,amount);}
+              1 => {hurt_leader(self_side,amount);}
+              n => strike_target(pool[n-2],amount,self_side,foe,&mut result.damaged),
+            }
+          }
+          "distributeHandCount" => {
+            let mut hit=Vec::new();
+            distribute_damage_side(foe,self_side.hand_count,false,&mut hit);
+            result.damaged.extend(hit.into_iter().map(ActorRef::FoeBoard));
+          }
+          "highestHealthFollowers" => {
+            let high=self_side.board.iter().chain(foe.board.iter()).map(|u|u.health).max().unwrap_or(0);
+            for i in 0..self_side.board.len() {
+              if self_side.board[i].health==high {strike_target(ZoneTarget::SelfBoard(i),amount,self_side,foe,&mut result.damaged);}
+            }
+            for i in 0..foe.board.len() {
+              if foe.board[i].health==high {strike_target(ZoneTarget::FoeBoard(i),amount,self_side,foe,&mut result.damaged);}
+            }
+          }
+          "highestHealthLeaders" => {
+            if self_side.max_resource>=7 {
+              let high=self_side.health.max(foe.health);
+              if self_side.health==high {hurt_leader(self_side,amount);}
+              if foe.health==high {hurt_leader(foe,amount);}
+            }
+          }
+          "byGuardHealth" => {
+            if let Some(u)=opts.chosen_target.and_then(|i|self_side.board.get(i)).filter(|u|has_grant(u,grant_flags::GUARD)) {
+              let hp=u.health;
+              let pool:Vec<_>=foe.board.iter().enumerate().filter(|(_,u)|u.health>0).map(|(i,_)|i).collect();
+              if !pool.is_empty() {
+                let r=opts.full.as_mut().and_then(|f|f.rng.as_mut()).map_or(0.,|f|f());
+                let i=pool[((r*pool.len() as f64) as usize).min(pool.len()-1)];
+                strike_target(ZoneTarget::FoeBoard(i),hp,self_side,foe,&mut result.damaged);
+              }
+            }
           }
           "lowestLeader" => {
             let lo = self_side.health.min(foe.health);

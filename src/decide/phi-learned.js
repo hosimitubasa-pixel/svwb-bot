@@ -79,13 +79,23 @@ export function loadPhiModel(url = DEFAULT_URL) {
     return 1 / sd;
   });
   const model = { meta: raw, kind: raw.kind ?? 'linear', scale };
-  if (model.kind === 'mlp') {
-    const padRow = (row) => {
-      const src = Array.isArray(row) ? row : [];
-      return src.length >= PHI_VECTOR_DIM
-        ? src.slice(0, PHI_VECTOR_DIM)
-        : [...src, ...new Array(grown).fill(0)];
-    };
+  const padRow = (row) => {
+    const src = Array.isArray(row) ? row : [];
+    return src.length >= PHI_VECTOR_DIM
+      ? src.slice(0, PHI_VECTOR_DIM)
+      : [...src, ...new Array(grown).fill(0)];
+  };
+  if (model.kind === 'mlp_deep') {
+    model.act = raw.act === 'silu' ? 'silu' : 'relu';
+    model.residual = Boolean(raw.residual);
+    model.layers = (raw.layers ?? []).map((layer, li) => ({
+      w: (layer.w ?? []).map((row) => (li === 0 ? padRow(row) : row)),
+      b: Array.isArray(layer.b) ? layer.b : [],
+    }));
+    model.wOut = Array.isArray(raw.wOut) ? raw.wOut : [];
+    model.bOut = Number(raw.bOut ?? 0);
+    model.hidden = model.layers[0]?.w?.length ?? 0;
+  } else if (model.kind === 'mlp') {
     model.w1 = (raw.w1 ?? []).map(padRow);
     model.b1 = raw.b1;
     model.w2 = raw.w2;
@@ -114,6 +124,35 @@ function modelOrLoad(model) {
  */
 export function phiLearnedScore(vec, model = null) {
   const m = modelOrLoad(model);
+  if (m.kind === 'mlp_deep') {
+    let cur = new Float64Array(vec.length);
+    for (let i = 0; i < vec.length; i += 1) {
+      cur[i] = (vec[i] - m.meta.mu[i]) * m.scale[i];
+    }
+    const isSilu = m.act === 'silu';
+    for (let li = 0; li < m.layers.length; li += 1) {
+      const layer = m.layers[li];
+      const outLen = layer.w.length;
+      const next = new Float64Array(outLen);
+      for (let h = 0; h < outLen; h += 1) {
+        const row = layer.w[h];
+        let z = layer.b[h];
+        for (let i = 0; i < cur.length; i += 1) {
+          z += row[i] * cur[i];
+        }
+        next[h] = isSilu ? (z / (1 + Math.exp(-z))) : (z > 0 ? z : 0);
+      }
+      if (li > 0 && m.residual && outLen === cur.length) {
+        for (let h = 0; h < outLen; h += 1) next[h] += cur[h];
+      }
+      cur = next;
+    }
+    let out = m.bOut;
+    for (let h = 0; h < cur.length; h += 1) {
+      out += m.wOut[h] * cur[h];
+    }
+    return out;
+  }
   if (m.kind === 'mlp') {
     let out = m.b2;
     for (let h = 0; h < m.hidden; h += 1) {

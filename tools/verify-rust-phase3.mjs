@@ -4,7 +4,8 @@
 //           并测 nodeCap=8000 单线程 Rust 纯搜索均耗时 (目标 <= 2.0 ms) 与 rayon 并行加速比
 //   Tier 3: rollout / r12mix 兜底路径 >= 100 局面（含 10 强 + svwb-龟-证据皇家-01）对拍
 
-import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { loadCards } from '../src/knowledge/cards.js';
 import { loadRuleset } from '../src/knowledge/ruleset.js';
@@ -505,6 +506,14 @@ function runTier2Group(name, entries, states, ruleset, overrides) {
   };
 }
 
+const BENCH_OPTIONS = Object.freeze({
+  nodeCap: 8000,
+  perFirstCap: 600,
+  threatWeight: 1.0,
+  dedupe: 1,
+  prune: 0,
+});
+
 function runTier2(entries, turnStates, ruleset) {
   console.log(`\n=== Tier 2: enumerateTurnEnds 对拍 (${turnStates.length} 局面) ===`);
   const grpA = runTier2Group('A-std-6000', entries, turnStates, ruleset, {
@@ -523,13 +532,7 @@ function runTier2(entries, turnStates, ruleset) {
     prune: 1,
   });
 
-  const grpC = runTier2Group('C-bench-8000', entries, turnStates, ruleset, {
-    nodeCap: 8000,
-    perFirstCap: 600,
-    threatWeight: 1.0,
-    dedupe: 1,
-    prune: 0,
-  });
+  const grpC = runTier2Group('C-bench-8000', entries, turnStates, ruleset, BENCH_OPTIONS);
 
   // 多线程 rayon 并行测试
   const rawPar = searchTurnEndsBatch(JSON.stringify({ items: grpC.reqItems, parallel: true }));
@@ -616,9 +619,12 @@ function runTier3(entries, rolloutStates, ruleset) {
     const rActKey = r.action ? actionKey(r.action) : null;
 
     let itemMaxScoreDiff = Math.abs(rBestScore - j.jBestScore);
+    let rawScoreDiff = null;
     if (r.scores && j.jd.scores && r.scores.length === j.jd.scores.length) {
+      rawScoreDiff = 0;
       for (let k = 0; k < r.scores.length; k++) {
         const d = Math.abs(r.scores[k] - j.jd.scores[k]);
+        rawScoreDiff = Math.max(rawScoreDiff, d);
         if (d > itemMaxScoreDiff) itemMaxScoreDiff = d;
       }
     }
@@ -634,6 +640,8 @@ function runTier3(entries, rolloutStates, ruleset) {
         idx: i,
         deck: entries[rolloutStates[i].entryIdx].key,
         turn: rolloutStates[i].state.turn,
+        rawScoreDiff,
+        rustArgmaxScore: Math.max(...r.scores),
         jsScore: j.jBestScore,
         rustScore: rBestScore,
         itemMaxScoreDiff,
@@ -661,7 +669,53 @@ function runTier3(entries, rolloutStates, ruleset) {
   return ok;
 }
 
+// Freeze the Phase 3 C workload once. Replays do not sample new games or run JS search.
+function freezeBenchmark(path, entries, states) {
+  const items = states.map(({ state, entryIdx }) => {
+    const { evalOpts, modelKey, lambda, teConfig, ctx } = entries[entryIdx];
+    const opts = buildTurnEndsOptsPayload({ ...TE_OPTS_DEFAULTS, ...ctx.teOpts, ...BENCH_OPTIONS });
+    return { state, evalOpts, modelKey, lambda, teConfig, opts };
+  });
+  const models = Object.fromEntries(entries.filter(e => e.modelKey)
+    .map(e => [e.modelKey, `data/${e.modelKey}.json`]));
+  const assets = ['data/cards/sv-cards.json', 'data/emblems.json', 'data/rulesets/svwb.json', ...Object.values(models)];
+  const hashes = Object.fromEntries(assets.map(file => [file, digest(readFileSync(file))]));
+  writeFileSync(path, JSON.stringify({ models, hashes, items }), { flag: 'wx' });
+  console.log(`Saved ${items.length} states to ${path}`);
+}
+
+function digest(data) {
+  return createHash('sha256').update(data).digest('hex');
+}
+
+function replayBenchmark(path) {
+  const { hashes, models, items } = JSON.parse(readFileSync(path, 'utf8'));
+  for (const [file, hash] of Object.entries(hashes)) {
+    if (digest(readFileSync(file)) !== hash) throw new Error('Benchmark asset changed: ' + file);
+  }
+  initEngine(JSON.stringify({ models }));
+  const request = JSON.stringify({ items, parallel: false });
+  const runs = Number(process.env.CARDBOT_BENCH_REPEAT ?? 8) + 1;
+  if (!Number.isSafeInteger(runs) || runs < 1 || !items.length) throw new Error('Invalid benchmark size');
+  const samples = [];
+  let expected;
+  for (let i = 0; i < runs; i++) {
+    const { results, searchMsTotal } = JSON.parse(searchTurnEndsBatch(request));
+    const stable = digest(JSON.stringify(results.map(({ ms, ...result }) => result)));
+    if (i === 0) {
+      expected = stable;
+      const nodes = results.reduce((sum, r) => sum + r.nodes, 0);
+      console.log(`states=${items.length} nodes=${nodes} resultSHA256=${stable}`);
+    } else if (stable !== expected) throw new Error('Search results changed between runs');
+    samples.push(searchMsTotal / items.length);
+  }
+  const sorted = [...samples].sort((a, b) => a - b);
+  const median = (sorted[Math.floor((runs - 1) / 2)] + sorted[Math.floor(runs / 2)]) / 2;
+  console.log(`single-thread ms/state median=${median.toFixed(3)} samples=${samples.map(x => x.toFixed(3))}`);
+}
+
 async function main() {
+  if (process.argv[2] === '--replay-bench') return replayBenchmark(process.argv[3]);
   const cards = loadCards();
   const ruleset = await loadRuleset();
   const initRes = JSON.parse(
@@ -678,6 +732,8 @@ async function main() {
   const entries = initContextsAndModels(cards, ruleset);
   const rng = makeRng(20260309);
   const { tier1Samples, turnStates, extraRolloutStates } = await sampleStatesAndPaths(entries, cards, ruleset, rng);
+
+  if (process.argv[2] === '--freeze-bench') return freezeBenchmark(process.argv[3], entries, turnStates);
 
   const ok1 = process.env.CARDBOT_BENCH_ONLY === '1' ? true : runTier1(entries, tier1Samples);
   const ok2 = runTier2(entries, turnStates, ruleset);

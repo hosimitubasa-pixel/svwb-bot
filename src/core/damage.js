@@ -177,7 +177,11 @@ function evalAmount(spec, self, selfUnit, foe, card, extras = null) {
     const tribe = typeof spec.tribe === 'string' ? spec.tribe : '';
     const hit = (card) => !!card && (!tribe || (Array.isArray(card.tribe) && card.tribe.includes(tribe)));
     const units = (self?.board ?? []).filter((u) => u && u.health > 0 && hit(u)).length;
-    const amulets = (self?.amulets ?? []).filter((a) => a && !a.expired && hit(a)).length;
+    // 堆叠护符（证据）占一个栏位但代表 N 张：按 stack 累加，否则「证据×2」会被数成 1
+    // （11053310 诺克坦的审讯的 X 直接少算一半）。
+    const amulets = (self?.amulets ?? [])
+      .filter((a) => a && a.destroyed !== true && !a.expired && hit(a))
+      .reduce((s, a) => s + Math.max(1, Number(a.stack) || 1), 0);
     raw = units + amulets;
   } else if (spec.ref === 'prevDestroyed') {
     // 「X 为因本能力破坏的张数」（10163110 终焉的白骨圣堂之主：先破坏自己的所有护符，
@@ -995,16 +999,30 @@ function applyDestroyOp(self, foe, op, selfUnit, opts = {}, ruleset = null) {
     case 'selfAmuletPick': {
       const arr = Array.isArray(self.amulets) ? self.amulets : [];
       const tribe = typeof op.where?.tribe === 'string' ? op.where.tribe : null;
-      const want = Math.max(0, Number(op.count) || 1);
-      const pool = arr.filter(
-        (a) =>
-          a &&
-          a.destroyed !== true &&
-          !a.expired &&
-          (!tribe || (Array.isArray(a.tribe) && a.tribe.includes(tribe))),
-      );
-      if (pool.length > 0) {
-        for (const a of pool.slice(0, want)) if (markGone(a)) killed += 1;
+      let left = Math.max(0, Number(op.count) || 1);
+      if (left > 0) {
+        for (const a of arr) {
+          if (left <= 0) break;
+          if (!a || a.destroyed === true || a.expired) continue;
+          if (tribe && !(Array.isArray(a.tribe) && a.tribe.includes(tribe))) continue;
+          // 堆叠护符（证据）消耗的是**层数**，不是整张卡：证据×2 启动一次只是变成 ×1，
+          // 栏位保留、hasActivatedThisTurn 保持 true（本回合不许再启动剩下的 ×1）。
+          const cur = Math.max(1, Number(a.stack) || 1);
+          if (cur > left) {
+            a.stack = cur - left;
+            left = 0;
+          } else {
+            left -= cur;
+            a.stack = 0;
+            // 层数减到 0 是**规则状态**离场：按 11003210 裁定「证据变为0时，不会消失
+            // 而是被破坏」，所以只打 destroyed、不打 vanished——否则自指的【消失时】
+            // 会在 settleDeaths 里被 vanished 过滤命中而误发动。
+            if (a.destroyed !== true) {
+              a.destroyed = true;
+              killed += 1;
+            }
+          }
+        }
       }
       break;
     }
@@ -1765,16 +1783,10 @@ function applyHealOp(self, op, selfUnit, ruleset) {
 
   if (op.to === 'selfLeader') {
     const cap = Number(self.maxHealth ?? ruleset?.leaderHealth ?? 20);
-    const before = Number(self.health) || 0;
     self.health = Math.max(self.health, Math.min(self.health + amount, Math.max(cap, self.health)));
-    // 「自己的主战者回复时」（10961110 条规成员）：adapter 需要一个**可观察的信号**才能
-    // 广播这个时点，而这一层是 core，没有 g/ctx 可以推事件。所以在真的涨了血时记一笔
-    // 脉冲，由 adapter 在收尸收口处消费（settleLeaderHealWatchers）。
-    // 被生命上限吸收（一点没涨）时不计：卡面说的是「回复时」，而一次什么都没回复的
-    // 结算算不算回复，宁漏不算错。
-    if ((Number(self.health) || 0) > before) {
-      self.leaderHealPulse = (Number(self.leaderHealPulse) || 0) + 1;
-    }
+    // 「自己的主战者回复时」：即使满血回 0 点也算一次回复（见 FAQ「灼热的安纳提玛·班德奈特」）。
+    // 记一笔脉冲，由 adapter 在收尸/结算收口处消费（settleLeaderHealWatchers）。
+    self.leaderHealPulse = (Number(self.leaderHealPulse) || 0) + 1;
     return;
   }
 

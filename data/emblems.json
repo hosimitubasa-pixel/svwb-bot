@@ -3156,6 +3156,7 @@
               "attack": 2,
               "health": 4,
               "count": 1,
+              "evolve": "normal",
               "keywords": [
                 "入场曲",
                 "模式"
@@ -3315,7 +3316,7 @@
         "onTurnEnd": {
           "destroy": [
             {
-              "to": "selfFollowerRandom",
+              "to": "selfCardRandom",
               "count": 1,
               "where": {
                 "lastWords": true

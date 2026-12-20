@@ -535,6 +535,7 @@ function makeSigilAmulet(player, stack, keyword, ruleset) {
     x: 0,
     canAttack: false,
     hasAttackedThisTurn: false,
+    summonedThisTurn: false,
     attacksPerTurn: 1,
     attacksLeft: 0,
     grants: [],
@@ -543,6 +544,103 @@ function makeSigilAmulet(player, stack, keyword, ruleset) {
     cardType: 'amulet',
     stack,
   };
+}
+
+/**
+ * 【证据】的关键词。
+ *
+ * 与【土之印】不同，证据的堆叠规则没有 ruleset 配置位（土之印读
+ * `ruleset.counters.earthRite.keyword`），只能按关键词识别。这条关键词本身就是规则的
+ * 代名词：证据护符彼此等价，合计只占**一个**栏位，层数记在 `stack` 上。
+ */
+export const EVIDENCE_KEYWORD = '证据';
+
+/** 场上的单位是不是【证据】护符。 */
+export function isEvidenceAmulet(unit) {
+  if (!unit) return false;
+  // cardType 缺省时按护符处理：`player.amulets` 里的条目本来就是护符，而解析进来的
+  // 局面快照可能没写这个字段（Rust 侧 `Unit::from_json` 对 amulets 数组的默认类型
+  // 就是 Amulet）——两引擎必须同一口径，否则「满场合并 / 层数累加」会在这类局面上分叉。
+  if (unit.cardType != null && unit.cardType !== 'amulet') return false;
+  const tr = unit.tribe;
+  if (Array.isArray(tr) && tr.some((t) => String(t ?? '') === EVIDENCE_KEYWORD)) return true;
+  return Array.isArray(unit.keywords) && unit.keywords.some((k) => String(k ?? '') === EVIDENCE_KEYWORD);
+}
+
+/**
+ * 待入场的卡是不是【证据】护符。
+ *
+ * 入场前还造不出单位（手牌 / 静态卡 / 召唤 op 三条入口都只有卡面字段），所以这里直接
+ * 从 tribe / keywords 判。`cardType` 缺省时按护符处理：调用方的入口本来就只有护符通道。
+ */
+export function isEvidenceAmuletCard(tribe, keywords, cardType) {
+  if (cardType != null && cardType !== 'amulet') return false;
+  const tr = tribe;
+  if (Array.isArray(tr) && tr.some((t) => String(t ?? '') === EVIDENCE_KEYWORD)) return true;
+  return Array.isArray(keywords) && keywords.some((k) => String(k ?? '') === EVIDENCE_KEYWORD);
+}
+
+/**
+ * 己方护符区是否已有可承接的【证据】栏位（未破坏、未过期）。
+ *
+ * 满场判定要用它：证据护符入场是**合并进已有栏位**、不占新格，所以场上已有证据时
+ * 即便 `board.length + amulets.length >= boardMax` 也必须放行。
+ */
+export function hasEvidenceAmuletSlot(player) {
+  const amulets = Array.isArray(player?.amulets) ? player.amulets : [];
+  return amulets.some((a) => a && a.destroyed !== true && !a.expired && isEvidenceAmulet(a));
+}
+
+/** 可堆叠护符（土之印 / 证据）入场时的 stack 初始化。 */
+export function initStackableAmulet(unit, ruleset) {
+  initEarthSigil(unit, ruleset);
+  if (!isEvidenceAmulet(unit)) return unit;
+  if (!Number.isFinite(Number(unit.stack)) || Number(unit.stack) <= 0) unit.stack = 1;
+  return unit;
+}
+
+/**
+ * 把护符放进己方护符区，同类堆叠护符只占一个栏位。
+ *
+ * 行为按 90001210 / 11003210 的官方裁定：
+ * - 场上没有证据栏位：追加新栏位（stack 由 `initStackableAmulet` 初始化）。
+ * - 场上已有证据且**同名**：stack 累加，并把 `hasActivatedThisTurn` 重置为 false
+ *   ——重新叠上去的证据是一份新证据，本回合的【启动】锁随之解开。
+ * - 场上已有证据但**异名**：新卡接管该栏位（层数累加），旧卡离场。旧卡带【消失时】
+ *   能力的会发动（裁定：「自己的战场上有『理想国·涅格尔赫亚』时使用『神域的物证』，
+ *   消失时会发动」），所以旧卡以 `vanished = true` 通过 `replaced` 返回给调用方。
+ *
+ * @returns {{index:number, unit:object, merged:boolean, replaced:object|null}}
+ */
+export function placeAmuletWithStacking(player, unit, ruleset) {
+  initStackableAmulet(unit, ruleset);
+  if (!Array.isArray(player.amulets)) player.amulets = [];
+  const amulets = player.amulets;
+  if (isEvidenceAmulet(unit)) {
+    const addLayers = Math.max(1, Number(unit.stack) || 1);
+    const idx = amulets.findIndex(
+      (a) => a && a.destroyed !== true && !a.expired && isEvidenceAmulet(a),
+    );
+    if (idx >= 0) {
+      const slot = amulets[idx];
+      const prev = Math.max(1, Number(slot.stack) || 1);
+      let replaced = null;
+      if (String(slot.cardId) !== String(unit.cardId)) {
+        replaced = { ...slot, vanished: true, destroyed: true };
+        // 新卡接管栏位（含 uid）：调用方持有的新 uid 才能解析到这张卡，
+        // 旧 uid 指向的那张牌已经离场。整对象覆盖（而不是 Object.assign）是为了别把
+        // 旧卡的 effects / countdown / expire 之类残留字段留在新卡上——Rust 侧这里是
+        // `*slot = unit` 的整槽替换，两边必须同一口径。
+        for (const k of Object.keys(slot)) delete slot[k];
+        Object.assign(slot, unit);
+      }
+      slot.stack = prev + addLayers;
+      slot.hasActivatedThisTurn = false;
+      return { index: idx, unit: slot, merged: true, replaced };
+    }
+  }
+  amulets.push(unit);
+  return { index: amulets.length - 1, unit, merged: false, replaced: null };
 }
 
 /**

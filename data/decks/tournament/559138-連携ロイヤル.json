@@ -6,7 +6,8 @@
   "source": {
     "site": "gamewith",
     "gwId": 559138,
-    "url": "https://gamewith.jp/shadowverse-wb/559138"
+    "url": "https://gamewith.jp/shadowverse-wb/559138",
+    "note": "2026-12-09 同组件微调(+碧+1/+勇烈士兵+2/+将校+1/-伊德梅塔-1/-露莉亚-1/-医护兵-2, 15强实盘50.0%->57.9%)"
   },
   "cls": "皇家/中立",
   "clsId": 2,
@@ -15,206 +16,339 @@
     {
       "id": "10722310",
       "name": "无音的包围",
-      "nameJa": "無音の包囲",
       "cls": "皇家",
       "cost": 1,
-      "atk": 0,
-      "life": 0,
       "type": "spell",
-      "setId": 10007,
-      "count": 3
+      "count": 3,
+      "cardId": "10722310"
+    },
+    {
+      "id": "10401120",
+      "name": "亲爱的搭档·碧",
+      "cls": "中立",
+      "cost": 2,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10401120"
+    },
+    {
+      "id": "10621110",
+      "name": "勇烈的士兵",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 2,
+      "cardId": "10621110"
     },
     {
       "id": "10624120",
       "name": "古旧天剑·伊德梅塔",
-      "nameJa": "旧き天剣・イドメタ",
       "cls": "皇家",
       "cost": 2,
-      "atk": 1,
-      "life": 2,
       "type": "minion",
-      "setId": 10006,
-      "count": 3
+      "count": 2,
+      "cardId": "10624120"
     },
     {
       "id": "10722110",
       "name": "听略谍报兵",
-      "nameJa": "聴略の諜報兵",
       "cls": "皇家",
       "cost": 2,
-      "atk": 2,
-      "life": 1,
       "type": "minion",
-      "setId": 10007,
-      "count": 3
-    },
-    {
-      "id": "10403120",
-      "name": "掌握天空命运的少女·露莉亚",
-      "nameJa": "空の命運を握る少女・ルリア",
-      "cls": "中立",
-      "cost": 2,
-      "atk": 1,
-      "life": 1,
-      "type": "minion",
-      "setId": 10004,
-      "count": 1
-    },
-    {
-      "id": "10823110",
-      "name": "冲田总司",
-      "nameJa": "沖田総司",
-      "cls": "皇家",
-      "cost": 3,
-      "atk": 2,
-      "life": 1,
-      "type": "minion",
-      "setId": 10008,
-      "count": 1
-    },
-    {
-      "id": "10721120",
-      "name": "传调联络兵",
-      "nameJa": "調伝の連絡兵",
-      "cls": "皇家",
-      "cost": 3,
-      "atk": 2,
-      "life": 3,
-      "type": "minion",
-      "setId": 10007,
-      "count": 3
+      "count": 3,
+      "cardId": "10722110"
     },
     {
       "id": "10702110",
       "name": "神话记者",
-      "nameJa": "ゴッズレポーター",
       "cls": "中立",
       "cost": 3,
-      "atk": 3,
-      "life": 2,
       "type": "minion",
-      "setId": 10007,
-      "count": 3
+      "count": 3,
+      "cardId": "10702110"
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10721120"
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10823110"
     },
     {
       "id": "10424120",
       "name": "十天众统领·希耶提",
-      "nameJa": "十天衆の頭目・シエテ",
       "cls": "皇家",
       "cost": 4,
-      "atk": 4,
-      "life": 3,
       "type": "minion",
-      "setId": 10004,
-      "count": 3
+      "count": 3,
+      "cardId": "10424120"
+    },
+    {
+      "id": "10523110",
+      "name": "不动如山的将校",
+      "cls": "皇家",
+      "cost": 4,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10523110"
     },
     {
       "id": "10724110",
       "name": "统音的安纳提玛·吉尔达利娅",
-      "nameJa": "統音のアナテマ・ギルダリア",
       "cls": "皇家",
       "cost": 4,
-      "atk": 4,
-      "life": 4,
       "type": "minion",
-      "setId": 10007,
-      "count": 3
-    },
-    {
-      "id": "10824110",
-      "name": "天命的子弹·巴妮&巴隆",
-      "nameJa": "天命の弾丸・バニー＆バロン",
-      "cls": "皇家",
-      "cost": 5,
-      "atk": 4,
-      "life": 4,
-      "type": "minion",
-      "setId": 10008,
-      "count": 3
+      "count": 3,
+      "cardId": "10724110"
     },
     {
       "id": "10723110",
       "name": "响爪分队长",
-      "nameJa": "響爪の分班長",
       "cls": "皇家",
       "cost": 5,
-      "atk": 3,
-      "life": 2,
       "type": "minion",
-      "setId": 10007,
-      "count": 3
+      "count": 3,
+      "cardId": "10723110"
     },
     {
-      "id": "10722120",
-      "name": "斩奏医护兵",
-      "nameJa": "斬奏の衛生兵",
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
       "cls": "皇家",
       "cost": 5,
-      "atk": 2,
-      "life": 3,
       "type": "minion",
-      "setId": 10007,
-      "count": 2
-    },
-    {
-      "id": "10624110",
-      "name": "惨烈的剑王·罗德诺艾尔四世",
-      "nameJa": "凄烈の剣王・ロードノエル四世",
-      "cls": "皇家",
-      "cost": 6,
-      "atk": 4,
-      "life": 5,
-      "type": "minion",
-      "setId": 10006,
-      "count": 1
+      "count": 3,
+      "cardId": "10824110"
     },
     {
       "id": "10404110",
       "name": "天司长的继承者·圣德芬",
-      "nameJa": "天司長の後継・サンダルフォン",
       "cls": "中立",
       "cost": 6,
-      "atk": 7,
-      "life": 6,
       "type": "minion",
-      "setId": 10004,
-      "count": 1
+      "count": 1,
+      "cardId": "10404110"
     },
     {
       "id": "10423110",
       "name": "真王之刃·黄金骑士",
-      "nameJa": "真王の刃・黄金の騎士",
       "cls": "皇家",
       "cost": 6,
-      "atk": 6,
-      "life": 6,
       "type": "minion",
-      "setId": 10004,
-      "count": 3
+      "count": 3,
+      "cardId": "10423110"
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "cls": "皇家",
+      "cost": 6,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10624110"
     },
     {
       "id": "10724120",
       "name": "宽严的音帅·塞扎尔",
-      "nameJa": "寛厳の音帥・セザール",
       "cls": "皇家",
       "cost": 7,
-      "atk": 5,
-      "life": 7,
       "type": "minion",
-      "setId": 10007,
-      "count": 3
+      "count": 3,
+      "cardId": "10724120"
     },
     {
       "id": "10924120",
       "name": "武皇的变貌·贝尔铁佐",
-      "nameJa": "武皇の変貌・ベルテゾール",
       "cls": "皇家",
       "cost": 10,
-      "atk": 2,
-      "life": 12,
       "type": "minion",
-      "setId": 10009,
-      "count": 1
+      "count": 1,
+      "cardId": "10924120"
     }
-  ]
+  ],
+  "cards": [
+    {
+      "id": "10722310",
+      "name": "无音的包围",
+      "cls": "皇家",
+      "cost": 1,
+      "type": "spell",
+      "count": 3,
+      "cardId": "10722310"
+    },
+    {
+      "id": "10401120",
+      "name": "亲爱的搭档·碧",
+      "cls": "中立",
+      "cost": 2,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10401120"
+    },
+    {
+      "id": "10621110",
+      "name": "勇烈的士兵",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 2,
+      "cardId": "10621110"
+    },
+    {
+      "id": "10624120",
+      "name": "古旧天剑·伊德梅塔",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 2,
+      "cardId": "10624120"
+    },
+    {
+      "id": "10722110",
+      "name": "听略谍报兵",
+      "cls": "皇家",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10722110"
+    },
+    {
+      "id": "10702110",
+      "name": "神话记者",
+      "cls": "中立",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10702110"
+    },
+    {
+      "id": "10721120",
+      "name": "传调联络兵",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10721120"
+    },
+    {
+      "id": "10823110",
+      "name": "冲田总司",
+      "cls": "皇家",
+      "cost": 3,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10823110"
+    },
+    {
+      "id": "10424120",
+      "name": "十天众统领·希耶提",
+      "cls": "皇家",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10424120"
+    },
+    {
+      "id": "10523110",
+      "name": "不动如山的将校",
+      "cls": "皇家",
+      "cost": 4,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10523110"
+    },
+    {
+      "id": "10724110",
+      "name": "统音的安纳提玛·吉尔达利娅",
+      "cls": "皇家",
+      "cost": 4,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10724110"
+    },
+    {
+      "id": "10723110",
+      "name": "响爪分队长",
+      "cls": "皇家",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10723110"
+    },
+    {
+      "id": "10824110",
+      "name": "天命的子弹·巴妮&巴隆",
+      "cls": "皇家",
+      "cost": 5,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10824110"
+    },
+    {
+      "id": "10404110",
+      "name": "天司长的继承者·圣德芬",
+      "cls": "中立",
+      "cost": 6,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10404110"
+    },
+    {
+      "id": "10423110",
+      "name": "真王之刃·黄金骑士",
+      "cls": "皇家",
+      "cost": 6,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10423110"
+    },
+    {
+      "id": "10624110",
+      "name": "惨烈的剑王·罗德诺艾尔四世",
+      "cls": "皇家",
+      "cost": 6,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10624110"
+    },
+    {
+      "id": "10724120",
+      "name": "宽严的音帅·塞扎尔",
+      "cls": "皇家",
+      "cost": 7,
+      "type": "minion",
+      "count": 3,
+      "cardId": "10724120"
+    },
+    {
+      "id": "10924120",
+      "name": "武皇的变貌·贝尔铁佐",
+      "cls": "皇家",
+      "cost": 10,
+      "type": "minion",
+      "count": 1,
+      "cardId": "10924120"
+    }
+  ],
+  "costCurve": {
+    "1": 3,
+    "2": 8,
+    "3": 7,
+    "4": 7,
+    "5": 6,
+    "6": 5,
+    "7": 3,
+    "10": 1
+  },
+  "avgCost": 3.98
 }

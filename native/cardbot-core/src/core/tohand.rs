@@ -1,12 +1,21 @@
+use crate::core::deck::DeckCard;
 use crate::core::dynamic::{cls_name_matches, gate_satisfied, GateCtx};
 use crate::core::registry::CardRegistry;
 use crate::core::ruleset::Ruleset;
 use crate::core::state::{
   empty_arc_str, empty_arc_vec, parse_card_id_num, CardType, HandCard, PlayerState, Unit,
 };
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::sync::Arc;
+
+pub struct ToHandFullCtx<'a> {
+  pub rng: Option<&'a mut dyn FnMut() -> f64>,
+  pub piles_own: Option<&'a [DeckCard]>,
+  pub piles_foe: Option<&'a [DeckCard]>,
+  pub hand_cards_own: Option<&'a [Arc<HandCard>]>,
+  pub hand_cards_foe: Option<&'a [Arc<HandCard>]>,
+}
 
 pub struct ToHandCtx<'a> {
   pub self_side: Option<&'a PlayerState>,
@@ -15,6 +24,7 @@ pub struct ToHandCtx<'a> {
   pub card: Option<&'a HandCard>,
   pub spent: &'a HashSet<String>,
   pub chosen_hand_index: Option<usize>,
+  pub full: Option<ToHandFullCtx<'a>>,
 }
 
 fn engine_type(s: Option<&str>) -> Option<CardType> {
@@ -171,6 +181,7 @@ fn transform_one(
     text: empty_arc_str(),
     keywords,
     silenced: false,
+    no_last_words: false,
     fused: 0,
     fused_this_turn: false,
     fused_kinds: Vec::new(),
@@ -179,13 +190,73 @@ fn transform_one(
   });
 }
 
+fn pick_some_indices<'r>(
+  list: &[usize],
+  want: usize,
+  rng: Option<&mut (dyn FnMut() -> f64 + 'r)>,
+) -> Vec<usize> {
+  let mut arr = list.to_vec();
+  let Some(rand_fn) = rng else {
+    arr.truncate(want);
+    return arr;
+  };
+  let mut i = arr.len();
+  while i > 1 {
+    i -= 1;
+    let r = rand_fn();
+    let j = if r.is_finite() {
+      ((r * ((i + 1) as f64)).floor() as usize).min(i)
+    } else {
+      0
+    };
+    arr.swap(i, j);
+  }
+  arr.truncate(want);
+  arr
+}
+
+fn pick_from_deck_value<'r>(
+  piles_own: Option<&[DeckCard]>,
+  piles_foe: Option<&[DeckCard]>,
+  rng: Option<&mut (dyn FnMut() -> f64 + 'r)>,
+  side_key: &str,
+) -> Option<Value> {
+  let src = if side_key == "foe" {
+    piles_foe?
+  } else {
+    piles_own?
+  };
+  if src.is_empty() {
+    return None;
+  }
+  let raw = rng.map_or(0.0, |f| f());
+  let frac = if raw.is_finite() {
+    raw.clamp(0.0, 0.999999)
+  } else {
+    0.0
+  };
+  let idx = ((frac * (src.len() as f64)).floor() as usize).min(src.len() - 1);
+  let pick = &src[idx];
+  Some(json!({
+    "cardId": pick.card_id.as_ref(),
+    "name": pick.name.as_ref(),
+    "type": pick.raw_type,
+    "cost": pick.cost,
+    "attack": pick.attack,
+    "health": pick.health,
+    "keywords": pick.keywords.as_ref(),
+    "cls": pick.cls.as_ref(),
+    "tribe": pick.tribe.as_ref(),
+  }))
+}
+
 /// 将手牌生成 / 手牌变身操作落地（对齐 `src/core/tohand.js` `applyToHandOps`）。
 pub fn apply_to_hand_ops(
   hand: &mut Vec<Arc<HandCard>>,
   ops: &[Value],
   ruleset: &Ruleset,
   reg: &CardRegistry,
-  ctx: &ToHandCtx<'_>,
+  ctx: &mut ToHandCtx<'_>,
 ) -> Vec<HandCard> {
   let mut added = Vec::new();
   let cap = if ruleset.hand_max > 0 {
@@ -198,6 +269,8 @@ pub fn apply_to_hand_ops(
     ruleset: Some(ruleset),
     card: ctx.card,
     reg: Some(reg),
+    hand_cards_own: ctx.full.as_ref().and_then(|f| f.hand_cards_own),
+    hand_cards_foe: ctx.full.as_ref().and_then(|f| f.hand_cards_foe),
     ..GateCtx::default()
   };
 
@@ -221,13 +294,29 @@ pub fn apply_to_hand_ops(
     }
 
     if kind == "transformHand" {
-      let Some(into) = op.get("into").filter(|v| v.is_object()) else {
+      let Some(into_raw) = op.get("into").filter(|v| v.is_object()) else {
         continue;
       };
-      // 浅模拟没有牌组 opts.piles，因此 fromDeck 时直接跳过（与 tohand.js L177 一致）。
-      if into.get("fromDeck").is_some_and(|v| !v.is_null() && v != &Value::Bool(false)) {
-        continue;
-      }
+      let picked_owned: Option<Value> = if let Some(from_deck_val) =
+        into_raw.get("fromDeck").filter(|v| !v.is_null() && *v != &Value::Bool(false))
+      {
+        let side_key = from_deck_val.as_str().unwrap_or("own");
+        let Some(full) = ctx.full.as_mut() else {
+          continue;
+        };
+        let Some(drawn_val) = pick_from_deck_value(
+          full.piles_own,
+          full.piles_foe,
+          full.rng.as_deref_mut(),
+          side_key,
+        ) else {
+          continue;
+        };
+        Some(drawn_val)
+      } else {
+        None
+      };
+      let into = picked_owned.as_ref().unwrap_or(into_raw);
       let Some(ty) = engine_type(into.get("type").and_then(|v| v.as_str())) else {
         continue;
       };
@@ -269,8 +358,8 @@ pub fn apply_to_hand_ops(
         {
           vec![ctx.chosen_hand_index.unwrap()]
         } else if pick_mode == "random" {
-          // 浅模拟无 rng：pickSome 按原序取前 want 张
-          cands.into_iter().take(want).collect()
+          let rng_tmp = ctx.full.as_mut().and_then(|f| f.rng.as_deref_mut());
+          pick_some_indices(&cands, want, rng_tmp)
         } else {
           let mut by_cost = cands;
           by_cost.sort_by(|&x, &y| hand[x].cost.cmp(&hand[y].cost).then_with(|| x.cmp(&y)));
@@ -348,6 +437,10 @@ pub fn apply_to_hand_ops(
         kws_vec.push(extra.to_string());
       }
     }
+    let lose_lw = op.get("loseLastWords").and_then(|v| v.as_bool()) == Some(true);
+    if lose_lw {
+      kws_vec.retain(|k| k != "谢幕曲");
+    }
     let kws: Arc<Vec<String>> = if kws_vec.is_empty() {
       empty_arc_vec()
     } else {
@@ -382,6 +475,7 @@ pub fn apply_to_hand_ops(
         text: empty_arc_str(),
         keywords: kws.clone(),
         silenced: false,
+        no_last_words: lose_lw,
         fused: 0,
         fused_this_turn: false,
         fused_kinds: Vec::new(),

@@ -1,0 +1,46 @@
+{
+  "version": "twopick-202612",
+  "verified": false,
+  "verificationNotes": "按用户指定锁定：全职业默认重随 2 次（classOverrides 为空）、最新 4 弹（10007-10010）完整 307 张主卡不限卡；normalOffer.neutralRate、reroll.neutralRate、reroll.rarityWeights 尚未经真实录盘标定，保持 null 并需显式传入 OfferParams（experimental）。",
+  "sourceSets": [10007, 10008, 10009, 10010],
+  "deckSize": 30,
+  "openingSize": 2,
+  "roundCount": 14,
+  "rounds": [
+    "bronze",
+    "silver",
+    "bronze",
+    "silver",
+    "bronze",
+    "gold",
+    "bronze",
+    "silver",
+    "bronze",
+    "silver",
+    "bronze",
+    "silver",
+    "bronze",
+    "gold_legendary"
+  ],
+  "opening": {
+    "allowNeutral": false,
+    "minLegendary": 1,
+    "excludedCardIds": []
+  },
+  "finalRound": {
+    "minLegendaryShown": 1
+  },
+  "reroll": {
+    "baseCount": 2,
+    "classOverrides": {},
+    "excludeMode": "previous_offer",
+    "rarityMode": "all",
+    "rarityWeights": null,
+    "neutralRate": null
+  },
+  "normalOffer": {
+    "neutralRate": null
+  },
+  "excludedCardIds": [],
+  "additionalCardIds": []
+}

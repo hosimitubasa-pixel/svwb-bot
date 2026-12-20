@@ -14,3 +14,12 @@ export declare function evalTeLeafBatch(reqJson: string): string
 export declare function searchTurnEndsBatch(reqJson: string): string
 export declare function decideTurnEnd(reqJson: string): string
 export declare function evalRolloutBatch(reqJson: string): string
+export declare function evalMatchesBatch(reqJson: string): string
+export declare function pairMatchesBatch(reqJson: string): string
+export declare function harvestCounterfactualBatch(reqJson: string): string
+export declare function simulateGameDebug(reqJson: string): string
+export declare function discoverBrilliantMovesBatch(reqJson: string): string
+export declare function checkAction(input: string): string
+export declare function decideAction(input: string): string
+export declare function rankCandidates(input: string): string
+export declare function compareEvaluations(input: string): string

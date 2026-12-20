@@ -1,6 +1,9 @@
-use crate::core::registry::{emblem_combo_gate_in_effects, persistent_tier_of_effects, CardRegistry};
+use crate::core::registry::{
+  emblem_combo_gate_in_effects, heal_self_leader_in_effects, persistent_tier_of_effects, CardRegistry,
+};
 use crate::core::ruleset::Ruleset;
-use crate::core::state::{grant_flags, Action, Emblem, GameState, Seat, Unit};
+use crate::core::state::{grant_flags, Action, ActivePlayer, Emblem, GameState, PlayerState, Seat, Unit};
+use crate::core::states::SUPER_EVOLVE_IMMUNE;
 use crate::decide::combo_gate::{combo_bonus_of_idx, combo_need_of_idx};
 use crate::decide::evolve_target::{evolve_target_quality, foe_heal_score, EvolveTargetOpts};
 use serde::{Deserialize, Deserializer};
@@ -49,19 +52,25 @@ pub fn persistent_tier_of_unit(u: &Unit, reg: &CardRegistry) -> u8 {
   if u.silenced {
     return 0;
   }
-  if let Some(custom) = u.custom_effects() {
-    return persistent_tier_of_effects(custom);
+  let tier = if let Some(custom) = u.custom_effects() {
+    persistent_tier_of_effects(custom)
+  } else {
+    u.card_idx
+      .and_then(|idx| reg.cards.get(idx as usize))
+      .or_else(|| {
+        if u.card_id.is_empty() {
+          None
+        } else {
+          reg.get_by_id(&u.card_id)
+        }
+      })
+      .map_or(0, |sc| sc.persistent_tier)
+  };
+  if u.no_last_words && tier == 1 {
+    0
+  } else {
+    tier
   }
-  u.card_idx
-    .and_then(|idx| reg.cards.get(idx as usize))
-    .or_else(|| {
-      if u.card_id.is_empty() {
-        None
-      } else {
-        reg.get_by_id(&u.card_id)
-      }
-    })
-    .map_or(0, |sc| sc.persistent_tier)
 }
 
 #[inline]
@@ -90,16 +99,84 @@ fn is_rush_keyword(kw: &str) -> bool {
   matches!(kw, "突进" | "疾驰")
 }
 
+/// 高攻单位的威胁度下限：攻击力达到这条线就算「残血也必须解」。
+///
+/// 为什么要有：`minThreat` 是一道**硬门槛**（≈ 4/4 = 6.0），一只 4/5 的剑王被打成
+/// 4/3 后威胁度 4+1.5 = 5.5 < 6 直接掉成 0 分，与 3/3 士兵（4.5 分）在叶面上完全
+/// 无法区分 ⇒ 「已经打残的大怪」不再值得继续处理，解一半反而成了最优。高攻单位的
+/// 威胁来自**它还能踢到脸上**，与剩余血量无关，所以给它一个不低于门槛的地板。
+pub const THREAT_FLOOR_ATK: f64 = 4.0;
+
+/// 「价值引擎」（每回合持续铺崽/持续回血）的额外威胁乘数。
+pub const THREAT_VALUE_ENGINE_MUL: f64 = 1.35;
+/// 剑王·罗德诺艾尔四世：入场曲持续铺 2/2 突进毁灭衍生，本身是价值引擎。
+pub const SWORD_KING_CARD_ID: u32 = 10624110;
+/// 吸血 / 虹吸：每次攻击都把我方主战者的脸伤换成对手的治疗。
+pub const THREAT_DRAIN_BONUS: f64 = 0.75;
+
+#[inline]
+fn has_keyword_lit(u: &Unit, kw: &str) -> bool {
+  u.keywords.iter().any(|k| k == kw)
+}
+/// 单位卡面是否带「给我方主战者回血」的效果（每回合白赚血 ⇒ 优先解）。
+#[inline]
+fn heals_self_leader(u: &Unit, reg: &CardRegistry) -> bool {
+  if u.silenced {
+    return false;
+  }
+  if let Some(custom) = u.custom_effects() {
+    return heal_self_leader_in_effects(custom);
+  }
+  u.card_idx
+    .and_then(|idx| reg.cards.get(idx as usize))
+    .or_else(|| {
+      if u.card_id.is_empty() {
+        None
+      } else {
+        reg.get_by_id(&u.card_id)
+      }
+    })
+    .is_some_and(|sc| sc.heal_self_leader_effect)
+}
+
 #[inline]
 pub fn unit_threat(u: &Unit, cfg: &ThreatConfig, reg: &CardRegistry) -> f64 {
-  if u.health <= 0 {
+  unit_threat_with_hp(u, u.health, cfg, reg)
+}
+
+/// 与 `unit_threat` 同一口径，但血量可被外部覆盖（回合末伤害投影用）。
+pub fn unit_threat_with_hp(u: &Unit, hp: i32, cfg: &ThreatConfig, reg: &CardRegistry) -> f64 {
+  score_unit(u, hp, cfg, reg, false)
+}
+
+// The versioned board feature includes small units. min_threat is never a filter here.
+pub fn opponent_board_value(board: &[Unit], reg: &CardRegistry) -> f64 {
+  let cfg = ThreatConfig::default();
+  board.iter().filter(|u| !u.destroyed && !u.expired)
+    .map(|u| score_unit(u, u.health, &cfg, reg, true)).sum()
+}
+
+fn score_unit(u: &Unit, hp: i32, cfg: &ThreatConfig, reg: &CardRegistry, unified: bool) -> f64 {
+  if hp <= 0 || u.health <= 0 {
     return 0.0;
   }
   let atk = u.attack as f64;
-  let hp = u.health as f64;
+  let hp = hp as f64;
   let mut t = atk + 0.5 * hp;
 
-  match persistent_tier_of_unit(u, reg) {
+  let mut tier = persistent_tier_of_unit(u, reg);
+  if unified && !u.silenced && tier < 3 {
+    use crate::core::registry::phase_bits::*;
+    let recurring = if let Some(e) = u.custom_effects() {
+      ["onTurnStart", "onOpponentTurnStart", "onOpponentTurnEnd"].iter()
+        .any(|k| e.get(*k).is_some_and(|v| !v.is_null() && *v != Value::Bool(false)))
+    } else {
+      u.card_idx.and_then(|i| reg.cards.get(i as usize)).or_else(|| reg.get_by_id(&u.card_id))
+        .is_some_and(|c| c.phase_mask & (ON_TURN_START | ON_OPPONENT_TURN_END) != 0)
+    };
+    if recurring { tier = 3; }
+  }
+  match tier {
     3 => t *= cfg.persist_mul,
     2 => t *= cfg.attack_mul,
     1 => t *= cfg.last_words_mul,
@@ -111,11 +188,16 @@ pub fn unit_threat(u: &Unit, cfg: &ThreatConfig, reg: &CardRegistry) -> f64 {
   }
 
   let marks = u.grants | u.temp_grants;
-  if (marks & grant_flags::IMMUNE_DAMAGE) != 0 && (marks & grant_flags::IMMUNE_DESTROY) != 0 {
+  let both_immune =
+    (marks & grant_flags::IMMUNE_DAMAGE) != 0 && (marks & grant_flags::IMMUNE_DESTROY) != 0;
+  if both_immune {
     t *= cfg.immune_mul;
   }
 
-  let scary = u.keywords.iter().any(|k| is_scary_keyword(k));
+  let scary = if unified {
+    !u.silenced && (marks & (grant_flags::GUARD | grant_flags::BANE | grant_flags::DRAIN) != 0
+      || u.keywords.iter().any(|k| is_scary_keyword(k) && !is_rush_keyword(k)))
+  } else { u.keywords.iter().any(|k| is_scary_keyword(k)) };
   if scary {
     t *= cfg.scary_mul;
   }
@@ -125,23 +207,150 @@ pub fn unit_threat(u: &Unit, cfg: &ThreatConfig, reg: &CardRegistry) -> f64 {
   if atk > cfg.high_atk_from {
     t += cfg.high_atk_w * (atk - cfg.high_atk_from);
   }
+
+  // 吸血/虹吸：每脚都在替对手回血 —— 场攻相同但净收益高出一整段。
+  let drain = (marks & grant_flags::DRAIN) != 0
+    || has_keyword_lit(u, "吸血")
+    || has_keyword_lit(u, "虹吸");
+  if drain && (!unified || !u.silenced) {
+    t += THREAT_DRAIN_BONUS * atk;
+  }
+  // 持续产出的价值引擎（剑王每回合铺 2/2 突进毁灭 / 每回合给我方主战者回血）：
+  // 留着它不只是这点身材，而是每回合再赚一次。
+  if (!unified || !u.silenced) && (u.cid_num() == SWORD_KING_CARD_ID
+    || ((!unified || tier == 3) && heals_self_leader(u, reg))) {
+    t *= THREAT_VALUE_ENGINE_MUL;
+  }
+
+  // 高攻残血单位不低于门槛（见 `THREAT_FLOOR_ATK` 声明）。
+  // 免伤 + 免破坏（本回合根本解不掉）不适用：罚它只会逼 A7 白交牌。
+  if atk >= THREAT_FLOOR_ATK && !both_immune {
+    t = t.max(cfg.min_threat);
+  }
   t
 }
 
 pub fn board_threat(board: &[Unit], cfg: &ThreatConfig, reg: &CardRegistry) -> (f64, usize) {
+  board_threat_projected(board, None, cfg, reg)
+}
+
+/// `board_threat` 的可投影版本：`hp_overlay[i]` 覆盖第 i 个敌方单位的血量
+/// （`None` = 用当前血量）。回合末伤害投影（见 `project_eot_foe_health`）走这里，
+/// 避免为了改血量而克隆整块敌方场面。
+pub fn board_threat_projected(
+  board: &[Unit],
+  hp_overlay: Option<&[i32]>,
+  cfg: &ThreatConfig,
+  reg: &CardRegistry,
+) -> (f64, usize) {
   let mut total = 0.0;
   let mut count = 0_usize;
-  for u in board {
-    if u.health <= 0 {
+  for (i, u) in board.iter().enumerate() {
+    let hp = hp_overlay.map_or(u.health, |o| o.get(i).copied().unwrap_or(u.health));
+    if hp <= 0 {
       continue;
     }
-    let t = unit_threat(u, cfg, reg);
+    let t = unit_threat_with_hp(u, hp, cfg, reg);
     if t >= cfg.min_threat {
       total += t;
       count += 1;
     }
   }
   (total, count)
+}
+
+// =========================================================================
+// 回合末伤害投影：冰界鹿王 `onTurnEnd`（`enemyFollowerAll` + `distribute`，
+// `amountSpec = selfAttack`）。
+//
+// 为什么需要单独投影、而不是直接 `apply_action_locally(END_TURN)`：
+//   · `END_TURN` 会真的把回合翻过去（`sim_end_turn` 换人、清临时加成），
+//     STATUS §8.4 记过这条：拿翻面后的状态去算 `opponent_swing` 会把
+//     下一回合的对手场面重复计入，方向是凭空变强；
+//   · 这里只需要「本回合结束那一刻，敌方场面还剩什么」，纯读投影即可。
+//
+// 口径与 `core/damage.rs` 的 `distribute_damage` 逐点对齐：
+//   · 按登场顺序取第一个活着的敌方单位，每次扣 1 点；
+//   · 【屏障】白挡一次（消耗 1 点，血量不变），之后照常扣；
+//   · 【免伤】（`SUPER_EVOLVE_IMMUNE` + `immuneDamage`）打不进去，但这点伤害
+//     仍然被消耗 —— 它永远是「第一个活着的单位」，于是整池伤害全部被吞掉；
+//   · 打空全场的余量**不转移给主战者**（`to: enemyFollowerAll`）。
+// =========================================================================
+
+/// 冰界鹿王：`onTurnEnd` 按自身攻击力对敌方全体随从分配伤害。
+pub const DEER_KING_CARD_ID: u32 = 10714120;
+
+#[inline]
+fn unit_has_mark(u: &Unit, mark: u32) -> bool {
+  ((u.grants | u.temp_grants) & mark) != 0
+}
+
+/// 我方回合末鹿王将要打出的分配伤害总量（存活、未沉默的鹿王攻击力之和）。
+pub fn deer_eot_pool(me_board: &[Unit]) -> i32 {
+  me_board
+    .iter()
+    .filter(|u| u.health > 0 && !u.silenced && u.cid_num() == DEER_KING_CARD_ID)
+    .map(|u| u.attack.max(0))
+    .sum()
+}
+
+/// 把 `pool` 点回合末分配伤害投影到敌方随从血量上；与 `foe_board` 等长。
+/// `pool <= 0` 或敌方空场时返回 `None`（调用方走零开销路径）。
+pub fn project_eot_foe_health(foe_board: &[Unit], pool: i32) -> Option<Vec<i32>> {
+  if pool <= 0 || foe_board.is_empty() {
+    return None;
+  }
+  let mut hp: Vec<i32> = foe_board.iter().map(|u| u.health).collect();
+  if !hp.iter().any(|h| *h > 0) {
+    return None;
+  }
+  let mut rem = pool;
+  for (i, u) in foe_board.iter().enumerate() {
+    if rem <= 0 {
+      break;
+    }
+    if hp[i] <= 0 {
+      continue;
+    }
+    if SUPER_EVOLVE_IMMUNE && unit_has_mark(u, grant_flags::IMMUNE_DAMAGE) {
+      // 免伤单位永远占着「第一个活着的位置」⇒ 剩余伤害全部浪费。
+      break;
+    }
+    if unit_has_mark(u, grant_flags::BARRIER) {
+      rem -= 1;
+      if rem <= 0 {
+        break;
+      }
+    }
+    let d = rem.min(hp[i].max(0));
+    hp[i] -= d;
+    rem -= d;
+  }
+  Some(hp)
+}
+
+/// 我方回合末投影后的敌方总场攻（⑬「没斩杀就必须清场」用）。
+pub fn projected_foe_atk(foe_board: &[Unit], pool: i32) -> i32 {
+  match project_eot_foe_health(foe_board, pool) {
+    None => foe_board
+      .iter()
+      .filter(|u| u.health > 0)
+      .map(|u| u.attack)
+      .sum(),
+    Some(hp) => foe_board
+      .iter()
+      .zip(hp.iter())
+      .filter(|(u, h)| u.health > 0 && **h > 0)
+      .map(|(u, _)| u.attack)
+      .sum(),
+  }
+}
+
+/// 回合末投影是否适用于当前局面：只有「我方还在行动」时才把鹿王伤害补上。
+/// 已经翻到对手回合说明 `END_TURN` 早就结算过，再投影一次等于重复结算。
+#[inline]
+pub fn eot_projection_applicable(s: &GameState) -> bool {
+  s.active_player == ActivePlayer::Me
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
@@ -330,6 +539,10 @@ pub struct TeLeafConfig {
   pub ana_card_id: String,
   #[serde(default = "default_five_i32")]
   pub ana_until_turn: i32,
+  pub ana_plan: bool,
+  pub ana_draw_w: f64,
+  pub royal_tempo: bool,
+  pub combo_elf_long_game: bool,
   pub ana_evo_w: f64,
   pub ana_hold_cheap_w: f64,
   pub emblem_over_combo_w: f64,
@@ -365,13 +578,57 @@ pub struct TeLeafConfig {
   pub hand_grow_w: f64,
   pub rabbit_pressure_w: f64,
   pub rabbit_fodder_guard_w: f64,
+  pub rabbit_core_guard_w: f64,
+  pub rabbit_testimony_mode0_w: f64,
+  pub rabbit_plan_w: f64,
+  pub chimera_order_w: f64,
+  pub chimera_sigil_gate_w: f64,
+  pub lala_sigil_ramp_w: f64,
+  pub lala_t56_push_w: f64,
   pub draw_option_w: f64,
   pub draw_first_w: f64,
+  /// 「神域的物证」`90001210`：1 费启动抽 1 并自我消灭。它是**不缩牌库**的补牌
+  /// （净增手牌 = 0、`deckCutTotal` 恒 0），③ 的低手牌档奖励与 `drawW` 都看不见它
+  /// ⇒ 手牌不足时手里压着它就是白压，按张数直接奖励「本回合用掉」。
+  pub evidence_hold_penalty: f64,
   pub sep_save_w: f64,
   pub lala_low_res_draw_w: f64,
   pub lala_detective_emb_w: f64,
   pub free_activate_w: f64,
   pub ep_gain_w: f64,
+  pub lala_342_sevo_w: f64,
+  pub overdraw_w: f64,
+  // 中速梦魇2（结晶上尉 / 徒姬横铺 / 伊斯坦戴德纹章 / 944 亡者斩杀）
+  pub midnm_plan: bool,
+  pub midnm_crystallize_w: f64,
+  pub midnm_wide_w: f64,
+  pub midnm_istendad_sevo_w: f64,
+  pub midnm_tohime_sevo_w: f64,
+  pub midnm_macmillan_shadow_w: f64,
+  pub midnm_gremory_evo_w: f64,
+  pub midnm_cat_evo_w: f64,
+  pub midnm_slot_overflow_w: f64,
+  pub midnm_extra_pp_t5_w: f64,
+  pub midnm_sep_guard_w: f64,
+  pub midnm_elf_board_w: f64,
+  pub midnm_royal_board_w: f64,
+  // 造物仇1（种类计数 / 先拍引擎后出造物顺序锁 / 核心进化）
+  pub artifact_plan: bool,
+  pub artifact_type_w: f64,
+  pub artifact_order_w: f64,
+  pub artifact_core_evo_w: f64,
+  // 快攻梦魇1（血量领先联动 / 前期不空费 / 副总长超进化直伤）
+  pub aggro_nm_plan: bool,
+  pub aggro_nm_tempo_w: f64,
+  pub aggro_nm_burn_evo_w: f64,
+  pub aggro_nm_hp_lead_w: f64,
+  // 打脸龙系（打脸连击链 / 弃牌保护与波菈莱弃跳 / 吉尔沃超进化）
+  pub face_dragon_plan: bool,
+  pub face_dragon_chain_w: f64,
+  pub face_dragon_discard_guard_w: f64,
+  pub face_dragon_core_evo_w: f64,
+  // 节奏妖（1费场数联动 / 蒂亚伊芙 / 诺榭留格与SEVO / 曲千代连击3 / 倒吊人&陷阱师护栏 / 晚拍世界 / 白板EP惩罚 / 魅禄补妖精）
+  pub tempo_elf_plan: bool,
   // 进化目标质量
   pub evolve_target_w: f64,
   #[serde(flatten)]
@@ -436,6 +693,10 @@ impl Default for TeLeafConfig {
       ana_play_w: 0.0,
       ana_card_id: default_ana_card_id(),
       ana_until_turn: 5,
+      ana_plan: false,
+      ana_draw_w: 0.0,
+      royal_tempo: false,
+      combo_elf_long_game: false,
       ana_evo_w: 0.0,
       ana_hold_cheap_w: 0.0,
       emblem_over_combo_w: 0.0,
@@ -468,13 +729,49 @@ impl Default for TeLeafConfig {
       hand_grow_w: 0.0,
       rabbit_pressure_w: 0.0,
       rabbit_fodder_guard_w: 0.0,
+      rabbit_core_guard_w: 0.0,
+      rabbit_testimony_mode0_w: 0.0,
+      rabbit_plan_w: 0.0,
+      chimera_order_w: 0.0,
+      chimera_sigil_gate_w: 0.0,
+      lala_sigil_ramp_w: 0.0,
+      lala_t56_push_w: 0.0,
       draw_option_w: 0.0,
       draw_first_w: 0.0,
+      evidence_hold_penalty: 0.0,
       sep_save_w: 0.0,
       lala_low_res_draw_w: 0.0,
       lala_detective_emb_w: 0.0,
       free_activate_w: 0.0,
       ep_gain_w: 0.0,
+      lala_342_sevo_w: 0.0,
+      overdraw_w: 0.0,
+      midnm_plan: false,
+      midnm_crystallize_w: 0.0,
+      midnm_wide_w: 0.0,
+      midnm_istendad_sevo_w: 0.0,
+      midnm_tohime_sevo_w: 0.0,
+      midnm_macmillan_shadow_w: 0.0,
+      midnm_gremory_evo_w: 0.0,
+      midnm_cat_evo_w: 0.0,
+      midnm_slot_overflow_w: 0.0,
+      midnm_extra_pp_t5_w: 0.0,
+      midnm_sep_guard_w: 0.0,
+      midnm_elf_board_w: 0.0,
+      midnm_royal_board_w: 0.0,
+      artifact_plan: false,
+      artifact_type_w: 0.0,
+      artifact_order_w: 0.0,
+      artifact_core_evo_w: 0.0,
+      aggro_nm_plan: false,
+      aggro_nm_tempo_w: 0.0,
+      aggro_nm_burn_evo_w: 0.0,
+      aggro_nm_hp_lead_w: 0.0,
+      face_dragon_plan: false,
+      face_dragon_chain_w: 0.0,
+      face_dragon_discard_guard_w: 0.0,
+      face_dragon_core_evo_w: 0.0,
+      tempo_elf_plan: false,
       evolve_target_w: 0.0,
       evolve_target: EvolveTargetOpts::default(),
       use_foe_heal_names: true,
@@ -511,6 +808,7 @@ impl TeLeafConfig {
       || self.must_clear_atk_w != 0.0
       || self.emblem_combo_w != 0.0
       || self.ana_play_w != 0.0
+      || self.combo_elf_long_game
       || self.ana_evo_w != 0.0
       || self.ana_hold_cheap_w != 0.0
       || self.emblem_over_combo_w != 0.0
@@ -524,13 +822,23 @@ impl TeLeafConfig {
       || self.hand_grow_w != 0.0
       || self.rabbit_pressure_w != 0.0
       || self.rabbit_fodder_guard_w != 0.0
+      || self.rabbit_core_guard_w != 0.0
+      || self.rabbit_testimony_mode0_w != 0.0
+      || self.rabbit_plan_w != 0.0
+      || self.chimera_order_w != 0.0
+      || self.chimera_sigil_gate_w != 0.0
+      || self.lala_sigil_ramp_w != 0.0
+      || self.lala_t56_push_w != 0.0
       || self.draw_option_w != 0.0
       || self.draw_first_w != 0.0
+      || self.evidence_hold_penalty != 0.0
       || self.sep_save_w != 0.0
       || self.lala_low_res_draw_w != 0.0
       || self.lala_detective_emb_w != 0.0
       || self.free_activate_w != 0.0
       || self.ep_gain_w != 0.0
+      || self.lala_342_sevo_w != 0.0
+      || self.overdraw_w != 0.0
       || self.fool_super_evo_w != 0.0
       || self.fool_max_hp_drop_w != 0.0
       || self.tatra_hold_w != 0.0
@@ -549,6 +857,11 @@ impl TeLeafConfig {
       || self.fool_pass_penalty_w != 0.0
       || self.fool_cheap_draw_plan_w != 0.0
       || self.fool_big_clear_w != 0.0
+      || self.midnm_plan
+      || self.artifact_plan
+      || self.aggro_nm_plan
+      || self.face_dragon_plan
+      || self.tempo_elf_plan
   }
 }
 
@@ -595,6 +908,9 @@ pub struct TeRootSnapshot {
   pub king_ready: bool,
   pub ana_in_hand: bool,
   pub combo0: i32,
+  ana_copies: usize,
+  ana_emblems: i32,
+  ana_triggers: i32,
   pub foe_top_threat: i32,
   pub my_hp0: i32,
   pub super_ep0: i32,
@@ -617,6 +933,75 @@ pub struct TeRootSnapshot {
   pub has_playable0: bool,
   pub cheap_rhyme0: i32,
   pub cheap_boost_draw_counts0: [i32; 3],
+  pub midnm_has_istendad_emblem0: bool,
+  pub midnm_has_gremory_emblem0: bool,
+  pub midnm_has_istendad_hand0: bool,
+  pub midnm_has_tohime_hand0: bool,
+  pub midnm_has_macmillan_hand0: bool,
+  pub midnm_colonel_amulet0: usize,
+  pub midnm_super_tohime0: usize,
+  pub midnm_shadow0: i32,
+  pub midnm_trash_evo0: usize,
+  pub midnm_trash_sevo0: usize,
+  pub midnm_noncore_low_sevo0: usize,
+  pub midnm_has_cat_hand0: bool,
+  pub midnm_evo_cat0: usize,
+  pub midnm_has_tn_hand0: bool,
+  pub midnm_evo_tn0: usize,
+  pub midnm_evo_gremory0: usize,
+  pub midnm_slots0: usize,
+  pub artifact_types0: usize,
+  pub artifact_evo_core0: usize,
+  pub aggro_nm_has_hp_cond0: bool,
+  pub aggro_nm_super_vice0: usize,
+  pub fd_chain_cards0: usize,
+  pub fd_finisher_hand0: usize,
+  pub fd_super_gilva0: usize,
+  pub fd_borale_board0: usize,
+  pub rabbit_extra_core0: usize,
+  pub rabbit_has_fodder0: bool,
+  pub rabbit_has_testimony_emb0: bool,
+  pub rabbit_has_sister_emb0: bool,
+  pub rabbit_has_rit_emb0: bool,
+  pub rabbit_has_lapis_emb0: bool,
+  pub rabbit_foe_small_or_wide0: bool,
+  pub rabbit_foe_atk0: i32,
+  pub sigils0: i32,
+  pub lala_ready_t560: bool,
+  pub lala_342_sevo0: usize,
+  pub lala_has_342_avail0: bool,
+  pub earth_rite_fired0: i32,
+  pub tempo_eve_hand0: usize,
+  pub tempo_sevo_noshe0: usize,
+  pub tempo_evo_dog0: usize,
+  pub tempo_evo_hanged0: usize,
+  pub tempo_trash_evo0: usize,
+  pub tempo_world_board0: usize,
+  pub tempo_one_cost_board0: usize,
+  pub tempo_has_noshe_hand0: bool,
+  pub tempo_has_one_cost_payoff0: bool,
+  pub tempo_one_cost_hand0: usize,
+  pub tempo_combo0: i32,
+  pub tempo_core_hand_counts0: [usize; 7],
+}
+
+#[inline]
+fn is_tempo_trash_evo_unit(u: &Unit) -> bool {
+  matches!(u.cid_num(), 10501110 | 90011110 | 10711120 | 10811130)
+    || (u.cid_num() == 11012110
+      && !crate::core::states::has_grant(u, grant_flags::CAN_HIT_LEADER)
+      && u.summoned_this_turn != Some(false))
+}
+
+#[inline]
+fn unit_has_last_words(u: &Unit, reg: &CardRegistry) -> bool {
+  if u.silenced || u.no_last_words {
+    return false;
+  }
+  if crate::core::states::has_last_words_effects(crate::core::effects::effects_of_unit(u, reg)) {
+    return true;
+  }
+  persistent_tier_of_unit(u, reg) == 1
 }
 
 #[inline]
@@ -649,6 +1034,16 @@ fn is_royal_grow_id(id: u32) -> bool {
 #[inline]
 fn is_rabbit_high_id(id: u32) -> bool {
   matches!(id, 11064110 | 11062310 | 10864120 | 11063110)
+}
+
+#[inline]
+fn is_rabbit_extra_core_id(id: u32) -> bool {
+  matches!(id, 10564110 | 10864110 | 10863210 | 10861120)
+}
+
+#[inline]
+fn is_sigil_gen_play_id(id: u32) -> bool {
+  matches!(id, 10731120 | 10732120 | 10531110 | 10733310)
 }
 
 #[inline]
@@ -711,8 +1106,63 @@ fn is_super_action(a: &Action) -> bool {
     && (a.mode.as_deref() == Some("super") || a.super_evolve == Some(true))
 }
 
+#[inline]
+fn action_cid_num(a: &Action, reg: &CardRegistry) -> u32 {
+  let cid = a.cid_num();
+  if cid != 0 {
+    return cid;
+  }
+  a.card_idx
+    .and_then(|i| reg.cards.get(i as usize))
+    .map_or(0, |sc| sc.id)
+}
+
+fn super_move_has_no_effect(
+  path: &[Action],
+  me: &PlayerState,
+  root: &TeRootSnapshot,
+  reg: &CardRegistry,
+) -> bool {
+  let Some(super_move) = path.iter().find(|a| is_super_action(a)) else {
+    return false;
+  };
+  let super_eff_now = me
+    .board
+    .iter()
+    .filter(|u| u.health > 0 && u.super_evolved && unit_has_super_evolve_effect(u, reg))
+    .count();
+  if super_eff_now > root.super_evolved_effect_units0 {
+    return false;
+  }
+  let fallback_has_super = super_move
+    .card_idx
+    .and_then(|i| reg.cards.get(i as usize))
+    .or_else(|| super_move.card_id.as_deref().and_then(|cid| reg.get_by_id(cid)))
+    .is_some_and(|sc| sc.has_on_super_evolve);
+  !fallback_has_super
+}
+
+#[inline]
+fn count_midnm_noncore_sevo(board: &[Unit]) -> usize {
+  board
+    .iter()
+    .filter(|u| {
+      u.health > 0
+        && u.super_evolved
+        && !matches!(
+          u.cid_num(),
+          10754110 | 10954110 | 10954120 | 10754120 | 90051110 | 90051120 | 90051130
+        )
+    })
+    .count()
+}
+
 impl TeRootSnapshot {
   pub fn from_state(st: &GameState, cfg: &TeLeafConfig, reg: &CardRegistry) -> Self {
+    Self::from_state_with_sigil(st, cfg, reg, Some("土之印"))
+  }
+
+  pub fn from_state_with_sigil(st: &GameState, cfg: &TeLeafConfig, reg: &CardRegistry, keyword: Option<&str>) -> Self {
     let mut r = Self::default();
     let me = &st.me;
     let foe = &st.opponent;
@@ -721,10 +1171,10 @@ impl TeRootSnapshot {
     if cfg.big_left_w != 0.0 || cfg.half_clear_w != 0.0 || cfg.emblem_over_combo_w != 0.0 {
       r.big = board_threat(&foe.board, &cfg.threat, reg).1;
     }
-    if cfg.draw_w != 0.0 || cfg.draw_low_w != 0.0 {
+    if cfg.draw_w != 0.0 || cfg.draw_low_w != 0.0 || cfg.chimera_sigil_gate_w != 0.0 || cfg.overdraw_w != 0.0 {
       r.hand = hand_list.len();
     }
-    if cfg.face_w != 0.0 || cfg.near_lethal_bonus != 0.0 {
+    if cfg.face_w != 0.0 || cfg.near_lethal_bonus != 0.0 || cfg.midnm_plan {
       r.foe_hp = foe.health;
     }
     if cfg.evolve_waste_w != 0.0 || cfg.emblem_w != 0.0 || cfg.evolve_target_w != 0.0 {
@@ -741,6 +1191,191 @@ impl TeRootSnapshot {
     }
 
     r.deck = me.deck_count.unwrap_or(0);
+    if cfg.combo_elf_long_game {
+      r.combo0 = me.counters.get("combo").copied().unwrap_or(0);
+      r.ana_copies = hand_list.iter().filter(|c| c.cid_num() == 10714110).count();
+      r.ana_emblems = me.counters.get("anaEmblems").copied().unwrap_or(0);
+      r.ana_triggers = me.counters.get("anaTriggers").copied().unwrap_or(0);
+    }
+    if cfg.midnm_plan {
+      r.midnm_has_istendad_emblem0 = me
+        .emblems
+        .iter()
+        .any(|e| !e.expired && e.name == "伊斯坦戴德 对 玛尔奇盖特");
+      r.midnm_has_gremory_emblem0 = me
+        .emblems
+        .iter()
+        .any(|e| !e.expired && e.name == "末日变换·格莫瑞");
+      r.midnm_has_istendad_hand0 = hand_list.iter().any(|c| c.cid_num() == 10954110);
+      r.midnm_has_tohime_hand0 = hand_list.iter().any(|c| c.cid_num() == 10754110);
+      r.midnm_has_macmillan_hand0 = hand_list.iter().any(|c| c.cid_num() == 10754120);
+      r.midnm_colonel_amulet0 = me
+        .amulets
+        .iter()
+        .filter(|a| !a.destroyed && !a.expired && a.cid_num() == 10952110)
+        .count();
+      r.midnm_super_tohime0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 10754110)
+        .count();
+      r.midnm_shadow0 = me.counters.get("shadow").copied().unwrap_or(0);
+      r.midnm_trash_evo0 = me
+        .board
+        .iter()
+        .filter(|u| {
+          u.health > 0
+            && (u.evolved || u.super_evolved)
+            && matches!(u.cid_num(), 90051110 | 90051120 | 90051130)
+        })
+        .count();
+      r.midnm_trash_sevo0 = me
+        .board
+        .iter()
+        .filter(|u| {
+          u.health > 0
+            && u.super_evolved
+            && matches!(u.cid_num(), 90051110 | 90051120 | 90051130)
+        })
+        .count();
+      r.midnm_noncore_low_sevo0 = count_midnm_noncore_sevo(&me.board);
+      r.midnm_has_cat_hand0 = hand_list.iter().any(|c| c.cid_num() == 10752110);
+      r.midnm_evo_cat0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.evolved && !u.super_evolved && u.cid_num() == 10752110)
+        .count();
+      r.midnm_has_tn_hand0 = hand_list.iter().any(|c| c.cid_num() == 10552110)
+        || me
+          .board
+          .iter()
+          .any(|u| u.health > 0 && !u.evolved && !u.super_evolved && u.cid_num() == 10552110);
+      r.midnm_evo_tn0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.evolved && !u.super_evolved && u.cid_num() == 10552110)
+        .count();
+      r.midnm_evo_gremory0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.evolved && !u.super_evolved && u.cid_num() == 11054120)
+        .count();
+      r.midnm_slots0 = me.board.iter().filter(|u| u.health > 0).count()
+        + me.amulets.iter().filter(|a| !a.destroyed && !a.expired).count();
+    }
+    if cfg.artifact_plan {
+      r.artifact_types0 = me
+        .enter_log
+        .0
+        .iter()
+        .filter(|(_, tr)| tr.iter().any(|t| t == "创造物"))
+        .count();
+      r.artifact_evo_core0 = me
+        .board
+        .iter()
+        .filter(|u| {
+          u.health > 0
+            && (u.evolved || u.super_evolved)
+            && matches!(u.cid_num(), 10774120 | 10874120 | 10574120 | 10974120)
+        })
+        .count();
+    }
+    if cfg.aggro_nm_plan {
+      r.aggro_nm_has_hp_cond0 = hand_list
+        .iter()
+        .any(|c| matches!(c.cid_num(), 10851130 | 10552310));
+      r.aggro_nm_super_vice0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 10953110)
+        .count();
+    }
+    if cfg.face_dragon_plan {
+      r.fd_chain_cards0 = hand_list
+        .iter()
+        .filter(|c| matches!(c.cid_num(), 10941110 | 10942110 | 10943310 | 10943110 | 10944110))
+        .count();
+      r.fd_finisher_hand0 = hand_list
+        .iter()
+        .filter(|c| matches!(c.cid_num(), 11044120 | 10944110 | 10644110))
+        .count();
+      r.fd_super_gilva0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 11044120)
+        .count();
+      r.fd_borale_board0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.cid_num() == 10644120)
+        .count();
+    }
+    if cfg.tempo_elf_plan {
+      const TEMPO_CORE_IDS: [u32; 7] = [
+        11014110, 10814110, 10814120, 10914110, 11012310, 10514120, 11013310,
+      ];
+      r.tempo_eve_hand0 = hand_list.iter().filter(|c| c.cid_num() == 90014110).count();
+      r.tempo_sevo_noshe0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 11014110)
+        .count();
+      r.tempo_evo_dog0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.evolved && u.cid_num() == 11013110)
+        .count();
+      r.tempo_evo_hanged0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.evolved && u.cid_num() == 10514110)
+        .count();
+      r.tempo_trash_evo0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && (u.evolved || u.super_evolved) && is_tempo_trash_evo_unit(u))
+        .count();
+      r.tempo_world_board0 = me
+        .amulets
+        .iter()
+        .filter(|a| !a.destroyed && !a.expired && a.cid_num() == 10503210)
+        .count();
+      r.tempo_one_cost_board0 = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.original_cost == 1)
+        .count()
+        + me
+          .amulets
+          .iter()
+          .filter(|a| !a.destroyed && !a.expired && a.original_cost == 1)
+          .count();
+      r.tempo_combo0 = me.counters.get("combo").copied().unwrap_or(0);
+      for c in hand_list {
+        let cid = c.cid_num();
+        if cid == 11014110 {
+          r.tempo_has_noshe_hand0 = true;
+        }
+        if matches!(cid, 11012110 | 11013310 | 11012310 | 11013110) {
+          r.tempo_has_one_cost_payoff0 = true;
+        }
+        if c.original_cost == Some(1) || c.cost == 1 {
+          r.tempo_one_cost_hand0 += 1;
+        }
+        for (i, &kid) in TEMPO_CORE_IDS.iter().enumerate() {
+          if cid == kid {
+            r.tempo_core_hand_counts0[i] += 1;
+          }
+        }
+      }
+      if me
+        .board
+        .iter()
+        .any(|u| u.health > 0 && !u.evolved && u.cid_num() == 11013110)
+      {
+        r.tempo_has_one_cost_payoff0 = true;
+      }
+    }
     r.ep0 = me.ep_remaining;
     r.super_ep0 = me.sep_remaining;
     r.super_evolved_effect_units0 = me
@@ -896,6 +1531,90 @@ impl TeRootSnapshot {
         .count();
     }
 
+    if cfg.rabbit_core_guard_w != 0.0
+      || cfg.rabbit_testimony_mode0_w != 0.0
+      || cfg.rabbit_plan_w != 0.0
+    {
+      r.rabbit_extra_core0 = hand_list
+        .iter()
+        .filter(|hc| is_rabbit_extra_core_id(hc.cid_num()))
+        .count();
+      r.rabbit_has_fodder0 = hand_list
+        .iter()
+        .any(|hc| hc.cost <= 1 || hc.cid_num() == 90001210);
+      r.rabbit_has_testimony_emb0 = me
+        .emblems
+        .iter()
+        .any(|e| !e.expired && e.name == "徒然的证言");
+      r.rabbit_has_sister_emb0 = me
+        .emblems
+        .iter()
+        .any(|e| !e.expired && e.name.contains("飞跃的姐妹"));
+      r.rabbit_has_rit_emb0 = me
+        .emblems
+        .iter()
+        .any(|e| !e.expired && e.name.contains("莉迪耶尔"));
+      r.rabbit_has_lapis_emb0 = me
+        .emblems
+        .iter()
+        .any(|e| !e.expired && e.name.contains("地害三恶"));
+      let foe_live: Vec<&Unit> = foe.board.iter().filter(|u| u.health > 0).collect();
+      r.rabbit_foe_small_or_wide0 = foe_live.len() >= 2 || foe_live.iter().any(|u| u.health <= 2);
+      r.rabbit_foe_atk0 = foe_live.iter().map(|u| u.attack).sum();
+    }
+
+    if cfg.chimera_sigil_gate_w != 0.0
+      || cfg.lala_sigil_ramp_w != 0.0
+      || cfg.lala_t56_push_w != 0.0
+      || cfg.lala_342_sevo_w != 0.0
+    {
+      let sigs0: i32 = crate::core::dynamic::earth_sigil_total(me, keyword);
+      r.sigils0 = sigs0;
+      if cfg.lala_342_sevo_w != 0.0 {
+        r.lala_342_sevo0 = me
+          .board
+          .iter()
+          .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 10732110)
+          .count();
+        r.lala_has_342_avail0 = hand_list.iter().any(|c| c.cid_num() == 10732110)
+          || me
+            .board
+            .iter()
+            .any(|u| u.health > 0 && !u.evolved && !u.super_evolved && u.cid_num() == 10732110);
+        r.earth_rite_fired0 = me.earth_rite_fired;
+      }
+      if cfg.lala_t56_push_w != 0.0 {
+        let in_win = if st.my_seat == Seat::Second {
+          (5..=6).contains(&st.turn)
+        } else {
+          (6..=7).contains(&st.turn)
+        };
+        let has_lala_emb = me
+          .emblems
+          .iter()
+          .any(|e| !e.expired && e.name.contains("拉拉安瑟姆"));
+        let has_lala_hand = hand_list.iter().any(|c| c.cid_num() == 10734110);
+        let ex_avail = me
+          .extra_pp
+          .as_ref()
+          .is_some_and(|xp| xp.available && !xp.used_this_turn);
+        let avail_pp = me.resource + if ex_avail { 1 } else { 0 };
+        let foe_atk0: i32 = foe
+          .board
+          .iter()
+          .filter(|u| u.health > 0)
+          .map(|u| u.attack)
+          .sum();
+        r.lala_ready_t560 = in_win
+          && !has_lala_emb
+          && has_lala_hand
+          && avail_pp >= 6
+          && sigs0 >= 1
+          && me.health > 5
+          && foe_atk0 < (me.health - 2).max(6);
+      }
+    }
+
     if cfg.extra_pp_keep_w != 0.0 || cfg.extra_pp_early_w != 0.0 || cfg.extra_pp_early_ana_w != 0.0
     {
       r.extra_pp = me.extra_pp.as_ref().map_or(0, |xp| xp.uses);
@@ -945,11 +1664,7 @@ impl TeRootSnapshot {
           .map_or(99, |tr| if st.my_seat == Seat::Second { tr.second } else { tr.first });
         let mut extra_cond = st.turn >= turn_lo && st.turn <= turn_hi;
         if is_lala_king {
-          let sigs: i32 = me
-            .amulets
-            .iter()
-            .map(|a| a.stack.unwrap_or(0).max(0))
-            .sum();
+          let sigs: i32 = crate::core::dynamic::earth_sigil_total(me, keyword);
           let has_lala_emblem = me
             .emblems
             .iter()
@@ -1017,10 +1732,13 @@ impl TeRootSnapshot {
       || cfg.draw_low_w != 0.0
       || cfg.draw_option_w != 0.0
       || cfg.draw_first_w != 0.0
+      || cfg.evidence_hold_penalty != 0.0
+      || cfg.overdraw_w != 0.0
     {
       ag |= AG_DRAW;
     }
     if cfg.free_activate_w != 0.0
+      || cfg.lala_t56_push_w != 0.0
       || ((cfg.lala_low_res_draw_w != 0.0 || cfg.lala_detective_emb_w != 0.0)
         && r.lala_low_res_no_core0)
     {
@@ -1040,6 +1758,10 @@ impl TeRootSnapshot {
       || cfg.sigil_soft_cap_w != 0.0
       || cfg.activate_order_w != 0.0
       || cfg.sweet_chain_w != 0.0
+      || cfg.chimera_order_w != 0.0
+      || cfg.chimera_sigil_gate_w != 0.0
+      || cfg.lala_sigil_ramp_w != 0.0
+      || cfg.lala_342_sevo_w != 0.0
     {
       ag |= AG_EARTH_WITCH;
     }
@@ -1050,7 +1772,11 @@ impl TeRootSnapshot {
     {
       ag |= AG_ROYAL;
     }
-    if cfg.rabbit_pressure_w != 0.0 || (cfg.rabbit_fodder_guard_w != 0.0 && r.high_core_count0 > 0)
+    if cfg.rabbit_pressure_w != 0.0
+      || (cfg.rabbit_fodder_guard_w != 0.0 && r.high_core_count0 > 0)
+      || (cfg.rabbit_core_guard_w != 0.0 && r.rabbit_extra_core0 > 0)
+      || cfg.rabbit_testimony_mode0_w != 0.0
+      || cfg.rabbit_plan_w != 0.0
     {
       ag |= AG_RABBIT;
     }
@@ -1086,8 +1812,23 @@ impl TeRootSnapshot {
 }
 
 /// 对齐 `src/decide/te-leaf.js` 的 `buildTeLeaf(baseFn, cfg)` 返回函数逻辑。
+#[inline]
 pub fn eval_te_leaf(
   s: &GameState,
+  path: &[Action],
+  base_v: f64,
+  cfg: &TeLeafConfig,
+  root: &TeRootSnapshot,
+  ruleset: &Ruleset,
+  reg: &CardRegistry,
+) -> f64 {
+  eval_te_leaf_with_post(s, None, path, base_v, cfg, root, ruleset, reg)
+}
+
+#[inline]
+pub fn eval_te_leaf_with_post(
+  s: &GameState,
+  post_opt: Option<&GameState>,
   path: &[Action],
   base_v: f64,
   cfg: &TeLeafConfig,
@@ -1104,8 +1845,12 @@ pub fn eval_te_leaf(
 
   let me = &s.me;
   let foe = &s.opponent;
+  let board_s = post_opt.unwrap_or(s);
+  let board_me = &board_s.me;
+  let board_foe = &board_s.opponent;
   let ag = root.active_groups;
   let mut foe_atk_cache: Option<i32> = None;
+  let mut board_foe_atk_cache: Option<i32> = None;
   #[inline]
   fn cached_foe_atk(cache: &mut Option<i32>, foe: &crate::core::state::PlayerState) -> i32 {
     if let Some(v) = *cache {
@@ -1130,9 +1875,18 @@ pub fn eval_te_leaf(
       })
   };
 
+  // 回合末伤害投影：仅在未传入 post_opp_draw 时投影鹿王扫场，避免在 post 已真实结算后双重扣除。
+  let eot_pool = if post_opt.is_none() && eot_projection_applicable(s) {
+    deer_eot_pool(&me.board)
+  } else {
+    0
+  };
+
   // ① 解场
   if (ag & AG_BIG_CLEAR) != 0 {
-    let (t_total, t_count) = board_threat(&foe.board, &cfg.threat, reg);
+    let hp_overlay = project_eot_foe_health(&board_foe.board, eot_pool);
+    let (t_total, t_count) =
+      board_threat_projected(&board_foe.board, hp_overlay.as_deref(), &cfg.threat, reg);
     if cfg.big_left_w != 0.0 && t_count > 0 {
       d += cfg.big_left_w * t_total;
     }
@@ -1143,8 +1897,13 @@ pub fn eval_te_leaf(
 
   // ⑬ 没斩杀就必须清场
   if (ag & AG_MUST_CLEAR) != 0 {
-    let my_hp_now = me.health;
-    let foe_atk = cached_foe_atk(&mut foe_atk_cache, foe);
+    let my_hp_now = board_me.health;
+    // 致命性看的是**回合末**压过来的场攻：鹿王扫完还剩几只才算数。
+    let foe_atk = if eot_pool > 0 {
+      projected_foe_atk(&board_foe.board, eot_pool)
+    } else {
+      cached_foe_atk(&mut board_foe_atk_cache, board_foe)
+    };
     if my_hp_now > 0 && foe_atk > 0 && (foe_atk as f64) * cfg.must_clear_hp_mul >= (my_hp_now as f64) {
       d += cfg.must_clear_atk_w * (foe_atk as f64);
     }
@@ -1216,6 +1975,9 @@ pub fn eval_te_leaf(
         let mut emblem_score = 0.0_f64;
         for e in me.emblems.iter().filter(|e| !e.expired) {
           if cfg.fool_super_evo_w != 0.0 && e.name.contains("琪可") {
+            continue;
+          }
+          if cfg.midnm_plan && cfg.midnm_gremory_evo_w <= 0.0 && e.name == "末日变换·格莫瑞" {
             continue;
           }
           if cfg.interrogation_emblem_mul != 1.0 && e.name.contains("审讯") {
@@ -1341,23 +2103,8 @@ pub fn eval_te_leaf(
 
   // ㉙ 超进化点保值
   if (ag & AG_SEP_SAVE) != 0 && !path.is_empty() && me.sep_remaining < root.super_ep0 {
-    if let Some(super_move) = path.iter().find(|a| is_super_action(a)) {
-      let super_eff_now = me
-        .board
-        .iter()
-        .filter(|u| u.health > 0 && u.super_evolved && unit_has_super_evolve_effect(u, reg))
-        .count();
-      let mut fallback_has_super = false;
-      if super_eff_now <= root.super_evolved_effect_units0 {
-        fallback_has_super = super_move
-          .card_idx
-          .and_then(|i| reg.cards.get(i as usize))
-          .or_else(|| super_move.card_id.as_deref().and_then(|cid| reg.get_by_id(cid)))
-          .is_some_and(|sc| sc.has_on_super_evolve);
-      }
-      if super_eff_now <= root.super_evolved_effect_units0 && !fallback_has_super {
-        d += cfg.sep_save_w;
-      }
+    if super_move_has_no_effect(path, me, root, reg) {
+      d += cfg.sep_save_w;
     }
   }
 
@@ -1432,11 +2179,836 @@ pub fn eval_te_leaf(
     0
   };
 
+  let tempo = cfg.royal_tempo && cfg.combo_elf_long_game && foe.cold.hero_class.as_ref() == "皇家";
+  if cfg.combo_elf_long_game && cfg.ana_plan && foe.health > 0 && me.health > 0 {
+    let evo = evo_from_turn(s.my_seat);
+    let hand = me.hand_slice();
+    let combo = me.counters.get("combo").copied().unwrap_or(0);
+    let active = me.emblems.iter().any(|e| e.name == crate::core::emblem::ANA_NAME);
+    // Reserve resources only while the visible opposing board is not lethal.
+    let safe = cached_foe_atk(&mut foe_atk_cache, foe) < me.health;
+    if root.ana_emblems == 0 {
+      let first = me.counters.get("anaEmblems").copied().unwrap_or(0) > 0;
+      if first {
+        d -= if tempo && s.turn <= evo { 24.0 } else { 45.0 };
+      } else if safe {
+        let holding = hand.iter().any(|c| c.cid_num() == 10714110);
+        if s.turn < evo && root.ana_copies == 1 && !holding
+          && path.iter().any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10714110) {
+          d += 55.0;
+        }
+        if holding && s.turn < evo {
+          if s.my_seat == Seat::Second && path.iter().any(|a| a.action_type == "USE_EXTRA_PP") {
+            d += 34.0;
+          }
+          if s.turn + 1 == evo && !hand.iter().any(|c| c.cost <= 1) {
+            d += 22.0;
+          }
+        }
+        if me.ep_remaining + me.sep_remaining == 0 && path.iter().any(|a| a.action_type == "EVOLVE") {
+          d += if holding { 23.0 } else { 7.0 };
+        }
+        if root.ana_copies == 0 && !holding && me.ep_remaining + me.sep_remaining > 0
+          && !me.board.iter().any(|u| u.cid_num() == 10714110 && !u.evolved)
+          && me.deck_count.unwrap_or(0) > 0 && cfg.ana_draw_w > 0.0 {
+          let room = (9 - hand.len() as i32).max(0);
+          let draw = deck_cut_total.min(room).min(3);
+          d -= cfg.ana_draw_w * f64::from(draw);
+          if s.turn < evo && path.iter().any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10503210) {
+            d -= cfg.ana_draw_w;
+          }
+          if deck_cut_total >= room && room > 0 { d += cfg.ana_draw_w * 0.5; }
+        }
+      }
+    }
+    if active && safe && combo < 3 {
+      d += 17.0;
+      if foe.health > 5 && path.iter().any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10814110) {
+        d += 6.0;
+      }
+    }
+  }
+  if tempo && foe.health > 0 {
+    let evo = evo_from_turn(s.my_seat);
+    let hand = me.hand_slice();
+    let bodies = me.board.iter().filter(|u| u.health > 0).count();
+    let enemy = foe.board.iter().filter(|u| u.health > 0).count();
+    let combo = me.counters.get("combo").copied().unwrap_or(0);
+    if s.turn <= evo && root.ana_emblems == 0 {
+      let fuel = hand.iter().filter(|c| c.cost <= 1).count().min(2);
+      if hand.iter().any(|c| c.cid_num() == 10714110) {
+        d -= 5.0 * fuel as f64;
+      }
+      if me.counters.get("anaEmblems").copied().unwrap_or(0) > 0 {
+        d -= if combo >= 3 { 36.0 } else { 15.0 };
+      }
+    }
+    if s.turn <= 8 {
+      d -= 3.0 * bodies.min(3) as f64;
+      d += 4.0 * enemy as f64;
+      if bodies == 0 && enemy > 0 && deck_cut_total > 0 { d += 9.0; }
+      if combo < 3 && path.iter().any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10714120) {
+        d += 12.0;
+      }
+    }
+    if (7..=8).contains(&me.max_resource) {
+      let damage = (root.foe_hp - foe.health).max(0);
+      d -= 2.0 * damage as f64;
+      if root.foe_hp > 14 && foe.health <= 14 { d -= 10.0; }
+      if damage > 0 && enemy == 0 && path.iter().any(|a| a.action_type == "PLAY_CARD"
+        && (a.cid_num() == 10814110 || (a.cid_num() == 10914110 && combo >= 3))) {
+        d -= 8.0;
+      }
+    }
+    if foe.max_resource >= 8 {
+      if bodies >= 3 { d -= 5.0; }
+      if foe.hand_count >= 5 {
+        d += 7.0 * bodies.saturating_sub(3) as f64;
+        if hand.iter().any(|c| matches!(c.cid_num(), 10712110 | 10814110)
+          && c.attack > if c.cid_num() == 10712110 { 2 } else { 4 }) {
+          d -= 9.0;
+        }
+      }
+    }
+  }
+  if cfg.combo_elf_long_game && foe.health > 0 {
+    if root.ana_emblems == 1 && me.counters.get("anaEmblems").copied() == Some(2) {
+      d -= 32.0;
+    }
+    // Shallow draws consume deck slots without adding unknown cards to hand.
+    let room = 9 - me.hand.as_ref().map_or(0, |h| h.len() as i32);
+    let safe_draw = deck_cut_total.min(room.max(0));
+    if me.deck_count.unwrap_or(0) > 0 {
+      d -= 2.5 * f64::from(root.ana_triggers * safe_draw);
+    }
+    let mut combo = root.combo0;
+    for a in path {
+      if a.action_type == "PLAY_CARD" {
+        combo += 1;
+        if a.cid_num() == 10913110 && combo < 3 {
+          d += 42.0;
+        }
+        combo += combo_bonus_of_idx(a.card_idx, a.card_id.as_deref(), reg);
+      }
+    }
+  }
+
+  // 中速梦魇2实战策略：前期结晶上尉 / 横铺留场 / 格莫瑞开纹章 / 长短线超进化分流 / 禁进化1/1衍生物 / 后期944墓场保护
+  if cfg.midnm_plan && board_foe.health > 0 && board_me.health > 0 {
+    let safe = cached_foe_atk(&mut board_foe_atk_cache, board_foe) < board_me.health;
+    let is_short_matchup = matches!(foe.cold.hero_class.as_ref(), "主教" | "龙" | "精灵");
+    let hand_list = me.hand_slice();
+
+    // ① 前期结晶渊底上校（10952110）：杜绝 T1 烧后手额外 PP 下结晶
+    if (2..=5).contains(&s.turn) && cfg.midnm_crystallize_w != 0.0 {
+      let colonel_amulets_now = me
+        .amulets
+        .iter()
+        .filter(|a| !a.destroyed && !a.expired && a.cid_num() == 10952110)
+        .count();
+      if colonel_amulets_now > root.midnm_colonel_amulet0 {
+        d -= cfg.midnm_crystallize_w;
+      }
+    }
+
+    // ② 对精灵抢血激励（防止前期白换、趁连击妖过牌窗口压低血线）
+    if foe.cold.hero_class.as_ref() == "精灵" && s.turn <= 8 {
+      let dmg = (root.foe_hp - board_foe.health).max(0);
+      if dmg > 0 {
+        d -= 1.8 * (dmg as f64);
+      }
+    }
+
+    // 横铺留场（T3~T8，读结算后己方场体数，能直接看见结晶上校回合末孵化的 4/6 守护）
+    let ally_bodies = board_me.board.iter().filter(|u| u.health > 0).count();
+    if (3..=8).contains(&s.turn) && cfg.midnm_wide_w != 0.0 && ally_bodies > 0 {
+      let wide_mul = if is_short_matchup || root.midnm_has_tohime_hand0 {
+        1.25
+      } else {
+        0.85
+      };
+      d -= cfg.midnm_wide_w * wide_mul * (ally_bodies.min(4) as f64);
+      if ally_bodies >= 2 {
+        d -= cfg.midnm_wide_w * 0.5;
+      }
+    }
+
+    // 末日变换·格莫瑞（11054120）进化开纹章（负权时禁止把宝贵进化点交给格莫瑞）
+    let has_gremory_emblem_now = me
+      .emblems
+      .iter()
+      .any(|e| !e.expired && e.name == "末日变换·格莫瑞");
+    let gained_gremory = !root.midnm_has_gremory_emblem0 && has_gremory_emblem_now;
+    let evo_gremory_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && u.evolved && !u.super_evolved && u.cid_num() == 11054120)
+      .count();
+    if cfg.midnm_gremory_evo_w > 0.0 {
+      if gained_gremory {
+        d -= cfg.midnm_gremory_evo_w * if is_short_matchup { 0.8 } else { 1.15 };
+      }
+    } else if cfg.midnm_gremory_evo_w < 0.0
+      && safe
+      && (gained_gremory || evo_gremory_now > root.midnm_evo_gremory0)
+    {
+      d += -cfg.midnm_gremory_evo_w;
+    }
+
+    // 进化留给猫咪走绳师（10752110）或制造麻烦的唤灵师（10552110）横铺
+    let evo_t = evo_from_turn(s.my_seat);
+    if (evo_t..=evo_t + 2).contains(&s.turn) && cfg.midnm_cat_evo_w != 0.0 {
+      let evo_cat_now = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.evolved && !u.super_evolved && u.cid_num() == 10752110)
+        .count();
+      let evo_tn_now = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.evolved && !u.super_evolved && u.cid_num() == 10552110)
+        .count();
+      if evo_cat_now > root.midnm_evo_cat0 {
+        d -= cfg.midnm_cat_evo_w;
+      } else if evo_tn_now > root.midnm_evo_tn0 {
+        d -= cfg.midnm_cat_evo_w * 0.9;
+      } else if safe
+        && root.ep0 > 0
+        && me.ep_remaining < root.ep0
+        && ((root.midnm_has_cat_hand0
+          && (root.pp0 >= 5 || (s.my_seat == Seat::Second && root.pp0 >= 4)))
+          || (root.midnm_has_tn_hand0 && root.pp0 >= 3))
+      {
+        d += cfg.midnm_cat_evo_w * 0.7;
+      }
+    }
+
+    // 长短线超进化分流 + 严守 SEP 只给徒姬 / 伊斯坦戴德两大超进化核
+    let has_istendad_emblem_now = me
+      .emblems
+      .iter()
+      .any(|e| !e.expired && e.name == "伊斯坦戴德 对 玛尔奇盖特");
+    let super_tohime_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 10754110)
+      .count();
+    let used_sep = me.sep_remaining < root.super_ep0;
+    let gained_istendad = !root.midnm_has_istendad_emblem0 && has_istendad_emblem_now;
+    let new_super_tohime = super_tohime_now > root.midnm_super_tohime0;
+    let other_allies = ally_bodies.saturating_sub(1);
+
+    if is_short_matchup {
+      if new_super_tohime {
+        d -= cfg.midnm_tohime_sevo_w * (1.0 + 0.2 * (other_allies.min(3) as f64));
+      }
+      if !new_super_tohime && !root.midnm_has_istendad_emblem0 && gained_istendad {
+        d -= cfg.midnm_istendad_sevo_w * 0.85;
+      }
+    } else {
+      if !root.midnm_has_istendad_emblem0 && gained_istendad {
+        d -= cfg.midnm_istendad_sevo_w;
+        let has_ally_lw = me
+          .board
+          .iter()
+          .any(|u| u.health > 0 && unit_has_last_words(u, reg))
+          || me
+            .amulets
+            .iter()
+            .any(|a| !a.destroyed && !a.expired && unit_has_last_words(a, reg));
+        if has_ally_lw {
+          d -= 8.0;
+        }
+      }
+      if new_super_tohime
+        && (root.midnm_has_istendad_emblem0 || !root.midnm_has_istendad_hand0 || other_allies >= 2)
+      {
+        d -= cfg.midnm_tohime_sevo_w * (1.0 + 0.2 * (other_allies.min(3) as f64));
+      }
+    }
+    if used_sep && safe && !new_super_tohime && !gained_istendad && foe.health > 6 {
+      if root.midnm_has_tohime_hand0 || root.midnm_has_istendad_hand0 {
+        d += 24.0;
+        if me.sep_remaining == 0 {
+          d += 14.0;
+        }
+      } else if s.turn <= 7 {
+        d += 12.0;
+      }
+      if cfg.midnm_sep_guard_w != 0.0
+        && (root.midnm_has_tohime_hand0 || root.midnm_has_istendad_hand0 || s.turn <= 8)
+      {
+        d += cfg.midnm_sep_guard_w * if me.sep_remaining == 0 { 1.4 } else { 1.0 };
+      }
+    }
+
+    // 禁止把 EP/SEP 浪费在 1/1 骸骨士兵（90051110）/ 1/1 蝙蝠（90051120）/ 1/1 怨灵（90051130）
+    let trash_evo_now = me
+      .board
+      .iter()
+      .filter(|u| {
+        u.health > 0
+          && (u.evolved || u.super_evolved)
+          && matches!(u.cid_num(), 90051110 | 90051120 | 90051130)
+      })
+      .count();
+    if safe && trash_evo_now > root.midnm_trash_evo0 {
+      d += 18.0;
+    }
+    let trash_sevo_now = me
+      .board
+      .iter()
+      .filter(|u| {
+        u.health > 0
+          && u.super_evolved
+          && matches!(u.cid_num(), 90051110 | 90051120 | 90051130)
+      })
+      .count();
+    if trash_sevo_now > root.midnm_trash_sevo0 {
+      d += 32.0;
+    }
+    if safe
+      && foe.health > 6
+      && count_midnm_noncore_sevo(&me.board) > root.midnm_noncore_low_sevo0
+    {
+      d += if root.midnm_has_tohime_hand0 || root.midnm_has_istendad_hand0 {
+        30.0
+      } else {
+        20.0
+      };
+    }
+
+    // 对精灵 T3~T7 防铺场 + 控场抢血同步强化
+    if cfg.midnm_elf_board_w != 0.0
+      && foe.cold.hero_class.as_ref() == "精灵"
+      && (3..=7).contains(&s.turn)
+    {
+      let opp_bodies = board_foe.board.iter().filter(|u| u.health > 0).count();
+      if opp_bodies > 0 {
+        d += cfg.midnm_elf_board_w * (opp_bodies as f64)
+          + cfg.midnm_elf_board_w * 0.5 * (opp_bodies.saturating_sub(1) as f64);
+      }
+      if opp_bodies <= 1 {
+        let dmg = (root.foe_hp - board_foe.health).max(0);
+        if dmg > 0 {
+          d -= 1.0 * (dmg as f64);
+        }
+      }
+    }
+
+    // 对皇家 T3~T7 控场频率防落后
+    if cfg.midnm_royal_board_w != 0.0
+      && foe.cold.hero_class.as_ref() == "皇家"
+      && (3..=7).contains(&s.turn)
+    {
+      let opp_bodies = foe.board.iter().filter(|u| u.health > 0).count();
+      if opp_bodies >= 2 {
+        d += cfg.midnm_royal_board_w * ((opp_bodies - 1) as f64);
+      }
+      if ally_bodies >= opp_bodies && ally_bodies > 0 {
+        d -= cfg.midnm_royal_board_w;
+      }
+    }
+
+    // 后期焦灼 944（10754120）墓场保护
+    if s.turn >= 7
+      && safe
+      && root.midnm_has_macmillan_hand0
+      && cfg.midnm_macmillan_shadow_w != 0.0
+      && hand_list.iter().any(|c| c.cid_num() == 10754120)
+    {
+      let end_shadow = me.counters.get("shadow").copied().unwrap_or(0);
+      if end_shadow >= 10 {
+        d -= cfg.midnm_macmillan_shadow_w * 0.5;
+      } else if root.midnm_shadow0 >= 10 {
+        d += cfg.midnm_macmillan_shadow_w;
+      }
+    }
+
+    // 铺场终结者满格溢出惩罚（先攻击送掉随从腾格后再下徒姬 / 伊斯坦戴德 / 944）
+    if cfg.midnm_slot_overflow_w != 0.0 && !path.is_empty() {
+      let slots_end = ally_bodies
+        + me.amulets.iter().filter(|a| !a.destroyed && !a.expired).count();
+      if slots_end >= 5 {
+        let mut saw_atk_before_tohime = false;
+        let mut played_tohime = false;
+        let mut saw_atk_before_wide4 = false;
+        let mut played_wide4 = false;
+        for a in path {
+          if a.action_type == "ATTACK" {
+            if !played_tohime {
+              saw_atk_before_tohime = true;
+            }
+            if !played_wide4 {
+              saw_atk_before_wide4 = true;
+            }
+          } else if a.action_type == "PLAY_CARD" {
+            let cid = a.cid_num();
+            if cid == 10754110 && !played_tohime {
+              played_tohime = true;
+            } else if matches!(cid, 10954110 | 10754120) && !played_wide4 {
+              played_wide4 = true;
+            }
+          }
+        }
+        if played_tohime && !saw_atk_before_tohime && root.midnm_slots0 >= 3 {
+          d += cfg.midnm_slot_overflow_w * ((root.midnm_slots0 - 2).min(2) as f64);
+        }
+        if played_wide4 && !saw_atk_before_wide4 && root.midnm_slots0 >= 2 {
+          d += cfg.midnm_slot_overflow_w * ((root.midnm_slots0 - 1).min(3) as f64);
+        }
+      }
+    }
+
+    // 后手 T5 第1个额外PP未用保护（T6刷新会白白浪费）
+    if cfg.midnm_extra_pp_t5_w != 0.0
+      && s.my_seat == Seat::Second
+      && s.turn == 5
+      && safe
+      && me
+        .extra_pp
+        .as_ref()
+        .is_some_and(|xp| xp.uses == 0 && !xp.used_this_turn && !xp.pending)
+    {
+      d += cfg.midnm_extra_pp_t5_w;
+    }
+
+    // T2~T4 留费过多惩罚（排除空场憋 10753310 的场景）
+    if (2..=4).contains(&s.turn)
+      && me.resource >= 2
+      && hand_list.iter().any(|c| c.cost <= me.resource && c.cid_num() != 10753310)
+    {
+      d += 6.0;
+    }
+  }
+
+  // 造物仇1专属特征：刷造物种类数 / 先拍引擎再出造物顺序锁 / 核心进化超进化
+  if cfg.artifact_plan && foe.health > 0 && me.health > 0 {
+    let types_now = me
+      .enter_log
+      .0
+      .iter()
+      .filter(|(_, tr)| tr.iter().any(|t| t == "创造物"))
+      .count();
+    if cfg.artifact_type_w != 0.0 && types_now > root.artifact_types0 {
+      let gained = (types_now - root.artifact_types0) as f64;
+      d -= cfg.artifact_type_w * gained;
+      if root.artifact_types0 < 3 && types_now >= 3 {
+        d -= cfg.artifact_type_w * 1.2;
+      }
+    }
+    if cfg.artifact_order_w != 0.0 && path.len() >= 2 {
+      let mut seen_artifact_play = false;
+      for a in path {
+        if a.action_type != "PLAY_CARD" {
+          continue;
+        }
+        let cid = a.cid_num();
+        if matches!(cid, 10774120 | 10974120 | 10771110) {
+          if seen_artifact_play {
+            d += cfg.artifact_order_w;
+          }
+        } else {
+          let is_artifact = a
+            .card_idx
+            .and_then(|i| reg.cards.get(i as usize))
+            .or_else(|| a.card_id.as_deref().and_then(|s| reg.get_by_id(s)))
+            .is_some_and(|sc| sc.tribe.iter().any(|t| t == "创造物"));
+          if is_artifact {
+            seen_artifact_play = true;
+          }
+        }
+      }
+    }
+    if cfg.artifact_core_evo_w != 0.0 {
+      let evo_core_now = me
+        .board
+        .iter()
+        .filter(|u| {
+          u.health > 0
+            && (u.evolved || u.super_evolved)
+            && matches!(u.cid_num(), 10774120 | 10874120 | 10574120 | 10974120)
+        })
+        .count();
+      if evo_core_now > root.artifact_evo_core0 {
+        d -= cfg.artifact_core_evo_w;
+        let super_key = path.iter().any(|a| {
+          if !is_super_action(a) {
+            return false;
+          }
+          let cid = a
+            .card_idx
+            .and_then(|i| reg.cards.get(i as usize))
+            .map_or_else(|| a.cid_num(), |sc| sc.id);
+          cid == 10974120 || (cid == 10774120 && types_now >= 3)
+        });
+        if super_key {
+          d -= cfg.artifact_core_evo_w * 0.5;
+        }
+      }
+    }
+  }
+
+  // 快攻梦魇1专属特征：血量领先联动 / 前期不空费压场 / 副总长超进化直伤
+  if cfg.aggro_nm_plan && foe.health > 0 && me.health > 0 {
+    if cfg.aggro_nm_hp_lead_w != 0.0
+      && s.turn <= 6
+      && root.aggro_nm_has_hp_cond0
+      && me.health > foe.health
+    {
+      d -= cfg.aggro_nm_hp_lead_w;
+    }
+    if cfg.aggro_nm_tempo_w != 0.0
+      && s.turn <= 5
+      && me.resource >= 2
+      && me.hand_slice().iter().any(|c| c.cost <= me.resource)
+    {
+      d += cfg.aggro_nm_tempo_w;
+    }
+    if cfg.aggro_nm_burn_evo_w != 0.0 {
+      let super_vice_now = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 10953110)
+        .count();
+      if super_vice_now > root.aggro_nm_super_vice0 {
+        d -= cfg.aggro_nm_burn_evo_w;
+      }
+      if me.attacked_leader_this_turn
+        && path
+          .iter()
+          .any(|a| a.action_type == "PLAY_CARD" && matches!(a.cid_num(), 10851110 | 10954120 | 10953110))
+      {
+        d -= 4.0;
+      }
+    }
+  }
+
+  // 打脸龙系专属特征：打脸连击链 / 弃牌保护核心终结卡与波菈莱弃跳 / 吉尔沃超进化与防空费
+  if cfg.face_dragon_plan && foe.health > 0 && me.health > 0 {
+    if cfg.face_dragon_chain_w != 0.0 && s.turn >= 2 && me.attacked_leader_this_turn {
+      d -= cfg.face_dragon_chain_w * (1.0 + 0.3 * (root.fd_chain_cards0.min(3) as f64));
+    }
+    if cfg.face_dragon_discard_guard_w != 0.0 && root.fd_finisher_hand0 > 0 {
+      let played_finishers = path
+        .iter()
+        .filter(|a| {
+          a.action_type == "PLAY_CARD" && matches!(a.cid_num(), 11044120 | 10944110 | 10644110)
+        })
+        .count();
+      let hand_finishers_now = me
+        .hand_slice()
+        .iter()
+        .filter(|c| matches!(c.cid_num(), 11044120 | 10944110 | 10644110))
+        .count();
+      let lost = root
+        .fd_finisher_hand0
+        .saturating_sub(played_finishers + hand_finishers_now);
+      if lost > 0 {
+        d += cfg.face_dragon_discard_guard_w * (lost as f64);
+      }
+    }
+    let played_borale = path
+      .iter()
+      .filter(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10644120)
+      .count();
+    let borale_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && u.cid_num() == 10644120)
+      .count();
+    if borale_now > root.fd_borale_board0 + played_borale {
+      d -= 8.0;
+    }
+    if cfg.face_dragon_core_evo_w != 0.0 {
+      let super_gilva_now = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 11044120)
+        .count();
+      if super_gilva_now > root.fd_super_gilva0 {
+        d -= cfg.face_dragon_core_evo_w;
+      }
+    }
+    if (1..=4).contains(&s.turn)
+      && me.resource >= 2
+      && me.hand_slice().iter().any(|c| c.cost <= me.resource)
+    {
+      d += 6.0;
+    }
+  }
+
+  // 节奏妖专属特征：1费场数联动 / 蒂亚伊芙 / 诺榭留格与SEVO / 曲千代连击3 / 倒吊人&陷阱师护栏 / 晚拍世界 / 白板EP惩罚 / 魅禄补妖精
+  if cfg.tempo_elf_plan && foe.health > 0 && me.health > 0 {
+    const TEMPO_CORE_IDS: [u32; 7] = [
+      11014110, 10814110, 10814120, 10914110, 11012310, 10514120, 11013310,
+    ];
+    let hand_list = me.hand_slice();
+    let foe_atk_now = cached_foe_atk(&mut foe_atk_cache, foe);
+    let safe = foe_atk_now < me.health;
+    let act_cid = |a: &Action| -> u32 {
+      a.card_idx
+        .and_then(|i| reg.cards.get(i as usize))
+        .map_or_else(|| a.cid_num(), |sc| sc.id)
+    };
+
+    let ally_bodies = me.board.iter().filter(|u| u.health > 0).count();
+    let ally_amulets = me
+      .amulets
+      .iter()
+      .filter(|a| !a.destroyed && !a.expired)
+      .count();
+    let slots_now = ally_bodies + ally_amulets;
+    let one_cost_board_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && u.original_cost == 1)
+      .count()
+      + me
+        .amulets
+        .iter()
+        .filter(|a| !a.destroyed && !a.expired && a.original_cost == 1)
+        .count();
+
+    let mut played_core = [0_usize; 7];
+    let mut played_eve = 0_usize;
+    let mut played_world = 0_usize;
+    let mut played_tia = false;
+    let mut played_noshe = false;
+    let mut played_hanged = false;
+    let mut played_mouse_or_interr = false;
+    let mut played_trapper_or_moelle = false;
+    let mut played_miruku_m0 = false;
+    let mut played_payoff_before_1c = false;
+    let mut seen_payoff_needing_1c = false;
+    let mut sim_1c_on_board = root.tempo_one_cost_board0;
+    let mut combo_sim = root.tempo_combo0;
+    let mut qu_raw_lt3 = 0_usize;
+    let mut qu_aoe_ge3 = 0_usize;
+    let foe_bodies_now = foe.board.iter().filter(|u| u.health > 0).count();
+    let foe_wide_scene = foe_bodies_now >= 2 || root.foe_board_count0 >= 2;
+
+    for a in path {
+      if a.action_type != "PLAY_CARD" {
+        continue;
+      }
+      let cid = act_cid(a);
+      combo_sim += 1;
+      for (i, &kid) in TEMPO_CORE_IDS.iter().enumerate() {
+        if cid == kid {
+          played_core[i] += 1;
+        }
+      }
+      match cid {
+        90014110 => played_eve += 1,
+        10503210 => {
+          played_world += 1;
+          if seen_payoff_needing_1c {
+            played_payoff_before_1c = true;
+          }
+          sim_1c_on_board += 1;
+        }
+        10814120 => played_tia = true,
+        11014110 => played_noshe = true,
+        10514110 => played_hanged = true,
+        10711120 | 10811130 => {
+          played_trapper_or_moelle = true;
+          if seen_payoff_needing_1c {
+            played_payoff_before_1c = true;
+          }
+          sim_1c_on_board += 1;
+        }
+        10514120 if a.mode_index == Some(0) => played_miruku_m0 = true,
+        10914110 => {
+          if combo_sim >= 3 {
+            qu_aoe_ge3 += 1;
+          } else if foe_wide_scene {
+            qu_raw_lt3 += 1;
+          }
+        }
+        11012110 => {
+          played_mouse_or_interr = true;
+          if sim_1c_on_board < 2 {
+            seen_payoff_needing_1c = true;
+          }
+          sim_1c_on_board += 1;
+        }
+        11013310 => {
+          played_mouse_or_interr = true;
+          if sim_1c_on_board < 2 {
+            seen_payoff_needing_1c = true;
+          }
+        }
+        11012310 | 11013110 => {
+          if seen_payoff_needing_1c {
+            played_payoff_before_1c = true;
+          }
+          sim_1c_on_board += 1;
+        }
+        _ => {
+          let is_1c = a
+            .card_idx
+            .and_then(|i| reg.cards.get(i as usize))
+            .or_else(|| a.card_id.as_deref().and_then(|id| reg.get_by_id(id)))
+            .is_some_and(|sc| sc.cost == 1 && !matches!(sc.card_type.as_str(), "spell"));
+          if is_1c {
+            if seen_payoff_needing_1c {
+              played_payoff_before_1c = true;
+            }
+            sim_1c_on_board += 1;
+          }
+        }
+      }
+      combo_sim += combo_bonus_of_idx(a.card_idx, a.card_id.as_deref(), reg);
+    }
+
+    // ① 1 费场数联动：严格按打出顺序禁止先打老鼠/审讯再补 1 费（移除无条件回合末 1c>=2 奖励防止老鼠发呆）
+    if played_payoff_before_1c {
+      d += 10.0;
+    }
+
+    // ② 蒂亚产伊芙 & 爆能 4 价值
+    let eve_now = hand_list.iter().filter(|c| c.cid_num() == 90014110).count();
+    let eve_gained = (eve_now + played_eve).saturating_sub(root.tempo_eve_hand0);
+    if eve_gained > 0 {
+      d -= 10.0 * (eve_gained as f64);
+    } else if played_tia
+      && root.pp0 >= 4
+      && safe
+      && me
+        .board
+        .iter()
+        .any(|u| u.health > 0 && u.cid_num() == 10814120 && u.attack == 2 && !u.evolved)
+    {
+      d += 10.0;
+    }
+
+    // ③ 诺榭留格 & SEVO 优先（仅超进化已解锁回合生效）& 搭档犬进化时机
+    let sevo_turn = if s.my_seat == Seat::Second { 6 } else { 7 };
+    let sevo_noshe_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 11014110)
+      .count();
+    let new_sevo_noshe = sevo_noshe_now > root.tempo_sevo_noshe0;
+    let used_sep = me.sep_remaining < root.super_ep0;
+    if played_noshe {
+      if new_sevo_noshe {
+        d -= 14.0;
+      } else if safe
+        && s.turn >= sevo_turn
+        && root.super_ep0 > 0
+        && (me.sep_remaining > 0 || used_sep)
+      {
+        d += 14.0;
+      }
+    }
+    if s.turn >= sevo_turn - 1
+      && hand_list.iter().any(|c| c.cid_num() == 11014110)
+      && slots_now >= 4
+    {
+      d += if slots_now >= 5 { 10.0 } else { 6.0 };
+    }
+    let evo_dog_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && u.evolved && u.cid_num() == 11013110)
+      .count();
+    if evo_dog_now > root.tempo_evo_dog0 {
+      if one_cost_board_now >= 2 {
+        d -= 8.0;
+      } else if safe {
+        d += 8.0;
+      }
+    }
+
+    // ④ 曲千代连击 3 门控
+    if qu_aoe_ge3 > 0 {
+      d -= 8.0 * (qu_aoe_ge3 as f64);
+    }
+    if qu_raw_lt3 > 0 && (safe || foe_bodies_now >= 2) {
+      d += 14.0 * (qu_raw_lt3 as f64);
+    }
+
+    // ⑤ 倒吊人进化弃核心 & 陷阱师/莫埃尔洗回核心护栏
+    let mut lost_core = 0_usize;
+    for (i, &kid) in TEMPO_CORE_IDS.iter().enumerate() {
+      let now_cnt = hand_list.iter().filter(|c| c.cid_num() == kid).count();
+      let lost_i = root.tempo_core_hand_counts0[i]
+        .saturating_sub(played_core[i] + now_cnt);
+      lost_core += lost_i;
+    }
+    let evo_hanged_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && u.evolved && u.cid_num() == 10514110)
+      .count();
+    if evo_hanged_now > root.tempo_evo_hanged0 {
+      if lost_core > 0 {
+        d += 18.0 * (lost_core as f64);
+      }
+      if root.hand >= 4 {
+        d += 16.0;
+      }
+    } else if played_trapper_or_moelle && lost_core > 0 {
+      d += 14.0 * (lost_core as f64);
+    }
+
+    // ⑥ 大游戏世界 T5+ 温和抑制（豁免协助曲千代 c3 / 老鼠&审讯 / 搭档犬 / 余费空过场景）
+    if played_world > 0 && s.turn >= 5 {
+      let world_now = me
+        .amulets
+        .iter()
+        .filter(|a| !a.destroyed && !a.expired && a.cid_num() == 10503210)
+        .count();
+      let world_synergy = qu_aoe_ge3 > 0
+        || played_mouse_or_interr
+        || played_hanged
+        || evo_dog_now > root.tempo_evo_dog0
+        || me.resource >= 2;
+      if !world_synergy && world_now > root.tempo_world_board0 {
+        d += if slots_now >= 4 { 8.0 } else { 4.0 };
+      }
+    }
+
+    // ⑦ 1 费白板乱交 EP / SEP 罚分（疾驰老鼠不罚，保护进化点给核心与疾驰终结）
+    let trash_evo_now = me
+      .board
+      .iter()
+      .filter(|u| u.health > 0 && (u.evolved || u.super_evolved) && is_tempo_trash_evo_unit(u))
+      .count();
+    if safe && trash_evo_now > root.tempo_trash_evo0 {
+      let used_sep_on_trash = used_sep
+        && me
+          .board
+          .iter()
+          .any(|u| u.health > 0 && u.super_evolved && is_tempo_trash_evo_unit(u));
+      d += if used_sep_on_trash { 14.0 } else { 8.0 };
+    }
+
+    // ⑧ 魅禄低手牌补 2 妖精
+    if played_miruku_m0 && root.hand <= 5 {
+      d -= 6.0;
+    }
+  }
+
   // ③ 过牌 / ㉗ 余费抽牌 / ㉘ 先抽牌
   if (ag & AG_DRAW) != 0 {
     if cfg.draw_w != 0.0 || cfg.draw_low_w != 0.0 {
       let hand_now = me.hand.as_ref().map_or(0, |h| h.len() as i32);
       let root_hand = root.hand as i32;
+      // ④ 被压场时「补牌」的边际价值必须压下来：手牌 7 时再 +4 张不如用 6/6 换掉
+      // 对面的 4/5 剑王（Game 1 T9 就是这么输的）。敌方场攻 ≥ 4 时把低手牌阈值
+      // 从 `lowHand`（连击妖档位 7）压到 5，多出来的两张按「过牌罚分」计价。
+      const DRAW_PRESSURE_FOE_ATK: i32 = 4;
+      const DRAW_LOW_HAND_CAP: i32 = 5;
+      let low_hand_eff = if cfg.low_hand > 0
+        && cached_foe_atk(&mut foe_atk_cache, foe) >= DRAW_PRESSURE_FOE_ATK
+      {
+        cfg.low_hand.min(DRAW_LOW_HAND_CAP)
+      } else {
+        cfg.low_hand
+      };
       let hand_gain = (hand_now - root_hand).max(0);
       let drawn = if deck_cut_total > 0 {
         deck_cut_total
@@ -1444,11 +3016,11 @@ pub fn eval_te_leaf(
         hand_gain
       };
       if drawn > 0 {
-        let low_cap = if cfg.draw_low_w != 0.0 && cfg.low_hand > 0 {
-          if hand_now < cfg.low_hand {
+        let low_cap = if cfg.draw_low_w != 0.0 && low_hand_eff > 0 {
+          if hand_now < low_hand_eff {
             drawn
-          } else if root_hand < cfg.low_hand {
-            drawn.min((cfg.low_hand - root_hand).max(1))
+          } else if root_hand < low_hand_eff {
+            drawn.min((low_hand_eff - root_hand).max(1))
           } else {
             0
           }
@@ -1476,12 +3048,50 @@ pub fn eval_te_leaf(
       }
     }
 
+    // ㉝ 「神域的物证」`90001210`：1 费启动抽 1 + 自我消灭。它的补牌**不缩牌库**
+    // （`deckCutTotal` 恒 0、净增手牌 = 0），③ 的低手牌档奖励完全看不见它 ⇒
+    // 手牌不足时手里压着它等于白压一张。按张数给「本回合用掉」的奖励。
+    if cfg.evidence_hold_penalty != 0.0 {
+      let hand_now = me.hand.as_ref().map_or(0, |h| h.len() as i32);
+      let low_hand_eff = if cfg.low_hand > 0
+        && cached_foe_atk(&mut foe_atk_cache, foe) >= 4
+      {
+        cfg.low_hand.min(5)
+      } else {
+        cfg.low_hand
+      };
+      if cfg.low_hand > 0 && hand_now < low_hand_eff {
+        let n = me
+          .hand_slice()
+          .iter()
+          .filter(|c| c.cid_num() == 90001210)
+          .count();
+        if n > 0 {
+          d -= cfg.evidence_hold_penalty * (n as f64);
+        }
+      }
+    }
+
     // ㉗ 余费抽牌信息期权
     if cfg.draw_option_w != 0.0 && deck_cut_total > 0 {
       let rem_pp = me.resource.max(0);
       let hand_now = me.hand.as_ref().map_or(0, |h| h.len());
       if rem_pp > 0 && hand_now < 9 {
         d -= cfg.draw_option_w * (deck_cut_total.min(2) as f64) * (rem_pp.min(3) as f64);
+      }
+    }
+
+    // ㉝-b 通用防爆牌罚分（含次回合自然抽）
+    if cfg.overdraw_w != 0.0 && foe.health > 0 {
+      let hand_now = me.hand.as_ref().map_or(0, |h| h.len() as i32);
+      let est_hand = hand_now + deck_cut_total;
+      let overdraw_now = (est_hand - 9).max(0);
+      let overdraw_next = (est_hand.min(9) + 1 - 9).max(0);
+      if overdraw_now > 0 {
+        d += cfg.overdraw_w * (overdraw_now as f64);
+      }
+      if overdraw_next > 0 {
+        d += cfg.overdraw_w * 0.45 * (overdraw_next as f64);
       }
     }
 
@@ -1571,6 +3181,24 @@ pub fn eval_te_leaf(
         }
       }
     }
+
+    if cfg.lala_t56_push_w != 0.0 && root.lala_ready_t560 {
+      let played_lala = path
+        .iter()
+        .any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10734110);
+      let has_lala_emb_now = me
+        .emblems
+        .iter()
+        .any(|e| !e.expired && e.name.contains("拉拉安瑟姆"));
+      if played_lala && has_lala_emb_now {
+        d -= cfg.lala_t56_push_w;
+      } else if !played_lala {
+        let foe_atk_now = cached_foe_atk(&mut foe_atk_cache, foe);
+        if foe_atk_now < me.health {
+          d += cfg.lala_t56_push_w * 0.7;
+        }
+      }
+    }
   }
 
   // ⑤ 连击 & ⑧ 连击门槛兑现
@@ -1593,15 +3221,28 @@ pub fn eval_te_leaf(
   // ⑥②⑪⑫ + pre_evo_hold_rush
   if (ag & AG_FACE_KING) != 0 {
     if cfg.rush_keep_w != 0.0 {
-      let kept = me
+      let kept_units: Vec<&Unit> = me
         .board
         .iter()
         .filter(|u| {
           u.health > 0 && u.attack <= 1 && u.keywords.iter().any(|k| is_rush_keyword(k))
         })
-        .count();
-      if kept > 0 {
-        d -= cfg.rush_keep_w * (kept as f64);
+        .collect();
+      // ⑥ 的盲区：留着 1 攻突进是为了下回合还能换东西，但如果**现在**就能白换掉
+      // 对面一只 ≥2 攻的单位（必杀/毁灭突进 1 换 N，或 4/1 这种残血大怪），
+      // 「留着」反而是错的方向 —— Game 4 T4 的妖精就是这么被保下来的。
+      let has_trade = kept_units.iter().any(|k| {
+        let bane = ((k.grants | k.temp_grants) & (grant_flags::BANE | grant_flags::DESTROY)) != 0
+          || k
+            .keywords
+            .iter()
+            .any(|kw| matches!(kw.as_str(), "必杀" | "毁灭" | "剧毒"));
+        foe.board.iter().any(|f| {
+          f.health > 0 && f.attack >= 2 && (bane || k.attack >= f.health)
+        })
+      });
+      if !kept_units.is_empty() && !has_trade {
+        d -= cfg.rush_keep_w * (kept_units.len() as f64);
       }
     }
 
@@ -1614,14 +3255,18 @@ pub fn eval_te_leaf(
         }
       }
       if face_eff != 0.0 {
-        let drop = root.foe_hp - foe.health;
+        let drop = root.foe_hp - board_foe.health;
         if drop > 0 {
           d -= face_eff * (drop as f64);
+          if cfg.combo_elf_long_game && !tempo && s.turn >= 4 && board_foe.health > 0 {
+            let storm: i32 = path.iter().map(|a| a.fresh_storm_damage).sum();
+            d += 0.75 * face_eff * f64::from(storm.min(drop));
+          }
         }
       }
     }
     if cfg.near_lethal_bonus != 0.0 && cfg.near_lethal_hp > 0 {
-      if foe.health > 0 && foe.health <= cfg.near_lethal_hp && root.foe_hp > foe.health {
+      if board_foe.health > 0 && board_foe.health <= cfg.near_lethal_hp && root.foe_hp > board_foe.health {
         d -= cfg.near_lethal_bonus;
       }
     }
@@ -1834,11 +3479,7 @@ pub fn eval_te_leaf(
     }
 
     if cfg.sigil_reserve_w != 0.0 || cfg.sigil_soft_cap_w != 0.0 {
-      let sigils: i32 = me
-        .amulets
-        .iter()
-        .map(|a| a.stack.unwrap_or(0).max(0))
-        .sum();
+      let sigils: i32 = crate::core::dynamic::earth_sigil_total(me, ruleset.earth_sigil_keyword());
       if cfg.sigil_reserve_w != 0.0 && s.turn >= 4 {
         let hand_list = me.hand_slice();
         let has_lala = hand_list.iter().any(|c| c.cid_num() == 10734110);
@@ -1870,6 +3511,72 @@ pub fn eval_te_leaf(
         }
       }
     }
+
+    if cfg.chimera_order_w != 0.0 && path.len() >= 2 {
+      let mut seen_chimera = false;
+      for a in path {
+        if a.action_type == "PLAY_CARD" && a.cid_num() == 11034120 {
+          seen_chimera = true;
+        } else if seen_chimera {
+          let is_sigil_act = (a.action_type == "ACTIVATE" || a.action_type == "ACTIVATE_AMULET")
+            && matches!(a.cid_num(), 10031210 | 90031210);
+          let is_sigil_play = a.action_type == "PLAY_CARD"
+            && (is_sigil_gen_play_id(a.cid_num())
+              || a.cid_num() == 10031210
+              || (a.cid_num() == 10732310 && a.mode_index == Some(0))
+              || (a.cid_num() == 11031120 && a.mode_index == Some(1)));
+          if is_sigil_act || is_sigil_play {
+            d += cfg.chimera_order_w;
+          }
+        }
+      }
+    }
+
+    if cfg.chimera_sigil_gate_w != 0.0 && !path.is_empty() && foe.health > 0 {
+      let played_chimera = path
+        .iter()
+        .any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 11034120);
+      if played_chimera && root.sigils0 < 8 && root.my_hp0 >= 10 && root.hand >= 3 {
+        d += cfg.chimera_sigil_gate_w * ((8 - root.sigils0).min(5) as f64) * 0.25;
+      }
+    }
+
+    if cfg.lala_sigil_ramp_w != 0.0 {
+      let has_chimera_hand = me.hand_slice().iter().any(|c| c.cid_num() == 11034120);
+      if has_chimera_hand || s.turn >= 5 {
+        let sigils1: i32 = crate::core::dynamic::earth_sigil_total(me, ruleset.earth_sigil_keyword());
+        let gain = sigils1.min(14) - root.sigils0.min(14);
+        if gain > 0 {
+          d -= cfg.lala_sigil_ramp_w * (gain as f64) * 0.25;
+        }
+      }
+    }
+
+    if cfg.lala_342_sevo_w != 0.0
+      && !path.is_empty()
+      && me.sep_remaining < root.super_ep0
+      && foe.health > 0
+    {
+      let sevo_342_now = me
+        .board
+        .iter()
+        .filter(|u| u.health > 0 && u.super_evolved && u.cid_num() == 10732110)
+        .count();
+      let did_sevo_342 = sevo_342_now > root.lala_342_sevo0
+        || path
+          .iter()
+          .any(|a| is_super_action(a) && action_cid_num(a, reg) == 10732110);
+      if did_sevo_342 {
+        if me.earth_rite_fired > root.earth_rite_fired0 || root.sigils0 >= 2 {
+          d -= cfg.lala_342_sevo_w;
+        }
+      } else if root.lala_has_342_avail0
+        && me.health >= 8
+        && super_move_has_no_effect(path, me, root, reg)
+      {
+        d += cfg.lala_342_sevo_w * 0.7;
+      }
+    }
   }
 
   // ㉑㉒㉓ + hand_grow (皇家分组)
@@ -1897,7 +3604,14 @@ pub fn eval_te_leaf(
 
     if cfg.control_heal_w != 0.0 && me.health > root.my_hp0 {
       let diff = (me.health - root.my_hp0) as f64;
-      d -= cfg.control_heal_w * diff;
+      // ㉒-b 满血/高血线时「再回一点」几乎没有价值：Game 0 对手 T3 就是拿一次
+      // 回血盖过了清场。血量已经 ≥16 且对面还有场面时，回血收益乘 0.25。
+      let heal_mul = if root.my_hp0 >= 16 && cached_foe_atk(&mut foe_atk_cache, foe) >= 2 {
+        0.25
+      } else {
+        1.0
+      };
+      d -= cfg.control_heal_w * heal_mul * diff;
       if root.my_hp0 <= 12 {
         d -= cfg.control_heal_w * 0.5 * diff;
       }
@@ -1960,6 +3674,111 @@ pub fn eval_te_leaf(
       let vanished_high = (root.high_core_count0 as isize) - (played_high as isize) - (high1 as isize);
       if vanished_high > 0 {
         d += cfg.rabbit_fodder_guard_w * (vanished_high as f64);
+      }
+    }
+
+    if cfg.rabbit_core_guard_w != 0.0 && !path.is_empty() && root.rabbit_extra_core0 > 0 {
+      let played_extra = path
+        .iter()
+        .filter(|a| a.action_type == "PLAY_CARD" && is_rabbit_extra_core_id(a.cid_num()))
+        .count();
+      let extra1 = me
+        .hand_slice()
+        .iter()
+        .filter(|hc| is_rabbit_extra_core_id(hc.cid_num()))
+        .count();
+      let vanished_extra =
+        (root.rabbit_extra_core0 as isize) - (played_extra as isize) - (extra1 as isize);
+      if vanished_extra > 0 {
+        d += cfg.rabbit_core_guard_w * (vanished_extra as f64);
+      }
+    }
+
+    if cfg.rabbit_testimony_mode0_w != 0.0 && !path.is_empty() {
+      for a in path {
+        if a.action_type == "PLAY_CARD" && a.cid_num() == 11063310 {
+          match a.mode_index {
+            Some(1) => {
+              if (!root.rabbit_has_fodder0 || root.hand <= 5) && foe.health > 4 {
+                d += cfg.rabbit_testimony_mode0_w;
+              }
+            }
+            Some(0) => {
+              if !root.rabbit_has_testimony_emb0 || !foe.board.is_empty() {
+                d -= cfg.rabbit_testimony_mode0_w * 0.6;
+              }
+            }
+            _ => {}
+          }
+        }
+      }
+    }
+
+    if cfg.rabbit_plan_w != 0.0 && !path.is_empty() {
+      // (a) 11064110 地害三恶·拉碧妲赫特：T6+ 进化拿纹章、超进化延寿倒计数 >= 2
+      if !root.rabbit_has_lapis_emb0 {
+        if let Some(lapis_emb) = me
+          .emblems
+          .iter()
+          .find(|e| !e.expired && e.name.contains("地害三恶"))
+        {
+          d -= cfg.rabbit_plan_w * 0.7;
+          if lapis_emb.countdown.unwrap_or(0) >= 2 {
+            d -= cfg.rabbit_plan_w * 0.4;
+          }
+        }
+      } else {
+        // 已有地害三恶纹章且当回合靠超进化延长倒计数
+        let sevo_lapis = path.iter().any(|a| is_super_action(a))
+          && me
+            .board
+            .iter()
+            .any(|u| u.health > 0 && u.super_evolved && u.cid_num() == 11064110);
+        if sevo_lapis {
+          d -= cfg.rabbit_plan_w * 0.7;
+        }
+      }
+
+      // (b) 10864110 飞跃的姐妹：超进化拿纹章
+      if !root.rabbit_has_sister_emb0
+        && me
+          .emblems
+          .iter()
+          .any(|e| !e.expired && e.name.contains("飞跃的姐妹"))
+      {
+        d -= cfg.rabbit_plan_w * 0.9;
+      }
+
+      // (c) 10564110 思念的《力量》·索菲娜：敌方 2+ 随从或 <=2 血小怪时选 mode 0 自进化清杂
+      if root.rabbit_foe_small_or_wide0
+        && path
+          .iter()
+          .any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10564110 && a.mode_index == Some(0))
+        && me
+          .board
+          .iter()
+          .any(|u| u.health > 0 && u.cid_num() == 10564110 && u.evolved)
+      {
+        d -= cfg.rabbit_plan_w * 0.65;
+      }
+
+      // (d) 10864120 希望的光彩·莉迪耶尔：残血保命优先 mode 2 回血，且主动进化拿复活纹章
+      if root.my_hp0 <= 10
+        && root.rabbit_foe_atk0 >= root.my_hp0 - 4
+        && foe.health > 3
+        && path
+          .iter()
+          .any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 10864120 && a.mode_index == Some(2))
+      {
+        d -= cfg.rabbit_plan_w * 0.7;
+      }
+      if !root.rabbit_has_rit_emb0
+        && me
+          .emblems
+          .iter()
+          .any(|e| !e.expired && e.name.contains("莉迪耶尔"))
+      {
+        d -= cfg.rabbit_plan_w * 0.4;
       }
     }
   }

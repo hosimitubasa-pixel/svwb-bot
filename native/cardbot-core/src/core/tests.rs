@@ -101,7 +101,8 @@ fn test_rule02_guard_stealth_and_ignore_guard() {
       "health": 20, "maxHealth": 20,
       "board": [
         { "uid": "g1", "cardId": "y1", "attack": 2, "health": 4, "grants": ["guard"] },
-        { "uid": "gs", "cardId": "y2", "attack": 2, "health": 2, "grants": ["guard", "stealth"] }
+        { "uid": "gs", "cardId": "y2", "attack": 2, "health": 2, "grants": ["guard", "stealth"] },
+        { "uid": "gw", "cardId": "y3", "attack": 2, "health": 3, "grants": ["guard", "ward"] }
       ]
     }
   });
@@ -110,13 +111,39 @@ fn test_rule02_guard_stealth_and_ignore_guard() {
     .into_iter()
     .map(|a| a.action_key())
     .collect();
-  // u1 带 ignoreGuard 可直接打脸；u2 只能打明牌守护 g1，不打 gs
+  // u1 带 ignoreGuard 可直接打脸；u2 只能打明牌守护 g1，不打 gs 与 gw
   assert!(keys.contains(&"ATTACK:a0:tLEADER".to_string()));
   assert!(!keys.contains(&"ATTACK:a1:tLEADER".to_string()));
   assert!(keys.contains(&"ATTACK:a1:tUNIT0".to_string()));
   assert!(!keys.contains(&"ATTACK:a1:tUNIT1".to_string()));
+  assert!(!keys.contains(&"ATTACK:a1:tUNIT2".to_string()));
   // 我方有 ignoreGuard 时 leader_face_damage 统计所有可打脸单位总攻 (4 + 3)
   assert_eq!(leader_face_damage(&gs), 7);
+
+  // 仅剩【守护+威慑】gw 时，不可被指定，不阻挡打脸也不计入有效守护
+  let gw_only = json!({
+    "turn": 5, "mySeat": "first",
+    "me": {
+      "health": 20, "maxHealth": 20, "resource": 0, "maxResource": 5,
+      "board": [
+        { "uid": "u2", "cardId": "x2", "attack": 3, "health": 3, "canAttack": true, "summonedThisTurn": false, "grants": [] }
+      ]
+    },
+    "opponent": {
+      "health": 20, "maxHealth": 20,
+      "board": [
+        { "uid": "gw", "cardId": "y3", "attack": 2, "health": 3, "grants": ["guard", "ward"] }
+      ]
+    }
+  });
+  let gs2 = GameState::from_json(&gw_only, &reg);
+  let keys2: Vec<String> = enumerate_actions(&gs2, &rs, &reg)
+    .into_iter()
+    .map(|a| a.action_key())
+    .collect();
+  assert!(keys2.contains(&"ATTACK:a0:tLEADER".to_string()));
+  assert!(!keys2.contains(&"ATTACK:a0:tUNIT0".to_string()));
+  assert_eq!(leader_face_damage(&gs2), 3);
 }
 
 #[test]
@@ -124,11 +151,14 @@ fn test_rule03_earth_sigil_stack_and_hand_passive() {
   let (reg, rs) = load_ctx();
   let mut p = PlayerState::default();
   p.amulets_mut().push(Unit {
-    uid: std::sync::Arc::from("s1"),
-    card_id: std::sync::Arc::from("90031210"),
-    name: std::sync::Arc::from("大地之魔片"),
+    identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+      uid: std::sync::Arc::from("s1"),
+      card_id: std::sync::Arc::from("90031210"),
+      name: std::sync::Arc::from("大地之魔片"),
+      keywords: std::sync::Arc::new(vec!["土之印".to_string()]),
+      ..Default::default()
+    }),
     card_type: CardType::Amulet,
-    keywords: std::sync::Arc::new(vec!["土之印".to_string()]),
     stack: Some(1),
     ..Unit::default()
   });
@@ -160,6 +190,8 @@ fn test_rule04_consume_gate_batch_spent_shared() {
     hand_cards_foe: None,
     chosen_target: None,
     chosen_zone: None,
+    chosen_hand_index: None,
+    full: None,
   };
   apply_damage_ops(&mut me, &mut foe, &ops, None, &rs, &reg, &mut opts);
   assert_eq!(me.counters.get("cemetery").copied(), Some(0));
@@ -170,7 +202,10 @@ fn test_rule04_consume_gate_batch_spent_shared() {
 fn test_rule05_distribute_damage_and_barrier() {
   let mut board = vec![
     Unit {
-      uid: std::sync::Arc::from("b1"),
+      identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+        uid: std::sync::Arc::from("b1"),
+        ..Default::default()
+      }),
       attack: 2,
       health: 2,
       max_health: 2,
@@ -178,7 +213,10 @@ fn test_rule05_distribute_damage_and_barrier() {
       ..Unit::default()
     },
     Unit {
-      uid: std::sync::Arc::from("b2"),
+      identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+        uid: std::sync::Arc::from("b2"),
+        ..Default::default()
+      }),
       attack: 1,
       health: 2,
       max_health: 2,
@@ -239,14 +277,17 @@ fn test_rule07_silence_clears_grants_keywords_and_attacks_per_turn() {
   let mut me = PlayerState::default();
   let mut foe = PlayerState::default();
   foe.board_mut().push(Unit {
-    uid: std::sync::Arc::from("t1"),
-    card_id: std::sync::Arc::from("10131110"),
-    name: std::sync::Arc::from("墙怪"),
+    identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+      uid: std::sync::Arc::from("t1"),
+      card_id: std::sync::Arc::from("10131110"),
+      name: std::sync::Arc::from("墙怪"),
+      keywords: std::sync::Arc::new(vec!["守护".to_string(), "威慑".to_string()]),
+      ..Default::default()
+    }),
     attack: 4,
     health: 4,
     max_health: 4,
     grants: grant_flags::GUARD | grant_flags::WARD,
-    keywords: std::sync::Arc::new(vec!["守护".to_string(), "威慑".to_string()]),
     attacks_per_turn: 3,
     attacks_left: 3,
     ..Unit::default()
@@ -264,6 +305,8 @@ fn test_rule07_silence_clears_grants_keywords_and_attacks_per_turn() {
     hand_cards_foe: None,
     chosen_target: None,
     chosen_zone: None,
+    chosen_hand_index: None,
+    full: None,
   };
   apply_damage_ops(&mut me, &mut foe, &ops, None, &rs, &reg, &mut opts);
   let t = &foe.board[0];
@@ -382,6 +425,123 @@ fn test_rule10_amulet_activate_self_destroy_and_last_words() {
 }
 
 #[test]
+fn test_rule10b_stacked_evidence_amulet_once_per_turn_and_restack_reset() {
+  let (reg, rs) = load_ctx();
+  // 场上「神域的物证 ×2」，手牌还有 1 张「神域的物证」(90001210)。
+  // 规则：证据护符合计只占 1 格；启动一次只扣 1 层且本回合锁死；新证据入场叠回 ×2
+  // 并把本回合的启动锁解开（可以再启动一次）。
+  let st_val = json!({
+    "turn": 4, "mySeat": "first",
+    "me": {
+      "health": 20, "maxHealth": 20, "resource": 5, "maxResource": 5,
+      "deckCount": 20,
+      "hand": [
+        { "cardId": "90001210", "name": "神域的物证", "type": "amulet", "cost": 1, "originalCost": 1, "tribe": ["证据"], "keywords": ["证据", "启动"] }
+      ],
+      "board": [],
+      "amulets": [
+        { "uid": "ev1", "cardId": "90001210", "name": "神域的物证", "cardType": "amulet", "cost": 1, "health": 1, "maxHealth": 1, "tribe": ["证据"], "keywords": ["证据", "启动"], "stack": 2, "hasActivatedThisTurn": false }
+      ]
+    },
+    "opponent": { "health": 20, "maxHealth": 20, "board": [] }
+  });
+  let gs0 = GameState::from_json(&st_val, &reg);
+
+  // 1. 启动一次：层数 2 -> 1，仍占 1 格，本回合已启动锁为 true
+  let act1 = find_act(&enumerate_actions(&gs0, &rs, &reg), "ACTIVATE:u0");
+  let gs1 = apply_action_locally(&gs0, &act1, &rs, &reg);
+  assert_eq!(gs1.me.amulets.len(), 1);
+  assert_eq!(gs1.me.amulets[0].stack, Some(1));
+  assert!(gs1.me.amulets[0].has_activated_this_turn);
+
+  // 2. 只剩「证据×1」，本回合不应再出现 ACTIVATE
+  let next_actions_1 = enumerate_actions(&gs1, &rs, &reg);
+  assert!(
+    !next_actions_1.iter().any(|a| a.action_type == "ACTIVATE"),
+    "证据×2 启动变为 ×1 后，本回合不应允许再次启动"
+  );
+
+  // 3. 打出手牌中的新「神域的物证」：叠到同一栏位变为 ×2，并重置本回合启动锁
+  let play_ev = find_act(&next_actions_1, "PLAY_CARD:h0");
+  let gs2 = apply_action_locally(&gs1, &play_ev, &rs, &reg);
+  assert_eq!(gs2.me.amulets.len(), 1, "证据护符应合并进同一栏位");
+  assert_eq!(gs2.me.amulets[0].stack, Some(2));
+  assert!(!gs2.me.amulets[0].has_activated_this_turn);
+
+  // 4. 叠回 ×2 后本回合可以再次启动
+  let next_actions_2 = enumerate_actions(&gs2, &rs, &reg);
+  assert!(
+    next_actions_2.iter().any(|a| a.action_type == "ACTIVATE"),
+    "新证据进场叠回 ×2 后，本回合应允许再次启动"
+  );
+}
+
+#[test]
+fn test_rule10c_evidence_amulet_merges_on_full_board() {
+  let (reg, rs) = load_ctx();
+  // 满场（4 随从 + 1 证据护符 = 5 格）时仍能打出新的证据护符：它合并进已有栏位。
+  let st_val = json!({
+    "turn": 5, "mySeat": "first",
+    "me": {
+      "health": 20, "maxHealth": 20, "resource": 5, "maxResource": 5,
+      "deckCount": 20,
+      "hand": [
+        { "cardId": "90001210", "name": "神域的物证", "type": "amulet", "cost": 1, "originalCost": 1, "tribe": ["证据"], "keywords": ["证据", "启动"] }
+      ],
+      "board": [
+        { "uid": "b1", "cardId": "x1", "attack": 1, "health": 1 },
+        { "uid": "b2", "cardId": "x2", "attack": 1, "health": 1 },
+        { "uid": "b3", "cardId": "x3", "attack": 1, "health": 1 },
+        { "uid": "b4", "cardId": "x4", "attack": 1, "health": 1 }
+      ],
+      "amulets": [
+        { "uid": "ev1", "cardId": "90001210", "name": "神域的物证", "cardType": "amulet", "cost": 1, "health": 1, "maxHealth": 1, "tribe": ["证据"], "keywords": ["证据", "启动"], "stack": 1, "hasActivatedThisTurn": true }
+      ]
+    },
+    "opponent": { "health": 20, "maxHealth": 20, "board": [] }
+  });
+  let gs = GameState::from_json(&st_val, &reg);
+  let acts = enumerate_actions(&gs, &rs, &reg);
+  let play_ev = find_act(&acts, "PLAY_CARD:h0");
+  let after = apply_action_locally(&gs, &play_ev, &rs, &reg);
+  assert_eq!(after.me.amulets.len(), 1);
+  assert_eq!(after.me.amulets[0].stack, Some(2));
+  assert!(!after.me.amulets[0].has_activated_this_turn);
+}
+
+#[test]
+fn test_rule10d_board_tribe_count_uses_stack() {
+  let (reg, rs) = load_ctx();
+  // 11053310 诺克坦的审讯：X = 自己的战场上的证据数。证据×3 必须算 3。
+  let st_val = json!({
+    "turn": 5, "mySeat": "first",
+    "me": {
+      "health": 20, "maxHealth": 20, "resource": 5, "maxResource": 5,
+      "deckCount": 20,
+      "hand": [
+        { "cardId": "11053310", "name": "诺克坦的审讯", "type": "spell", "cost": 1, "originalCost": 1 }
+      ],
+      "board": [],
+      "amulets": [
+        { "uid": "ev1", "cardId": "90001210", "name": "神域的物证", "cardType": "amulet", "cost": 1, "health": 1, "maxHealth": 1, "tribe": ["证据"], "keywords": ["证据", "启动"], "stack": 3 }
+      ]
+    },
+    "opponent": {
+      "health": 20, "maxHealth": 20,
+      "board": [{ "uid": "e1", "cardId": "y1", "attack": 5, "health": 5 }]
+    }
+  });
+  let gs = GameState::from_json(&st_val, &reg);
+  let act = find_act(&enumerate_actions(&gs, &rs, &reg), "PLAY_CARD:h0");
+  let after = apply_action_locally(&gs, &act, &rs, &reg);
+  assert_eq!(after.opponent.board.len(), 1);
+  assert_eq!(
+    after.opponent.board[0].health, 2,
+    "X 应为证据层数 3（而非栏位数 1），5/5 应剩 2"
+  );
+}
+
+#[test]
 fn test_rule11_10503210_great_game_world_countdown_dec() {
   let (reg, rs) = load_ctx();
   let st_val = json!({
@@ -410,7 +570,10 @@ fn test_rule11_10503210_great_game_world_countdown_dec() {
 fn test_rule12_revert_temp_buffs_at_end_turn() {
   let mut p = PlayerState::default();
   p.board_mut().push(Unit {
-    uid: std::sync::Arc::from("u1"),
+    identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+      uid: std::sync::Arc::from("u1"),
+      ..Default::default()
+    }),
     attack: 5,
     health: 5,
     max_health: 5,
@@ -459,6 +622,8 @@ fn test_rule13_leader_max_health_ratio_and_zero_no_clamp() {
     hand_cards_foe: None,
     chosen_target: None,
     chosen_zone: None,
+    chosen_hand_index: None,
+    full: None,
   };
   // 15 减半向下取整 = 7
   apply_damage_ops(
@@ -555,9 +720,21 @@ fn test_rule15_extra_pp_and_end_turn_flow() {
   });
   let gs = GameState::from_json(&st_val, &reg);
   let xpp = find_act(&enumerate_actions(&gs, &rs, &reg), "USE_EXTRA_PP");
+  let plan = crate::decide::turn_ends::enumerate_turn_ends(
+    &gs, &rs, &reg, &Default::default(), None, 0.0, &Default::default(), &Default::default(), None,
+  );
+  assert!(!plan.moves.iter().any(|a| a.action_type == "USE_EXTRA_PP"));
   let after_pp = apply_action_locally(&gs, &xpp, &rs, &reg);
   assert_eq!(after_pp.me.resource, 3);
   assert!(after_pp.me.extra_pp.as_ref().unwrap().pending);
+  assert_eq!(after_pp.me.extra_pp.as_ref().unwrap().uses, 0);
+  let mut paid = after_pp.me.clone();
+  crate::core::dynamic::pay_turn_resource(&mut paid, 2, &rs);
+  assert_eq!(paid.extra_pp.as_ref().unwrap().uses, 0);
+  assert!(paid.extra_pp.as_ref().unwrap().pending);
+  crate::core::dynamic::pay_turn_resource(&mut paid, 1, &rs);
+  assert_eq!(paid.extra_pp.as_ref().unwrap().uses, 1);
+  assert!(!paid.extra_pp.as_ref().unwrap().pending);
   assert!(!after_pp.me.extra_pp.as_ref().unwrap().available);
   // 不能再次启用
   assert!(
@@ -569,11 +746,19 @@ fn test_rule15_extra_pp_and_end_turn_flow() {
   let et = find_act(&enumerate_actions(&after_pp, &rs, &reg), "END_TURN");
   let after_et = apply_action_locally(&after_pp, &et, &rs, &reg);
   assert_eq!(after_et.active_player, ActivePlayer::Opponent);
-  assert_eq!(after_et.me.counters.get("combo").copied(), Some(0));
+  // Combo and attack readiness reset on the owner's next turn, not on passing.
+  let mut opponent_turn = after_et.clone();
+  let own = std::mem::replace(&mut opponent_turn.me, (*after_et.opponent).clone());
+  opponent_turn.opponent = std::sync::Arc::new(own);
+  opponent_turn.my_seat = gs.my_seat.other();
+  opponent_turn.active_player = ActivePlayer::Me;
+  let next_turn = crate::core::legality::settle_to_opp_draw(&opponent_turn, &rs, &reg);
+  assert_eq!(next_turn.opponent.counters.get("combo").copied(), Some(0));
   assert_eq!(after_et.me.board[0].attack, 1);
   assert_eq!(after_et.me.board[0].health, 2);
-  assert!(after_et.me.board[0].can_attack);
-  assert_eq!(after_et.me.board[0].summoned_this_turn, Some(false));
+  assert!(!after_et.me.board[0].can_attack);
+  assert!(next_turn.opponent.board[0].can_attack);
+  assert_eq!(next_turn.opponent.board[0].summoned_this_turn, Some(false));
 }
 
 #[test]
@@ -587,4 +772,180 @@ fn test_rule16_hurt_leader_damage_up() {
   let dealt = hurt_leader(&mut side, 3);
   assert_eq!(dealt, 5);
   assert_eq!(side.health, 15);
+}
+
+#[test]
+fn branches_share_unit_identity_until_modified() {
+  use std::sync::Arc;
+  let mut original = Unit::default();
+  original.name = Arc::from("original");
+  let mut branch = original.clone();
+  branch.health += 1;
+  assert!(Arc::ptr_eq(&original.identity, &branch.identity));
+  branch.name = Arc::from("transformed");
+  assert_eq!(&*original.name, "original");
+  assert!(!Arc::ptr_eq(&original.identity, &branch.identity));
+}
+
+#[test]
+fn replacement_grants_and_activate_watchers() {
+  use crate::core::state::GameState;
+  let (reg, rs) = load_ctx();
+  let board = json!({
+    "turn":7,"mySeat":"first","activePlayer":"me",
+    "me":{"resource":10,"maxResource":10,"health":20,"epRemaining":2,"sepRemaining":2,
+      "hand":[],"board":[{"uid":"caster","cardId":"10042110","attack":3,"health":3}]},
+    "opponent":{"health":20,"board":[
+      {"uid":"a","cardId":"10911110","attack":1,"health":10},
+      {"uid":"b","cardId":"10911110","attack":1,"health":10}]}
+  });
+  let state = GameState::from_json(&board, &reg);
+  let mut tested = 0;
+  for act in enumerate_actions(&state, &rs, &reg)
+    .into_iter()
+    .filter(|a| a.action_type == "EVOLVE")
+  {
+    let next = apply_action_locally(&state, &act, &rs, &reg);
+    let hp: Vec<_> = next.opponent.board.iter().map(|u| u.health).collect();
+    if act.mode.as_deref() == Some("super") {
+      assert_eq!(hp, vec![6, 6]);
+    } else {
+      assert_eq!(hp.iter().sum::<i32>(), 16);
+    }
+    tested += 1;
+  }
+  assert_eq!(tested, 2);
+  let mut board = board;
+  board["me"]["board"] = json!([
+    {"uid":"griffin","cardId":"10062120","attack":4,"health":4,"summonedThisTurn":true},
+    {"uid":"hero","cardId":"10461110","attack":2,"health":2}
+  ]);
+  board["me"]["amulets"] = json!([{"uid":"proof","cardId":"90001210","type":"amulet",
+    "name":"神域的物证","health":1,"stack":1,"tribe":["证据"]}]);
+  let state = GameState::from_json(&board, &reg);
+  let act = find_act(&enumerate_actions(&state, &rs, &reg), "ACTIVATE");
+  let next = apply_action_locally(&state, &act, &rs, &reg);
+  assert!(next.me.board[0].can_attack && has_grant(&next.me.board[0], grant_flags::CAN_HIT_LEADER));
+  assert!(has_grant(&next.me.board[1], grant_flags::DRAIN));
+  assert!(next.me.amulets.is_empty());
+
+  board["me"]["board"] = json!([]);
+  board["me"]["amulets"] = json!([]);
+  board["me"]["hand"] = json!([{"cardId":"90021310","type":"spell","cost":1,"name":"黄金短剑"}]);
+  let state = GameState::from_json(&board, &reg);
+  let plays: Vec<_> = enumerate_actions(&state, &rs, &reg)
+    .into_iter()
+    .filter(|a| a.action_type == "PLAY_CARD")
+    .collect();
+  assert_eq!(plays.len(), 3);
+  for act in plays {
+    let next = apply_action_locally(&state, &act, &rs, &reg);
+    assert_eq!(
+      next.opponent.health + next.opponent.board.iter().map(|u| u.health).sum::<i32>(),
+      39
+    );
+  }
+}
+
+#[test]
+fn rampage_halves_per_fused_copy_even_on_empty_board() {
+  let (reg, rs) = load_ctx();
+  let card = |fused| json!({"cardId":"11074110","name":"人灭三恶·兰佩吉",
+    "cost":9,"type":"minion","attack":7,"health":7,"fused":fused});
+  let mut gs = GameState::from_json(&json!({"turn":9,"me":{"health":20,"resource":9,
+    "maxResource":9,"hand":[card(0),card(2),card(1)]},
+    "opponent":{"health":20,"maxHealth":20,"board":[]}}), &reg);
+  for cap in [20,10,5] {
+    gs.me.resource = 9;
+    let play = enumerate_actions(&gs,&rs,&reg).into_iter()
+      .find(|a| a.action_type=="PLAY_CARD" && a.hand_index==Some(0)).unwrap();
+    gs = apply_action_locally(&gs,&play,&rs,&reg);
+    assert_eq!((gs.opponent.max_health,gs.opponent.health),(cap,cap));
+  }
+}
+
+#[test]
+fn test_rule10e_same_name_evidence_replace_triggers_vanish() {
+  let (reg, rs) = load_ctx();
+  // 11003210 理想国·涅格尔赫亚：同名证据再次入场时，旧卡也必须消失并触发【消失时】回 2 血。
+  let st_val = json!({
+    "turn": 5, "mySeat": "first",
+    "me": {
+      "health": 15, "maxHealth": 20, "resource": 5, "maxResource": 5,
+      "deckCount": 20,
+      "hand": [
+        { "cardId": "11003210", "name": "理想国·涅格尔赫亚", "type": "amulet", "cost": 1, "originalCost": 1, "tribe": ["证据"], "keywords": ["证据", "启动"] }
+      ],
+      "board": [],
+      "amulets": [
+        { "uid": "ev1", "cardId": "11003210", "name": "理想国·涅格尔赫亚", "cardType": "amulet", "cost": 1, "health": 1, "maxHealth": 1, "tribe": ["证据"], "keywords": ["证据", "启动"], "stack": 1, "hasActivatedThisTurn": true }
+      ]
+    },
+    "opponent": { "health": 20, "maxHealth": 20, "board": [] }
+  });
+  let gs = GameState::from_json(&st_val, &reg);
+  let acts = enumerate_actions(&gs, &rs, &reg);
+  let play_ev = find_act(&acts, "PLAY_CARD:h0");
+  let after = apply_action_locally(&gs, &play_ev, &rs, &reg);
+  assert_eq!(after.me.amulets.len(), 1);
+  assert_eq!(after.me.amulets[0].stack, Some(2));
+  assert!(!after.me.amulets[0].has_activated_this_turn, "新证据入场后应可再次启动");
+  assert_eq!(after.me.health, 17, "同名证据替换应触发旧卡消失回 2 血");
+}
+
+#[test]
+fn test_rule03b_earth_sigil_amulet_merge_on_full_board_and_reset_activate() {
+  let (reg, rs) = load_ctx();
+  // 满场（4 随从 + 1 已启动的大地之魔片 ×2）打出魔女的炼金炉：合并进同一格、层数变为 3、重置启动锁。
+  let st_val = json!({
+    "turn": 5, "mySeat": "first",
+    "me": {
+      "health": 20, "maxHealth": 20, "resource": 5, "maxResource": 5,
+      "deckCount": 20,
+      "hand": [
+        { "cardId": "10031210", "name": "魔女的炼金炉", "type": "amulet", "cost": 1, "originalCost": 1, "tribe": ["土之印"], "keywords": ["入场曲", "土之印", "启动"] }
+      ],
+      "board": [
+        { "uid": "b1", "cardId": "x1", "attack": 1, "health": 1 },
+        { "uid": "b2", "cardId": "x2", "attack": 1, "health": 1 },
+        { "uid": "b3", "cardId": "x3", "attack": 1, "health": 1 },
+        { "uid": "b4", "cardId": "x4", "attack": 1, "health": 1 }
+      ],
+      "amulets": [
+        { "uid": "sg1", "cardId": "90031210", "name": "大地之魔片", "cardType": "amulet", "cost": 1, "health": 1, "maxHealth": 1, "tribe": ["土之印"], "keywords": ["土之印", "启动"], "stack": 2, "hasActivatedThisTurn": true }
+      ]
+    },
+    "opponent": { "health": 20, "maxHealth": 20, "board": [] }
+  });
+  let gs = GameState::from_json(&st_val, &reg);
+  let acts = enumerate_actions(&gs, &rs, &reg);
+  let play_sg = find_act(&acts, "PLAY_CARD:h0");
+  let after = apply_action_locally(&gs, &play_sg, &rs, &reg);
+  assert_eq!(after.me.amulets.len(), 1, "新土之印护符应合并进已有栏位不占新格");
+  assert_eq!(after.me.amulets[0].card_id.as_ref(), "10031210");
+  assert_eq!(after.me.amulets[0].stack, Some(3));
+  assert!(!after.me.amulets[0].has_activated_this_turn, "新土之印护符合并后应可再次启动");
+}
+
+#[test]
+fn test_rule03c_add_earth_sigil_does_not_reset_activate() {
+  let (reg, rs) = load_ctx();
+  let mut p = PlayerState::default();
+  p.amulets_mut().push(Unit {
+    identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+      uid: std::sync::Arc::from("sg1"),
+      card_id: std::sync::Arc::from("90031210"),
+      name: std::sync::Arc::from("大地之魔片"),
+      keywords: vec!["土之印".to_string(), "启动".to_string()].into(),
+      ..Default::default()
+    }),
+    card_type: CardType::Amulet,
+    stack: Some(1),
+    has_activated_this_turn: true,
+    ..Default::default()
+  });
+  let added = add_earth_sigil(&mut p, 2, rs.earth_sigil_keyword(), &rs, &reg);
+  assert_eq!(added, 2);
+  assert_eq!(earth_sigil_total(&p, rs.earth_sigil_keyword()), 3);
+  assert!(p.amulets[0].has_activated_this_turn, "单纯增加土之印层数不应刷新启动状态");
 }

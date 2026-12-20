@@ -1,3 +1,4 @@
+import { compareEvaluations as compareNative } from '../../native/cardbot-core/index.mjs';
 // 多核并行加权评测器 + PhiVec 并行采样器 + 联赛循环赛跑批
 
 import { Worker } from 'node:worker_threads';
@@ -6,9 +7,24 @@ import { performance } from 'node:perf_hooks';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { loadRuleset } from '../../src/knowledge/ruleset.js';
+import { loadCards } from '../../src/knowledge/cards.js';
+import { rememberEffects } from '../../src/core/effects.js';
 import { PHI_VECTOR_DIM, PHI_VECTOR_NAMES } from '../../src/decide/phi-vector.js';
 import { loadMetaPool, buildMatchupSchedule, loadDeckFile, normalizeDeck } from './meta-pool.mjs';
-import { describeModelForDeck } from './decider-factory.mjs';
+import {
+  describeModelForDeck,
+  serializeDeckForRust,
+  buildRustMulliganSpec,
+  buildRustDeciderSpec,
+  buildRustHarvestSpec,
+} from './decider-factory.mjs';
+import {
+  ensureRustEngineReady,
+  rustEvalMatchesBatch,
+  rustPairMatchesBatch,
+  rustHarvestCounterfactualBatch,
+} from './rust-bridge.mjs';
 
 const WORKER_URL = new URL('./eval-worker.mjs', import.meta.url);
 
@@ -32,10 +48,17 @@ export function createEvalPool({
   customPool = null,
   oppArm = 'heurTuned',
   oppTeNodeCap = 12000,
+  oppMulliganMode = profile === 'strong' ? 'auto' : 'off',
   maxTurns = 45,
+  backend = String(process.env.CARDBOT_BACKEND || 'rust'),
 } = {}) {
+  const effBackend = backend === 'js' ? 'js' : 'rust';
+  if (effBackend === 'rust') {
+    ensureRustEngineReady();
+  }
   const pool = Array.isArray(customPool) && customPool.length > 0
     ? customPool.map((e, i) => ({
+        modelPath: e.modelPath, lambdaOverride: e.lambdaOverride,
         key: e.key ?? `opp-${i}`,
         oppId: e.oppId ?? e.deck?.id ?? `opp-${i}`,
         name: e.name ?? e.deck?.name ?? `opp-${i}`,
@@ -60,27 +83,67 @@ export function createEvalPool({
   }));
 
   const workerObjs = [];
-  for (let i = 0; i < nWorkers; i += 1) {
-    const w = new Worker(WORKER_URL, {
-      workerData: {
-        oppEntries: oppWorkerPayload,
-        oppArm,
-        oppTeNodeCap,
-        maxTurns,
-      },
-    });
-    w.on('message', (msg) => {
-      const cb = inflight.get(msg?.batchId);
-      if (!cb) return;
-      inflight.delete(msg.batchId);
-      if (msg.ok) cb.resolve(msg.results);
-      else cb.reject(new Error(msg.error || 'eval-worker failed'));
-    });
-    w.on('error', (err) => {
-      for (const [, cb] of inflight) cb.reject(err);
-      inflight.clear();
-    });
-    workerObjs.push(w);
+  let rustAssetsPromise = null;
+  async function getRustAssets() {
+    if (!rustAssetsPromise) {
+      rustAssetsPromise = (async () => {
+        ensureRustEngineReady();
+        const ruleset = await loadRuleset();
+        const cards = loadCards();
+        rememberEffects(cards);
+        const oppDecksRust = pool.map((e) => serializeDeckForRust(e.deck));
+        const oppDecidersRust = pool.map((e) =>
+          buildRustDeciderSpec(oppArm, {
+            deck: e.deck,
+            ruleset,
+            cards,
+            modelPath: e.modelPath ?? 'auto', lambdaOverride: e.lambdaOverride,
+            teNodeCap: oppTeNodeCap,
+            useTurnCache: false,
+          }),
+        );
+        const oppMulligansRust =
+          oppMulliganMode && oppMulliganMode !== 'off' && oppMulliganMode !== 'none'
+            ? pool.map((e) => buildRustMulliganSpec(oppMulliganMode, e.deck))
+            : null;
+        return {
+          ruleset,
+          cards,
+          oppDecksRust,
+          oppDecidersRust,
+          oppMulligansRust,
+          harvestOppCache: new Map(),
+          rosterCache: new Map(),
+        };
+      })();
+    }
+    return rustAssetsPromise;
+  }
+
+  if (effBackend === 'js') {
+    for (let i = 0; i < nWorkers; i += 1) {
+      const w = new Worker(WORKER_URL, {
+        workerData: {
+          oppEntries: oppWorkerPayload,
+          oppArm,
+          oppTeNodeCap,
+          maxTurns,
+          backend: effBackend,
+        },
+      });
+      w.on('message', (msg) => {
+        const cb = inflight.get(msg?.batchId);
+        if (!cb) return;
+        inflight.delete(msg.batchId);
+        if (msg.ok) cb.resolve(msg.results);
+        else cb.reject(new Error(msg.error || 'eval-worker failed'));
+      });
+      w.on('error', (err) => {
+        for (const [, cb] of inflight) cb.reject(err);
+        inflight.clear();
+      });
+      workerObjs.push(w);
+    }
   }
 
   function dispatch(worker, payload) {
@@ -101,6 +164,8 @@ export function createEvalPool({
     games = 160,
     baseSeed = 20260401,
     schedule = null,
+    teOptsOverride = null,
+    onMatch = null,
     deckKey = '',
   } = {}) {
     if (closed) throw new Error('evalPool 已关闭');
@@ -108,6 +173,48 @@ export function createEvalPool({
     const schedObj = schedule ? { schedule } : buildMatchupSchedule(pool, games, baseSeed);
     const tasks = schedObj.schedule;
     const t0 = performance.now();
+
+    if (effBackend === 'rust') {
+      const assets = await getRustAssets();
+      const myDecider = buildRustDeciderSpec(meArm, {
+        deck: normDeck,
+        ruleset: assets.ruleset,
+        cards: assets.cards,
+        modelPath: modelPath ?? 'auto',
+        lambdaOverride: lambdaOverride ?? null,
+        disableArchetypePhi: Boolean(disableArchetypePhi),
+        teNodeCap,
+        teOptsOverride,
+        useTurnCache: false,
+      });
+      const request = {
+        myDeck: serializeDeckForRust(normDeck),
+        myDecider,
+        oppDecks: assets.oppDecksRust,
+        oppDeciders: assets.oppDecidersRust,
+        ...(assets.oppMulligansRust ? { oppMulligans: assets.oppMulligansRust } : {}),
+        mulligan: buildRustMulliganSpec(mulliganMode, normDeck),
+        maxTurns,
+        collectCards: true,
+        captureDecisions: Boolean(onMatch),
+      };
+      const gamesRes = [];
+      const chunkSize = onMatch ? Math.max(16, workers * 2) : Math.max(1, tasks.length);
+      const byIndex = new Map(tasks.map(t => [t.gameIdx, t]));
+      for (let i = 0; i < tasks.length; i += chunkSize) {
+        const res = rustEvalMatchesBatch({ ...request, tasks: tasks.slice(i, i + chunkSize) });
+        for (const game of res.results) {
+          if (onMatch) {
+            if (!game.decisions) throw new Error('Missing decision trace. Rebuild cardbot-core with node enabled.');
+            onMatch(game, byIndex.get(game.gameIdx));
+            delete game.decisions;
+          }
+          gamesRes.push(game);
+        }
+      }
+      const elapsedMs = performance.now() - t0;
+      return aggregateResults(normDeck, pool, gamesRes, elapsedMs, { modelPath, lambdaOverride });
+    }
 
     const activeW = Math.min(nWorkers, Math.max(1, tasks.length));
     const shards = Array.from({ length: activeW }, () => []);
@@ -152,17 +259,103 @@ export function createEvalPool({
     forkPerFirstCap = 200,
     forkA7Turns = 2,
     harvestOppArm = 'r12mix',
+    harvestOppTeNodeCap = null,
+    harvestOppTurnCache = false,
     games = 260,
     baseSeed = 20260501,
     schedule = null,
     deckKey = '',
     outPrefix,
+    onHarvestMatch = null,
+    requestOnly = false,
+    progressFeature, opponentStyle=false,
+    unifiedBoard = false,
   } = {}) {
     if (closed) throw new Error('evalPool 已关闭');
     const normDeck = normalizeDeck(deck, deckKey || deck?.id || 'harvest');
     const schedObj = schedule ? { schedule } : buildMatchupSchedule(pool, games, baseSeed);
     const tasks = schedObj.schedule;
     const t0 = performance.now();
+
+    if (effBackend === 'rust') {
+      const assets = await getRustAssets();
+      const hArm = String(harvestOppArm ?? 'r12mix');
+      const hCap = harvestOppTeNodeCap != null ? Number(harvestOppTeNodeCap) : oppTeNodeCap;
+      const cacheKey = `${hArm}|${hCap}`;
+      let harvestOppDeciders = assets.oppDecidersRust;
+      if (hArm !== oppArm || hCap !== oppTeNodeCap) {
+        if (!assets.harvestOppCache.has(cacheKey)) {
+          assets.harvestOppCache.set(
+            cacheKey,
+            pool.map((e) =>
+              buildRustDeciderSpec(hArm, {
+                deck: e.deck,
+                ruleset: assets.ruleset,
+                cards: assets.cards,
+                modelPath: e.modelPath ?? 'auto', lambdaOverride: e.lambdaOverride,
+                teNodeCap: hCap,
+                useTurnCache: false,
+              }),
+            ),
+          );
+        }
+        harvestOppDeciders = assets.harvestOppCache.get(cacheKey);
+      }
+      const { myDecider, forkDecider, harvestEvalOpts } = buildRustHarvestSpec(normDeck, {
+        ruleset: assets.ruleset,
+        cards: assets.cards,
+        meArm,
+        modelPath: modelPath ?? 'auto',
+        lambdaOverride: lambdaOverride ?? null,
+        disableArchetypePhi: Boolean(disableArchetypePhi),
+        teNodeCap,
+        forkNodeCap,
+        forkPerFirstCap,
+      });
+      const request = {
+        myDeck: serializeDeckForRust(normDeck),
+        myDecider,
+        forkDecider,
+        oppDecks: assets.oppDecksRust,
+        // Reusing a plan changes opponent policy. Never mutate the evaluation pool.
+        oppDeciders: harvestOppTurnCache
+          ? harvestOppDeciders.map(d => ({ ...d, useTurnCache: true }))
+          : harvestOppDeciders,
+        ...(assets.oppMulligansRust ? { oppMulligans: assets.oppMulligansRust } : {}),
+        harvestEvalOpts: { ...harvestEvalOpts, unifiedBoard },
+        ...(progressFeature ? {progressFeature} : {}), opponentStyle,
+        mulligan: buildRustMulliganSpec(mulliganMode, normDeck),
+        maxTurns,
+        forks,
+        topK,
+        minCand,
+        forkA7Turns,
+        captureDecisions: requestOnly || Boolean(onHarvestMatch),
+        ...(outPrefix ? { outPrefix } : {}),
+        tasks,
+      };
+      if (requestOnly) return request;
+      const res = rustHarvestCounterfactualBatch(request);
+      const summary = res?.summary ?? {};
+      if (onHarvestMatch) {
+        if (summary.battles?.length !== tasks.length) throw Error('Harvest capture unavailable');
+        const byIndex = new Map(tasks.map(t => [t.gameIdx,t]));
+        for (const game of summary.battles) onHarvestMatch(game,byIndex.get(game.gameIdx));
+      }
+      return {
+        samples: Number(summary.samples ?? 0),
+        games: Number(summary.games ?? tasks.length),
+        wins: Number(summary.wins ?? 0),
+        losses: Number(summary.losses ?? 0),
+        draws: Number(summary.draws ?? 0),
+        validGroups: Number(summary.validGroups ?? 0),
+        noInfoGroups: Number(summary.noInfoGroups ?? 0),
+        replayFails: Number(summary.replayFails ?? 0),
+        rejects: Number(summary.rejects ?? 0),
+        deciderErrors: Number(summary.deciderErrors ?? 0),
+        elapsedMs: performance.now() - t0,
+      };
+    }
 
     const activeW = Math.min(nWorkers, Math.max(1, tasks.length));
     const shards = Array.from({ length: activeW }, () => []);
@@ -277,8 +470,54 @@ export function createEvalPool({
     oppArm: pairOppArm = 'te',
     teNodeCap = 8000,
     oppTeNodeCap: pairOppCap = 8000,
+    mulliganMode = 'off',
   }) {
     if (closed) throw new Error('evalPool 已关闭');
+    if (effBackend === 'rust') {
+      const assets = await getRustAssets();
+      const rKey = `${rosterKey}|${meArm}|${pairOppArm}|${teNodeCap}|${pairOppCap}|${mulliganMode}`;
+      if (!assets.rosterCache.has(rKey)) {
+        const normRoster = rosterDecks.map((d, idx) => normalizeDeck(d, `slot-${idx}`));
+        const rosterMulligans =
+          mulliganMode && mulliganMode !== 'off' && mulliganMode !== 'none'
+            ? normRoster.map((d) => buildRustMulliganSpec(mulliganMode, d))
+            : null;
+        assets.rosterCache.set(rKey, {
+          rosterDecks: normRoster.map((d) => serializeDeckForRust(d)),
+          aDeciders: normRoster.map((d) =>
+            buildRustDeciderSpec(meArm, {
+              deck: d,
+              ruleset: assets.ruleset,
+              cards: assets.cards,
+              modelPath: 'auto',
+              teNodeCap,
+              useTurnCache: false,
+            }),
+          ),
+          bDeciders: normRoster.map((d) =>
+            buildRustDeciderSpec(pairOppArm, {
+              deck: d,
+              ruleset: assets.ruleset,
+              cards: assets.cards,
+              modelPath: 'auto',
+              teNodeCap: pairOppCap,
+              useTurnCache: false,
+            }),
+          ),
+          rosterMulligans,
+        });
+      }
+      const cached = assets.rosterCache.get(rKey);
+      const res = rustPairMatchesBatch({
+        rosterDecks: cached.rosterDecks,
+        aDeciders: cached.aDeciders,
+        bDeciders: cached.bDeciders,
+        ...(cached.rosterMulligans ? { rosterMulligans: cached.rosterMulligans } : {}),
+        maxTurns,
+        tasks,
+      });
+      return Array.isArray(res?.results) ? res.results : [];
+    }
     const activeW = Math.min(nWorkers, Math.max(1, tasks.length));
     const shards = Array.from({ length: activeW }, () => []);
     for (let i = 0; i < tasks.length; i += 1) {
@@ -307,7 +546,7 @@ export function createEvalPool({
     await Promise.all(workerObjs.map((w) => w.terminate()));
   }
 
-  return { pool, workers: nWorkers, evaluate, harvestPhiVec, runPairMatches, close };
+  return { pool, workers: nWorkers, backend: effBackend, evaluate, harvestPhiVec, runPairMatches, close };
 }
 
 /** 汇总对局统计、环境加权胜率、最差3对局与单卡边际归因。 */
@@ -433,15 +672,39 @@ export function aggregateResults(deck, pool, gamesRes, elapsedMs = 0, metaOpts =
     let playedW = 0;
     let playedScoreW = 0;
     let openingN = 0;
+    let openingW = 0;
+    let openingScoreW = 0;
+    let notOpeningN = 0;
+    let notOpeningW = 0;
+    let notOpeningScoreW = 0;
+    const seatOpen = {
+      first: { openN: 0, openW: 0, openS: 0, notN: 0, notW: 0, notS: 0 },
+      second: { openN: 0, openW: 0, openS: 0, notN: 0, notW: 0, notS: 0 },
+    };
 
     for (const g of gamesRes) {
       const m = byOpp[g.oppIndex];
       const gw = m.weight / Math.max(1, m.games);
       const s = gameScore(g.winner);
+      const sb = g.seat === 'second' ? seatOpen.second : seatOpen.first;
       const wasOpening = g.openingIds.includes(cid);
       const wasDrawn = g.drawnIds.includes(cid);
       const wasPlayed = g.playedIds.includes(cid);
-      if (wasOpening) openingN += 1;
+      if (wasOpening) {
+        openingN += 1;
+        openingW += gw;
+        openingScoreW += gw * s;
+        sb.openN += 1;
+        sb.openW += gw;
+        sb.openS += gw * s;
+      } else {
+        notOpeningN += 1;
+        notOpeningW += gw;
+        notOpeningScoreW += gw * s;
+        sb.notN += 1;
+        sb.notW += gw;
+        sb.notS += gw * s;
+      }
       if (wasDrawn) {
         drawnN += 1;
         drawnW += gw;
@@ -458,6 +721,21 @@ export function aggregateResults(deck, pool, gamesRes, elapsedMs = 0, metaOpts =
       }
     }
 
+    const openingWr = openingW > 0 ? openingScoreW / openingW : null;
+    const notOpeningWr = notOpeningW > 0 ? notOpeningScoreW / notOpeningW : null;
+    const openingDelta = openingWr != null && notOpeningWr != null ? openingWr - notOpeningWr : 0;
+    const seatStats = (sb) => {
+      const ow = sb.openW > 0 ? sb.openS / sb.openW : null;
+      const nw = sb.notW > 0 ? sb.notS / sb.notW : null;
+      return {
+        openingGames: sb.openN,
+        openingWr: ow,
+        notOpeningWr: nw,
+        delta: ow != null && nw != null ? ow - nw : 0,
+      };
+    };
+    const firstStat = seatStats(seatOpen.first);
+    const secondStat = seatStats(seatOpen.second);
     const drawnWr = drawnW > 0 ? drawnScoreW / drawnW : null;
     const notDrawnWr = notDrawnW > 0 ? notDrawnScoreW / notDrawnW : null;
     const playedWr = playedW > 0 ? playedScoreW / playedW : null;
@@ -467,7 +745,19 @@ export function aggregateResults(deck, pool, gamesRes, elapsedMs = 0, metaOpts =
       name: entry.name,
       count: entry.count,
       cost: entry.cost,
+      openingGames: openingN,
       openingRate: openingN / nGames,
+      openingWr,
+      notOpeningWr,
+      openingDelta,
+      firstOpeningGames: firstStat.openingGames,
+      firstOpeningWr: firstStat.openingWr,
+      firstNotOpeningWr: firstStat.notOpeningWr,
+      openingFirstDelta: firstStat.delta,
+      secondOpeningGames: secondStat.openingGames,
+      secondOpeningWr: secondStat.openingWr,
+      secondNotOpeningWr: secondStat.notOpeningWr,
+      openingSecondDelta: secondStat.delta,
       drawnGames: drawnN,
       drawnRate: drawnN / nGames,
       drawnWr,
@@ -510,43 +800,13 @@ export function aggregateResults(deck, pool, gamesRes, elapsedMs = 0, metaOpts =
 
 /** 按同 seed 配对比较两次评测（严格同一 schedule），计算配对差值与配对 SE。 */
 export function compareEvaluations(candRes, baseRes, pool) {
-  const baseByIdx = new Map(baseRes.gamesList.map((g) => [g.gameIdx, g]));
-  const byOpp = new Map();
-  for (const g of candRes.gamesList) {
-    const bg = baseByIdx.get(g.gameIdx);
-    if (!bg) continue;
-    const diff = gameScore(g.winner) - gameScore(bg.winner);
-    if (!byOpp.has(g.oppIndex)) byOpp.set(g.oppIndex, []);
-    byOpp.get(g.oppIndex).push(diff);
-  }
-
-  let wSum = 0;
-  let meanSum = 0;
-  let varSum = 0;
-  let totalPairs = 0;
-  for (const [oppIdx, diffs] of byOpp) {
-    const n = diffs.length;
-    if (n === 0) continue;
-    totalPairs += n;
-    const w = pool[oppIdx]?.weight ?? 1;
-    const mean = diffs.reduce((a, x) => a + x, 0) / n;
-    wSum += w;
-    meanSum += w * mean;
-    if (n > 1) {
-      const s2 = diffs.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (n - 1);
-      varSum += (w * w) * (s2 / n);
-    }
-  }
-  const pairedDiff = wSum > 0 ? meanSum / wSum : 0;
-  const pairedSe = wSum > 0 ? Math.sqrt(varSum) / wSum : 0;
-  const tStat = pairedSe > 1e-9 ? pairedDiff / pairedSe : 0;
-  return {
-    pairs: totalPairs,
-    pairedDiff,
-    pairedSe,
-    tStat,
-    compDiff: candRes.compositeScore - baseRes.compositeScore,
-  };
+  const compact = ({ gameIdx, oppIndex, winner }) => ({ gameIdx, oppIndex, winner });
+  return JSON.parse(compareNative(JSON.stringify({
+    candidate: candRes.gamesList.map(compact),
+    baseline: baseRes.gamesList.map(compact),
+    weights: pool.map((entry) => entry?.weight),
+    delta: candRes.compositeScore - baseRes.compositeScore,
+  })));
 }
 
 /** 一次性便捷评测入口（自动创建并回收 worker 池）。 */
@@ -604,6 +864,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const lamArg = arg('--lambda', null);
   const lambdaOverride = lamArg != null ? Number(lamArg) : null;
   const disableArchetypePhi = process.argv.includes('--no-arch-phi');
+  const backend = arg('--backend', 'rust');
   const outPath = arg('--out', '');
 
   const deck = loadDeckFile(deckPath);
@@ -622,9 +883,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     workers,
     profile,
     baseSeed,
+    backend,
   });
 
-  console.log(formatEvalSummary(res, `| me=${meArm} vs opp=${oppArm} (${profile})`));
+  console.log(formatEvalSummary(res, `| backend=${backend} me=${meArm} vs opp=${oppArm} (${profile})`));
   if (outPath) {
     mkdirSync(dirname(outPath), { recursive: true });
     const slim = { ...res, gamesList: undefined };

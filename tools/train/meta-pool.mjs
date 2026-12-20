@@ -31,35 +31,36 @@ export const TOURNAMENT_WEIGHTS = Object.freeze({
   '580404-監獄ビショップ': 1,
 });
 
-/** 满血 A7+V 主力 + 高热度大会主流 + 新接入节奏妖/人灭仇。 */
+/** 纯轮换强对抗环境池（已淘汰低胜率沙包，按精英 14×14 automull 实测原始胜率赋权，0 张苍穹六龙及更早退环境卡）。 */
 const STRONG_POOL_SPECS = Object.freeze([
-  { path: 'data/decks/z-meta-精灵-连击妖终极4.json', key: 'z-meta-精灵-连击妖终极4', weight: 14 },
-  { path: 'data/decks/svwb-龟-证据皇家-01.json', key: 'svwb-龟-证据皇家-01', weight: 11 },
-  { path: 'data/decks/z-meta-主教-兔教2.json', key: 'z-meta-主教-兔教2', weight: 11 },
-  { path: 'data/decks/zzz-meta-巫师-愚者增幅4.json', key: 'zzz-meta-巫师-愚者增幅4', weight: 9 },
-  { path: 'data/decks/zzzz-meta-巫师-拉拉土4.json', key: 'zzzz-meta-巫师-拉拉土4', weight: 10, isMirror: true },
-  { path: 'data/decks/z-meta-复仇者-融合仇2.json', key: 'z-meta-复仇者-融合仇2', weight: 9 },
-  { path: 'data/decks/z-meta-精灵-节奏妖2.json', key: 'z-meta-精灵-节奏妖2', weight: 8 },
-  { path: 'data/decks/tournament/573928-ハイランダーネメシス.json', key: '573928-ハイランダーネメシス', weight: 7 },
-  { path: 'data/decks/tournament/573927-海賊ロイヤル.json', key: '573927-海賊ロイヤル', weight: 6 },
-  { path: 'data/decks/tournament/546339-アミュレットビショップ.json', key: '546339-アミュレットビショップ', weight: 5 },
-  { path: 'data/decks/tournament/503022-ランプドラゴン.json', key: '503022-ランプドラゴン', weight: 5 },
-  { path: 'data/decks/tournament/503027-ミッドレンジナイトメア.json', key: '503027-ミッドレンジナイトメア', weight: 3 },
-  { path: 'data/decks/tournament/503018-アグロナイトメア.json', key: '503018-アグロナイトメア', weight: 2 },
+  { path: 'data/decks/svwb-龟-证据皇家-01.json', key: 'svwb-龟-证据皇家-01', weight: 64.6 },
+  { path: 'data/decks/zzzzz-meta-皇家-控制证据皇.json', key: 'zzzzz-meta-皇家-控制证据皇', weight: 62.3 },
+  { path: 'data/decks/z-meta-精灵-连击妖终极4.json', key: 'z-meta-精灵-连击妖终极4', weight: 58.5 },
+  { path: 'data/decks/svwb-皇家-16.json', key: 'svwb-皇家-16', weight: 55.6 },
+  { path: 'data/decks/svwb-主教-17.json', key: 'svwb-主教-17', weight: 52.3 },
+  { path: 'data/decks/zzzz-meta-巫师-拉拉土4.json', key: 'zzzz-meta-巫师-拉拉土4', weight: 51.9, isMirror: true },
+  { path: 'data/decks/svwb-梦魇-16.json', key: 'svwb-梦魇-16', weight: 51.3 },
+  { path: 'data/decks/zzzzz-meta-巫师-拉拉证据土.json', key: 'zzzzz-meta-巫师-拉拉证据土', weight: 51.3 },
+  { path: 'data/decks/z-meta-主教-兔教2.json', key: 'z-meta-主教-兔教2', weight: 50.0 },
+  { path: 'data/decks/svwb-主教-13.json', key: 'svwb-主教-13', weight: 47.7 },
+  { path: 'data/decks/tournament/503021-フェイスドラゴン.json', key: '503021-フェイスドラゴン', weight: 46.2 },
+  { path: 'data/decks/svwb-龙-13.json', key: 'svwb-龙-13', weight: 37.5 },
+  { path: 'data/decks/svwb-复仇者-14.json', key: 'svwb-复仇者-14', weight: 36.2 },
+  { path: 'data/decks/zzzzz-meta-精灵-异形连击妖.json', key: 'zzzzz-meta-精灵-异形连击妖', weight: 34.6 },
 ]);
 
-/** 默认 10 强初始联赛阵容：严格覆盖全部 7 职业各至少 1 套最强 + 接入节奏妖2与人灭仇。 */
+/** 默认 10 强初始联赛阵容：严格纯轮换无沙包并覆盖全部 7 职业。 */
 const TOP10_ROSTER_SPECS = Object.freeze([
-  { path: 'data/decks/zzzz-meta-巫师-拉拉土4.json', key: '拉拉土4' },
-  { path: 'data/decks/z-meta-精灵-连击妖终极4.json', key: '连击妖终极4' },
+  { path: 'data/decks/zzzzz-meta-皇家-控制证据皇.json', key: '控制证据皇' },
   { path: 'data/decks/svwb-龟-证据皇家-01.json', key: '证据皇2' },
+  { path: 'data/decks/zzzz-meta-巫师-拉拉土4.json', key: '拉拉土4' },
+  { path: 'data/decks/zzzzz-meta-巫师-拉拉证据土.json', key: '拉拉证据土' },
+  { path: 'data/decks/svwb-主教-17.json', key: '进化兔教1' },
   { path: 'data/decks/z-meta-主教-兔教2.json', key: '兔教2' },
-  { path: 'data/decks/tournament/503022-ランプドラゴン.json', key: '跳费龙' },
-  { path: 'data/decks/tournament/503027-ミッドレンジナイトメア.json', key: '中速梦魇' },
-  { path: 'data/decks/z-meta-复仇者-融合仇2.json', key: '人灭仇' },
-  { path: 'data/decks/zzz-meta-巫师-愚者增幅4.json', key: '愚者增幅4' },
-  { path: 'data/decks/tournament/573927-海賊ロイヤル.json', key: '海盗皇家' },
-  { path: 'data/decks/z-meta-精灵-节奏妖2.json', key: '节奏妖2' },
+  { path: 'data/decks/z-meta-精灵-连击妖终极4.json', key: '连击妖终极4' },
+  { path: 'data/decks/svwb-梦魇-16.json', key: '快攻梦魇1' },
+  { path: 'data/decks/svwb-龙-13.json', key: '打脸龙1' },
+  { path: 'data/decks/svwb-复仇者-14.json', key: '造物仇1' },
 ]);
 
 /** 将卡组里的复合职业字面（如「中立/龙」「复仇者/中立」）规范成 7 职业精确名。 */
@@ -87,18 +88,46 @@ export function normalizeClassName(raw) {
   return best || s;
 }
 
+/** 懒加载卡库索引，自动补全仅含卡名的构筑条目的 id / cardId / cost。 */
+let CARD_LOOKUP_CACHE = null;
+function getCardLookup() {
+  if (!CARD_LOOKUP_CACHE) {
+    const abs = join(process.cwd(), 'data', 'cards', 'sv-cards.json');
+    const raw = existsSync(abs) ? JSON.parse(readFileSync(abs, 'utf8')) : [];
+    const list = Array.isArray(raw) ? raw : Object.values(raw);
+    const byId = new Map();
+    const byName = new Map();
+    for (const c of list) {
+      if (!c || typeof c !== 'object') continue;
+      if (c.id != null) byId.set(String(c.id), c);
+      if (c.name && !byName.has(String(c.name))) byName.set(String(c.name), c);
+    }
+    CARD_LOOKUP_CACHE = { byId, byName };
+  }
+  return CARD_LOOKUP_CACHE;
+}
+
 /** 将任意卡组 JSON 规范化为 mock-game / te-defaults 统一可读的结构。 */
 export function normalizeDeck(raw, fallbackKey = '') {
   const srcList = Array.isArray(raw?.cards) && raw.cards.length > 0
     ? raw.cards
     : (Array.isArray(raw?.decklist) ? raw.decklist : []);
-  const cards = srcList.map((e) => ({
-    ...e,
-    id: e.id != null ? String(e.id) : (e.cardId != null ? String(e.cardId) : undefined),
-    cardId: e.cardId != null ? String(e.cardId) : (e.id != null ? String(e.id) : undefined),
-    name: String(e.name ?? ''),
-    count: Math.max(0, Math.trunc(Number(e.count ?? 1))),
-  }));
+  const { byId, byName } = getCardLookup();
+  const cards = srcList.map((e) => {
+    const rawId = e.id != null ? String(e.id) : (e.cardId != null ? String(e.cardId) : '');
+    const nm = String(e.name ?? '');
+    const info = (rawId ? byId.get(rawId) : null) ?? (nm ? byName.get(nm) : null);
+    const id = rawId || (info?.id != null ? String(info.id) : undefined);
+    const cost = e.cost != null ? Number(e.cost) : (info?.cost != null ? Number(info.cost) : undefined);
+    return {
+      ...e,
+      id,
+      cardId: e.cardId != null ? String(e.cardId) : id,
+      name: nm || String(info?.name ?? ''),
+      ...(cost != null && Number.isFinite(cost) ? { cost } : {}),
+      count: Math.max(0, Math.trunc(Number(e.count ?? 1))),
+    };
+  });
   const cls = normalizeClassName(raw);
   return {
     ...raw,

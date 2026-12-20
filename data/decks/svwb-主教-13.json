@@ -6,30 +6,40 @@
   "archetype": "兎ビショップ",
   "prior": 0.012,
   "source": {
-    "site": "game8",
-    "url": "https://game8.jp/shadowverse-beyond/838001",
-    "note": "第10弹「涅格尔赫亚弑神事件」环境轮换卡组"
+    "site": "WGP2026 / RAGE JCS 2026 Season 3",
+    "note": "WGP2026 / RAGE JCS 2026 Season 3 比赛主流标准构筑（稳健资源型：带1张地害加工者）"
   },
   "totalCards": 40,
   "cards": [
     {
-      "id": "10761210",
-      "name": "阳光耳饰",
-      "nameJa": "陽光の耳飾り",
+      "id": "10062210",
+      "name": "羽翼石像",
+      "nameJa": "有翼の石像",
       "cls": "主教",
       "cost": 1,
       "type": "amulet",
-      "count": 1,
+      "count": 3,
       "presence": 1,
-      "avgCount": 1
+      "avgCount": 3
     },
     {
-      "id": "11003210",
-      "name": "理想国·涅格尔赫亚",
-      "nameJa": "理想郷・ニーゲルヘリア",
+      "id": "11001110",
+      "name": "爱意天使·艾克夏丝",
+      "nameJa": "愛の天使・エクシアス",
       "cls": "中立",
-      "cost": 1,
-      "type": "amulet",
+      "cost": 2,
+      "type": "minion",
+      "count": 3,
+      "presence": 1,
+      "avgCount": 3
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
+      "nameJa": "図書室の魔女・リリウム",
+      "cls": "主教",
+      "cost": 2,
+      "type": "minion",
       "count": 3,
       "presence": 1,
       "avgCount": 3
@@ -41,28 +51,28 @@
       "cls": "主教",
       "cost": 2,
       "type": "minion",
-      "count": 3,
+      "count": 1,
       "presence": 1,
-      "avgCount": 3
+      "avgCount": 1
     },
     {
-      "id": "10803310",
-      "name": "传承的意志",
-      "nameJa": "相承の意思",
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "nameJa": "信心の天使・デュナメス",
       "cls": "中立",
-      "cost": 2,
-      "type": "spell",
-      "count": 3,
+      "cost": 3,
+      "type": "minion",
+      "count": 2,
       "presence": 1,
-      "avgCount": 3
+      "avgCount": 2
     },
     {
-      "id": "10863210",
-      "name": "同窗好友",
-      "nameJa": "朋友の学級",
+      "id": "10863110",
+      "name": "圣洁驱魔人·珂蕾特",
+      "nameJa": "セイントエクソシスト・コレット",
       "cls": "主教",
-      "cost": 2,
-      "type": "amulet",
+      "cost": 3,
+      "type": "minion",
       "count": 3,
       "presence": 1,
       "avgCount": 3
@@ -72,17 +82,6 @@
       "name": "奇迹独角兔",
       "nameJa": "ミラクルアルミラージ",
       "cls": "主教",
-      "cost": 3,
-      "type": "minion",
-      "count": 3,
-      "presence": 1,
-      "avgCount": 3
-    },
-    {
-      "id": "11002110",
-      "name": "信仰天使·迪纳梅斯",
-      "nameJa": "信心の天使・デュナメス",
-      "cls": "中立",
       "cost": 3,
       "type": "minion",
       "count": 3,
@@ -112,15 +111,15 @@
       "avgCount": 3
     },
     {
-      "id": "10563210",
-      "name": "坚固的雾卷花",
-      "nameJa": "堅固なる霧巻花",
+      "id": "10061210",
+      "name": "投影鸟像",
+      "nameJa": "投影の鳥像",
       "cls": "主教",
-      "cost": 3,
+      "cost": 4,
       "type": "amulet",
-      "count": 3,
+      "count": 2,
       "presence": 1,
-      "avgCount": 3
+      "avgCount": 2
     },
     {
       "id": "10864120",
@@ -156,6 +155,17 @@
       "avgCount": 3
     },
     {
+      "id": "10861120",
+      "name": "勤劳的女祭司·泰瑞莎",
+      "nameJa": "エルゴンプリーステス・テレサ",
+      "cls": "主教",
+      "cost": 7,
+      "type": "minion",
+      "count": 2,
+      "presence": 1,
+      "avgCount": 2
+    },
+    {
       "id": "11063110",
       "name": "地害矫正者",
       "nameJa": "地害の矯正者",
@@ -169,38 +179,38 @@
   ],
   "decklist": [
     {
-      "id": "10761210",
-      "name": "阳光耳饰",
-      "count": 1
+      "id": "10062210",
+      "name": "羽翼石像",
+      "count": 3
     },
     {
-      "id": "11003210",
-      "name": "理想国·涅格尔赫亚",
+      "id": "11001110",
+      "name": "爱意天使·艾克夏丝",
+      "count": 3
+    },
+    {
+      "id": "10861110",
+      "name": "图书室的魔女·莉莉尤姆",
       "count": 3
     },
     {
       "id": "11061110",
       "name": "地害加工者",
-      "count": 3
+      "count": 1
     },
     {
-      "id": "10803310",
-      "name": "传承的意志",
-      "count": 3
+      "id": "11002110",
+      "name": "信仰天使·迪纳梅斯",
+      "count": 2
     },
     {
-      "id": "10863210",
-      "name": "同窗好友",
+      "id": "10863110",
+      "name": "圣洁驱魔人·珂蕾特",
       "count": 3
     },
     {
       "id": "10962120",
       "name": "奇迹独角兔",
-      "count": 3
-    },
-    {
-      "id": "11002110",
-      "name": "信仰天使·迪纳梅斯",
       "count": 3
     },
     {
@@ -214,9 +224,9 @@
       "count": 3
     },
     {
-      "id": "10563210",
-      "name": "坚固的雾卷花",
-      "count": 3
+      "id": "10061210",
+      "name": "投影鸟像",
+      "count": 2
     },
     {
       "id": "10864120",
@@ -234,25 +244,35 @@
       "count": 3
     },
     {
+      "id": "10861120",
+      "name": "勤劳的女祭司·泰瑞莎",
+      "count": 2
+    },
+    {
       "id": "11063110",
       "name": "地害矫正者",
       "count": 3
     }
   ],
   "signature": [
-    "理想国·涅格尔赫亚",
-    "地害加工者",
-    "信仰天使·迪纳梅斯"
+    "羽翼石像",
+    "地害三恶·拉碧妲赫特",
+    "荒废的繁殖",
+    "地害矫正者"
   ],
   "costCurve": {
-    "1": 4,
-    "2": 9,
-    "3": 15,
+    "1": 3,
+    "2": 7,
+    "3": 14,
+    "4": 2,
     "5": 6,
     "6": 3,
+    "7": 2,
     "8": 3
   },
-  "avgCost": 3.5,
-  "winCondition": null,
-  "counterplay": []
+  "avgCost": 3.83,
+  "winCondition": "前期羽翼石像与2费随从铺垫节奏、投影鸟像衔接展开，中期靠地害三恶·拉碧妲赫特挂纹章每回合自动产兔，配合1张地害加工者提供神域物证垫牌并防误删关键低费，后期以勤劳的女祭司·泰瑞莎、地害矫正者及爆能8荒废的繁殖打出高额直伤斩杀。",
+  "counterplay": [
+    "尽早维持高血线并用消失或变形处理地害之兔，防备7费泰瑞莎疾驰与8费爆能荒废的繁殖直伤斩杀。"
+  ]
 }

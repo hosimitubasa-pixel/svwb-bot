@@ -11,8 +11,12 @@ import {
   unitThreat,
   hasPersistentEffect,
   persistentKinds,
+  deerEotPool,
+  projectEotFoeHealth,
+  projectedFoeAtk,
   THREAT_DEFAULTS,
 } from '../../src/decide/te-leaf.js';
+import { opponentSwing } from '../../src/decide/search.js';
 import { actionKey as teActionKey, equivActionKey, enumerateTurnEnds } from '../../src/decide/turn-ends.js';
 import { applyDamageOps } from '../../src/core/damage.js';
 import { unitGrantsFor } from '../../src/core/dynamic.js';
@@ -615,8 +619,12 @@ console.log('\n=== ⑭ 回归：曲千代普通进化无疾驰/超进化有疾�
   eq('teProfileForDeck(51) sigilReserveW=10', p51.sigilReserveW, 10);
   eq('teProfileForDeck(129) 识别为证据皇家（reserveSuperMultiW=28, controlHealW=3）', p129.reserveSuperMultiW, 28);
   eq('teProfileForDeck(129) activateBeforeQuestW=18', p129.activateBeforeQuestW, 18);
-  eq('teProfileForDeck(29) 识别为兔教（faceW=4.5, rabbitPressureW=6）', p29.faceW, 4.5);
+  eq('teProfileForDeck(29) 识别为含泰瑞莎兔教（faceW=1.8, rabbitPlanW=10）', p29.faceW, 1.8);
+  eq('teProfileForDeck(29) rabbitPlanW=10', p29.rabbitPlanW, 10);
   eq('teProfileForDeck(29) rabbitFodderGuardW=14', p29.rabbitFodderGuardW, 14);
+  const pRabbitPlain = teProfileForDeck({ name: '纯兔教', class: '主教', cards: [{ id: '11064110', count: 3 }, { id: '11062310', count: 3 }] });
+  eq('teProfileForDeck(纯兔教) 识别为默认兔教抢血档（faceW=4.5）', pRabbitPlain.faceW, 4.5);
+  eq('teProfileForDeck(纯兔教) rabbitPressureW=6', pRabbitPlain.rabbitPressureW, 6);
 
   // 8. 证据皇家与兔教核心引擎/浅模拟/专有叶项回归
   const cardNL = cards.byId('11024110');
@@ -1470,6 +1478,46 @@ console.log('\n=== ⑭ 回归：曲千代普通进化无疾驰/超进化有疾�
     const resSurv = applyActionLocally(stClashImmune, { type: 'ATTACK', attackerIndex: 0, targetKind: 'UNIT', targetIndex: 0 }, ruleset);
     eq('守方【毁灭/必杀】遇超进化免破坏：攻击方 4/4 存活且敌死', resSurv.me.board.length * 10 + resSurv.opponent.board.length, 10);
   }
+}
+
+console.log('\n=== 回合末伤害投影（冰界鹿王 10714120）===');
+{
+  const deer = u(6, 5, { cardId: 10714120 });
+  eq('deerEotPool：存活鹿王攻击力之和', deerEotPool([deer, deer]), 12);
+  eq('被沉默的鹿王不产池', deerEotPool([{ ...deer, silenced: true }]), 0);
+  eq('已死鹿王不产池', deerEotPool([u(6, 0, { cardId: 10714120 })]), 0);
+
+  const foe = [u(4, 4), u(2, 2)];
+  const hp = projectEotFoeHealth(foe, 6);
+  ok('6 点按登场顺序扫掉 4/4 与 2/2', Array.isArray(hp) && hp.join(',') === '0,0',
+    `hp=[${hp}]`);
+  eq('投影后敌场攻 = 0', projectedFoeAtk(foe, 6), 0);
+  eq('无伤害时不投影（返回 null）', projectEotFoeHealth(foe, 0), null);
+
+  const bar = [u(6, 6, { grants: ['barrier'] })];
+  ok('屏障白挡一点：6/6 只吃 5 点剩 1', projectEotFoeHealth(bar, 6).join(',') === '1');
+  const imm = [u(6, 3, { grants: ['immuneDamage'] })];
+  ok('免伤单位吞掉整池伤害', projectEotFoeHealth(imm, 6).join(',') === '3');
+
+  // ①/⑬：有鹿王的路线按「回合末扫完之后」的场面计价。
+  const root = { bigCount: () => 2, hand: () => 0, foeHp: () => 20 };
+  const f = buildTeLeaf(base, { bigLeftW: 1, halfClearW: 8, root });
+  const withDeer = { ...st({ foeBoard: foe, meBoard: [deer] }), activePlayer: 'me' };
+  const noDeer = { ...st({ foeBoard: foe, meBoard: [] }), activePlayer: 'me' };
+  const vDeer = f(withDeer);
+  const vNoDeer = f(noDeer);
+  gt('鹿王扫场后 ①/①-b 不再罚（叶值更高）', vDeer, vNoDeer, `（${vDeer} vs ${vNoDeer}）`);
+
+  // 已翻面（END_TURN 早结算过）时不能重复投影。
+  const after = { ...withDeer, activePlayer: 'opponent' };
+  eq('翻面后不再投影（与无鹿王同分）', f(after), vNoDeer);
+
+  // opponentSwing：鹿王扫场后不再被判必死。
+  const risky = { ...st({ foeBoard: foe, meBoard: [deer], meHp: 5 }), activePlayer: 'me' };
+  const sw = opponentSwing(risky);
+  ok('opponentSwing：鹿王扫场后不判必死', sw.lethal === false, `gain=${sw.gain}`);
+  ok('没有 activePlayer 时退回原始场面（6 攻打 5 血必死）',
+    opponentSwing({ ...risky, activePlayer: undefined }).lethal === true);
 }
 
 console.log('\n=== 全关时必须原样返回 baseFn（A7 逐位不变）===');

@@ -6,9 +6,10 @@ import { pathToFileURL } from 'node:url';
 import { createAdapter, assertNoHiddenInfo } from '../adapter/index.js';
 import { loadRuleset } from '../knowledge/ruleset.js';
 import { decideWithLLM, fallbackPlan } from '../decide/llm-decider.js';
-import { validateAction } from '../core/legality.js';
+import { createRolloutPicker } from '../decide/native-rollout.js';
+import { simulateAction, validateAction } from '../core/native.js';
 import { MatchMemory, loadLessons } from '../memory/store.js';
-import { buildDeployOpts, runTurnWithDeploy, loadDeployModel } from '../decide/deploy.js';
+import { buildDeployOpts, runTurnWithDeploy, resolveDeployModelPath, deployLambda } from '../decide/deploy.js';
 import { prepareTurn } from './prepare.js';
 import { config, llmAvailable } from '../../config.js';
 
@@ -158,6 +159,7 @@ export async function runTurnRollout(state, io = {}) {
     adapter,
     ruleset,
     opts,
+    pick: io.modelPath ? createRolloutPicker(opts, deck, io.modelPath, deployLambda(deck, io)) : io.pick,
     validate: validateAction,
     assertClean: assertNoHiddenInfo,
     maxActions: io.maxActions,
@@ -222,9 +224,19 @@ async function main() {
     const deck = pool[deckIndex] ?? null;
     if (!deck) throw new Error(`--deck-index ${deckIndex} 越界（全池 ${pool.length} 套）`);
     // 生产口径必须显式解析 V 表：`learnedPhiValue` 在缺少模型时会**静默**回落到
-    // deck63 的表，不报错只是换了一套策略。`loadDeployModel` 找不到表就直接抛。
-    const { model, path } = loadDeployModel(deckIndex);
-    const r = await runTurnRollout(state, { adapter, memory, ruleset, deck, model });
+    // deck63 的表，不报错只是换了一套策略。`resolveDeployModelPath` 找不到表就直接抛。
+    const path = resolveDeployModelPath(deckIndex);
+    if (!path) throw new Error('Missing deploy model for deck ' + deckIndex);
+    // The fixed mock always reads the initial board. Advance a private copy for this turn.
+    let current = state;
+    const turnAdapter = adapterName === 'mock' ? {
+      readState: async () => current,
+      async doAction(action) {
+        current = { ...current, ...simulateAction(current, action) };
+        return { ok: true };
+      },
+    } : adapter;
+    const r = await runTurnRollout(state, { adapter: turnAdapter, memory, ruleset, deck, modelPath: path });
     console.log(JSON.stringify({
       Mode: r.decision.mode,
       Deck: deck.name ?? deckIndex,

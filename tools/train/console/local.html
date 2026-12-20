@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardbot · 本地采样</title><link rel="stylesheet" href="/app.css">
+<body>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="34" viewBox="0 0 34 34" fill="none"><rect x="1" y="7" width="18" height="23" rx="4" transform="rotate(-13 1 7)" fill="#86e4bd"/><rect x="11" y="3" width="20" height="26" rx="4" stroke="#143a36" stroke-width="2" fill="white"/><path fill="#159a72" d="m21 8 6 8-6 8-6-8z"/></svg>Cardbot <span>本地采样</span></div><div class="host"><i id="online"></i><span id="host">连接中</span></div></div></header>
+<main class="wrap">
+<style>
+#tiles{grid-template-columns:repeat(40,1fr);gap:3px}#tiles i{display:block;aspect-ratio:1;border-radius:2px;background:#e6ecee}#tiles .local{background:#14956c}#tiles .doing{background:#ecaa34}
+#families{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:17px 28px}
+#families progress{width:100%;accent-color:#139375;height:9px}
+#families .bar{font-size:14px}button:disabled{opacity:.45}a{color:#087657}
+</style>
+<div class="title"><div><div class="eyebrow">RUST ENGINE　/　FiLM + 8 对局专精</div><h1>中速梦</h1><div class="muted">反事实采样　·　搜索节点 6000 / 3000　·　4 个决策点 × Top 4</div></div><span id="phase" class="badge">连接中</span></div>
+<p id="notice" hidden></p>
+<div class="grid">
+<section class="progress"><div class="bar"><h2>采样进度</h2><span class="muted" id="source"></span></div>
+<div class="numbers"><b id="count">—</b><span id="total"></span><strong id="percent"></strong></div>
+<div class="track"><div id="fill"></div></div>
+<div class="stats"><div>最近速度<b id="rate">—</b></div><div>本机样本<b id="samples">—</b></div><div>本段预计剩余<b id="eta">—</b></div></div>
+<div class="bar"><h3>分片状态</h3><small>每格 100 局</small></div>
+<div id="tiles"></div>
+<div class="legend"><span><i></i>待采样</span><span><i class="doing"></i>执行中</span><span><i class="local"></i>本机完成</span></div><div id="current"></div></section>
+<section class="controls"><h2>任务控制</h2>
+<div id="resource" class="muted"></div>
+<button id="toggle" class="primary">读取任务中</button>
+<div class="pair"><button id="half">限制至 10 核</button><button id="full">解除限制</button></div>
+<p class="hint">限制作用于逻辑处理器。采样使用 14 个工作线程，暂停保留当前分片，关闭网页后任务继续。</p>
+<h3>对战明细</h3>
+<select id="files" aria-label="已完成分片"></select>
+<p><a id="download" download>下载所选 100 局明细 · JSON.GZ</a></p>
+<div class="muted" id="win"></div>
+</section>
+<section style="grid-column:1/-1"><div class="bar"><h2>对手采样进度</h2><small>已完成 / 计划局数</small></div><div id="families"></div></section>
+<section class="log"><div class="bar"><h2>运行日志</h2><small>每 5 秒刷新</small></div><pre id="log"></pre></section></div></main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US')
+let busy=false
+function render(s){
+ const n=s.done.length*100,total=s.targets.reduce((a,b)=>a+b),pct=(100*n/total).toFixed(2)+'%'
+ $('host').textContent='本机 · '+new Date().toLocaleTimeString()
+ $('phase').textContent=n===total?'已完成':s.paused?'已暂停':s.running?'采样中':'已停止'
+ $('source').textContent='本地磁盘'
+ $('count').textContent=fmt(n)
+ $('total').textContent=' / '+fmt(total)+' 局'
+ $('percent').textContent=pct
+ $('fill').style.width=pct
+ $('samples').textContent=fmt(s.samples)
+ $('rate').textContent=s.rate.toFixed(2)+' 局/秒'
+ $('eta').textContent=s.rate&&s.running&&!s.paused?((total-n)/s.rate/3600).toFixed(1)+' 小时':'—'
+ const done=new Set(s.done)
+ let next=0
+ while(done.has(next))next+=100
+ $('tiles').innerHTML=Array.from({length:total/100},(_,i)=>'<i title="'+(100*i+1)+'–'+(100*i+100)+'" class="'+(done.has(i*100)?'local':s.running&&next===i*100?'doing':'')+'"></i>').join('')
+ $('current').textContent='已保存 '+s.done.length+' / '+total/100+' 个分片 · 按最近 5 批估算'
+ $('resource').textContent='本机 CPU '+s.cpu+'%　·　可用逻辑处理器 '+s.cores
+ $('toggle').textContent=s.paused?'继续采样':s.running?'暂停采样':'从断点启动'
+ $('toggle').disabled=n===total||s.running&&!s.active
+ $('toggle').onclick=()=>act(s.paused?'resume':s.running?'pause':'start')
+ for(const id of ['half','full']){
+   $(id).disabled=!s.running||s.cores===(id==='half'?10:20)
+   $(id).onclick=()=>act(id)
+ }
+ $('families').replaceChildren(...s.names.map((name,i)=>{
+   const d=document.createElement('div')
+   d.innerHTML='<div class="bar"><b></b><small>'+fmt(s.counts[i])+' / '+fmt(s.targets[i])+'</small></div><progress value="'+s.counts[i]+'" max="'+s.targets[i]+'"></progress>'
+   d.querySelector('b').textContent=name
+   return d
+ }))
+ const sel=$('files')
+ if(sel.length!==s.done.length){
+   const prev=sel.value
+   sel.replaceChildren(...s.done.slice().reverse().map(i=>new Option((i+1)+' – '+(i+100)+' 局',i)))
+   if(prev&&sel.selectedIndex>=0)sel.value=prev
+ }
+ sel.onchange=()=>$('download').href='/'+sel.value+'.json.gz'
+ if(sel.length)sel.onchange()
+ $('win').textContent=n?'采样主线胜率 '+(100*s.wins/n).toFixed(1)+'%（仅供参考）':''
+ $('log').textContent=s.log+'\n'+s.error
+}
+async function refresh(action){
+ if(busy)return
+ busy=true
+ try{
+ if(action){
+ const res=await fetch('/'+action,{method:'POST',headers:{'X-Local':'1'}})
+ if(!res.ok)throw Error(await res.json())
+ }
+ const res=await fetch('/status')
+ if(!res.ok)throw Error(await res.json())
+ render(await res.json())
+ $('notice').hidden=true
+ }catch(e){$('notice').hidden=false;$('notice').textContent=String(e)}
+ finally{busy=false}
+}
+function act(id){refresh(id)}
+refresh()
+setInterval(()=>refresh(),5000)
+</script></body></html>

@@ -1,0 +1,866 @@
+{
+  "version": "twopick-storm-v1",
+  "rulesVersion": "twopick-202612",
+  "experimental": true,
+  "priorSource": "Fast_DP_greedy_simulation_prior",
+  "policyNote": "仅统计当期卡池各职业（含中立）疾驰直伤；严格排除一切效果伤害；决策侧无守护候选时不防；无视守护卡单独标记不激励架盾。",
+  "classes": {
+    "主教": {
+      "classId": 6,
+      "className": "主教",
+      "threats": [
+        {
+          "id": "10962120",
+          "name": "奇迹独角兔",
+          "fromNeutral": false,
+          "cost": 3,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.964,
+          "note": "印刷疾驰直出"
+        },
+        {
+          "id": "10802110",
+          "name": "激动的欢喜·阿尔菲德",
+          "fromNeutral": true,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": true,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "evo",
+          "priorCopies": 0.255,
+          "note": "进化时获得疾驰"
+        },
+        {
+          "id": "11062120",
+          "name": "有翼奏者",
+          "fromNeutral": false,
+          "cost": 4,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 1.084,
+          "note": "入场曲召唤1个2/2疾驰神圣猎鹰"
+        },
+        {
+          "id": "10964120",
+          "name": "翼天的变貌·奥梅里欧",
+          "fromNeutral": false,
+          "cost": 6,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "conditional",
+          "priorCopies": 0.327,
+          "note": "需护符第3次破坏才召唤神圣猎鹰"
+        },
+        {
+          "id": "10861120",
+          "name": "勤劳的女祭司·泰瑞莎",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            5
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 1.135,
+          "note": "召唤治愈的修女并+2/-2获疾驰→5攻"
+        },
+        {
+          "id": "10762120",
+          "name": "传言圣鸟",
+          "fromNeutral": false,
+          "cost": 8,
+          "attacks": [
+            4
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.608,
+          "note": "印刷疾驰直出"
+        }
+      ]
+    },
+    "复仇者": {
+      "classId": 7,
+      "className": "复仇者",
+      "threats": [
+        {
+          "id": "11074120",
+          "name": "次元异客",
+          "fromNeutral": false,
+          "cost": 3,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": true,
+          "conditional": true,
+          "sourceKind": "sevo",
+          "priorCopies": 0.509,
+          "note": "超进化获得疾驰"
+        },
+        {
+          "id": "10774120",
+          "name": "奋厉追赶·米乌",
+          "fromNeutral": false,
+          "cost": 4,
+          "attacks": [
+            3
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": true,
+          "conditional": true,
+          "sourceKind": "sevo",
+          "priorCopies": 0.511,
+          "note": "超进化且>=3种创造物获疾驰"
+        },
+        {
+          "id": "10802110",
+          "name": "激动的欢喜·阿尔菲德",
+          "fromNeutral": true,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": true,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "evo",
+          "priorCopies": 0.216,
+          "note": "进化时获得疾驰"
+        },
+        {
+          "id": "10973110",
+          "name": "铸铁亲信",
+          "fromNeutral": false,
+          "cost": 5,
+          "attacks": [
+            3
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "conditional",
+          "priorCopies": 0.591,
+          "note": "牌组无重复时获疾驰（双选常见但属条件卡）"
+        },
+        {
+          "id": "10872120",
+          "name": "门扉接续者·拉姿莉",
+          "fromNeutral": false,
+          "cost": 6,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "token_hand",
+          "priorCopies": 0.479,
+          "note": "入场曲将3费2/2疾驰绚烂的创造物加入手牌"
+        },
+        {
+          "id": "11071120",
+          "name": "异界来访者",
+          "fromNeutral": false,
+          "cost": 6,
+          "attacks": [
+            4
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.496,
+          "note": "印刷疾驰直出"
+        },
+        {
+          "id": "10873110",
+          "name": "知恩图报·米莉亚姆",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 0.481,
+          "note": "入场曲召唤1个2/2疾驰绚烂的创造物"
+        },
+        {
+          "id": "10774110",
+          "name": "虚刻的安纳提玛·斯卡雷特",
+          "fromNeutral": false,
+          "cost": 8,
+          "attacks": [
+            6
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.418,
+          "note": "印刷疾驰直出"
+        },
+        {
+          "id": "10874110",
+          "name": "决断的交错·亚修雷&莉缇雅",
+          "fromNeutral": false,
+          "cost": 9,
+          "attacks": [
+            7
+          ],
+          "canEvolveBuff": false,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "enhance",
+          "priorCopies": 0.559,
+          "note": "爆能强化_9自动进化并获疾驰→7攻"
+        }
+      ]
+    },
+    "巫师": {
+      "classId": 3,
+      "className": "巫师",
+      "threats": [
+        {
+          "id": "10802110",
+          "name": "激动的欢喜·阿尔菲德",
+          "fromNeutral": true,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": true,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "evo",
+          "priorCopies": 0.209,
+          "note": "进化时获得疾驰"
+        },
+        {
+          "id": "10834110",
+          "name": "恩爱的大地·坦忒拉&拉缇卡",
+          "fromNeutral": false,
+          "cost": 6,
+          "attacks": [
+            5
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.409,
+          "note": "印刷疾驰直出"
+        },
+        {
+          "id": "11031310",
+          "name": "工坊搬迁",
+          "fromNeutral": false,
+          "cost": 8,
+          "attacks": [
+            2,
+            2,
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "enhance",
+          "priorCopies": 1.341,
+          "note": "爆能强化_8召唤3个2/2疾驰泥尘巨像"
+        }
+      ]
+    },
+    "梦魇": {
+      "classId": 5,
+      "className": "梦魇",
+      "threats": [
+        {
+          "id": "11051310",
+          "name": "灵魂逃亡",
+          "fromNeutral": false,
+          "cost": 2,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "token_hand",
+          "priorCopies": 0.207,
+          "note": "1费将1费1/1疾驰怨灵加入手牌"
+        },
+        {
+          "id": "10802110",
+          "name": "激动的欢喜·阿尔菲德",
+          "fromNeutral": true,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": true,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "evo",
+          "priorCopies": 0.227,
+          "note": "进化时获得疾驰"
+        },
+        {
+          "id": "10851110",
+          "name": "通透的信念·安瑟珠",
+          "fromNeutral": false,
+          "cost": 4,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": true,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 1.211,
+          "note": "印刷疾驰且无视守护（守护无效）"
+        },
+        {
+          "id": "10951310",
+          "name": "恐怖惊遇",
+          "fromNeutral": false,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 1.118,
+          "note": "召唤1个1/1疾驰怨灵"
+        },
+        {
+          "id": "11054110",
+          "name": "残思侦探·诺克坦",
+          "fromNeutral": false,
+          "cost": 6,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 0.43,
+          "note": "入场曲召唤1个1/1疾驰怨灵"
+        },
+        {
+          "id": "10752310",
+          "name": "讴歌青春",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            3
+          ],
+          "canEvolveBuff": false,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 0.771,
+          "note": "召唤1/1怨灵并自动进化为3/3疾驰"
+        },
+        {
+          "id": "10753110",
+          "name": "骸骨驯兽师",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            2,
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 0.417,
+          "note": "召唤腐臭僵尸(2)与骸骨士兵(1)均获疾驰"
+        },
+        {
+          "id": "11053110",
+          "name": "鬼录护士",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "token_summon",
+          "priorCopies": 0.471,
+          "note": "入场曲召唤1个1/1疾驰怨灵"
+        },
+        {
+          "id": "10954120",
+          "name": "伽罗塔德 对 泽特",
+          "fromNeutral": false,
+          "cost": 8,
+          "attacks": [
+            8
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "conditional",
+          "priorCopies": 0.556,
+          "note": "模式1获疾驰（低血可减费，按原费保守登记）"
+        }
+      ]
+    },
+    "皇家": {
+      "classId": 2,
+      "className": "皇家",
+      "threats": [
+        {
+          "id": "10802110",
+          "name": "激动的欢喜·阿尔菲德",
+          "fromNeutral": true,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": true,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "evo",
+          "priorCopies": 0.236,
+          "note": "进化时获得疾驰"
+        },
+        {
+          "id": "10924110",
+          "name": "逆行的罪人·巴巴洛丝",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            4
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.221,
+          "note": "印刷疾驰直出"
+        },
+        {
+          "id": "10824120",
+          "name": "焦灼炎将·玛尔斯",
+          "fromNeutral": false,
+          "cost": 8,
+          "attacks": [
+            4
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.394,
+          "note": "1/5疾驰召唤3骑士触发自身3次+1/+0→4攻"
+        },
+        {
+          "id": "11024110",
+          "name": "表里侦探·诺·莱芙",
+          "fromNeutral": false,
+          "cost": 9,
+          "attacks": [
+            6
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "conditional",
+          "priorCopies": 0.369,
+          "note": "需攻>血触发入场曲获疾驰（经证据启动至少6攻）"
+        },
+        {
+          "id": "10924120",
+          "name": "武皇的变貌·贝尔铁佐",
+          "fromNeutral": false,
+          "cost": 10,
+          "attacks": [
+            2,
+            2,
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": true,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.249,
+          "note": "疾驰+1回合攻击3次；进化/超进化每段同加"
+        }
+      ]
+    },
+    "精灵": {
+      "classId": 1,
+      "className": "精灵",
+      "threats": [
+        {
+          "id": "10712110",
+          "name": "绿风细剑师",
+          "fromNeutral": false,
+          "cost": 2,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "conditional",
+          "priorCopies": 1.316,
+          "note": "入场曲连击_3获得疾驰"
+        },
+        {
+          "id": "10914110",
+          "name": "烟管的罪人·曲千代",
+          "fromNeutral": false,
+          "cost": 3,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": true,
+          "conditional": true,
+          "sourceKind": "sevo",
+          "priorCopies": 0.613,
+          "note": "超进化获得疾驰"
+        },
+        {
+          "id": "11013310",
+          "name": "诺榭的审讯",
+          "fromNeutral": false,
+          "cost": 3,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "token_hand",
+          "priorCopies": 0.705,
+          "note": "满足场上>=2张1费条件后好奇老鼠获疾驰"
+        },
+        {
+          "id": "10802110",
+          "name": "激动的欢喜·阿尔菲德",
+          "fromNeutral": true,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": true,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "evo",
+          "priorCopies": 0.243,
+          "note": "进化时获得疾驰"
+        },
+        {
+          "id": "11013110",
+          "name": "传心搭档犬",
+          "fromNeutral": false,
+          "cost": 4,
+          "attacks": [
+            2
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.565,
+          "note": "印刷疾驰直出"
+        },
+        {
+          "id": "10814120",
+          "name": "永恒冰晶·蒂亚",
+          "fromNeutral": false,
+          "cost": 5,
+          "attacks": [
+            3
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "token_hand",
+          "priorCopies": 0.428,
+          "note": "触发增幅后将3费3/3疾驰冰晶剑士·伊芙加入手牌"
+        },
+        {
+          "id": "10814110",
+          "name": "离合有终·赛德斯&梅希亚",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            4
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.419,
+          "note": "印刷疾驰直出"
+        }
+      ]
+    },
+    "龙": {
+      "classId": 4,
+      "className": "龙",
+      "threats": [
+        {
+          "id": "10941110",
+          "name": "碎裂的盗匪",
+          "fromNeutral": false,
+          "cost": 1,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "conditional",
+          "priorCopies": 0.973,
+          "note": "上回合随从打过脸获疾驰"
+        },
+        {
+          "id": "10942110",
+          "name": "绝倒的袭击者",
+          "fromNeutral": false,
+          "cost": 2,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.972,
+          "note": "印刷疾驰（上回合打脸时攻击+1）"
+        },
+        {
+          "id": "10802110",
+          "name": "激动的欢喜·阿尔菲德",
+          "fromNeutral": true,
+          "cost": 4,
+          "attacks": [
+            1
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": true,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "evo",
+          "priorCopies": 0.225,
+          "note": "进化时获得疾驰"
+        },
+        {
+          "id": "11044120",
+          "name": "龙惧·吉尔沃",
+          "fromNeutral": false,
+          "cost": 6,
+          "attacks": [
+            4
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": true,
+          "conditional": true,
+          "sourceKind": "sevo",
+          "priorCopies": 0.546,
+          "note": "超进化获得疾驰"
+        },
+        {
+          "id": "10944110",
+          "name": "穿孔的罪人·安缇马丽亚",
+          "fromNeutral": false,
+          "cost": 7,
+          "attacks": [
+            6
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": true,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": true,
+          "sourceKind": "conditional",
+          "priorCopies": 0.322,
+          "note": "上回合打过脸获疾驰且无视守护（守护无效）"
+        },
+        {
+          "id": "11044110",
+          "name": "天噬三恶·莱特欧芙",
+          "fromNeutral": false,
+          "cost": 10,
+          "attacks": [
+            8
+          ],
+          "canEvolveBuff": true,
+          "buffAllHits": false,
+          "ignoreGuard": false,
+          "requiresEvo": false,
+          "requiresSep": false,
+          "conditional": false,
+          "sourceKind": "direct",
+          "priorCopies": 0.354,
+          "note": "印刷疾驰直出"
+        }
+      ]
+    }
+  }
+}

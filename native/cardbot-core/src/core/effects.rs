@@ -76,7 +76,7 @@ pub fn expand_for_unit_cached_fast<'a>(
   who: Option<&str>,
   reg: &'a CardRegistry,
 ) -> (Cow<'a, [Value]>, u16, Option<&'a CompiledBatch>) {
-  if unit.silenced {
+  if unit.silenced || (phase == "onDeath" && unit.no_last_words) {
     return (Cow::Borrowed(&[]), 0, None);
   }
   if let Some(custom) = unit.custom_effects() {
@@ -316,6 +316,7 @@ pub struct ExpandOpts<'a> {
 }
 
 fn is_damage_target(to: &str) -> bool {
+  if matches!(to,"otherTargetRandom"|"distributeHandCount"|"highestHealthFollowers"|"highestHealthLeaders"|"byGuardHealth") {return true;}
   matches!(
     to,
     "enemyLeader"
@@ -332,16 +333,19 @@ fn is_damage_target(to: &str) -> bool {
       | "enemyAll"
       | "attackTarget"
       | "boardCardChosen"
+      | "selfUnit"
   )
 }
 
 fn is_destroy_target(to: &str) -> bool {
+  if to=="enemyInjuredAll" {return true;}
   matches!(
     to,
     "enemyFollowerChosen"
       | "enemyFollowerRandom"
       | "selfFollowerChosen"
       | "selfFollowerRandom"
+      | "selfCardRandom"
       | "attackTarget"
       | "randomEnemyFollowerExceptAttackTarget"
       | "otherFollowerRandom"
@@ -393,6 +397,7 @@ fn is_restore_what(what: &str) -> bool {
 }
 
 fn is_buff_target(to: &str) -> bool {
+  if matches!(to,"enemyFollowerRandomCombo"|"selfFollowerRandomRush") { return true; }
   matches!(
     to,
     "enemyFollowerChosen"
@@ -451,7 +456,7 @@ fn is_transform_target(to: &str) -> bool {
 }
 
 fn is_heal_target(to: &str) -> bool {
-  matches!(to, "selfLeader" | "selfUnit" | "selfFollowerAll")
+  matches!(to, "selfLeader" | "selfUnit" | "selfFollowerAll" | "selfUnitAndLeaderByRecovery")
 }
 
 fn is_leader_max_target(to: &str) -> bool {
@@ -524,7 +529,12 @@ pub(crate) fn pin_zone(
 ) -> Option<&'static str> {
   chosen_target?;
   match to {
-    "boardCardChosen" => Some(if chosen_zone == Some("own") { "own" } else { "foe" }),
+    "boardCardChosen" => Some(match chosen_zone {
+      Some("own") => "own",
+      Some("ownAmulet") => "ownAmulet",
+      Some("foeAmulet") => "foeAmulet",
+      _ => "foe",
+    }),
     "enemyAnyChosen" => {
       if chosen_zone == Some("foeLeader") {
         Some("foeLeader")
@@ -1032,6 +1042,9 @@ pub fn expand_effects(
           op.insert("alsoSelf".to_string(), json!(true));
         }
       }
+      if s.get("loseLastWords").and_then(|v| v.as_bool()) == Some(true) {
+        op.insert("loseLastWords".to_string(), json!(true));
+      }
       op.insert(
         "keywords".to_string(),
         s.get("keywords")
@@ -1042,6 +1055,12 @@ pub fn expand_effects(
       if let Some(tr) = s.get("tribe").and_then(|v| v.as_array()) {
         if !tr.is_empty() {
           op.insert("tribe".to_string(), Value::Array(tr.clone()));
+        }
+      } else if let Some(sc) = op.get("cardId").and_then(Value::as_str).and_then(|id| reg.get_by_id(id)) {
+        // Summon declarations often omit the printed tribe. Both the compiled
+        // and interpreted paths must see it before dispatching onUnitEnter.
+        if !sc.tribe.is_empty() {
+          op.insert("tribe".into(), json!(sc.tribe));
         }
       }
       if s.get("to").and_then(|v| v.as_str()) == Some("foe") {
@@ -1121,6 +1140,9 @@ pub fn expand_effects(
       }
       if s.get("evolve").and_then(|v| v.as_str()) == Some("super") {
         op.insert("evolve".to_string(), json!("super"));
+      }
+      if s.get("fromTop").and_then(|v| v.as_bool()) == Some(true) {
+        op.insert("fromTop".to_string(), json!(true));
       }
       ops.push(Value::Object(op));
     }
@@ -1355,6 +1377,9 @@ pub fn expand_effects(
       if let Some(hk) = t.get("handKeyword").and_then(|v| v.as_str()).filter(|x| !x.is_empty()) {
         op.insert("handKeyword".to_string(), json!(hk));
       }
+      if t.get("loseLastWords").and_then(|v| v.as_bool()) == Some(true) {
+        op.insert("loseLastWords".to_string(), json!(true));
+      }
       gate_insert(&mut op, t);
       ops.push(Value::Object(op));
     }
@@ -1523,6 +1548,12 @@ pub fn expand_effects(
       if let Some(w) = where_of(e.get("where")) {
         op.insert("where".to_string(), w);
       }
+      if let Some(da) = e.get("deltaAttack").and_then(|v| v.as_f64()).filter(|x| x.is_finite() && *x != 0.0) {
+        op.insert("deltaAttack".to_string(), json!(da));
+      }
+      if let Some(dh) = e.get("deltaHealth").and_then(|v| v.as_f64()).filter(|x| x.is_finite() && *x != 0.0) {
+        op.insert("deltaHealth".to_string(), json!(dh));
+      }
       if e.get("to").and_then(|v| v.as_str()) == Some("selfFollowerChosen") {
         pin_op(&mut op, "selfFollowerChosen", opts.chosen_target, opts.chosen_zone);
       }
@@ -1583,13 +1614,26 @@ pub fn expand_effects(
       } else {
         ""
       };
-      if name.is_empty() {
+      let is_all = item
+        .as_object()
+        .and_then(|m| m.get("all"))
+        .and_then(|v| v.as_bool())
+        == Some(true);
+      if name.is_empty() && !is_all {
         continue;
       }
       let mut op = Map::new();
       op.insert("op".to_string(), json!("emblemRemove"));
-      op.insert("emblemName".to_string(), json!(name));
+      if !name.is_empty() {
+        op.insert("emblemName".to_string(), json!(name));
+      }
+      if is_all {
+        op.insert("all".to_string(), json!(true));
+      }
       if let Some(m) = item.as_object() {
+        if let Some(to) = m.get("to").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+          op.insert("to".to_string(), json!(to));
+        }
         gate_insert(&mut op, m);
       }
       pending_emblem_remove.push(Value::Object(op));

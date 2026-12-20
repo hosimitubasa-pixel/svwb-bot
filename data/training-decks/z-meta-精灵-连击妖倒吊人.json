@@ -1,0 +1,224 @@
+{
+  "id": "z-meta-精灵-连击妖倒吊人",
+  "name": "连击妖倒吊人",
+  "class": "精灵",
+  "archetype": "combo",
+  "variant": "combo-moel-hanged",
+  "source": "custom",
+  "derivedFrom": "z-meta-精灵-连击妖终极6",
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "发芽组员",
+      "count": 3
+    },
+    {
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "name": "古旧天枪·萨莎妮德",
+      "count": 3
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "count": 2
+    },
+    {
+      "name": "爱意天使·艾克夏丝",
+      "count": 3
+    },
+    {
+      "name": "根延潜伏者",
+      "count": 3
+    },
+    {
+      "name": "脚踩天穹的《倒吊人》·罗弗拉德",
+      "count": 3
+    },
+    {
+      "name": "枝叶大姐大",
+      "count": 3
+    },
+    {
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "name": "绯岸橙醉",
+      "count": 2
+    },
+    {
+      "name": "冰界鹿王",
+      "count": 3
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3
+    }
+  ],
+  "costCurve": {
+    "1": 11,
+    "2": 12,
+    "3": 6,
+    "4": 5,
+    "6": 3,
+    "7": 3
+  },
+  "avgCost": 2.8,
+  "actionTuning": {
+    "evolveKeyCards": [
+      "10714120",
+      "10914110"
+    ],
+    "superKeyBias": 10,
+    "innerComboBias": 60,
+    "comboFiredBias": 12,
+    "earlyAtkTradeWeight": 0,
+    "endTurnBiasPerAtk": -8,
+    "comboGateDrawWait": 25,
+    "anathemaCards": [
+      "10714110"
+    ],
+    "anathemaPlayAnaBias": 20,
+    "anathemaEvoMissingBias": 20,
+    "moelReturnPreferBias": 5,
+    "moelReturnPreferMaxTurn": 2,
+    "moelReturnTierPenalty": 8,
+    "moelReturnHighCostGap": -1,
+    "moelReturnTierUntilEvolve": 1,
+    "moelReturnTierCards": [
+      "10814110"
+    ],
+    "moelReturnForceUnbuffedCards": [
+      "10814110"
+    ],
+    "comboBlankPenalty": 150,
+    "emblemComboBias": 0,
+    "anathemaPlayAnaMinTurn": 5,
+    "anathemaPlayAnaMinTurnSecond": 4
+  },
+  "phiKeyCards": [
+    "10714120",
+    "10814110",
+    "10914110"
+  ],
+  "phiMixLambda": 1,
+  "signature": [
+    "操量的安纳提玛·达斯特迪兹",
+    "冰界鹿王",
+    "离合有终·赛德斯&梅希亚",
+    "古旧天枪·萨莎妮德",
+    "忧郁少女·莫埃尔",
+    "脚踩天穹的《倒吊人》·罗弗拉德"
+  ],
+  "notes": "基于连击妖终极6，将3张绿风细剑师替换为3张脚踩天穹的《倒吊人》·罗弗拉德（10514110），兼顾高连击大身材站场与绝境进化换牌翻盘。",
+  "decklist": [
+    {
+      "name": "发芽组员",
+      "count": 3,
+      "id": "10911110",
+      "cardId": "10911110",
+      "cost": 1
+    },
+    {
+      "name": "大游戏世界",
+      "count": 3,
+      "id": "10503210",
+      "cardId": "10503210",
+      "cost": 1
+    },
+    {
+      "name": "古旧天枪·萨莎妮德",
+      "count": 2,
+      "id": "10614120",
+      "cardId": "10614120",
+      "cost": 1
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "count": 3,
+      "id": "10811130",
+      "cardId": "10811130",
+      "cost": 1
+    },
+    {
+      "name": "爱意天使·艾克夏丝",
+      "count": 3,
+      "id": "11001110",
+      "cardId": "11001110",
+      "cost": 2
+    },
+    {
+      "name": "根延潜伏者",
+      "count": 3,
+      "id": "10912110",
+      "cardId": "10912110",
+      "cost": 2
+    },
+    {
+      "name": "脚踩天穹的《倒吊人》·罗弗拉德",
+      "count": 3,
+      "id": "10514110",
+      "cardId": "10514110",
+      "cost": 2
+    },
+    {
+      "name": "枝叶大姐大",
+      "count": 3,
+      "id": "10913110",
+      "cardId": "10913110",
+      "cost": 2
+    },
+    {
+      "name": "虫风花·魅禄",
+      "count": 3,
+      "id": "10514120",
+      "cardId": "10514120",
+      "cost": 3
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "count": 3,
+      "id": "10914110",
+      "cardId": "10914110",
+      "cost": 3
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3,
+      "id": "10714110",
+      "cardId": "10714110",
+      "cost": 4
+    },
+    {
+      "name": "绯岸橙醉",
+      "count": 2,
+      "id": "10913310",
+      "cardId": "10913310",
+      "cost": 4
+    },
+    {
+      "name": "冰界鹿王",
+      "count": 3,
+      "id": "10714120",
+      "cardId": "10714120",
+      "cost": 6
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3,
+      "id": "10814110",
+      "cardId": "10814110",
+      "cost": 7
+    }
+  ]
+}

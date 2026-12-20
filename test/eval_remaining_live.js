@@ -211,7 +211,7 @@ console.log('\n[3] 条规成员：自己主战者回复时进化');
     `进化后身材 ${b1.me.board[0]?.attack}/${b1.me.board[0]?.health}（应为 4/4）`,
   );
 
-  // (b) 满血时打同一张牌：一点血都没回复，就不该算「回复时」
+  // (b) 满血时打同一张牌：FAQ「灼热的安纳提玛·班德奈特」确认回 0 点也算「回复时」→ 触发进化
   const b = newGame(11);
   b.clearHand('me');
   b.clearBoard('me');
@@ -223,7 +223,7 @@ console.log('\n[3] 条规成员：自己主战者回复时进化');
   const b2 = await b.readState();
   check(h2.ok === true, `满血打出黄金之杯${h2.ok ? '' : `（${h2.err}）`}`);
   check(b2.me.health === 20, `满血封顶：主战者 ${b2.me.health}`);
-  check(b2.me.board[0]?.evolved !== true, `没涨血就不触发（evolved=${b2.me.board[0]?.evolved}）`);
+  check(b2.me.board[0]?.evolved === true, `满血回血仍触发回复时（evolved=${b2.me.board[0]?.evolved}）`);
 
   // (c) 查表口径
   const cardList3 = Array.isArray(cards) ? cards : (cards.cards ?? []);

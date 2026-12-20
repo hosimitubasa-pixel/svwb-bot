@@ -17,19 +17,19 @@
   "winCondition": null,
   "counterplay": [],
   "costCurve": {
-    "1": 10,
+    "1": 11,
     "2": 6,
     "3": 3,
     "4": 3,
-    "5": 5,
-    "6": 5,
+    "5": 3,
+    "6": 6,
     "7": 3,
     "8": 2,
     "9": 3
   },
-  "avgCost": 4.05,
-  "numSpell": 5,
-  "numMinion": 33,
+  "avgCost": 3.98,
+  "numSpell": 6,
+  "numMinion": 32,
   "numAmulet": 2,
   "decklist": [
     {
@@ -40,7 +40,7 @@
     {
       "id": "10624110",
       "name": "惨烈的剑王·罗德诺艾尔四世",
-      "count": 2
+      "count": 3
     },
     {
       "id": "10624120",
@@ -50,12 +50,7 @@
     {
       "id": "10722310",
       "name": "无音的包围",
-      "count": 2
-    },
-    {
-      "id": "10723110",
-      "name": "响爪分队长",
-      "count": 2
+      "count": 3
     },
     {
       "id": "10724110",
@@ -127,9 +122,9 @@
       "cls": "皇家",
       "cost": 6,
       "type": "minion",
-      "count": 2,
+      "count": 3,
       "presence": 1,
-      "avgCount": 2
+      "avgCount": 3
     },
     {
       "id": "10624120",
@@ -149,20 +144,9 @@
       "cls": "皇家",
       "cost": 1,
       "type": "spell",
-      "count": 2,
+      "count": 3,
       "presence": 1,
-      "avgCount": 2
-    },
-    {
-      "id": "10723110",
-      "name": "响爪分队长",
-      "nameJa": "響爪の分班長",
-      "cls": "皇家",
-      "cost": 5,
-      "type": "minion",
-      "count": 2,
-      "presence": 1,
-      "avgCount": 2
+      "avgCount": 3
     },
     {
       "id": "10724110",

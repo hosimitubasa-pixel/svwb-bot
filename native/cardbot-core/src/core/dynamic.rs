@@ -448,6 +448,21 @@ pub fn card_counter_names(card: &HandCard, reg: &CardRegistry) -> HashSet<String
     .unwrap_or_default()
 }
 
+pub fn prepare_ougi(p: &mut PlayerState, card: &HandCard, turn: i32) {
+  if card.text.contains("奥义") {
+    let value = turn + card.counters.get("ougiSlot").copied().unwrap_or(0);
+    p.counters_mut().insert("currentOugi", value);
+  }
+}
+
+pub fn boost_ougi(hand: &mut [Arc<HandCard>], delta: i32) {
+  for card in hand {
+    if card.text.contains("奥义") {
+      Arc::make_mut(card).counters.add("ougiSlot", delta);
+    }
+  }
+}
+
 pub fn bump_hand_counters(
   player: &mut PlayerState,
   name: &str,
@@ -455,6 +470,10 @@ pub fn bump_hand_counters(
   reg: &CardRegistry,
 ) {
   if name.is_empty() || amount == 0 {
+    return;
+  }
+  if name=="ougiSlot" {
+    if let Some(hand)=player.hand_mut() {boost_ougi(hand,amount);}
     return;
   }
   // 单次扫描：先用位图记录命中手牌，再只对命中项做 COW 写。
@@ -561,6 +580,7 @@ pub fn bump_counters_fast(
       }
     }
     "EVOLVE" => {
+      if let Some(hand) = player.hand_mut() { boost_ougi(hand, 1); }
       for inc in &ruleset.evolve_incs {
         apply_inc(player, inc);
       }
@@ -574,7 +594,7 @@ pub fn bump_counters_fast(
     }
   }
 
-  if action_type == "PLAY_CARD" && card_type == Some(CardType::Follower) {
+  if action_type == "UNIT_ENTER" && card_type == Some(CardType::Follower) {
     if let Some(ek) = enter_key_arc {
       player.counters_mut().add_key(CounterKey::Shared(ek.clone()), 1);
     } else if let Some(nm) = card_name.filter(|s| !s.is_empty()) {
@@ -611,6 +631,9 @@ pub fn bump_counters_fast(
 }
 
 pub fn reset_turn_counters(player: &mut PlayerState, ruleset: &Ruleset) {
+  for key in ["shikiAtk","shikiLife"] {
+    if player.counters.get(key).is_some() {player.counters_mut().insert(key,0);}
+  }
   for name in &ruleset.turn_scope_counters {
     if player.counters.get(name).copied() != Some(0) {
       player.counters_mut().insert(name, 0);
@@ -624,6 +647,22 @@ pub fn reset_turn_counters(player: &mut PlayerState, ruleset: &Ruleset) {
 pub fn unit_has_earth_sigil(unit: &Unit, keyword: Option<&str>) -> bool {
   let Some(kw) = keyword else { return false };
   unit.card_type == CardType::Amulet && unit.keywords.iter().any(|k| k == kw)
+}
+
+/// Extra PP is reserved on activation and committed only when paying beyond base PP.
+#[inline]
+pub(crate) fn pay_turn_resource(s: &mut PlayerState, pay: i32, ruleset: &Ruleset) -> i32 {
+  let before = s.resource.max(0);
+  let cost = pay.max(0);
+  s.resource = before - cost;
+  if let Some(x) = s.extra_pp.as_mut() {
+    if x.pending && cost > before - ruleset.extra_pp_grant() {
+      x.pending = false;
+      x.uses = (x.uses.max(0) + 1).min(ruleset.extra_pp_total());
+      x.available = false;
+    }
+  }
+  cost
 }
 
 pub fn earth_sigil_total(player: &PlayerState, keyword: Option<&str>) -> i32 {
@@ -644,6 +683,158 @@ pub fn init_earth_sigil(unit: &mut Unit, ruleset: &Ruleset) {
   if unit.stack.unwrap_or(0) <= 0 {
     unit.stack = Some(1);
   }
+}
+
+// ── 证据 ───────────────────────────────────────────────────────────────────
+
+/// 【证据】的关键词。
+///
+/// 与【土之印】不同，证据的堆叠规则没有 ruleset 配置位（土之印读
+/// `ruleset.counters.earthRite.keyword`），只能按关键词识别。这条关键词本身就是规则的
+/// 代名词：证据护符彼此等价，合计只占**一个**栏位，层数记在 `stack` 上。
+pub const EVIDENCE_KEYWORD: &str = "证据";
+
+/// 场上的单位是否是【证据】护符。
+#[inline]
+pub fn is_evidence_amulet(unit: &Unit) -> bool {
+  unit.card_type == CardType::Amulet
+    && (unit.tribe.iter().any(|t| t.as_str() == EVIDENCE_KEYWORD)
+      || unit.keywords.iter().any(|k| k.as_str() == EVIDENCE_KEYWORD))
+}
+
+/// 待入场的卡是否是【证据】护符。
+///
+/// 入场前还造不出 `Unit`（手牌 / 静态卡 / 召唤 op 三条入口都只有卡面字段），所以这里直接
+/// 从 tribe / keywords 判。`card_type` 为 `None` 时按护符处理：调用方拿不到类型的入口
+/// 本来就只有护符专用通道（如 `AMULET_ROSTER_SUMMON`）。
+#[inline]
+pub fn is_evidence_amulet_card(
+  tribe: Option<&[String]>,
+  keywords: &[String],
+  card_type: Option<CardType>,
+) -> bool {
+  if card_type.is_some_and(|t| t != CardType::Amulet) {
+    return false;
+  }
+  tribe.is_some_and(|ts| ts.iter().any(|t| t == EVIDENCE_KEYWORD))
+    || keywords.iter().any(|k| k == EVIDENCE_KEYWORD)
+}
+
+/// 己方护符区是否已有可承接的【证据】栏位（未破坏、未过期）。
+///
+/// 满场判定要用它：证据护符入场是**合并进已有栏位**、不占新格，所以「场上已有证据」
+/// 时即便 `board.len() + amulets.len() >= board_max` 也必须放行。
+#[inline]
+pub fn has_evidence_amulet_slot(player: &PlayerState) -> bool {
+  player
+    .amulets
+    .iter()
+    .any(|a| !a.destroyed && !a.expired && is_evidence_amulet(a))
+}
+
+/// 可堆叠护符（土之印 / 证据）入场时的 `stack` 初始化。
+#[inline]
+pub fn init_stackable_amulet(unit: &mut Unit, ruleset: &Ruleset) {
+  init_earth_sigil(unit, ruleset);
+  if unit.stack.unwrap_or(0) <= 0 && is_evidence_amulet(unit) {
+    unit.stack = Some(1);
+  }
+}
+
+/// 待入场的卡是否是【土之印】护符。
+#[inline]
+pub fn is_earth_sigil_amulet_card(
+  keywords: &[String],
+  card_type: Option<CardType>,
+  earth_kw: Option<&str>,
+) -> bool {
+  let Some(kw) = earth_kw else { return false };
+  if card_type.is_some_and(|t| t != CardType::Amulet) {
+    return false;
+  }
+  keywords.iter().any(|k| k == kw)
+}
+
+/// 己方护符区是否已有可承接的【土之印】栏位（未破坏、未过期）。
+#[inline]
+pub fn has_earth_sigil_slot(player: &PlayerState, earth_kw: Option<&str>) -> bool {
+  let Some(kw) = earth_kw else { return false };
+  player
+    .amulets
+    .iter()
+    .any(|a| !a.destroyed && !a.expired && unit_has_earth_sigil(a, Some(kw)))
+}
+
+/// 把护符放进己方护符区，同类堆叠护符（证据 / 土之印）只占一个栏位。
+///
+/// 行为按 90001210 / 11003210 与土之印的 SVWB 官方裁定：
+/// - 场上没有同类栏位：追加新栏位（`stack` 由 `init_stackable_amulet` 初始化）。
+/// - 场上已有证据（**无论同名还是异名**）：旧卡标记 `vanished = true` 返回给调用方走
+///   收尸通道触发【消失时】能力；新卡接管该栏位（含 uid），`stack` 累加，并重置
+///   `has_activated_this_turn = false`（合并后本回合可再次启动）。
+/// - 场上已有土之印护符：同样由新入场的土之印护符接管该栏位（`stack` 累加，旧卡标记
+///   `vanished = true` 返回，`has_activated_this_turn = false` 可再次启动）。
+///   注：单纯通过 `add_earth_sigil` 增加层数不经过此函数，不刷新启动状态。
+///
+/// 返回值：`(栏位下标, 是否合并进已有栏位, 被顶掉并离场的旧卡)`。
+pub fn place_amulet_with_stacking(
+  player: &mut PlayerState,
+  mut unit: Unit,
+  ruleset: &Ruleset,
+) -> (usize, bool, Option<Unit>) {
+  init_stackable_amulet(&mut unit, ruleset);
+  let earth_kw = ruleset.earth_sigil_keyword();
+  if is_evidence_amulet(&unit) {
+    let add_layers = unit.stack.unwrap_or(1).max(1);
+    let found = player
+      .amulets
+      .iter()
+      .position(|a| !a.destroyed && !a.expired && is_evidence_amulet(a));
+    if let Some(idx) = found {
+      let replaced = {
+        let slot = &mut player.amulets_mut()[idx];
+        let prev = slot.stack.unwrap_or(1).max(1);
+        let mut old = slot.clone();
+        old.vanished = true;
+        old.destroyed = true;
+        // 无论同名还是异名，新卡均接管栏位（含 uid）并解开本回合启动锁。
+        *slot = unit;
+        slot.stack = Some(prev + add_layers);
+        slot.has_activated_this_turn = false;
+        Some(old)
+      };
+      return (idx, true, replaced);
+    }
+  } else if unit_has_earth_sigil(&unit, earth_kw) {
+    let add_layers = unit.stack.unwrap_or(1).max(1);
+    let found = player
+      .amulets
+      .iter()
+      .position(|a| !a.destroyed && !a.expired && unit_has_earth_sigil(a, earth_kw) && a.stack.unwrap_or(0) > 0)
+      .or_else(|| {
+        player
+          .amulets
+          .iter()
+          .position(|a| !a.destroyed && !a.expired && unit_has_earth_sigil(a, earth_kw))
+      });
+    if let Some(idx) = found {
+      let replaced = {
+        let slot = &mut player.amulets_mut()[idx];
+        let prev = slot.stack.unwrap_or(0).max(0);
+        let mut old = slot.clone();
+        old.vanished = true;
+        old.destroyed = true;
+        *slot = unit;
+        slot.stack = Some(prev + add_layers);
+        slot.has_activated_this_turn = false;
+        Some(old)
+      };
+      return (idx, true, replaced);
+    }
+  }
+  let idx = player.amulets.len();
+  player.amulets_mut().push(unit);
+  (idx, false, None)
 }
 
 pub fn add_earth_sigil(
@@ -1057,13 +1248,7 @@ fn gate_core(
       let Some(min) = gate.get("min").and_then(|v| v.as_f64()) else {
         return false;
       };
-      let evolved = player
-        .and_then(|p| p.counters.get("evolved").copied())
-        .unwrap_or(0);
-      let slot = player
-        .and_then(|p| p.counters.get("ougiSlot").copied())
-        .unwrap_or(0);
-      ((evolved + slot) as f64) >= min
+      player.and_then(|p|p.counters.get("currentOugi")).copied().unwrap_or(0) as f64 >= min
     }
     "earthSigil" => {
       let Some(p) = player else { return false };
@@ -1170,11 +1355,14 @@ fn gate_core(
       (n as f64) >= min
     }
     "sourceFused" => {
-      let Some(u) = self_unit else { return false };
+      let fc = self_unit
+        .map(|u| u.fused_count)
+        .or_else(|| ctx.card.map(|c| c.fused))
+        .unwrap_or(0);
       let Some(min) = gate.get("min").and_then(|v| v.as_f64()) else {
         return false;
       };
-      (u.fused_count as f64) >= min
+      (fc as f64) >= min
     }
     "enterTribeDistinct" => {
       let Some(p) = player else { return false };
@@ -1333,6 +1521,28 @@ pub fn evolve_by_effect(unit: &mut Unit, mode: &str, ruleset: &Ruleset) -> bool 
   true
 }
 
+pub fn transform_artifact(
+  card: &mut HandCard,
+  material: &HandCard,
+  ruleset: &Ruleset,
+  reg: &CardRegistry,
+) {
+  let id = match card.cid_num() {
+    90071210 => "90072110",
+    90071220 => "90072120",
+    90072110 | 90072120 => match material.cost {
+      1 => "90073110",
+      2 => "90073120",
+      3.. => "90073130",
+      _ => return,
+    },
+    _ => return,
+  };
+  if let Some(sc) = reg.get_by_id(id) {
+    *card = super::deck::DeckCard::from_static(sc).to_hand_card(ruleset);
+  }
+}
+
 pub fn fusion_material_ok(mat: &HandCard, material: Option<&str>) -> bool {
   let Some(mat_kind) = material else {
     return true;
@@ -1361,7 +1571,8 @@ pub fn fusion_material_ok(mat: &HandCard, material: Option<&str>) -> bool {
       }
     }
     "treasure" => by_tribe("财宝"),
-    "creature" => by_tribe("创造物"),
+    "artifactAmulet" => mat.card_type==Some(CardType::Amulet) && has_tribe && by_tribe("创造物"),
+    "creature" => has_tribe && by_tribe("创造物"),
     "machine" => by_tribe("机械"),
     "nature" => by_tribe("自然"),
     "amulet" => match mat.card_type {

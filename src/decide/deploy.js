@@ -31,6 +31,16 @@ export const DEPLOY = Object.freeze({
   maxActionsPerTurn: 24, // 一回合最多真的执行多少个动作（防死循环）
 });
 
+export function deployLambda(deck, over = {}) {
+  const lamRaw =
+    over.lambda !== undefined && over.lambda !== null
+      ? Number(over.lambda)
+      : Number(deck?.phiMixLambda);
+  const lambda = Number.isFinite(lamRaw) ? lamRaw : DEPLOY.lambda;
+
+  return lambda;
+}
+
 /**
  * 按卡组号找专属 V 表，顺序与 bench 的 `--phi-model auto` 完全相同（越新越优先）。
  * 找不到返回 null —— 由调用方决定是报错还是不用 V。
@@ -87,11 +97,7 @@ export function buildDeployOpts(deck, model, over = {}) {
   const tune = resolveActionTuning(deck) || {};
   const steps = Number.isFinite(over.steps) ? over.steps : DEPLOY.steps;
   // λ 的优先级：显式覆盖 > 卡组自带 phiMixLambda > 默认 3。
-  const lamRaw =
-    over.lambda !== undefined && over.lambda !== null
-      ? Number(over.lambda)
-      : Number(deck?.phiMixLambda);
-  const lambda = Number.isFinite(lamRaw) ? lamRaw : DEPLOY.lambda;
+  const lambda = deployLambda(deck, over);
 
   const opts = { weights, keywords: KEYWORD_VALUE, steps };
 
@@ -157,7 +163,7 @@ export async function runTurnWithDeploy(state, io) {
   let ended = false;
 
   for (let i = 0; i < cap; i += 1) {
-    const pick = pickDeployAction(cur, ruleset, opts);
+    const pick = io.pick ? io.pick(cur) : pickDeployAction(cur, ruleset, opts);
     if (!pick) break;
     const action = pick.action;
     const topped = Math.max(0, ...pick.scores.map((s) => (Number.isFinite(s) ? s : -Infinity)));

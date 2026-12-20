@@ -6165,7 +6165,7 @@
     "rarity": 1,
     "setId": 10001,
     "set": "传说揭幕",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": "86231340",
     "starterAbilityChanged": false,
@@ -20735,7 +20735,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -20797,7 +20797,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -20848,7 +20848,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -20900,7 +20900,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -20973,7 +20973,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21027,7 +21027,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21164,7 +21164,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21217,7 +21217,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21271,7 +21271,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21327,7 +21327,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21377,7 +21377,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21426,7 +21426,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21487,7 +21487,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21572,7 +21572,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21677,7 +21677,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21738,7 +21738,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21795,7 +21795,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21849,7 +21849,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21905,7 +21905,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -21961,7 +21961,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22010,7 +22010,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22046,7 +22046,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22085,7 +22085,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22160,7 +22160,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22237,7 +22237,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22302,7 +22302,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22387,7 +22387,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22435,7 +22435,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22484,7 +22484,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22536,7 +22536,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22590,7 +22590,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22668,7 +22668,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22744,7 +22744,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22805,7 +22805,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22874,7 +22874,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -22965,7 +22965,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23057,7 +23057,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23096,7 +23096,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23145,7 +23145,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23190,7 +23190,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23250,7 +23250,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23321,7 +23321,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23375,7 +23375,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23435,7 +23435,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23482,7 +23482,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23537,7 +23537,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23605,7 +23605,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23667,7 +23667,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23729,7 +23729,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23780,7 +23780,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23834,7 +23834,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23887,7 +23887,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -23951,7 +23951,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24000,7 +24000,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24078,7 +24078,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24168,7 +24168,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24242,7 +24242,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24281,7 +24281,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24348,7 +24348,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24399,7 +24399,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24465,7 +24465,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24525,7 +24525,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24587,7 +24587,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24638,7 +24638,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24702,7 +24702,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24755,7 +24755,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24822,7 +24822,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24876,7 +24876,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24925,7 +24925,7 @@
     "rarity": 1,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -24983,7 +24983,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -25054,7 +25054,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -25116,7 +25116,7 @@
     "rarity": 2,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -25163,7 +25163,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -25238,7 +25238,7 @@
     "rarity": 3,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -25306,7 +25306,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -25372,7 +25372,7 @@
     "rarity": 4,
     "setId": 10004,
     "set": "苍穹六龙",
-    "rotation": true,
+    "rotation": false,
     "isToken": false,
     "starterCard": null,
     "starterAbilityChanged": false,
@@ -28414,6 +28414,13 @@
             "keywords": [
               "疾驰"
             ]
+          },
+          {
+            "cardId": "90051110",
+            "name": "骸骨士兵",
+            "attack": 1,
+            "health": 1,
+            "count": 1
           }
         ]
       },
@@ -29284,7 +29291,44 @@
               }
             ]
           },
-          {}
+          {
+            "selfEvolve": [
+              {
+                "to": "selfFollowerRandom",
+                "excludeSelf": true,
+                "unevolvedOnly": true,
+                "where": {
+                  "keyword": "守护"
+                },
+                "times": 1,
+                "mode": "normal",
+                "deltaAttack": 1,
+                "deltaHealth": 1
+              }
+            ]
+          }
+        ]
+      },
+      "onTurnEnd": {
+        "buff": [
+          {
+            "to": "enemyFollowerAll",
+            "deltaAttack": -1,
+            "deltaHealth": -1,
+            "gate": {
+              "src": "evolved",
+              "want": true
+            }
+          },
+          {
+            "to": "otherSelfFollowerAll",
+            "deltaAttack": -1,
+            "deltaHealth": -1,
+            "gate": {
+              "src": "evolved",
+              "want": true
+            }
+          }
         ]
       }
     }
@@ -38488,9 +38532,57 @@
               "key": "shadow",
               "min": 10,
               "consume": true
-            }
+            },
+            "tribe": [
+              "亡者"
+            ]
           }
         ]
+      },
+      "onUnitEnter": {
+        "ally": {
+          "buff": [
+            {
+              "to": "entrant",
+              "deltaAttack": 1,
+              "deltaHealth": 0,
+              "when": {
+                "tribe": "亡者",
+                "ownTurn": true
+              }
+            }
+          ],
+          "grant": [
+            {
+              "to": "entrant",
+              "keyword": "突进",
+              "count": 1,
+              "when": {
+                "tribe": "亡者",
+                "ownTurn": true
+              }
+            },
+            {
+              "to": "entrant",
+              "keyword": "守护",
+              "count": 1,
+              "when": {
+                "tribe": "亡者",
+                "ownTurn": true
+              }
+            }
+          ],
+          "damage": [
+            {
+              "to": "enemyLeader",
+              "amount": 1,
+              "when": {
+                "tribe": "亡者",
+                "ownTurn": true
+              }
+            }
+          ]
+        }
       }
     }
   },
@@ -43542,10 +43634,9 @@
             "keywords": [
               "守护",
               "灵气",
-              "谢幕曲",
-              "谢幕曲",
               "超进化时"
-            ]
+            ],
+            "loseLastWords": true
           }
         ]
       },
@@ -43879,6 +43970,12 @@
     "evoResourceId": "108641201",
     "effects": {
       "onPlay": {
+        "damage": [
+          {
+            "to": "selfUnit",
+            "amount": 3
+          }
+        ],
         "modes": [
           {
             "damage": [
@@ -43964,10 +44061,9 @@
             "health": 7,
             "count": 1,
             "keywords": [
-              "守护",
-              "谢幕曲",
-              "谢幕曲"
-            ]
+              "守护"
+            ],
+            "loseLastWords": true
           }
         ]
       }
@@ -46779,11 +46875,10 @@
             "health": 1,
             "keywords": [
               "入场曲",
-              "疾驰",
-              "谢幕曲",
-              "谢幕曲"
+              "疾驰"
             ],
-            "count": 1
+            "count": 1,
+            "loseLastWords": true
           }
         ]
       }
@@ -47415,10 +47510,9 @@
             "health": 1,
             "count": 1,
             "keywords": [
-              "谢幕曲",
-              "突进",
-              "谢幕曲"
-            ]
+              "突进"
+            ],
+            "loseLastWords": true
           }
         ]
       }
@@ -47826,6 +47920,12 @@
             "count": 3,
             "kind": "follower"
           }
+        ],
+        "damage": [
+          {
+            "to": "enemyFollowerAll",
+            "amount": 2
+          }
         ]
       },
       "onSuperEvolve": {
@@ -47885,6 +47985,12 @@
                 "keyword": "疾驰",
                 "count": 1
               }
+            ],
+            "damage": [
+              {
+                "to": "selfLeader",
+                "amount": 2
+              }
             ]
           },
           {
@@ -47893,6 +47999,12 @@
                 "to": "selfUnit",
                 "keyword": "守护",
                 "count": 1
+              }
+            ],
+            "damage": [
+              {
+                "to": "enemyFollowerAll",
+                "amount": 8
               }
             ]
           }
@@ -50049,9 +50161,12 @@
     "evoResourceId": "110141201",
     "effects": {
       "onPlay": {
-        "draw": [
+        "summonDeck": [
           {
-            "count": 1
+            "count": 2,
+            "maxCost": 99,
+            "cls": "精灵",
+            "fromTop": true
           }
         ]
       },
@@ -56969,6 +57084,10 @@
             "keywords": [
               "谢幕曲",
               "谢幕曲"
+            ],
+            "loseLastWords": true,
+            "tribe": [
+              "亡者"
             ]
           }
         ]

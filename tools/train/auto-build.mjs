@@ -13,6 +13,82 @@ import { loadDeckFile, buildMatchupSchedule, normalizeClassName } from './meta-p
 import { createEvalPool, compareEvaluations } from './parallel-eval.mjs';
 
 const CARD_BLACKLIST = new Set(['10514110']); // 极罕见特异卡不进自动构筑池
+export const ROTATION_MIN_EXPANSION_SET_ID = 10005; // 仅允许基础卡牌(10000) + 105花醉游戏起最新6弹，封禁苍穹六龙(10004)及更早卡牌
+
+/** 严格判断单张卡是否属于当前纯轮换环境（100基础 + 105~110最新6弹，不含衍生卡）。 */
+export function isRotationLegalCard(cardOrId, cardsLib = null) {
+  const c = (cardOrId && typeof cardOrId === 'object')
+    ? cardOrId
+    : cardsLib?.byId?.(String(cardOrId));
+  if (!c || c.isToken) return false;
+  if (c.rotation !== true) return false;
+  const rawSid = Number(c.setId);
+  if (Number.isFinite(rawSid) && rawSid > 0) {
+    return rawSid === 10000 || (rawSid >= ROTATION_MIN_EXPANSION_SET_ID && rawSid < 90000);
+  }
+  const pref = Number(String(c.id ?? '').slice(0, 3));
+  return pref === 100 || (pref >= 105 && pref <= 110);
+}
+
+/** 扫描卡组中所有苍穹六龙及更早退环境卡牌（或非轮换合法卡牌）。 */
+export function findRotatedCards(deck, cardsLib) {
+  const bad = [];
+  for (const e of deck?.cards ?? deck?.decklist ?? []) {
+    const cnt = Math.trunc(Number(e?.count ?? 0));
+    if (cnt <= 0) continue;
+    let cid = e?.id != null ? String(e.id) : (e?.cardId != null ? String(e.cardId) : '');
+    let c = cid ? cardsLib?.byId?.(cid) : null;
+    if (!c && cardsLib && e?.name) {
+      const hits = cardsLib.byName(e.name) ?? [];
+      c = (e.cost == null ? null : hits.find((x) => x.cost === e.cost)) ?? hits[0] ?? null;
+      if (c) cid = String(c.id);
+    }
+    if (!isRotationLegalCard(c ?? cid, cardsLib)) {
+      bad.push({
+        id: cid || '?',
+        name: c?.name ?? e?.name ?? cid ?? '?',
+        set: c?.set ?? '未知',
+        setId: c?.setId ?? null,
+        count: cnt,
+      });
+    }
+  }
+  return bad;
+}
+
+/** 从卡组移除退环境卡，并按同组件高优纯轮换合法卡自动补齐至 40 张。 */
+export function sanitizeRotationDeck(deck, cardsLib) {
+  const counts = countsFromDeck(deck, cardsLib);
+  const removed = [];
+  for (const [cid, n] of [...counts.entries()]) {
+    const c = cardsLib.byId(cid);
+    if (!isRotationLegalCard(c ?? cid, cardsLib)) {
+      removed.push({ id: cid, name: c?.name ?? cid, set: c?.set ?? '未知', count: n });
+      counts.delete(cid);
+    }
+  }
+  let total = 0;
+  for (const n of counts.values()) total += n;
+  if (removed.length === 0 && total === 40) return { deck, removed: [] };
+
+  const cls = normalizeClassName(deck) || cardsLib.byId([...counts.keys()][0])?.cls || '皇家';
+  const pool = buildCandidatePool(cardsLib, cls, deck).sort((a, b) => b.priority - a.priority);
+  while (total < 40) {
+    let added = false;
+    for (const c of pool) {
+      const cur = counts.get(c.id) ?? 0;
+      const cap = Math.min(3, Number(c.deckLimit ?? 3));
+      if (cur < cap) {
+        counts.set(c.id, cur + 1);
+        total += 1;
+        added = true;
+        break;
+      }
+    }
+    if (!added) throw new Error(`sanitizeRotationDeck: 无法为「${deck?.name ?? deck?.id}」补足 40 张轮换合法牌`);
+  }
+  return { deck: materializeDeck(deck, counts, cardsLib, ''), removed };
+}
 
 export const PRESETS = {
   lala4: {
@@ -61,15 +137,71 @@ function pickWeighted(items, weights, rng) {
   return items[items.length - 1];
 }
 
-/** 从全卡库筛选当前轮换与模拟引擎双合法的候选卡池（支持全部 7 职业）。 */
-export function buildCandidatePool(cardsLib, targetCls) {
+/** 识别卡组的主轴体系标签（如 earth / evidence / spellboost / rally / pirate / evolve / artifact / combo / amulet / necro / ramp / aggro）。 */
+export function detectDeckSynergies(deck, cardsLib) {
+  const counts = countsFromDeck(deck, cardsLib);
+  const cls = String(deck?.class ?? deck?.cls ?? '');
+  const dName = String(deck?.nameZh ?? deck?.name ?? '');
+  let earthCnt = 0;
+  let evCnt = 0;
+  let sbCnt = 0;
+  let rallyCnt = 0;
+  let evoCnt = 0;
+  let afCnt = 0;
+  let comboCnt = 0;
+  let amuletCnt = 0;
+  let necroCnt = 0;
+  let rampCnt = 0;
+  let costSum = 0;
+  let total = 0;
+
+  for (const [cid, n] of counts) {
+    const c = cardsLib.byId(cid);
+    if (!c) continue;
+    total += n;
+    costSum += Number(c.cost ?? 0) * n;
+    const text = String(c.text ?? '');
+    const effJson = JSON.stringify(c.effects ?? {});
+    const eff = c.effects && typeof c.effects === 'object' ? c.effects : {};
+    if (text.includes('土之印') || text.includes('土之秘术') || text.includes('土之魔片') || effJson.includes('earth')) earthCnt += n;
+    if (text.includes('证据') || text.includes('物证') || effJson.includes('evidence')) evCnt += n;
+    if (text.includes('魔力增幅') || effJson.includes('spellboost')) sbCnt += n;
+    if (text.includes('连携') || cid === '10724110' || cid === '10424120' || cid === '10724120') rallyCnt += n;
+    if (Boolean(eff.onEvolve || eff.onSuperEvolve) || text.includes('进化') || text.includes('神纹')) evoCnt += n;
+    if (text.includes('创造物') || text.includes('人偶') || cid === '10774110' || cid === '10674110') afCnt += n;
+    if (text.includes('连击') || text.includes('妖精') || text.includes('回到手牌') || text.includes('返回手牌')) comboCnt += n;
+    if (c.type === 'amulet' || text.includes('倒计数') || text.includes('吟唱') || cid === '11064110') amuletCnt += n;
+    if (text.includes('唤灵') || text.includes('亡者') || Boolean(eff.onLastWords || eff.lastWords)) necroCnt += n;
+    if (text.includes('PP最大值') || text.includes('觉醒') || cid === '10042310' || cid === '10544120') rampCnt += n;
+  }
+
+  const avgCost = total > 0 ? costSum / total : Number(deck?.avgCost ?? 3.5);
+  const tags = [];
+  if (cls.includes('巫师') && (earthCnt >= 4 || Number(deck?.phi?.sigilWeight ?? 0) > 0 || dName.includes('土'))) tags.push('earth');
+  if (evCnt >= 4 || dName.includes('证据')) tags.push('evidence');
+  if (cls.includes('巫师') && (sbCnt >= 4 || dName.includes('增幅'))) tags.push('spellboost');
+  if (cls.includes('皇家') && (dName.includes('连携') || dName.includes('連携') || rallyCnt >= 4)) tags.push('rally');
+  if (cls.includes('皇家') && (dName.includes('海盗') || dName.includes('海賊') || counts.has('10924110'))) tags.push('pirate');
+  if (dName.includes('进化') || dName.includes('進化') || evoCnt >= 6) tags.push('evolve');
+  if (cls.includes('复仇者') && (dName.includes('神器') || dName.includes('AF') || afCnt >= 5)) tags.push('artifact');
+  if (cls.includes('精灵') && (comboCnt >= 5 || dName.includes('连击'))) tags.push('combo');
+  if (cls.includes('主教') && (amuletCnt >= 5 || dName.includes('护符') || dName.includes('兔'))) tags.push('amulet');
+  if (cls.includes('梦魇') && (necroCnt >= 5 || dName.includes('梦魇'))) tags.push('necro');
+  if (cls.includes('龙') && (rampCnt >= 4 || dName.includes('跳费') || dName.includes('ランプ'))) tags.push('ramp');
+  if (/快攻|打脸|节奏|アグロ|フェイス/.test(dName) || avgCost <= 3.15) tags.push('aggro');
+  return tags;
+}
+
+/** 从全卡库筛选当前轮换与模拟引擎双合法的候选卡池（支持全部 7 职业，传入 baseDeck 时按同组件优先加权）。 */
+export function buildCandidatePool(cardsLib, targetCls, baseDeck = null) {
   const out = [];
   const seenNames = new Set();
+  const synergies = baseDeck ? detectDeckSynergies(baseDeck, cardsLib) : [];
+  const synSet = new Set(synergies);
 
   for (const c of cardsLib.cards) {
-    if (!c || c.isToken) continue;
+    if (!isRotationLegalCard(c, cardsLib)) continue;
     if (c.cls !== targetCls && c.cls !== '中立') continue;
-    if (c.rotation !== true) continue;
     const cid = String(c.id);
     if (CARD_BLACKLIST.has(cid)) continue;
     if (seenNames.has(c.name)) continue;
@@ -83,25 +215,160 @@ export function buildCandidatePool(cardsLib, targetCls) {
     if (c.type !== 'minion' && effKeys.length === 0) continue;
     if (c.type === 'minion' && effKeys.length === 0 && kws.length === 0) continue;
 
-    let priority = 0.6;
-    const hasSynergy =
+    const effJson = eff ? JSON.stringify(eff) : '';
+    const isEarthCard =
       text.includes('土之印') ||
       text.includes('土之秘术') ||
-      text.includes('证据') ||
-      text.includes('物证') ||
-      text.includes('魔力增幅') ||
-      text.includes('连击') ||
-      text.includes('唤灵') ||
+      text.includes('土之魔片') ||
+      effJson.includes('earthSigil') ||
+      effJson.includes('earthRite') ||
+      effJson.includes('sigil');
+    const isEvidenceCard = text.includes('证据') || text.includes('物证') || effJson.includes('evidence');
+    const isSpellboostCard = text.includes('魔力增幅') || effJson.includes('spellboost');
+    const isRallyCard =
+      text.includes('连携') ||
+      text.includes('士兵') ||
+      text.includes('指挥官') ||
+      text.includes('召唤') ||
+      effJson.includes('summon') ||
+      kws.includes('突进');
+    const isPirateCard =
+      text.includes('海盗') ||
+      text.includes('财宝') ||
+      text.includes('抢夺') ||
+      kws.includes('疾驰') ||
+      effJson.includes('leader');
+    const isEvolveCard =
+      Boolean(eff?.onEvolve || eff?.onSuperEvolve) ||
+      text.includes('进化') ||
+      text.includes('超进化') ||
+      text.includes('神纹');
+    const isArtifactCard =
       text.includes('创造物') ||
-      text.includes('觉醒');
+      text.includes('人偶') ||
+      text.includes('融合') ||
+      effJson.includes('toHand') ||
+      effJson.includes('fusion');
+    const isComboCard =
+      text.includes('连击') ||
+      text.includes('妖精') ||
+      text.includes('回到手牌') ||
+      text.includes('返回手牌') ||
+      (Number(c.cost ?? 0) <= 2 && Boolean(eff?.onPlay?.draw || eff?.onPlay?.toHand));
+    const isAmuletCard =
+      c.type === 'amulet' ||
+      text.includes('护符') ||
+      text.includes('倒计数') ||
+      text.includes('吟唱') ||
+      kws.includes('疾驰');
+    const isNecroCard =
+      text.includes('唤灵') ||
+      text.includes('亡者') ||
+      text.includes('墓地') ||
+      Boolean(eff?.onLastWords || eff?.lastWords) ||
+      kws.includes('疾驰');
+    const isRampCard =
+      text.includes('PP最大值') ||
+      text.includes('觉醒') ||
+      Boolean(eff?.onPlay?.heal || eff?.onPlay?.damageAll) ||
+      Number(c.cost ?? 0) >= 7;
+    const isAggroCard =
+      kws.includes('疾驰') ||
+      text.includes('敌方主战者') ||
+      text.includes('威吓') ||
+      (c.type === 'minion' && Number(c.cost ?? 0) <= 3 && Number(c.atk ?? 0) >= 2);
+
     const hasUtility =
       Boolean(eff?.onPlay?.draw || eff?.onPlay?.damage || eff?.onPlay?.destroy || eff?.onPlay?.heal || eff?.onPlay?.summon) ||
       Boolean(eff?.onEvolve || eff?.onSuperEvolve || eff?.onTurnEnd || eff?.accelerate) ||
       kws.some((k) => ['守护', '疾驰', '突进', '吸血', '必杀', '毁灭'].includes(k));
 
-    if (c.cls === targetCls && hasSynergy) priority = 6.5;
-    else if (c.cls === targetCls && hasUtility) priority = 3.2;
-    else if (c.cls === '中立' && hasUtility) priority = 1.8;
+    let priority = 0.2;
+    let synergyMatch = false;
+    const synergyTags = [];
+
+    if (synSet.size > 0) {
+      if (synSet.has('earth') && isEarthCard) {
+        priority = Math.max(priority, 24.0);
+        synergyMatch = true;
+        synergyTags.push('earth');
+      }
+      if (synSet.has('evidence') && isEvidenceCard) {
+        priority = Math.max(priority, synSet.has('earth') ? 18.0 : 24.0);
+        synergyMatch = true;
+        synergyTags.push('evidence');
+      }
+      if (synSet.has('spellboost') && (isSpellboostCard || (c.type === 'spell' && Number(c.cost ?? 0) <= 3 && Boolean(eff?.onPlay?.draw)))) {
+        priority = Math.max(priority, 24.0);
+        synergyMatch = true;
+        synergyTags.push('spellboost');
+      }
+      if (synSet.has('rally') && isRallyCard) {
+        priority = Math.max(priority, 20.0);
+        synergyMatch = true;
+        synergyTags.push('rally');
+      }
+      if (synSet.has('pirate') && isPirateCard) {
+        priority = Math.max(priority, 20.0);
+        synergyMatch = true;
+        synergyTags.push('pirate');
+      }
+      if (synSet.has('evolve') && isEvolveCard) {
+        priority = Math.max(priority, 20.0);
+        synergyMatch = true;
+        synergyTags.push('evolve');
+      }
+      if (synSet.has('artifact') && isArtifactCard) {
+        priority = Math.max(priority, 22.0);
+        synergyMatch = true;
+        synergyTags.push('artifact');
+      }
+      if (synSet.has('combo') && isComboCard) {
+        priority = Math.max(priority, 22.0);
+        synergyMatch = true;
+        synergyTags.push('combo');
+      }
+      if (synSet.has('amulet') && isAmuletCard) {
+        priority = Math.max(priority, 20.0);
+        synergyMatch = true;
+        synergyTags.push('amulet');
+      }
+      if (synSet.has('necro') && isNecroCard) {
+        priority = Math.max(priority, 20.0);
+        synergyMatch = true;
+        synergyTags.push('necro');
+      }
+      if (synSet.has('ramp') && isRampCard) {
+        priority = Math.max(priority, 20.0);
+        synergyMatch = true;
+        synergyTags.push('ramp');
+      }
+      if (synSet.has('aggro') && isAggroCard) {
+        priority = Math.max(priority, 16.0);
+        synergyMatch = true;
+        synergyTags.push('aggro');
+      }
+
+      if (!synergyMatch) {
+        if (synSet.has('earth') && !synSet.has('spellboost') && isSpellboostCard && !isEarthCard && !isEvidenceCard) {
+          priority = 0.15;
+        } else if (synSet.has('spellboost') && !synSet.has('earth') && isEarthCard && !isSpellboostCard) {
+          priority = 0.15;
+        } else if (c.cls === targetCls && hasUtility) {
+          priority = 2.0;
+        } else if (c.cls === '中立' && hasUtility) {
+          priority = 0.8;
+        }
+      }
+    } else {
+      const hasSynergy = isEarthCard || isEvidenceCard || isSpellboostCard || text.includes('连击') || text.includes('唤灵') || text.includes('创造物') || text.includes('觉醒');
+      if (c.cls === targetCls && hasSynergy) {
+        priority = 6.5;
+        synergyMatch = true;
+      } else if (c.cls === targetCls && hasUtility) priority = 3.2;
+      else if (c.cls === '中立' && hasUtility) priority = 1.8;
+      else priority = 0.6;
+    }
 
     seenNames.add(c.name);
     out.push({
@@ -112,6 +379,8 @@ export function buildCandidatePool(cardsLib, targetCls) {
       type: c.type,
       deckLimit: Math.max(1, Math.min(3, Number(c.deckLimit ?? 3))),
       priority,
+      synergyMatch,
+      synergyTags,
     });
   }
   return out;
@@ -147,7 +416,35 @@ export function inferCoreLock(deck, cardsLib, { targetLocked = 24 } = {}) {
   const counts = countsFromDeck(deck, cardsLib);
   const isLala = counts.has('10734110') && counts.has('10031210') && counts.has('11034110');
   if (isLala) {
-    return { coreLock: { ...PRESETS.lala4.coreLock }, maxCopy: 3, isHighlander: false };
+    const isLalaEvidence =
+      counts.has('11032110') ||
+      counts.has('11033110') ||
+      String(deck?.name ?? '').includes('拉拉证据土');
+    if (isLalaEvidence) {
+      const rawLock = {
+        '10031210': Math.min(3, counts.get('10031210') ?? 0), // 魔女的炼金炉
+        '11032310': Math.min(3, counts.get('11032310') ?? 0), // 解谜旋律
+        '11033310': Math.min(3, counts.get('11033310') ?? 0), // 诺茵华薇儿的审讯
+        '11034110': Math.min(3, counts.get('11034110') ?? 0), // 迷歌侦探·诺茵华薇儿
+        '10734110': Math.min(3, counts.get('10734110') ?? 0), // 万食的安纳提玛·拉拉安瑟姆
+        '10732110': Math.min(3, counts.get('10732110') ?? 0), // 迷人怪兽（核心产土展开，严锁 3 张）
+        '11034120': Math.min(3, counts.get('11034120') ?? 0), // 劫焰奇美拉（严锁 3 张）
+        '10733310': Math.min(3, counts.get('10733310') ?? 0), // 饕餮魔咒（严锁 3 张）
+        '11032110': Math.min(2, counts.get('11032110') ?? 0), // 无聊顾问（保底 2）
+        '11033110': Math.min(2, counts.get('11033110') ?? 0), // 歌剧助手（保底 2）
+      };
+      const lalaEvLock = {};
+      for (const [k, v] of Object.entries(rawLock)) {
+        if (v > 0) lalaEvLock[k] = v;
+      }
+      return { coreLock: lalaEvLock, maxCopy: 3, isHighlander: false };
+    }
+    const lalaLock = {};
+    for (const [k, v] of Object.entries(PRESETS.lala4.coreLock)) {
+      const capped = Math.min(v, counts.get(k) ?? 0);
+      if (capped > 0) lalaLock[k] = capped;
+    }
+    return { coreLock: lalaLock, maxCopy: 3, isHighlander: false };
   }
 
   const maxCount = Math.max(0, ...counts.values());
@@ -232,10 +529,13 @@ export function materializeDeck(templateDeck, countsMap, cardsLib, label = '') {
   };
 }
 
-export function isValidBuild(countsMap, coreLock, poolById, maxCopy = 3) {
+export function isValidBuild(countsMap, coreLock, poolById, maxCopy = 3, cardsLib = null, opts = {}) {
   let sum = 0;
   for (const [cid, n] of countsMap) {
     if (!Number.isInteger(n) || n < 0) return false;
+    if (n > 0 && cardsLib && opts?.allowRotated !== true && !isRotationLegalCard(cid, cardsLib)) {
+      return false;
+    }
     const minNeed = Number(coreLock[cid] ?? 0);
     if (n < minNeed) return false;
     const cap = Math.max(minNeed, Math.min(maxCopy, poolById.get(cid)?.deckLimit ?? 3));
@@ -316,17 +616,20 @@ function mutateBuild(parentCounts, parentAttr, coreLock, maxCopy, candidatePool,
     const targetCost = lowCurve < 14
       ? (rng() < 0.7 ? 2 : 1)
       : (freedCosts.length > 0 ? freedCosts[guard % freedCosts.length] : 3);
-    const cands = candidatePool.filter((c) => {
+    const allCands = candidatePool.filter((c) => {
       const cur = next.get(c.id) ?? 0;
       const cap = Math.max(Number(coreLock[c.id] ?? 0), Math.min(maxCopy, c.deckLimit));
       return cur + addBatch <= cap;
     });
-    if (cands.length === 0) break;
+    if (allCands.length === 0) break;
+
+    const synCands = allCands.filter((c) => c.synergyMatch);
+    const cands = synCands.length > 0 && modeRoll < 0.85 ? synCands : allCands;
 
     const cWeights = cands.map((c) => {
       const costDist = Math.abs(c.cost - targetCost);
       const curveBonus = costDist === 0 ? 2.2 : costDist === 1 ? 1.4 : costDist === 2 ? 0.8 : 0.35;
-      const exploreFloor = modeRoll > 0.85 ? 1.0 : 0.0;
+      const exploreFloor = modeRoll > 0.85 ? 0.05 : 0.0;
       return (c.priority + exploreFloor) * curveBonus;
     });
 
@@ -336,7 +639,7 @@ function mutateBuild(parentCounts, parentAttr, coreLock, maxCopy, candidatePool,
     needAdd -= addBatch;
   }
 
-  return isValidBuild(next, coreLock, poolById, maxCopy) ? next : null;
+  return isValidBuild(next, coreLock, poolById, maxCopy, cardsLib) ? next : null;
 }
 
 function speedBucket(avgCost) {
@@ -617,6 +920,7 @@ export async function runAutoBuild(opts = {}) {
   const oppTeNodeCap = Number(opts.oppTeNodeCap ?? teNodeCap);
   const mulliganMode = String(opts.mulliganMode ?? 'off');
   const workers = Number(opts.workers ?? Math.min(16, Math.max(1, cpus().length - 2)));
+  const backend = String(opts.backend ?? 'rust');
   const seed = Math.trunc(Number(opts.seed ?? 20260401));
   const minT = Number(opts.minT ?? 0.5);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -627,7 +931,7 @@ export async function runAutoBuild(opts = {}) {
   const cardsLib = loadCards();
   const baseDeck = loadDeckFile(deckPath);
   const cls = normalizeClassName(baseDeck) || preset.cls || '巫师';
-  const candidatePool = buildCandidatePool(cardsLib, cls);
+  const candidatePool = buildCandidatePool(cardsLib, cls, baseDeck);
   const { coreLock, maxCopy } = opts.deckPath ? inferCoreLock(baseDeck, cardsLib) : { coreLock: preset.coreLock, maxCopy: 3 };
 
   const evalPoolFinal = createEvalPool({
@@ -636,6 +940,7 @@ export async function runAutoBuild(opts = {}) {
     includeLalaMirror: true,
     oppArm,
     oppTeNodeCap,
+    backend,
   });
   const evalPoolR1 = r1Arm === oppArm
     ? evalPoolFinal
@@ -645,6 +950,7 @@ export async function runAutoBuild(opts = {}) {
         includeLalaMirror: true,
         oppArm: r1Arm,
         oppTeNodeCap: 3000,
+        backend,
       });
 
   try {
@@ -765,6 +1071,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     oppTeNodeCap: arg('--opp-te-node-cap', undefined),
     mulliganMode: arg('--mulligan', 'off'),
     workers: arg('--workers', Math.min(16, Math.max(1, cpus().length - 2))),
+    backend: arg('--backend', 'rust'),
     seed: arg('--seed', 20260401),
     minT: arg('--min-t', 0.5),
     outDir: arg('--out-dir', undefined),

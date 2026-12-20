@@ -1537,6 +1537,10 @@ const TE_DRAW_W = TE_LEAF_OFF ? 0 : numArg('--te-draw-w', 6);
 // A7 的配对差从 −0.98 翻到 +0.86（8 seed × 60 局，deck 142 vs 39，nodeCap 20000）。
 const TE_DRAW_LOW_W = TE_LEAF_OFF ? 0 : numArg('--te-draw-low-w', 10);
 const TE_LOW_HAND = TE_LEAF_OFF ? 0 : numArg('--te-low-hand', 5);
+// ㉝ 「神域的物证」`90001210` 的补位奖励（见 `te-defaults.mjs` / `te-leaf.js` ③）。
+// 它的启动抽牌**不缩牌库**（`deckCutTotal` 恒 0、净增手牌 = 0），③ 的低手牌档
+// 奖励完全看不见它 ⇒ 手牌不足时手里每压着一张就白压一张。
+const TE_EVIDENCE_HOLD_PENALTY = TE_LEAF_OFF ? 0 : numArg('--te-evidence-hold-penalty', 2.5);
 // 2026-11-25：回合末连击数每点的分。`positionValue` 对 `counters.combo` 零计价，
 // A7 因此「能连击但没打」。
 const TE_COMBO_W = TE_LEAF_OFF ? 0 : numArg('--te-combo-w', 3);
@@ -2446,6 +2450,7 @@ if (ANATHEMA_DEAR_SUPER_EVO_NEED !== 0) tune.anathemaDearSuperEvoNeed = ANATHEMA
       drawW: pickProf('--te-draw-w', TE_DRAW_W, 'drawW'),
       drawLowW: pickProf('--te-draw-low-w', TE_DRAW_LOW_W, 'drawLowW'),
       lowHand: pickProf('--te-low-hand', TE_LOW_HAND, 'lowHand'),
+      evidenceHoldPenalty: pickProf('--te-evidence-hold-penalty', TE_EVIDENCE_HOLD_PENALTY, 'evidenceHoldPenalty'),
       comboW: pickProf('--te-combo-w', TE_COMBO_W, 'comboW'),
       // ⑧ 连击门槛兑现（牌序）：权重 0 时连查表都不建，保证默认口径零开销零行为变化。
       comboGateW: pickProf('--te-combo-gate-w', TE_COMBO_GATE_W, 'comboGateW'),

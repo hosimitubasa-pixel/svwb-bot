@@ -22,6 +22,11 @@ export const TE_DEFAULTS = Object.freeze({
   drawLowW: 10,       // 过牌权重：手牌 < lowHand 时的档位（用户口径「手牌小于 5 就要过牌」）
   lowHand: 5,         // 「手牌不足」阈值
   drawOptionW: 2.5,   // ㉗ 余费抽牌信息期权：有余费时先抽牌→实局立刻重搜按新牌调路线
+  // ㉝ 「神域的物证」`90001210` 的补位奖励：它的启动抽牌**不缩牌库**（`deckCutTotal` 恒 0、
+  // 净增手牌 = 0），③ 的低手牌档奖励完全看不见它 ⇒ 手牌不足（`lowHand` 档位）时手里
+  // 每压着一张就白压一张。按张数奖励「本回合用掉」。默认 2.5（小于一张 0 费弹药的
+  // 4 分档，不会盖过真正的解场/连击收益）。
+  evidenceHoldPenalty: 2.5,
   comboW: 3,          // 回合末连击数每点的奖励（positionValue 对它零计价）
   comboGateW: 18,             // ⑧ 连击门槛兑现。默认 18（§8.34）：去重 key 补上 gateFire 后
                             // 内部枚举与外部重放口径一致，8 seed 83.22% vs 81.34%（+1.88pp，
@@ -94,6 +99,7 @@ export const TE_DEFAULTS = Object.freeze({
   wasteSpellW: 0,     // ⑱ A7 版防空打废法术（空场丢魔弹/暴风破、满血无增幅丢团聚）
   sigilReserveW: 0,   // ⑲ 断土预警 / 拉拉安瑟姆留土线
   activateOrderW: 0,  // ⑳ 先拍启动受益者（迷歌侦探/审讯）再点启动
+  tempoElfPlan: false, // 节奏妖专属特征（由 teProfileForDeck 对节奏妖开启）
   // ---- 威胁度因子（见 src/decide/te-leaf.js 顶部） ----
   minThreat: 6,       // 低于此威胁度不进罚分（≈ 4/4 白板）
   persistMul: 3,      // 回合末持续效果（鹿王级）
@@ -146,6 +152,7 @@ export function makeTeLeaf(baseFn, overrides = {}) {
     // `Map` 也要放行：⑩ 的 `foeHealNames`（卡名 → 回血权重）就是 Map，
     // 被吞掉的话「对手回血多」这条永远为 0，⑩ 变成静默死开关。
     if (typeof v === 'number' && Number.isFinite(v)) cfg[k] = v;
+    else if ((k === 'comboElfLongGame' || k === 'royalTempo' || k === 'anaPlan' || k === 'midnmPlan' || k === 'artifactPlan' || k === 'aggroNmPlan' || k === 'faceDragonPlan' || k === 'tempoElfPlan') && typeof v === 'boolean') cfg[k] = v;
     else if (typeof v === 'function') cfg[k] = v;
     else if (v instanceof Map) cfg[k] = v;
     // ⑪ 的白名单既接受 number[] 也接受逗号串（`te-leaf.js` 自带解析）。
@@ -460,7 +467,38 @@ export function teProfileForDeck(deck) {
   const deckArch = String(deck?.archetype ?? '');
 
   if (hasCard('10714110', '操量的安纳提玛·达斯特迪兹') || hasCard('10714120', '冰界鹿王')) {
-    return { ...TE_DEFAULTS, extraPpEarlyUntil: 4 };
+    const isAnomaly = hasCard('11014120', '播撒生命的异形') || /异形/.test(deckName);
+    if (isAnomaly) {
+      return { ...TE_DEFAULTS, extraPpEarlyUntil: 4 };
+    }
+    const comboElfProfile = {
+      ...TE_DEFAULTS,
+      extraPpEarlyUntil: 4,
+      emblemW: 24,
+      evolveWasteW: 20,
+      sepSaveW: 16,
+      drawW: 0,
+      lowHand: 7,
+      // ㉜ 大游戏世界 (10503210) 是 1 费吟唱_draw2 护符：叶值里既无身材也无即时抽牌，
+      // 不开这条就与 END_TURN 同分被丢弃（T1 只有 1 PP 时世界常是唯一可出牌，会整回合空过）。
+      // 14 与愚者增幅档位一致（fool 的 worldEarlyW: 14，已实测有效）。
+      worldEarlyW: 14,
+      comboElfLongGame: true,
+      royalTempo: process.env.COMBO_ELF_ROYAL_TEMPO === '1',
+      anaPlan: process.env.COMBO_ELF_ANA_PLAN !== '0',
+      anaDrawW: Number(process.env.COMBO_ELF_ANA_DRAW ?? 3),
+      ...(deckName.includes('连击妖终极6')
+        ? {
+            emblemW: 12,
+            emblemTrigW: 16,
+            comboGateW: 10,
+            anaHoldCheapW: 10,
+            sepSaveW: 10,
+          }
+        : {}),
+    };
+    const overrides = deck?.teProfileOverrides && typeof deck.teProfileOverrides === 'object' ? deck.teProfileOverrides : null;
+    return overrides ? { ...comboElfProfile, ...overrides } : comboElfProfile;
   }
   // 愚者增幅巫师（含漫步的《愚者》·琳库露 10534110）必须在 isEarthrite 之前识别，
   // 防止外挂「魔女的炼金炉」作 1 费过牌/启动载体时被误判为土片巫师。
@@ -535,6 +573,13 @@ export function teProfileForDeck(deck) {
       activateOrderW: 8,
     };
     if (isLala) {
+      const primaryList = Array.isArray(deck?.cards) && deck.cards.length > 0
+        ? deck.cards
+        : (Array.isArray(deck?.decklist) ? deck.decklist : []);
+      const chimeraCount = primaryList
+        .filter((c) => String(c?.id ?? c?.cardId ?? '') === '11034120' || c?.name === '劫焰奇美拉')
+        .reduce((acc, c) => acc + Math.max(0, Number(c?.count ?? 1)), 0);
+      const isLalaEvidence = hasCard('11032110', '无聊顾问');
       return {
         ...baseEarth,
         emblemW: 18,
@@ -545,8 +590,8 @@ export function teProfileForDeck(deck) {
         minThreat: 4.5,
         anaCardId: 10734110,
         extraPpEarlyUntil: 5,
-        extraPpEarlyW: 20,
-        extraPpEarlyAnaW: 16,
+        extraPpEarlyW: isLalaEvidence ? 20 : 45,
+        extraPpEarlyAnaW: isLalaEvidence ? 16 : 28,
         activateOrderW: 12,
         activateBeforeQuestW: 16,
         controlHealW: 6,
@@ -560,8 +605,11 @@ export function teProfileForDeck(deck) {
           kingPlayCountExtraPp: 1,
           sweetChainW: Number(process.env.LALA_SW ?? 10),
           faceW: Number(process.env.LALA_FW ?? 2.5),
+          lalaT56PushW: isLalaEvidence ? 16 : 18,
+          lalaSigilRampW: isLalaEvidence ? 14 : 12,
+          chimeraSigilGateW: chimeraCount >= 1 ? (isLalaEvidence ? 16 : 14) : 0,
         }),
-        sigilSoftCapW: 1.2,
+        sigilSoftCapW: chimeraCount >= 2 ? 0 : 1.2,
         evolveTargetW: 5,
         faceW: 2.5,
         // 土法中速/证据过牌（如启动神域的物证）在手牌未近爆牌线（<7）时应为正向补牌，取消手牌>=5时的-4倒扣（与愚者增幅巫师同口径）
@@ -569,9 +617,12 @@ export function teProfileForDeck(deck) {
         drawLowW: 7,
         drawW: 0,
         drawFirstW: 1.5,
-        sepSaveW: 16,
+        ...(isLalaEvidence ? {} : { superEffW: 12 }),
+        sepSaveW: isLalaEvidence ? (chimeraCount >= 2 ? 8 : 16) : 22,
+        chimeraOrderW: chimeraCount >= 1 ? 28 : 0,
+        lala342SevoW: 16,
         lalaLowResDrawW: 8,
-        lalaDetectiveEmbW: 12,
+        lalaDetectiveEmbW: 16,
         freeActivateW: 10,
         epGainW: 0,
       };
@@ -607,8 +658,8 @@ export function teProfileForDeck(deck) {
       anaHoldCheapW: 0,
       emblemOverComboW: 0,
       extraPpEarlyAnaW: 0,
-      extraPpEarlyUntil: 4,
-      extraPpEarlyW: 4,
+      extraPpEarlyUntil: 3,
+      extraPpEarlyW: 10,
       emblemW: 16,
       superEffW: 5,
       evolveTargetW: 5,
@@ -643,10 +694,10 @@ export function teProfileForDeck(deck) {
     }
     return baseEvidenceRoyal;
   }
-  // 兔教（含地害三恶·拉碧妲赫特 / 荒废的繁殖 / 地害加工者）：高节奏抢血、铺3/3进化突进兔施压、6T拉碧妲赫特纹章、替死鬼保护
+  // 兔教（含进化兔教1中速平衡档 / 普通兔教高节奏抢血档）
   const isRabbitBishop = hasCard('11064110', '地害三恶·拉碧妲赫特') || hasCard('11062310', '荒废的繁殖');
   if (isRabbitBishop) {
-    return {
+    const rabbitBase = {
       ...TE_DEFAULTS,
       comboW: 0,
       comboGateW: 0,
@@ -656,7 +707,8 @@ export function teProfileForDeck(deck) {
       anaHoldCheapW: 0,
       emblemOverComboW: 0,
       extraPpEarlyAnaW: 0,
-      extraPpEarlyW: 0,
+      extraPpEarlyUntil: 3,
+      extraPpEarlyW: 10,
       extraPpKeepW: 0,
       emblemW: 22,
       superEffW: 6,
@@ -668,21 +720,59 @@ export function teProfileForDeck(deck) {
       rabbitFodderGuardW: 14,
       bigLeftW: 0.7, // 偏抢血与压迫，适当降低非致命小怪解场拖慢节奏
     };
+    const isEvoRabbit =
+      hasCard('10564110', '思念的《力量》·索菲娜') ||
+      hasCard('10864110', '飞跃的姐妹') ||
+      /进化兔教/.test(deckName);
+    if (isEvoRabbit) {
+      return {
+        ...rabbitBase,
+        bigLeftW: 1.2,
+        faceW: 1.8,
+        controlHealW: 7,
+        lowHand: 5,
+        drawLowW: 6,
+        drawW: 0,
+        sepSaveW: 12,
+        rabbitPressureW: 3,
+        rabbitCoreGuardW: 14,
+        rabbitPlanW: 10,
+      };
+    }
+    const isRabbit2 =
+      hasCard('10861120', '勤劳的女祭司·泰瑞莎') ||
+      /兔教2/.test(deckName);
+    if (isRabbit2) {
+      return {
+        ...rabbitBase,
+        bigLeftW: 1.2,
+        faceW: 1.8,
+        controlHealW: 7,
+        lowHand: 6,
+        drawLowW: 7,
+        drawW: 0,
+        rabbitPressureW: 2,
+        rabbitPlanW: 10,
+      };
+    }
+    return rabbitBase;
   }
   // 节奏妖（含兽语侦探·诺榭 / 鸟兽述怀）：前期铺1费滚雪球抢血，T6 诺榭超进化全场+2/+0施压，直伤疾驰收尾
   const isTempoElf = hasCard('11014110', '兽语侦探·诺榭') || hasCard('11012310', '鸟兽述怀');
   if (isTempoElf) {
     return {
       ...TE_DEFAULTS,
+      tempoElfPlan: true,
       comboW: 0,
-      comboGateW: 0,
+      comboGateW: 8,
       emblemTrigW: 0,
       rushKeepW: 0,
       cheapNoClearHoldBias: 0,
       anaHoldCheapW: 0,
       emblemOverComboW: 0,
       extraPpEarlyAnaW: 0,
-      extraPpEarlyW: 0,
+      extraPpEarlyW: 16,
+      extraPpEarlyUntil: 3,
       extraPpKeepW: 0,
       emblemW: 18,
       worldEarlyW: 16,
@@ -739,6 +829,49 @@ export function teProfileForDeck(deck) {
     extraPpEarlyAnaW: 0,
   };
 
+  // 中速梦魇2（含徒姬 + 伊斯坦戴德）：前期结晶上尉 / 横铺留场 / 格莫瑞开纹章 / 长短线超进化分流 / 944 墓场保护
+  const isAggroHint =
+    hasCard('10924110', '逆行的罪人·巴巴洛丝') ||
+    /快攻|打脸|海盗|アグロ|フェイス|海賊/.test(deckName) ||
+    deckArch === 'aggro';
+  if (
+    deckCls.includes('梦魇') &&
+    !isAggroHint &&
+    hasCard('10754110', '傍死的安纳提玛·徒姬') &&
+    hasCard('10954110', '伊斯坦戴德 对 玛尔奇盖特')
+  ) {
+    return {
+      ...nonComboBase,
+      midnmPlan: true,
+      midnmCrystallizeW: 16,
+      midnmWideW: 2.5,
+      midnmIstendadSevoW: 18,
+      midnmTohimeSevoW: 15,
+      midnmMacmillanShadowW: 7,
+      midnmGremoryEvoW: -12,
+      midnmCatEvoW: 20,
+      midnmSlotOverflowW: 10,
+      midnmExtraPpT5W: 14,
+      midnmSepGuardW: 18,
+      midnmElfBoardW: 7,
+      midnmRoyalBoardW: 6,
+      emblemW: 10,
+      evolveWasteW: 16,
+      evolveTargetW: 6,
+      superEffW: 6,
+      sepSaveW: 14,
+      extraPpEarlyUntil: 4,
+      extraPpEarlyW: 24,
+      faceW: 2.5,
+      nearLethalBonus: 55,
+      nearLethalHp: 9,
+      bigLeftW: 1.05,
+      lowHand: 5,
+      drawLowW: 6,
+      drawW: 0,
+    };
+  }
+
   // 控制跳费龙（含波摇花·夕夜 / 天噬三恶 / 阿尔比昂巴哈姆特 / 水龙神的慈雨 / 尼普顿 或名含 控制）
   const isDragonDeck = deckCls.includes('龙') || hasCard('10042310', '龙之启示');
   const isCtrlRampDragon =
@@ -765,19 +898,92 @@ export function teProfileForDeck(deck) {
       drawLowW: 7,
       drawW: 0,
       extraPpEarlyUntil: 5,
-      extraPpEarlyW: 8,
+      extraPpEarlyW: 0,
     };
   }
 
-  // 通用快攻模板（海盗皇家、快攻梦魇、打脸龙及通用 aggro）
+  // 造物仇（含虚刻的安纳提玛·斯卡雷特 / 奋厉追赶·米乌）：保留旧版稳健基础旋钮，只开启先拍引擎再出造物顺序锁与核心进化超进化
+  const isArtifactNemesis =
+    deckCls.includes('复仇者') &&
+    (hasCard('10774110', '虚刻的安纳提玛·斯卡雷特') || hasCard('10774120', '奋厉追赶·米乌'));
+  if (isArtifactNemesis) {
+    return {
+      ...nonComboBase,
+      artifactPlan: true,
+      artifactTypeW: 0,
+      artifactOrderW: 12,
+      artifactCoreEvoW: 12,
+      extraPpEarlyUntil: 3,
+      emblemW: 8,
+      extraPpEarlyW: 10,
+    };
+  }
+
+  // 通用快攻模板（快攻梦魇、打脸龙及海盗皇等通用 aggro）
   const isAggroDeck =
     hasCard('10924110', '逆行的罪人·巴巴洛丝') ||
     /快攻|打脸|海盗|アグロ|フェイス|海賊/.test(deckName) ||
     deckArch === 'aggro';
+
+  // 快攻梦魇（血量领先联动 / 前期不空费 / 副总长超进化直伤）
+  if (
+    deckCls.includes('梦魇') &&
+    (isAggroDeck || hasCard('10953110', '激烈的副总长') || hasCard('10851130', '兔耳恶魔·莉蜜儿'))
+  ) {
+    return {
+      ...nonComboBase,
+      aggroNmPlan: true,
+      aggroNmTempoW: 10,
+      aggroNmBurnEvoW: 16,
+      aggroNmHpLeadW: 6,
+      extraPpEarlyUntil: 2,
+      extraPpEarlyW: 8,
+      extraPpKeepW: 0,
+      faceW: 5.0,
+      nearLethalBonus: 75,
+      nearLethalHp: 11,
+      bigLeftW: 0.65,
+      emblemW: 12,
+      superEffW: 5,
+      evolveTargetW: 5,
+      lowHand: 5,
+      drawLowW: 6,
+      drawW: 0,
+    };
+  }
+
+  // 打脸龙系（打脸连击链 / 弃牌保护核心终结卡与波菈莱弃跳 / 吉尔沃超进化与防空费）
+  if (
+    isDragonDeck &&
+    (isAggroDeck || hasCard('11044120', '龙惧·吉尔沃') || hasCard('10944110', '穿孔的罪人·安缇马丽亚'))
+  ) {
+    return {
+      ...nonComboBase,
+      faceDragonPlan: true,
+      faceDragonChainW: 18,
+      faceDragonDiscardGuardW: 14,
+      faceDragonCoreEvoW: 24,
+      extraPpEarlyUntil: 2,
+      extraPpEarlyW: 8,
+      extraPpKeepW: 0,
+      faceW: 6.2,
+      nearLethalBonus: 75,
+      nearLethalHp: 11,
+      bigLeftW: 0.5,
+      emblemW: 14,
+      superEffW: 5,
+      evolveTargetW: 5,
+      lowHand: 5,
+      drawLowW: 6,
+      drawW: 0,
+    };
+  }
+
   if (isAggroDeck) {
     return {
       ...nonComboBase,
-      extraPpEarlyW: 0,
+      extraPpEarlyUntil: 2,
+      extraPpEarlyW: 8,
       extraPpKeepW: 0,
       faceW: 4.5,
       nearLethalBonus: 70,
@@ -805,10 +1011,9 @@ export function teProfileForDeck(deck) {
       nearLethalBonus: 60,
       nearLethalHp: 10,
       lowHand: 6,
-      drawLowW: 6,
       drawW: 0,
-      extraPpEarlyUntil: 4,
-      extraPpEarlyW: 6,
+      extraPpEarlyUntil: 3,
+      extraPpEarlyW: 10,
     };
   }
 
@@ -828,15 +1033,15 @@ export function teProfileForDeck(deck) {
       lowHand: 6,
       drawLowW: 7,
       drawW: 0,
-      extraPpEarlyUntil: 5,
-      extraPpEarlyW: 8,
+      extraPpEarlyUntil: 3,
+      extraPpEarlyW: 10,
     };
   }
 
   return {
     ...nonComboBase,
-    extraPpEarlyUntil: 4,
+    extraPpEarlyUntil: 3,
     emblemW: 8,
-    extraPpEarlyW: 4,
+    extraPpEarlyW: 10,
   };
 }

@@ -662,6 +662,28 @@ pub mod grant_flags {
     }
   }
 
+  /// 将中文关键词名或英文 grant 名映射为对应 grant 位掩码
+  #[inline]
+  pub fn from_keyword(name: &str) -> u32 {
+    match name {
+      "守护" => GUARD,
+      "疾驰" => CAN_HIT_LEADER,
+      "突进" => RUSH,
+      "潜行" => STEALTH,
+      "威慑" => WARD,
+      "灵气" => AURA,
+      "屏障" => BARRIER,
+      "毁灭" => DESTROY,
+      "必杀" => BANE,
+      "虹吸" | "吸血" => DRAIN,
+      "无视守护" => IGNORE_GUARD,
+      "无法攻击随从或主战者" => CANNOT_ATTACK,
+      "无法攻击随从" => CANNOT_HIT_FOLLOWER,
+      "无法攻击主战者" => CANNOT_HIT_LEADER,
+      _ => from_name(name),
+    }
+  }
+
   pub fn to_names(mask: u32) -> Vec<String> {
     const TABLE: &[(u32, &str)] = &[
       (CAN_HIT_LEADER, "canHitLeader"),
@@ -696,7 +718,7 @@ pub mod grant_flags {
 // Phase 1 估值专用的轻量反序列化 DTO（保持零回归）
 // =========================================================================
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct StateInput {
   pub turn: Option<f64>,
@@ -706,28 +728,47 @@ pub struct StateInput {
   pub opponent: PlayerInput,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ExtraPpInput {
+  pub available: bool,
+  pub pending: bool,
+  pub used_this_turn: bool,
+  pub uses: Option<f64>,
+  pub total: Option<f64>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct PlayerInput {
+  pub hero_class: Option<String>,
   pub health: Option<f64>,
   pub max_health: Option<f64>,
   pub resource: Option<f64>,
   pub max_resource: Option<f64>,
+  pub extra_pp: Option<ExtraPpInput>,
   pub hand_count: Option<f64>,
   pub deck_count: Option<f64>,
   pub ep_remaining: Option<f64>,
   pub sep_remaining: Option<f64>,
   pub earth_rite_fired: Option<f64>,
+  pub attacked_leader_this_turn: bool,
   pub hand: Option<Vec<Option<HandCardInput>>>,
   pub board: Vec<Option<UnitInput>>,
   pub amulets: Vec<Option<AmuletInput>>,
   pub emblems: Vec<Option<EmblemInput>>,
   pub counters: HashMap<String, f64>,
+  pub enter_log: HashMap<String, Vec<String>>,
+  pub played_card_ids: Vec<u32>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct UnitInput {
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub effects: Option<Value>,
+  pub destroyed: bool,
+  pub expired: bool,
   #[serde(deserialize_with = "deserialize_opt_string_or_int")]
   pub card_id: Option<String>,
   #[serde(deserialize_with = "deserialize_opt_string_or_int")]
@@ -737,9 +778,11 @@ pub struct UnitInput {
   pub health: Option<f64>,
   pub life: Option<f64>,
   pub grants: Vec<String>,
+  pub keywords: Vec<String>,
   pub evolved: bool,
   pub super_evolved: bool,
   pub silenced: bool,
+  pub no_last_words: bool,
 }
 
 impl UnitInput {
@@ -759,13 +802,16 @@ impl UnitInput {
   }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct HandCardInput {
   #[serde(deserialize_with = "deserialize_opt_string_or_int")]
   pub card_id: Option<String>,
   #[serde(deserialize_with = "deserialize_opt_string_or_int")]
   pub id: Option<String>,
+  pub fused: i32,
+  #[serde(deserialize_with = "deserialize_string_or_vec")]
+  pub fused_kinds: Vec<String>,
   pub name: Option<String>,
   pub cost: Option<f64>,
   pub original_cost: Option<f64>,
@@ -773,6 +819,9 @@ pub struct HandCardInput {
   pub health: Option<f64>,
   pub text: Option<String>,
   pub silenced: bool,
+  pub keywords: Vec<String>,
+  #[serde(deserialize_with = "deserialize_string_or_vec")]
+  pub tribe: Vec<String>,
   pub counters: HashMap<String, f64>,
   pub effects: Option<Value>,
 }
@@ -784,15 +833,32 @@ impl HandCardInput {
   }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AmuletInput {
+  #[serde(deserialize_with = "deserialize_opt_string_or_int")]
+  pub card_id: Option<String>,
+  #[serde(deserialize_with = "deserialize_opt_string_or_int")]
+  pub id: Option<String>,
   pub stack: Option<f64>,
+  pub countdown: Option<f64>,
+  pub expired: bool,
+  pub destroyed: bool,
+  pub silenced: bool,
+  pub no_last_words: bool,
+  pub keywords: Vec<String>,
   #[serde(deserialize_with = "deserialize_string_or_vec")]
   pub tribe: Vec<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+impl AmuletInput {
+  #[inline]
+  pub fn resolved_card_id(&self) -> Option<&str> {
+    self.card_id.as_deref().or(self.id.as_deref())
+  }
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct EmblemInput {
   pub name: Option<String>,
@@ -849,6 +915,14 @@ impl Seat {
       Self::Second => "second",
     }
   }
+
+  #[inline]
+  pub fn other(self) -> Self {
+    match self {
+      Self::First => Self::Second,
+      Self::Second => Self::First,
+    }
+  }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -864,6 +938,7 @@ pub struct ExtraPpState {
   pub pending: bool,
   pub used_this_turn: bool,
   pub uses: i32,
+  pub total: Option<i32>,
 }
 
 /// 栈内联纹章 ID 集合（绝大多数局面 <= 8 个纹章，零堆分配）。
@@ -962,6 +1037,7 @@ pub struct HandCard {
   pub text: Arc<str>,
   pub keywords: Arc<Vec<String>>,
   pub silenced: bool,
+  pub no_last_words: bool,
   pub fused: i32,
   pub fused_this_turn: bool,
   pub fused_kinds: Vec<String>,
@@ -989,6 +1065,7 @@ impl Default for HandCard {
       text: empty_arc_str(),
       keywords: empty_arc_vec(),
       silenced: false,
+      no_last_words: false,
       fused: 0,
       fused_this_turn: false,
       fused_kinds: Vec::new(),
@@ -1011,15 +1088,32 @@ pub struct UnitRare {
   pub unfired: Vec<usize>,
 }
 
-#[derive(Debug, Clone)]
-pub struct Unit {
+#[derive(Debug, Clone, Default)]
+pub struct UnitIdentity {
   pub uid: Arc<str>,
   pub card_id: Arc<str>,
-  pub card_id_num: u32,
-  pub card_idx: Option<u16>,
   pub name: Arc<str>,
   pub cls: Arc<str>,
   pub tribe: Arc<Vec<String>>,
+  pub keywords: Arc<Vec<String>>,
+}
+
+// Board copies share the six reference-counted fields until a transformation
+// or another effect edits the card identity.
+impl std::ops::Deref for Unit {
+  type Target = UnitIdentity;
+  fn deref(&self) -> &Self::Target { &self.identity }
+}
+
+impl std::ops::DerefMut for Unit {
+  fn deref_mut(&mut self) -> &mut Self::Target { Arc::make_mut(&mut self.identity) }
+}
+
+#[derive(Debug, Clone)]
+pub struct Unit {
+  pub identity: Arc<UnitIdentity>,
+  pub card_id_num: u32,
+  pub card_idx: Option<u16>,
   pub card_type: CardType,
   pub cost: i32,
   pub original_cost: i32,
@@ -1038,11 +1132,12 @@ pub struct Unit {
   pub temp_attack_times: i32,
   pub grants: u32,
   pub temp_grants: u32,
-  pub keywords: Arc<Vec<String>>,
   pub evolved: bool,
   pub super_evolved: bool,
   pub silenced: bool,
+  pub no_last_words: bool,
   pub has_activated_this_turn: bool,
+  pub stat_gain_used_this_turn: bool,
   pub vanished: bool,
   pub vanish_on_leave: bool,
   pub destroyed: bool,
@@ -1139,14 +1234,11 @@ impl Unit {
 
 impl Default for Unit {
   fn default() -> Self {
+    static EMPTY: std::sync::OnceLock<Arc<UnitIdentity>> = std::sync::OnceLock::new();
     Self {
-      uid: empty_arc_str(),
-      card_id: empty_arc_str(),
+      identity: EMPTY.get_or_init(|| Arc::new(UnitIdentity::default())).clone(),
       card_id_num: 0,
       card_idx: None,
-      name: empty_arc_str(),
-      cls: empty_arc_str(),
-      tribe: empty_arc_vec(),
       card_type: CardType::Follower,
       cost: 0,
       original_cost: 0,
@@ -1164,11 +1256,12 @@ impl Default for Unit {
       temp_attack_times: 0,
       grants: 0,
       temp_grants: 0,
-      keywords: empty_arc_vec(),
       evolved: false,
       super_evolved: false,
       silenced: false,
+      no_last_words: false,
       has_activated_this_turn: false,
+      stat_gain_used_this_turn: false,
       vanished: false,
       vanish_on_leave: false,
       destroyed: false,
@@ -1252,6 +1345,9 @@ pub struct PlayerCold {
   pub hero_class: Arc<str>,
   pub deck_added_count: i32,
   pub deck_unique: Option<bool>,
+  pub played_card_ids: Arc<Vec<u32>>,
+  /// Own unordered card IDs only. Never serialized or supplied for the rival.
+  pub(crate) deck_pool: Option<Arc<Vec<u32>>>,
   pub hand_costs: Option<Vec<i32>>,
   pub hand_spell_count: Option<i32>,
   pub hand_tribe_amulet_counts: Option<HashMap<String, i32>>,
@@ -1262,6 +1358,7 @@ pub struct PlayerCold {
   pub max_ep_remaining: Option<i32>,
   pub max_sep_remaining: Option<i32>,
   pub attacked_leader_last_turn: bool,
+  pub pending_effect_evolves: Vec<(Arc<str>, bool)>,
 }
 
 impl Default for PlayerCold {
@@ -1270,6 +1367,8 @@ impl Default for PlayerCold {
       name: empty_arc_str(),
       hero_class: empty_arc_str(),
       deck_added_count: 0,
+      deck_pool: None,
+      played_card_ids: Arc::default(),
       deck_unique: None,
       hand_costs: None,
       hand_spell_count: None,
@@ -1281,6 +1380,7 @@ impl Default for PlayerCold {
       max_ep_remaining: None,
       max_sep_remaining: None,
       attacked_leader_last_turn: false,
+      pending_effect_evolves: Vec::new(),
     }
   }
 }
@@ -1294,6 +1394,9 @@ pub struct PlayerState {
   pub max_health: i32,
   pub damage_up: i32,
   pub leader_heal_pulse: i32,
+  pub pending_tia_eve: u8,
+  pub pending_lufure_fairy: u8,
+  pub pending_borale_summon: u8,
   pub resource: i32,
   pub max_resource: i32,
   pub extra_pp: Option<ExtraPpState>,
@@ -1325,6 +1428,9 @@ impl Default for PlayerState {
       max_health: 0,
       damage_up: 0,
       leader_heal_pulse: 0,
+      pending_tia_eve: 0,
+      pending_lufure_fairy: 0,
+      pending_borale_summon: 0,
       resource: 0,
       max_resource: 0,
       extra_pp: None,
@@ -1444,6 +1550,8 @@ impl GameState {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Action {
+  #[serde(skip)]
+  pub fresh_storm_damage: i32,
   #[serde(rename = "type")]
   pub action_type: Cow<'static, str>,
   #[serde(skip_serializing_if = "Option::is_none")]
@@ -1485,6 +1593,32 @@ pub struct Action {
   pub target_index: Option<usize>,
   #[serde(skip_serializing_if = "Option::is_none")]
   pub target_zone: Option<Cow<'static, str>>,
+}
+
+impl Default for Action {
+  fn default() -> Self {
+    Self {
+      fresh_storm_damage: 0,
+      action_type: Cow::Borrowed("END_TURN"),
+      hand_index: None,
+      card_id: None,
+      card_id_num: 0,
+      card_idx: None,
+      attacker_index: None,
+      amulet_index: None,
+      board_index: None,
+      mode: None,
+      super_evolve: None,
+      play_mode: None,
+      mode_index: None,
+      mode_indexes: None,
+      material_index: None,
+      target_hand_index: None,
+      target_kind: None,
+      target_index: None,
+      target_zone: None,
+    }
+  }
 }
 
 impl Action {
@@ -1595,6 +1729,17 @@ impl Action {
     if m1 != m2 {
       return false;
     }
+    let pm1 = match self.play_mode.as_deref() {
+      Some(s) if !s.is_empty() && s != "normal" => s,
+      _ => "",
+    };
+    let pm2 = match o.play_mode.as_deref() {
+      Some(s) if !s.is_empty() && s != "normal" => s,
+      _ => "",
+    };
+    if pm1 != pm2 {
+      return false;
+    }
     let mis1 = self.mode_indexes.as_deref().unwrap_or(&[]);
     let mis2 = o.mode_indexes.as_deref().unwrap_or(&[]);
     if mis1 != mis2 {
@@ -1646,6 +1791,11 @@ impl Action {
     mix(&mut h, self.attacker_index.map_or(u64::MAX, |v| v as u64));
     mix(&mut h, self.amulet_index.map_or(u64::MAX, |v| v as u64));
     mix_str(&mut h, self.mode.as_deref().unwrap_or(""));
+    let pm = match self.play_mode.as_deref() {
+      Some(s) if !s.is_empty() && s != "normal" => s,
+      _ => "",
+    };
+    mix_str(&mut h, pm);
     mix(&mut h, self.mode_index.map_or(u64::MAX, |v| v as u64));
     if let Some(mis) = self.mode_indexes.as_deref() {
       mix(&mut h, mis.len() as u64);
@@ -1826,6 +1976,7 @@ impl HandCard {
       text,
       keywords: Arc::new(json_string_vec(obj.get("keywords"))),
       silenced: obj.get("silenced").and_then(|x| x.as_bool()) == Some(true),
+      no_last_words: obj.get("noLastWords").and_then(|x| x.as_bool()) == Some(true),
       fused,
       fused_this_turn: obj.get("fusedThisTurn").and_then(|x| x.as_bool()) == Some(true),
       fused_kinds,
@@ -2002,13 +2153,16 @@ impl Unit {
     };
 
     Some(Self {
-      uid,
-      card_id,
+      identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+        uid,
+        card_id,
+        name,
+        cls,
+        tribe,
+        keywords,
+      }),
       card_id_num,
       card_idx,
-      name,
-      cls,
-      tribe,
       card_type,
       cost,
       original_cost,
@@ -2026,10 +2180,10 @@ impl Unit {
       temp_attack_times: json_i32(obj.get("tempAttackTimes"), 0),
       grants,
       temp_grants,
-      keywords,
       evolved: obj.get("evolved").and_then(|x| x.as_bool()) == Some(true),
       super_evolved: obj.get("superEvolved").and_then(|x| x.as_bool()) == Some(true),
       silenced: obj.get("silenced").and_then(|x| x.as_bool()) == Some(true),
+      no_last_words: obj.get("noLastWords").and_then(|x| x.as_bool()) == Some(true),
       has_activated_this_turn: obj.get("hasActivatedThisTurn").and_then(|x| x.as_bool())
         == Some(true),
       vanished: obj.get("vanished").and_then(|x| x.as_bool()) == Some(true),
@@ -2042,6 +2196,7 @@ impl Unit {
       countdown: json_opt_i32(obj.get("countdown")),
       stack: json_opt_i32(obj.get("stack")),
       rare,
+      stat_gain_used_this_turn: false,
     })
   }
 }
@@ -2173,6 +2328,7 @@ impl PlayerState {
         pending: xm.get("pending").and_then(|x| x.as_bool()) == Some(true),
         used_this_turn: xm.get("usedThisTurn").and_then(|x| x.as_bool()) == Some(true),
         uses: json_i32(xm.get("uses"), 0),
+        total: xm.get("total").and_then(|x| x.as_i64()).map(|n| n as i32),
       })
     });
 
@@ -2265,6 +2421,10 @@ impl PlayerState {
         .map(Arc::from)
         .unwrap_or_else(empty_arc_str),
       deck_added_count: json_i32(obj.get("deckAddedCount"), 0),
+      deck_pool: None,
+      played_card_ids: Arc::new(obj.get("playedCardIds").and_then(Value::as_array)
+        .into_iter().flatten().filter_map(|v| v.as_str().and_then(|x|x.parse::<u32>().ok())
+          .or_else(||v.as_u64().and_then(|n|u32::try_from(n).ok()))).collect()),
       deck_unique: obj.get("deckUnique").and_then(|x| x.as_bool()),
       hand_costs,
       hand_spell_count: json_opt_i32(obj.get("handSpellCount")),
@@ -2279,6 +2439,7 @@ impl PlayerState {
         .get("attackedLeaderLastTurn")
         .and_then(|x| x.as_bool())
         == Some(true),
+      pending_effect_evolves: Vec::new(),
     });
 
     Self {
@@ -2311,6 +2472,9 @@ impl PlayerState {
         == Some(true),
       super_evolve_unlocked: obj.get("superEvolveUnlocked").and_then(|x| x.as_bool()) == Some(true),
       counters: Arc::new(json_counters(obj.get("counters"))),
+      pending_tia_eve: 0,
+      pending_lufure_fairy: 0,
+      pending_borale_summon: 0,
     }
   }
 }
@@ -2495,6 +2659,7 @@ impl PlayerState {
       json!(self.cemetery_count)
     };
     json!({
+      "playedCardIds": self.cold.played_card_ids.as_slice(),
       "health": self.health,
       "maxHealth": self.max_health,
       "damageUp": self.damage_up,
@@ -2524,5 +2689,14 @@ impl PlayerState {
       "amulets": self.amulets.iter().map(|u| u.to_parity_json()).collect::<Vec<_>>(),
       "emblems": self.emblems.iter().map(|e| e.to_parity_json()).collect::<Vec<_>>(),
     })
+  }
+}
+
+impl StateInput {
+  // Only the typed JSON compatibility entry uses this bridge. Search already has GameState.
+  pub fn to_game_state(&self, reg:&CardRegistry)->GameState {
+    let mut v=serde_json::to_value(self).expect("serializable public game input");
+    v["turn"]=json!(self.turn.or(self.turn_number).unwrap_or_default());
+    GameState::from_json(&v,reg)
   }
 }

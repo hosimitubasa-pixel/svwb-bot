@@ -310,7 +310,7 @@ if (!nativeBinding) {
   throw new Error(`Failed to load native binding`)
 }
 
-const { ping, initEngine, loadPhiModel, evalPhiBatch, enumerateActionsBatch, applyActionBatch, inspectCardFlags, evalTeLeafBatch, searchTurnEndsBatch, decideTurnEnd, evalRolloutBatch } = nativeBinding
+const { ping, initEngine, loadPhiModel, evalPhiBatch, enumerateActionsBatch, applyActionBatch, inspectCardFlags, evalTeLeafBatch, searchTurnEndsBatch, decideTurnEnd, evalRolloutBatch, evalMatchesBatch, pairMatchesBatch, harvestCounterfactualBatch, simulateGameDebug, discoverBrilliantMovesBatch, checkAction, decideAction, rankCandidates, compareEvaluations } = nativeBinding
 
 module.exports.ping = ping
 module.exports.initEngine = initEngine
@@ -323,3 +323,12 @@ module.exports.evalTeLeafBatch = evalTeLeafBatch
 module.exports.searchTurnEndsBatch = searchTurnEndsBatch
 module.exports.decideTurnEnd = decideTurnEnd
 module.exports.evalRolloutBatch = evalRolloutBatch
+module.exports.evalMatchesBatch = evalMatchesBatch
+module.exports.pairMatchesBatch = pairMatchesBatch
+module.exports.harvestCounterfactualBatch = harvestCounterfactualBatch
+module.exports.simulateGameDebug = simulateGameDebug
+module.exports.discoverBrilliantMovesBatch = discoverBrilliantMovesBatch
+module.exports.checkAction = checkAction
+module.exports.decideAction = decideAction
+module.exports.rankCandidates = rankCandidates
+module.exports.compareEvaluations = compareEvaluations

@@ -134,6 +134,8 @@ pub fn has_emblem_static(side: &PlayerState, key: &str, reg: &CardRegistry) -> b
   emblem_statics(side, reg).contains(key)
 }
 
+pub const ANA_NAME: &str = "操量的安纳提玛·达斯特迪兹";
+
 /// 获得一个纹章（对齐 `src/core/emblem.js` `gainEmblem`）。
 pub fn gain_emblem(
   player: &mut PlayerState,
@@ -195,6 +197,9 @@ pub fn gain_emblem(
 
   let eid = player.next_eid();
   if let Some(made) = make_emblem(def, reg, eid, Some(stacking), None) {
+    if made.name == ANA_NAME {
+      crate::core::dynamic::add_counter(player, "anaEmblems", 1);
+    }
     player.emblems_mut().push(made);
     EmblemGainResult {
       gained: true,

@@ -1,61 +1,27 @@
-use crate::core::damage::{
-  apply_damage_ops, damage_unit, entrant_matches, expire_marked_deaths, hurt_leader,
-  revert_temp_buffs, DamageOpsResult, DamageOpts,
-};
-use crate::core::draw::{fatigue_damage_sum, simulate_draw_counts};
 use crate::core::dynamic::{
-  fusion_material_ok, gate_passes, play_as_card, play_modes_fixed, reset_turn_counters,
-  summon_hand_copy_pool, uses_enhance, GateCtx, HandCopyEntry, PlayModeOption,
+  effective_cost, fusion_material_ok, gate_passes, has_earth_sigil_slot, has_evidence_amulet_slot,
+  is_earth_sigil_amulet_card, is_evidence_amulet_card,
+  play_as_card, play_modes_fixed, summon_hand_copy_pool, uses_enhance,
+  GateCtx, HandCopyEntry, PlayModeOption,
 };
 use crate::core::effects::{
-  effects_of_card, effects_of_unit, expand_effects, expand_for_emblem_cached_fast,
-  expand_for_unit_cached, expand_for_unit_cached_fast, find_pre_expanded, ExpandOpts,
+  effects_of_card, effects_of_unit,
+  expand_for_unit_cached,
 };
-use crate::core::emblem::tick_emblems;
-use crate::core::fast_ops::{execute_fast_batch, CompiledBatch, FastExecCtx};
-use crate::core::randompick::resolve_random_pick_ops_cow;
-use crate::profile;
 use crate::core::registry::{
-  compute_op_flags, hand_active_bits, op_flags, phase_bits, zone_bit_of_target, zone_bits,
+  phase_bits, zone_bit_of_target, zone_bits,
   zones_mask_of_decl, CardRegistry, StaticCard,
 };
 use crate::core::ruleset::Ruleset;
 use crate::core::state::{
-  empty_arc_str, grant_flags, parse_card_id_num, Action, ActivePlayer, ActorRef, CardType,
-  Emblem, EmblemIdSet, GameState, HandCard, PlayerState, Seat, Unit, UnitRare,
+  grant_flags, Action, ActivePlayer, CardType,
+  Emblem, GameState, HandCard, PlayerState, Seat, Unit,
 };
-use crate::core::states::{attack_policy_of, has_grant, turn_end_hurt_of};
-use crate::core::step_engine::{execute_turn_action, StepEnv};
-use crate::core::summon::apply_summon_ops;
-use crate::core::tohand::{apply_to_hand_ops, ToHandCtx};
-use crate::core::unfired::resolve_unfired_ops;
-use serde_json::{json, Value};
+use crate::core::states::{attack_policy_of, has_grant, is_active_guard, turn_end_hurt_of};
+
+use serde_json::Value;
 use std::borrow::Cow;
-use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, OnceLock};
-
-fn sim_uid_pool() -> &'static [Arc<str>; 64] {
-  static SIM_UID_POOL: OnceLock<[Arc<str>; 64]> = OnceLock::new();
-  SIM_UID_POOL.get_or_init(|| std::array::from_fn(|i| Arc::from(format!("__su{}", i))))
-}
-
-/// 零堆分配获取当前玩家场上唯一 UID：优先从 64 个静态预设 `__su0..__su63` 探查空闲槽位。
-#[inline]
-pub(crate) fn alloc_fast_uid(side: &PlayerState, seq: &mut usize) -> Arc<str> {
-  let pool = sim_uid_pool();
-  for _ in 0..pool.len() {
-    let idx = *seq & 63;
-    *seq = seq.wrapping_add(1);
-    let cand = &pool[idx];
-    let used = side.board.iter().any(|u| u.uid == *cand)
-      || side.amulets.iter().any(|u| u.uid == *cand);
-    if !used {
-      return cand.clone();
-    }
-  }
-  *seq = seq.wrapping_add(1);
-  Arc::from(format!("__su_x_{}", *seq))
-}
+use std::collections::HashSet;
 
 pub fn can_hit_leader(u: &Unit) -> bool {
   if !u.can_attack || u.attack <= 0 {
@@ -85,7 +51,7 @@ pub fn attackable_indices(board: &[Unit], attacker: &Unit) -> Vec<usize> {
   let guards: Vec<usize> = board
     .iter()
     .enumerate()
-    .filter(|(_, m)| has_grant(m, grant_flags::GUARD) && !has_grant(m, grant_flags::STEALTH))
+    .filter(|(_, m)| is_active_guard(m))
     .map(|(i, _)| i)
     .collect();
   if !guards.is_empty() && !has_grant(attacker, grant_flags::IGNORE_GUARD) {
@@ -102,9 +68,7 @@ pub fn attackable_indices(board: &[Unit], attacker: &Unit) -> Vec<usize> {
 pub fn leader_face_damage(state: &GameState) -> i32 {
   let my_board = &state.me.board;
   let opp_board = &state.opponent.board;
-  let guarded = opp_board.iter().any(|m| {
-    m.health > 0 && has_grant(m, grant_flags::GUARD) && !has_grant(m, grant_flags::STEALTH)
-  });
+  let guarded = opp_board.iter().any(|m| m.health > 0 && is_active_guard(m));
   if guarded
     && !my_board
       .iter()
@@ -361,6 +325,7 @@ fn mode_selections_of(
     .and_then(|d| d.get("modeCount"))
     .and_then(|v| v.as_u64())
     .unwrap_or(1) as usize;
+  let k=k+me.and_then(|p|p.counters.get("modeBonus")).copied().unwrap_or(0).max(0) as usize;
   if k <= 1 {
     return ModeSelList::Many(live.into_iter().map(ModeSel::Single).collect());
   }
@@ -478,8 +443,10 @@ fn fill_target_choices(
   if zones_mask == 0 {
     return;
   }
+  let lloyd = opp.board.iter().any(|u| u.cid_num()==90074120 && !u.silenced && u.health>0);
   if (zones_mask & zone_bits::FOE) != 0 {
     for (i, m) in opp.board.iter().enumerate() {
+      if lloyd && (m.cid_num()!=90074120 || m.silenced) {continue}
       if !has_grant(m, grant_flags::AURA) && !has_grant(m, grant_flags::STEALTH) {
         out.push(TargetChoice {
           target_index: i,
@@ -488,7 +455,7 @@ fn fill_target_choices(
       }
     }
   }
-  if (zones_mask & zone_bits::FOE_LEADER) != 0 {
+  if !lloyd && (zones_mask & zone_bits::FOE_LEADER) != 0 {
     out.push(TargetChoice {
       target_index: 0,
       target_zone: Some("foeLeader"),
@@ -587,6 +554,22 @@ fn return_hand_choices_of(card: &HandCard, me: &PlayerState, reg: &CardRegistry)
   (0..hand_len).collect()
 }
 
+fn discard_hand_choices_of(
+  card: &HandCard,
+  hand_index: usize,
+  me: &PlayerState,
+  reg: &CardRegistry,
+) -> Vec<usize> {
+  if !static_card_for_hand(card, reg).is_some_and(|sc| sc.has_chosen_discard) {
+    return Vec::new();
+  }
+  let hand_len = me.hand.as_ref().map_or(0, |h| h.len());
+  if hand_len <= 2 {
+    return Vec::new();
+  }
+  (0..hand_len).filter(|&i| i != hand_index).collect()
+}
+
 fn evolve_replay_modes(
   u: &Unit,
   mode: &str,
@@ -636,6 +619,7 @@ fn evolve_replay_modes(
 fn new_action(action_type: &'static str) -> Action {
   Action {
     action_type: Cow::Borrowed(action_type),
+    fresh_storm_damage: 0,
     hand_index: None,
     card_id: None,
     card_id_num: 0,
@@ -660,6 +644,7 @@ fn new_action(action_type: &'static str) -> Action {
 fn new_action_cow(action_type: Cow<'static, str>) -> Action {
   Action {
     action_type,
+    fresh_storm_damage: 0,
     hand_index: None,
     card_id: None,
     card_id_num: 0,
@@ -715,6 +700,10 @@ pub fn enumerate_actions_into(
 
   let on_field = me.board.len() + me.amulets.len();
   let board_full = on_field >= ruleset.board_max;
+  // 己方已有【证据】或【土之印】栏位时，同类护符入场是合并进那一格（不占新格），满场也能打。
+  let evidence_slot_open = board_full && has_evidence_amulet_slot(me);
+  let earth_kw = ruleset.earth_sigil_keyword();
+  let earth_slot_open = board_full && has_earth_sigil_slot(me, earth_kw);
   let hand = me.hand_slice();
   let mut hand_sc: [Option<&StaticCard>; 16] = [None; 16];
   let mut any_fusion = false;
@@ -730,6 +719,7 @@ pub fn enumerate_actions_into(
 
   // 1. PLAY_CARD
   for (hand_index, card) in hand.iter().enumerate() {
+    if matches!(card.cid_num(),90071210|90071220) {continue;}
     let sc_opt = if hand_index < 16 {
       hand_sc[hand_index]
     } else {
@@ -753,15 +743,37 @@ pub fn enumerate_actions_into(
     } else {
       play_modes_fixed(card, me, reg)
     };
+    let normal_cost_opt = if modes_len > 1 {
+      Some(effective_cost(card, me, reg))
+    } else {
+      None
+    };
     for pm in modes_arr[..modes_len].iter().flatten() {
       if modes_len > 1 {
         may_have_dup = true;
+      }
+      if matches!(pm.mode, "crystallize" | "accelerate")
+        && normal_cost_opt.is_some_and(|nc| me.resource >= nc)
+      {
+        continue;
       }
       if pm.cost > me.resource {
         continue;
       }
       if board_full && matches!(pm.card_type, Some(CardType::Follower) | Some(CardType::Amulet)) {
-        continue;
+        // 例外：证据护符 / 土之印护符合并进已有同类栏位，不占新格。
+        let merges_amulet = pm.card_type == Some(CardType::Amulet)
+          && ((evidence_slot_open
+            && is_evidence_amulet_card(
+              card.tribe.as_deref().map(|v| v.as_slice()),
+              card.keywords.as_slice(),
+              card.card_type,
+            ))
+            || (earth_slot_open
+              && is_earth_sigil_amulet_card(card.keywords.as_slice(), card.card_type, earth_kw)));
+        if !merges_amulet {
+          continue;
+        }
       }
       let as_card: Cow<'_, HandCard> = if pm.mode == "normal" {
         Cow::Borrowed(card.as_ref())
@@ -785,8 +797,61 @@ pub fn enumerate_actions_into(
         base.play_mode = Some(Cow::Borrowed(pm.mode));
       }
 
+      if card.cid_num()==10262310 {
+        for (i,u) in me.board.iter().enumerate() {
+          if u.health>0 && has_grant(u,grant_flags::GUARD) {
+            let mut a=base.clone();
+            a.target_index=Some(i);
+            a.target_zone=Some("own".into());
+            out.push(a);
+          }
+        }
+        continue;
+      }
+      if pm.mode == "normal" && !card.silenced && matches!(card.cid_num(), 10862310 | 90074320 | 90064320) {
+        let mut target = |i, zone: Option<&'static str>| {
+          let mut a = base.clone();
+          a.target_index = Some(i);
+          a.target_zone = zone.map(Cow::Borrowed);
+          out.push(a);
+        };
+        let id = card.cid_num();
+        if id == 10862310 && uses_enhance(card, me, reg) {
+          out.push(base);
+        } else {
+          if id != 90074320 {
+            for (i, u) in opp.board.iter().enumerate() {
+              if u.health > 0 && (id != 10862310 || u.health <= 3)
+                && !has_grant(u, grant_flags::AURA) && !has_grant(u, grant_flags::STEALTH) {
+                target(i, None);
+              }
+            }
+          }
+          if id != 10862310 {
+            for (i, u) in me.board.iter().enumerate() {
+              if u.health > 0 && (id != 90074320 || u.original_cost >= 5) { target(i, Some("own")); }
+            }
+          }
+          if id == 90064320 {
+            for i in 0..me.amulets.len() { target(i, Some("ownAmulet")); }
+            for (i, u) in opp.amulets.iter().enumerate() {
+              if !has_grant(u, grant_flags::AURA) && !has_grant(u, grant_flags::STEALTH) {
+                target(i, Some("foeAmulet"));
+              }
+            }
+          }
+        }
+        continue;
+      }
+
       if sc_fast.is_some_and(|sc| !sc.has_modes) {
-        let zones_mask = sc_fast.unwrap().play_chosen_zones_mask;
+        // Combo is incremented by the play itself, before resolving the effect.
+        let zones_mask = if matches!(card.cid_num(), 10211120 | 10914110)
+          && me.counters.get("combo").copied().unwrap_or(0) >= 2 {
+          0
+        } else {
+          sc_fast.unwrap().play_chosen_zones_mask
+        };
         let stays_on_field =
           matches!(pm.card_type, Some(CardType::Follower) | Some(CardType::Amulet));
         if zones_mask == 0 {
@@ -798,7 +863,9 @@ pub fn enumerate_actions_into(
           }
         }
         let sc_ref = sc_fast.unwrap();
-        let need_hand_choice = sc_ref.has_summon_hand_copy || sc_ref.has_return_hand_to_deck;
+        let need_hand_choice = sc_ref.has_summon_hand_copy
+          || sc_ref.has_return_hand_to_deck
+          || sc_ref.has_chosen_discard;
         if need_hand_choice {
           may_have_dup = true;
         }
@@ -813,7 +880,12 @@ pub fn enumerate_actions_into(
           if !copy_choices.is_empty() {
             copy_choices
           } else {
-            return_hand_choices_of(&as_card, me, reg)
+            let ret_choices = return_hand_choices_of(&as_card, me, reg);
+            if !ret_choices.is_empty() {
+              ret_choices
+            } else {
+              discard_hand_choices_of(&as_card, hand_index, me, reg)
+            }
           }
         };
         if choice_buf.is_empty() {
@@ -845,16 +917,24 @@ pub fn enumerate_actions_into(
       }
 
       if let Some(sc_ref) = sc_fast {
-        if let Some(spec) = sc_ref.modes_spec.as_ref().filter(|s| !s.has_complex_all_gate) {
-          if modes_len > 1 || sc_ref.has_summon_hand_copy || sc_ref.has_return_hand_to_deck {
+        if let Some(spec) = sc_ref.modes_spec.as_ref().filter(|s| !s.has_complex_all_gate && me.counters.get("modeBonus").copied().unwrap_or(0)==0) {
+          if modes_len > 1
+            || sc_ref.has_summon_hand_copy
+            || sc_ref.has_return_hand_to_deck
+            || sc_ref.has_chosen_discard
+          {
             may_have_dup = true;
           }
+          // `mode_count >= live_indices.len()` 只在**多选**时把全部存活分支一次选完。
+          // 单选（modeCount 缺省 = 1）必须走单分支形状（`:i{n}`）：JS 侧
+          // `if (k <= 1) return live.map(...)` 先判单选、再判「全部」，两边顺序不一致时
+          // 同一动作会拼出不同的 action key（`:i0` vs `:I0`），Parity 门禁当场分叉。
           let all_modes = spec.board_card_min.is_some_and(|bm| on_field >= bm)
             || spec.modes_all_gate.as_ref().is_some_and(|g| {
               g.check_no_pay(me, opp, None, Some(&as_card), ruleset, reg, 0)
             })
             || (spec.enhance_all_modes && uses_enhance(&as_card, me, reg))
-            || spec.mode_count >= spec.live_indices.len();
+            || (spec.mode_count > 1 && spec.mode_count >= spec.live_indices.len());
           let use_combos = !all_modes && spec.mode_count > 1 && !spec.combos.is_empty();
           let sel_len = if all_modes {
             1
@@ -887,7 +967,9 @@ pub fn enumerate_actions_into(
           } else {
             fill_target_choices(zones_mask, me, opp, &mut choice_buf);
           }
-          let need_hand_choice = sc_ref.has_summon_hand_copy || sc_ref.has_return_hand_to_deck;
+          let need_hand_choice = sc_ref.has_summon_hand_copy
+            || sc_ref.has_return_hand_to_deck
+            || sc_ref.has_chosen_discard;
           let hand_choices = if !need_hand_choice {
             Vec::new()
           } else {
@@ -895,7 +977,12 @@ pub fn enumerate_actions_into(
             if !copy_choices.is_empty() {
               copy_choices
             } else {
-              return_hand_choices_of(&as_card, me, reg)
+              let ret_choices = return_hand_choices_of(&as_card, me, reg);
+              if !ret_choices.is_empty() {
+                ret_choices
+              } else {
+                discard_hand_choices_of(&as_card, hand_index, me, reg)
+              }
             }
           };
 
@@ -972,8 +1059,9 @@ pub fn enumerate_actions_into(
           }
         }
 
-        let need_hand_choice = sc_fast
-          .is_none_or(|sc| sc.has_summon_hand_copy || sc.has_return_hand_to_deck);
+        let need_hand_choice = sc_fast.is_none_or(|sc| {
+          sc.has_summon_hand_copy || sc.has_return_hand_to_deck || sc.has_chosen_discard
+        });
         let hand_choices = if !need_hand_choice {
           Vec::new()
         } else {
@@ -981,7 +1069,12 @@ pub fn enumerate_actions_into(
           if !copy_choices.is_empty() {
             copy_choices
           } else {
-            return_hand_choices_of(&as_card, me, reg)
+            let ret_choices = return_hand_choices_of(&as_card, me, reg);
+            if !ret_choices.is_empty() {
+              ret_choices
+            } else {
+              discard_hand_choices_of(&as_card, hand_index, me, reg)
+            }
           }
         };
 
@@ -1096,6 +1189,19 @@ pub fn enumerate_actions_into(
     base.card_id = Some(u.card_id.clone());
     base.card_id_num = u.card_id_num;
     base.card_idx = u.card_idx;
+    if u.cid_num()==10352210 {
+      if me.counters.get("modeBonus").copied().unwrap_or(0)>0 {
+        base.mode_indexes=Some(vec![0,1]);
+        out.push(base);
+      } else {
+        for mode in 0..2 {
+          let mut a=base.clone();
+          a.mode_index=Some(mode);
+          out.push(a);
+        }
+      }
+      continue;
+    }
 
     fill_target_choices(zones_mask, me, opp, &mut choice_buf);
     if choice_buf.is_empty() {
@@ -1112,10 +1218,7 @@ pub fn enumerate_actions_into(
   }
 
   // 4. ATTACK（预扫一次敌方守护标志，零 Vec 堆分配）
-  let opp_has_guard = opp
-    .board
-    .iter()
-    .any(|x| has_grant(x, grant_flags::GUARD) && !has_grant(x, grant_flags::STEALTH));
+  let opp_has_guard = opp.board.iter().any(is_active_guard);
   for (attacker_index, m) in me.board.iter().enumerate() {
     if !can_attack_anything(m) {
       continue;
@@ -1123,7 +1226,7 @@ pub fn enumerate_actions_into(
     if attack_policy_of(m).followers {
       if opp_has_guard && !has_grant(m, grant_flags::IGNORE_GUARD) {
         for (target_index, dm) in opp.board.iter().enumerate() {
-          if has_grant(dm, grant_flags::GUARD) && !has_grant(dm, grant_flags::STEALTH) {
+          if is_active_guard(dm) {
             let mut a = new_action("ATTACK");
             a.attacker_index = Some(attacker_index);
             a.target_kind = Some(Cow::Borrowed("UNIT"));
@@ -1148,6 +1251,9 @@ pub fn enumerate_actions_into(
       let mut a = new_action("ATTACK");
       a.attacker_index = Some(attacker_index);
       a.target_kind = Some(Cow::Borrowed("LEADER"));
+      if m.summoned_this_turn == Some(true) && has_grant(m, grant_flags::CAN_HIT_LEADER) {
+        a.fresh_storm_damage = m.attack;
+      }
       out.push(a);
     }
   }
@@ -1177,6 +1283,22 @@ pub fn enumerate_actions_into(
           if u.evolved {
             continue;
           }
+          let mut push_evolution = |a: Action| {
+            if (u.cid_num() == 10913110 || (u.cid_num() == 10753110 && a.mode.as_deref() == Some("super"))) && !u.silenced && u.custom_effects().is_none() {
+              let mut targeted = false;
+              for (j, ally) in me.board.iter().enumerate() {
+                if i != j && ally.health > 0 {
+                  let mut choice = a.clone();
+                  choice.target_index = Some(j);
+                  choice.target_zone = Some(Cow::Borrowed("own"));
+                  out.push(choice);
+                  targeted = true;
+                }
+              }
+              if targeted { return; }
+            }
+            out.push(a);
+          };
           if normal_open && me.ep_remaining > 0 {
             let mut n = 0_usize;
             for sel in evolve_replay_modes(u, "normal", ruleset, reg).into_iter_sels() {
@@ -1186,7 +1308,7 @@ pub fn enumerate_actions_into(
               a.card_idx = u.card_idx;
               a.mode = Some(Cow::Borrowed("normal"));
               apply_mode_sel(&mut a, &sel);
-              out.push(a);
+              push_evolution(a);
             }
             if n > 1 {
               may_have_dup = true;
@@ -1201,7 +1323,7 @@ pub fn enumerate_actions_into(
               a.card_idx = u.card_idx;
               a.mode = Some(Cow::Borrowed("super"));
               apply_mode_sel(&mut a, &sel);
-              out.push(a);
+              push_evolution(a);
             }
             if n > 1 {
               may_have_dup = true;
@@ -1287,1996 +1409,139 @@ pub fn validate_action(
 }
 
 // =========================================================================
-// 浅模拟执行层（对齐 `src/core/legality.js` L54-328 & L1107-1369）
-// =========================================================================
-
-#[derive(Clone, Copy, Default)]
-struct SweepExtra<'a> {
-  only_emblems: Option<&'a EmblemIdSet>,
-  own_turn: Option<bool>,
-  attack_leader: Option<bool>,
-}
-
-fn read_actor_unit<'a>(
-  r: &'a ActorRef,
-  owner: &'a PlayerState,
-  foe: &'a PlayerState,
-) -> Option<&'a Unit> {
-  match r {
-    ActorRef::SelfBoard(uid) => owner.board.iter().find(|u| u.uid == *uid),
-    ActorRef::SelfAmulet(uid) => owner.amulets.iter().find(|u| u.uid == *uid),
-    ActorRef::FoeBoard(uid) => foe.board.iter().find(|u| u.uid == *uid),
-    ActorRef::FoeAmulet(uid) => foe.amulets.iter().find(|u| u.uid == *uid),
-    ActorRef::SelfEmblem(_) => None,
-    ActorRef::Detached(u) => Some(u),
-  }
-}
-
-fn expand_actor_cached_flags<'a>(
-  r: &ActorRef,
-  owner: &PlayerState,
-  phase: &str,
-  who: Option<&str>,
-  reg: &'a CardRegistry,
-) -> (std::borrow::Cow<'a, [Value]>, u16) {
-  let (ops, fl, _) = expand_actor_cached_fast(r, owner, phase, who, reg);
-  (ops, fl)
-}
-
-fn expand_actor_cached_fast<'a>(
-  r: &ActorRef,
-  owner: &PlayerState,
-  phase: &str,
-  who: Option<&str>,
-  reg: &'a CardRegistry,
-) -> (std::borrow::Cow<'a, [Value]>, u16, Option<&'a CompiledBatch>) {
-  match r {
-    ActorRef::SelfBoard(uid) => owner
-      .board
-      .iter()
-      .find(|u| u.uid == *uid)
-      .map_or((std::borrow::Cow::Borrowed(&[]), 0, None), |u| {
-        expand_for_unit_cached_fast(u, phase, who, reg)
-      }),
-    ActorRef::SelfAmulet(uid) => owner
-      .amulets
-      .iter()
-      .find(|u| u.uid == *uid)
-      .map_or((std::borrow::Cow::Borrowed(&[]), 0, None), |u| {
-        expand_for_unit_cached_fast(u, phase, who, reg)
-      }),
-    ActorRef::SelfEmblem(eid) => owner
-      .emblems
-      .iter()
-      .find(|e| e.eid == *eid)
-      .map_or((std::borrow::Cow::Borrowed(&[]), 0, None), |e| {
-        expand_for_emblem_cached_fast(e, phase, who, reg)
-      }),
-    _ => (std::borrow::Cow::Borrowed(&[]), 0, None),
-  }
-}
-
-fn actor_once_per_turn(r: &ActorRef, owner: &PlayerState, reg: &CardRegistry) -> bool {
-  let check_unit = |u: &Unit| -> bool {
-    if u.silenced {
-      return false;
-    }
-    if let Some(c) = u.custom_effects() {
-      return c.get("oncePerTurn").and_then(|v| v.as_bool()) == Some(true);
-    }
-    u.card_idx
-      .and_then(|i| reg.cards.get(i as usize))
-      .or_else(|| if u.card_id.is_empty() { None } else { reg.get_by_id(&u.card_id) })
-      .is_some_and(|sc| sc.once_per_turn)
+// Turn-end preview filters
+fn phase_mask_of_value(eff: &Value) -> u32 {
+  let Some(obj) = eff.as_object() else {
+    return 0;
   };
-  match r {
-    ActorRef::SelfBoard(uid) => owner.board.iter().find(|u| u.uid == *uid).is_some_and(check_unit),
-    ActorRef::SelfAmulet(uid) => owner.amulets.iter().find(|u| u.uid == *uid).is_some_and(check_unit),
-    ActorRef::SelfEmblem(eid) => owner.emblems.iter().find(|e| e.eid == *eid).is_some_and(|e| {
-      if let Some(c) = e.effects.as_ref() {
-        c.get("oncePerTurn").and_then(|v| v.as_bool()) == Some(true)
-      } else {
-        reg.emblem_by_name(&e.name).is_some_and(|ed| ed.once_per_turn)
-      }
-    }),
-    _ => false,
+  let mut mask = 0_u32;
+  let has = |k: &str| obj.get(k).is_some_and(|v| !v.is_null());
+  if has("lastWords") {
+    mask |= phase_bits::LAST_WORDS;
   }
-}
-
-fn actor_is_on_field(r: &ActorRef, owner: &PlayerState) -> bool {
-  match r {
-    ActorRef::SelfBoard(uid) => owner.board.iter().any(|u| u.uid == *uid),
-    ActorRef::SelfAmulet(uid) => owner.amulets.iter().any(|u| u.uid == *uid),
-    ActorRef::SelfEmblem(eid) => owner.emblems.iter().any(|e| e.eid == *eid),
-    _ => false,
+  if has("onTurnEnd") {
+    mask |= phase_bits::ON_TURN_END;
   }
-}
-
-fn actor_sim_fired_has(r: &ActorRef, owner: &PlayerState, phase_key: &str) -> bool {
-  match r {
-    ActorRef::SelfBoard(uid) => owner
-      .board
-      .iter()
-      .find(|u| u.uid == *uid)
-      .is_some_and(|u| u.sim_fired_contains(phase_key)),
-    ActorRef::SelfAmulet(uid) => owner
-      .amulets
-      .iter()
-      .find(|u| u.uid == *uid)
-      .is_some_and(|u| u.sim_fired_contains(phase_key)),
-    ActorRef::SelfEmblem(eid) => owner
-      .emblems
-      .iter()
-      .find(|e| e.eid == *eid)
-      .is_some_and(|e| e.sim_fired.contains(phase_key)),
-    _ => false,
+  if has("onTurnStart") {
+    mask |= phase_bits::ON_TURN_START;
   }
-}
-
-fn actor_sim_fired_mark(r: &ActorRef, owner: &mut PlayerState, phase_key: &str) {
-  match r {
-    ActorRef::SelfBoard(uid) => {
-      if let Some(u) = owner.board_mut().iter_mut().find(|u| u.uid == *uid) {
-        u.rare_mut().sim_fired.insert(phase_key.to_string());
-      }
-    }
-    ActorRef::SelfAmulet(uid) => {
-      if let Some(u) = owner.amulets_mut().iter_mut().find(|u| u.uid == *uid) {
-        u.rare_mut().sim_fired.insert(phase_key.to_string());
-      }
-    }
-    ActorRef::SelfEmblem(eid) => {
-      if let Some(e) = owner.emblems_mut().iter_mut().find(|e| e.eid == *eid) {
-        e.sim_fired.insert(phase_key.to_string());
-      }
-    }
-    _ => {}
+  if has("onOpponentTurnEnd") {
+    mask |= phase_bits::ON_OPPONENT_TURN_END;
   }
-}
-
-fn resolve_unfired_for_actor(ops: Vec<Value>, r: &ActorRef, owner: &mut PlayerState) -> Vec<Value> {
-  if ops.is_empty()
-    || !ops
-      .iter()
-      .any(|op| op.get("op").and_then(|v| v.as_str()) == Some("randomUnfired"))
-  {
-    return ops;
-  }
-  match r {
-    ActorRef::SelfBoard(uid) => {
-      if !owner.board.iter().any(|u| u.uid == *uid) {
-        return resolve_unfired_ops(ops, None, None);
-      }
-      let unfired = owner
-        .board_mut()
-        .iter_mut()
-        .find(|u| u.uid == *uid)
-        .map(|u| &mut u.rare_mut().unfired);
-      resolve_unfired_ops(ops, unfired, None)
-    }
-    ActorRef::SelfAmulet(uid) => {
-      if !owner.amulets.iter().any(|u| u.uid == *uid) {
-        return resolve_unfired_ops(ops, None, None);
-      }
-      let unfired = owner
-        .amulets_mut()
-        .iter_mut()
-        .find(|u| u.uid == *uid)
-        .map(|u| &mut u.rare_mut().unfired);
-      resolve_unfired_ops(ops, unfired, None)
-    }
-    ActorRef::SelfEmblem(eid) => {
-      if !owner.emblems.iter().any(|e| e.eid == *eid) {
-        return resolve_unfired_ops(ops, None, None);
-      }
-      let unfired = owner
-        .emblems_mut()
-        .iter_mut()
-        .find(|e| e.eid == *eid)
-        .map(|e| &mut e.unfired);
-      resolve_unfired_ops(ops, unfired, None)
-    }
-    _ => resolve_unfired_ops(ops, None, None),
-  }
-}
-
-fn actor_same_uid(w: &ActorRef, entrant: Option<&ActorRef>) -> bool {
-  let Some(ent) = entrant else { return false };
-  match (w, ent) {
-    (ActorRef::SelfBoard(a), ActorRef::SelfBoard(b)) => a == b,
-    (ActorRef::SelfAmulet(a), ActorRef::SelfAmulet(b)) => a == b,
-    (ActorRef::SelfAmulet(a), ActorRef::Detached(u)) => !u.uid.is_empty() && a == &u.uid,
-    (ActorRef::SelfBoard(a), ActorRef::Detached(u)) => !u.uid.is_empty() && a == &u.uid,
-    (ActorRef::SelfEmblem(a), ActorRef::SelfEmblem(b)) => a == b,
-    _ => false,
-  }
-}
-
-fn actor_key_str(r: &ActorRef) -> String {
-  match r {
-    ActorRef::SelfBoard(uid) => format!("b:{}", uid),
-    ActorRef::SelfAmulet(uid) => format!("a:{}", uid),
-    ActorRef::SelfEmblem(eid) => format!("e:{}", eid),
-    ActorRef::FoeBoard(uid) => format!("fb:{}", uid),
-    ActorRef::FoeAmulet(uid) => format!("fa:{}", uid),
-    ActorRef::Detached(u) => format!("d:{}", u.uid),
-  }
-}
-
-fn sim_to_hand_with_unit(
-  player: &mut PlayerState,
-  ops: &[Value],
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-  self_unit: Option<&Unit>,
-  foe: Option<&PlayerState>,
-  spent: &HashSet<String>,
-) -> Vec<HandCard> {
-  if !ops
-    .iter()
-    .any(|o| matches!(o.get("op").and_then(|v| v.as_str()), Some("toHand" | "transformHand")))
-  {
-    return Vec::new();
-  }
-  let Some(mut hand_arc) = player.hand.take() else {
-    return Vec::new();
-  };
-  let ctx = ToHandCtx {
-    self_side: Some(player),
-    self_unit,
-    foe,
-    card: None,
-    spent,
-    chosen_hand_index: None,
-  };
-  let hand = Arc::make_mut(&mut hand_arc);
-  let added = apply_to_hand_ops(hand, ops, ruleset, reg, &ctx);
-  player.hand_count = hand.len() as i32;
-  player.hand = Some(hand_arc);
-  added
-}
-
-fn sim_draw(
-  side: &mut PlayerState,
-  mut foe: Option<&mut PlayerState>,
-  ops: &[Value],
-  self_unit: Option<&Unit>,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-  spent: &HashSet<String>,
-) {
-  if ops.is_empty() {
-    return;
-  }
-  {
-    let hc = side.hand.as_ref().map_or(side.hand_count, |h| h.len() as i32);
-    let r = simulate_draw_counts(
-      side.deck_count,
-      hc,
-      ops,
-      ruleset,
-      Some(side),
-      self_unit,
-      foe.as_deref(),
-      "self",
-      spent,
-      reg,
-    );
-    if r.drawn > 0 {
-      if let Some(d) = side.deck_count.as_mut() {
-        *d = (*d - r.drawn).max(0);
-      }
-    }
-    if r.fatigue > 0 {
-      side.health -= fatigue_damage_sum(side.fatigue, r.fatigue);
-      side.fatigue += r.fatigue;
-    }
-  }
-  if let Some(f) = foe.as_deref_mut() {
-    if ops
-      .iter()
-      .any(|o| o.get("op").and_then(|v| v.as_str()) == Some("draw") && o.get("to").and_then(|v| v.as_str()) == Some("foe"))
-    {
-      let hc = f.hand.as_ref().map_or(f.hand_count, |h| h.len() as i32);
-      let r = simulate_draw_counts(
-        f.deck_count,
-        hc,
-        ops,
-        ruleset,
-        Some(side),
-        self_unit,
-        Some(f),
-        "foe",
-        spent,
-        reg,
-      );
-      if r.drawn > 0 {
-        if let Some(d) = f.deck_count.as_mut() {
-          *d = (*d - r.drawn).max(0);
-        }
-      }
-      if r.fatigue > 0 {
-        f.health -= fatigue_damage_sum(f.fatigue, r.fatigue);
-        f.fatigue += r.fatigue;
-      }
-    }
-  }
-}
-
-fn sim_settle_damaged_watchers(
-  me: &mut PlayerState,
-  opp: &mut PlayerState,
-  damaged: &[ActorRef],
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  for a_ref in damaged {
-    let uid = match a_ref {
-      ActorRef::SelfBoard(u) | ActorRef::FoeBoard(u) => u,
-      _ => continue,
-    };
-    if let Some(u) = me.board.iter().find(|x| x.uid == *uid) {
-      if u.health <= 0 {
-        continue;
-      }
-      let ent = ActorRef::SelfBoard(uid.clone());
-      sim_sweep_watchers(
-        me,
-        opp,
-        "onDamaged",
-        &["allyOther", "ally"],
-        Some(&ent),
-        SweepExtra::default(),
-        ruleset,
-        reg,
-      );
-    } else if let Some(u) = opp.board.iter().find(|x| x.uid == *uid) {
-      if u.health <= 0 {
-        continue;
-      }
-      let ent = ActorRef::SelfBoard(uid.clone());
-      sim_sweep_watchers(
-        opp,
-        me,
-        "onDamaged",
-        &["allyOther", "ally"],
-        Some(&ent),
-        SweepExtra::default(),
-        ruleset,
-        reg,
-      );
-    }
-  }
+  mask
 }
 
 #[inline]
-fn sim_side_has_on_damaged(side: &PlayerState, reg: &CardRegistry) -> bool {
-  side
-    .board
-    .iter()
-    .any(|u| unit_has_phase(u, phase_bits::ON_DAMAGED, reg))
-    || side
-      .amulets
-      .iter()
-      .any(|a| unit_has_phase(a, phase_bits::ON_DAMAGED, reg))
-    || side
-      .emblems
-      .iter()
-      .any(|e| emblem_has_phase(e, phase_bits::ON_DAMAGED, reg))
-}
-
-fn sim_last_words(
-  me: &mut PlayerState,
-  opp: &mut PlayerState,
-  deaths: DamageOpsResult,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-  depth: u8,
-) {
-  if depth >= 2 {
-    return;
-  }
-  if deaths.foe_deaths.is_empty()
-    && deaths.self_deaths.is_empty()
-    && (deaths.damaged.is_empty()
-      || (!sim_side_has_on_damaged(me, reg) && !sim_side_has_on_damaged(opp, reg)))
-  {
-    return;
-  }
-  if !deaths.damaged.is_empty() {
-    sim_settle_damaged_watchers(me, opp, &deaths.damaged, ruleset, reg);
-  }
-
-  // foeDeaths -> (self = opp, foe = me)
-  for u in &deaths.foe_deaths {
-    if u.vanished {
-      continue;
-    }
-    let death_summon = u.death_summon_self().and_then(|v| v.as_object());
-    let (cached, _, fast_opt) = expand_for_unit_cached_fast(u, "onDeath", None, reg);
-    if death_summon.is_none() {
-      if let Some(batch) = fast_opt {
-        let su_det_opt = if !batch.summon_ops.is_empty()
-          || !batch.to_hand_ops.is_empty()
-          || !batch.draw_ops.is_empty()
-        {
-          Some(ActorRef::Detached(u.clone()))
-        } else {
-          None
-        };
-        let fctx = FastExecCtx {
-          card: None,
-          entrant: None,
-          self_unit: su_det_opt.as_ref(),
-          attack_target: None,
-          attack_leader: false,
-          chosen_target: None,
-          chosen_zone: None,
-        };
-        let (sub, _) = execute_fast_batch(
-          batch,
-          opp,
-          me,
-          ruleset,
-          reg,
-          &fctx,
-          |_, s| Arc::from(format!("sim-lw-{}-{}-{}", depth, s.board.len(), u.card_id)),
-          true,
-        );
-        sim_last_words(me, opp, sub, ruleset, reg, depth + 1);
-        continue;
-      }
-    }
-    let mut owned_ops: Vec<Value>;
-    let ops: &[Value] = if let Some(ds) = death_summon {
-      owned_ops = cached.into_owned();
-      let mut m = ds.clone();
-      m.insert("op".to_string(), json!("summon"));
-      m.insert("count".to_string(), json!(1));
-      owned_ops.push(Value::Object(m));
-      &owned_ops
-    } else {
-      &cached
-    };
-    if ops.is_empty() {
-      continue;
-    }
-    let mut lw_spent = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut lw_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    let sub = apply_damage_ops(opp, me, ops, None, ruleset, reg, &mut dmg_opts);
-    let mut uid_seq = 0_usize;
-    let base_len = opp.board.len();
-    let cid_s = u.card_id.as_ref();
-    let mut next_uid = || {
-      uid_seq += 1;
-      format!("sim-lw-{}-{}-{}", depth, base_len, cid_s)
-    };
-    let su_det = ActorRef::Detached(u.clone());
-    apply_summon_ops(
-      opp,
-      me,
-      ops,
-      ruleset,
-      reg,
-      &mut next_uid,
-      Some(&su_det),
-      &mut lw_spent,
-      &mut None,
-    );
-    sim_to_hand_with_unit(opp, ops, ruleset, reg, Some(u), Some(me), &lw_spent);
-    sim_draw(opp, Some(me), ops, Some(u), ruleset, reg, &lw_spent);
-    sim_last_words(me, opp, sub, ruleset, reg, depth + 1);
-  }
-
-  // selfDeaths -> (self = me, foe = opp)
-  for u in &deaths.self_deaths {
-    if u.vanished {
-      continue;
-    }
-    let death_summon = u.death_summon_self().and_then(|v| v.as_object());
-    let (cached, _, fast_opt) = expand_for_unit_cached_fast(u, "onDeath", None, reg);
-    if death_summon.is_none() {
-      if let Some(batch) = fast_opt {
-        let su_det_opt = if !batch.summon_ops.is_empty()
-          || !batch.to_hand_ops.is_empty()
-          || !batch.draw_ops.is_empty()
-        {
-          Some(ActorRef::Detached(u.clone()))
-        } else {
-          None
-        };
-        let fctx = FastExecCtx {
-          card: None,
-          entrant: None,
-          self_unit: su_det_opt.as_ref(),
-          attack_target: None,
-          attack_leader: false,
-          chosen_target: None,
-          chosen_zone: None,
-        };
-        let (sub, _) = execute_fast_batch(
-          batch,
-          me,
-          opp,
-          ruleset,
-          reg,
-          &fctx,
-          |_, s| Arc::from(format!("sim-lw-{}-{}-{}", depth, s.board.len(), u.card_id)),
-          true,
-        );
-        sim_last_words(me, opp, sub, ruleset, reg, depth + 1);
-        continue;
-      }
-    }
-    let mut owned_ops: Vec<Value>;
-    let ops: &[Value] = if let Some(ds) = death_summon {
-      owned_ops = cached.into_owned();
-      let mut m = ds.clone();
-      m.insert("op".to_string(), json!("summon"));
-      m.insert("count".to_string(), json!(1));
-      owned_ops.push(Value::Object(m));
-      &owned_ops
-    } else {
-      &cached
-    };
-    if ops.is_empty() {
-      continue;
-    }
-    let mut lw_spent = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut lw_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    let sub = apply_damage_ops(me, opp, ops, None, ruleset, reg, &mut dmg_opts);
-    let mut uid_seq = 0_usize;
-    let base_len = me.board.len();
-    let cid_s = u.card_id.as_ref();
-    let mut next_uid = || {
-      uid_seq += 1;
-      format!("sim-lw-{}-{}-{}", depth, base_len, cid_s)
-    };
-    let su_det = ActorRef::Detached(u.clone());
-    apply_summon_ops(
-      me,
-      opp,
-      ops,
-      ruleset,
-      reg,
-      &mut next_uid,
-      Some(&su_det),
-      &mut lw_spent,
-      &mut None,
-    );
-    sim_to_hand_with_unit(me, ops, ruleset, reg, Some(u), Some(opp), &lw_spent);
-    sim_draw(me, Some(opp), ops, Some(u), ruleset, reg, &lw_spent);
-    sim_last_words(me, opp, sub, ruleset, reg, depth + 1);
-  }
-
-  // 自指 onVanish
-  for u in &deaths.foe_deaths {
-    if !u.vanished {
-      continue;
-    }
-    let ops = expand_for_unit_cached(u, "onVanish", Some("self"), reg);
-    if ops.is_empty() {
-      continue;
-    }
-    let mut vo_spent = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut vo_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    apply_damage_ops(opp, me, &ops, None, ruleset, reg, &mut dmg_opts);
-    let base_len = opp.board.len();
-    let cid_s = u.card_id.as_ref();
-    let mut next_uid = || format!("sim-vo-{}-{}-{}", depth, base_len, cid_s);
-    let su_det = ActorRef::Detached(u.clone());
-    apply_summon_ops(
-      opp,
-      me,
-      &ops,
-      ruleset,
-      reg,
-      &mut next_uid,
-      Some(&su_det),
-      &mut vo_spent,
-      &mut None,
-    );
-    sim_to_hand_with_unit(opp, &ops, ruleset, reg, Some(u), Some(me), &vo_spent);
-    sim_draw(opp, Some(me), &ops, Some(u), ruleset, reg, &vo_spent);
-  }
-  for u in &deaths.self_deaths {
-    if !u.vanished {
-      continue;
-    }
-    let ops = expand_for_unit_cached(u, "onVanish", Some("self"), reg);
-    if ops.is_empty() {
-      continue;
-    }
-    let mut vo_spent = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut vo_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    apply_damage_ops(me, opp, &ops, None, ruleset, reg, &mut dmg_opts);
-    let base_len = me.board.len();
-    let cid_s = u.card_id.as_ref();
-    let mut next_uid = || format!("sim-vo-{}-{}-{}", depth, base_len, cid_s);
-    let su_det = ActorRef::Detached(u.clone());
-    apply_summon_ops(
-      me,
-      opp,
-      &ops,
-      ruleset,
-      reg,
-      &mut next_uid,
-      Some(&su_det),
-      &mut vo_spent,
-      &mut None,
-    );
-    sim_to_hand_with_unit(me, &ops, ruleset, reg, Some(u), Some(opp), &vo_spent);
-    sim_draw(me, Some(opp), &ops, Some(u), ruleset, reg, &vo_spent);
-  }
-
-  // 自己的卡牌消失时广播 onVanish ['ally']
-  for u in &deaths.self_deaths {
-    if !u.vanished {
-      continue;
-    }
-    sim_sweep_watchers(
-      me,
-      opp,
-      "onVanish",
-      &["ally"],
-      None,
-      SweepExtra::default(),
-      ruleset,
-      reg,
-    );
-  }
-}
-
-fn sim_settle_watcher_ops(
-  owner: &mut PlayerState,
-  foe: &mut PlayerState,
-  w: &ActorRef,
-  ops: Cow<'_, [Value]>,
-  ops_flags: u16,
-  fast_opt: Option<&CompiledBatch>,
-  entrant: Option<&ActorRef>,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  let has_unfired = ops
-    .iter()
-    .any(|op| op.get("op").and_then(|v| v.as_str()) == Some("randomUnfired"));
-  if !has_unfired {
-    if let Some(batch) = fast_opt {
-      if batch.summon_ops.is_empty() && batch.to_hand_ops.is_empty() && batch.draw_ops.is_empty() {
-        let fctx = FastExecCtx {
-          card: None,
-          entrant,
-          self_unit: Some(w),
-          attack_target: None,
-          attack_leader: false,
-          chosen_target: None,
-          chosen_zone: None,
-        };
-        let (deaths, _) =
-          execute_fast_batch(batch, owner, foe, ruleset, reg, &fctx, |_, _| empty_arc_str(), false);
-        sim_last_words(owner, foe, deaths, ruleset, reg, 0);
-        return;
-      }
-    }
-  }
-  let resolved_owned: Vec<Value>;
-  let (slice, eff_flags): (&[Value], u16) = if has_unfired {
-    resolved_owned = resolve_unfired_for_actor(ops.into_owned(), w, owner);
-    let fl = compute_op_flags(&resolved_owned);
-    (&resolved_owned, fl)
-  } else {
-    (&ops, ops_flags)
-  };
-
-  if slice.is_empty() {
-    return;
-  }
-
-  // 快路径：无 summon 且无 toHand/transformHand，零分段零克隆直扫
-  if (eff_flags & (op_flags::HAS_SUMMON | op_flags::HAS_TO_HAND)) == 0 {
-    let mut sp = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut sp,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    let deaths = apply_damage_ops(owner, foe, slice, Some(w), ruleset, reg, &mut dmg_opts);
-    sim_last_words(owner, foe, deaths, ruleset, reg, 0);
-    return;
-  }
-
-  let mut summoned: Vec<Unit> = Vec::new();
-  let mut seg: Vec<Value> = Vec::new();
-  let empty_spent = HashSet::new();
-
-  let flush_seg = |seg_buf: &mut Vec<Value>, own: &mut PlayerState, f: &mut PlayerState| {
-    if seg_buf.is_empty() {
-      return;
-    }
-    let mut sp = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut sp,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    let deaths = apply_damage_ops(own, f, seg_buf, Some(w), ruleset, reg, &mut dmg_opts);
-    sim_last_words(own, f, deaths, ruleset, reg, 0);
-    seg_buf.clear();
-  };
-
-  for op in slice {
-    let kind = op.get("op").and_then(|v| v.as_str()).unwrap_or("");
-    if kind == "toHand" || kind == "transformHand" {
-      flush_seg(&mut seg, owner, foe);
-      let su = read_actor_unit(w, owner, foe).cloned();
-      sim_to_hand_with_unit(
-        owner,
-        std::slice::from_ref(op),
-        ruleset,
-        reg,
-        su.as_ref(),
-        Some(foe),
-        &empty_spent,
-      );
-      continue;
-    }
-    if kind != "summon" {
-      seg.push(op.clone());
-      continue;
-    }
-    flush_seg(&mut seg, owner, foe);
-    let mut sp = HashSet::new();
-    let base_len = owner.board.len();
-    let prev_sum_len = summoned.len();
-    let mut next_uid = || format!("sim-w-{}-{}", base_len, prev_sum_len);
-    let added = apply_summon_ops(
-      owner,
-      foe,
-      std::slice::from_ref(op),
-      ruleset,
-      reg,
-      &mut next_uid,
-      None,
-      &mut sp,
-      &mut None,
-    );
-    summoned.extend(added);
-  }
-  flush_seg(&mut seg, owner, foe);
-
-  for u in summoned {
-    if u.card_type == CardType::Amulet {
-      continue;
-    }
-    let ent = ActorRef::SelfBoard(u.uid.clone());
-    sim_fire_unit_enter(owner, foe, &ent, None, ruleset, reg);
-  }
-}
-
-#[inline]
-fn phase_bit_of_key(phase_key: &str) -> u32 {
-  match phase_key {
-    "onTurnEnd" => phase_bits::ON_TURN_END,
-    "onTurnStart" => phase_bits::ON_TURN_START,
-    "onOpponentTurnEnd" => phase_bits::ON_OPPONENT_TURN_END,
-    "onAttack" => phase_bits::ON_ATTACK,
-    "onClash" => phase_bits::ON_CLASH,
-    "onDamaged" => phase_bits::ON_DAMAGED,
-    "onUnitEnter" => phase_bits::ON_UNIT_ENTER,
-    "onPlayMinion" => phase_bits::ON_PLAY_MINION,
-    "onOwnCardPlayed" => phase_bits::ON_OWN_CARD_PLAYED,
-    "onSpellCast" => phase_bits::ON_SPELL_CAST,
-    "onEnhanceUse" => phase_bits::ON_ENHANCE_USE,
-    "onAllyActivate" => phase_bits::ON_ALLY_ACTIVATE,
-    "onVanish" => phase_bits::ON_VANISH,
-    "onFuse" => phase_bits::ON_FUSE,
-    "onLeaderHeal" => phase_bits::ON_LEADER_HEAL,
-    "onTranscend" => phase_bits::ON_TRANSCEND,
-    "onDraw" => phase_bits::ON_DRAW,
-    _ => u32::MAX,
-  }
-}
-
-#[inline]
-fn unit_has_phase(u: &Unit, bit: u32, reg: &CardRegistry) -> bool {
+fn unit_phase_mask(u: &Unit, reg: &CardRegistry) -> u32 {
   if u.silenced {
-    return false;
+    return 0;
   }
-  if u.custom_effects().is_some() {
-    return true;
+  if let Some(ce) = u.custom_effects() {
+    return phase_mask_of_value(ce);
   }
   u.card_idx
     .and_then(|i| reg.cards.get(i as usize))
-    .or_else(|| if u.card_id.is_empty() { None } else { reg.get_by_id(&u.card_id) })
-    .is_some_and(|sc| (sc.phase_mask & bit) != 0)
+    .or_else(|| {
+      if u.card_id.is_empty() {
+        None
+      } else {
+        reg.get_by_id(&u.card_id)
+      }
+    })
+    .map_or(0, |sc| sc.phase_mask)
 }
 
 #[inline]
-fn emblem_has_phase(e: &Emblem, bit: u32, reg: &CardRegistry) -> bool {
+fn emblem_phase_mask(e: &Emblem, reg: &CardRegistry) -> u32 {
   if e.expired {
+    return 0;
+  }
+  if let Some(eff) = e.effects.as_ref() {
+    return phase_mask_of_value(eff);
+  }
+  reg.emblem_by_name(&e.name).map_or(0, |d| d.phase_mask)
+}
+
+/// 快速路径守卫：判定叶面是否需要将状态推进至对手抽卡与回合开始结算后。
+/// 若双方场/护符/纹章及牌库均无跨回合自动变化，返回 `false` 避免无谓克隆。
+pub fn needs_settle_to_opp_draw(state: &GameState, reg: &CardRegistry) -> bool {
+  if state.active_player != ActivePlayer::Me
+    || state.me.health <= 0
+    || state.opponent.health <= 0
+  {
     return false;
   }
-  if e.effects.is_some() {
-    return true;
-  }
-  reg.emblem_by_name(&e.name)
-    .is_some_and(|ed| (ed.phase_mask & bit) != 0)
-}
-
-fn sim_sweep_watchers(
-  owner: &mut PlayerState,
-  foe: &mut PlayerState,
-  phase_key: &str,
-  buckets: &[&str],
-  entrant: Option<&ActorRef>,
-  extra: SweepExtra<'_>,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  let bit = phase_bit_of_key(phase_key);
-  let has_any = bit == u32::MAX
-    || owner.board.iter().any(|u| unit_has_phase(u, bit, reg))
-    || owner.amulets.iter().any(|a| unit_has_phase(a, bit, reg))
-    || owner.emblems.iter().any(|e| emblem_has_phase(e, bit, reg));
-  if !has_any {
-    return;
-  }
-
-  let mut stack_buf: [Option<ActorRef>; 12] = [None, None, None, None, None, None, None, None, None, None, None, None];
-  let mut stack_len = 0_usize;
-  let mut heap_buf: Option<Vec<ActorRef>> = None;
-  let total_est = owner.board.len() + owner.amulets.len() + owner.emblems.len();
-  if total_est > 12 {
-    let mut v = Vec::with_capacity(total_est);
-    for u in owner.board.iter() {
-      if bit == u32::MAX || unit_has_phase(u, bit, reg) {
-        v.push(ActorRef::SelfBoard(u.uid.clone()));
-      }
-    }
-    for a in owner.amulets.iter() {
-      if bit == u32::MAX || unit_has_phase(a, bit, reg) {
-        v.push(ActorRef::SelfAmulet(a.uid.clone()));
-      }
-    }
-    for e in owner.emblems.iter() {
-      if bit == u32::MAX || emblem_has_phase(e, bit, reg) {
-        v.push(ActorRef::SelfEmblem(e.eid));
-      }
-    }
-    heap_buf = Some(v);
-  } else {
-    for u in owner.board.iter() {
-      if bit == u32::MAX || unit_has_phase(u, bit, reg) {
-        stack_buf[stack_len] = Some(ActorRef::SelfBoard(u.uid.clone()));
-        stack_len += 1;
-      }
-    }
-    for a in owner.amulets.iter() {
-      if bit == u32::MAX || unit_has_phase(a, bit, reg) {
-        stack_buf[stack_len] = Some(ActorRef::SelfAmulet(a.uid.clone()));
-        stack_len += 1;
-      }
-    }
-    for e in owner.emblems.iter() {
-      if bit == u32::MAX || emblem_has_phase(e, bit, reg) {
-        stack_buf[stack_len] = Some(ActorRef::SelfEmblem(e.eid));
-        stack_len += 1;
-      }
-    }
-  }
-
-  let mut fired_now: Option<HashSet<String>> = None;
-  let mut iter_handle = |w: ActorRef| {
-    if actor_same_uid(&w, entrant) {
-      return;
-    }
-    if let (Some(only_set), ActorRef::SelfEmblem(eid)) = (extra.only_emblems, &w) {
-      if !only_set.contains(eid) {
-        return;
-      }
-    }
-    let once = actor_once_per_turn(&w, owner, reg);
-    let wk = if once {
-      let s = actor_key_str(&w);
-      if fired_now.as_ref().is_some_and(|set| set.contains(&s))
-        || actor_sim_fired_has(&w, owner, phase_key)
-      {
-        return;
-      }
-      Some(s)
-    } else {
-      None
-    };
-
-    for &who in buckets {
-      if !actor_is_on_field(&w, owner) {
-        break;
-      }
-      let (ops, ops_flags, fast_opt) =
-        expand_actor_cached_fast(&w, owner, phase_key, Some(who), reg);
-      if ops.is_empty() {
-        continue;
-      }
-      if (ops_flags & op_flags::HAS_WHEN) == 0 {
-        sim_settle_watcher_ops(owner, foe, &w, ops, ops_flags, fast_opt, entrant, ruleset, reg);
-        if let Some(ref s) = wk {
-          fired_now.get_or_insert_with(HashSet::new).insert(s.clone());
-          actor_sim_fired_mark(&w, owner, phase_key);
-        }
-      } else {
-        let ent_unit_snap = entrant.and_then(|r| read_actor_unit(r, owner, foe)).cloned();
-        let usable: Vec<Value> = ops
-          .iter()
-          .filter(|o| {
-            let Some(when) = o.get("when").filter(|v| !v.is_null()) else {
-              return true;
-            };
-            if !entrant_matches(when, ent_unit_snap.as_ref(), ruleset) {
-              return false;
-            }
-            if when.get("ownTurn").and_then(|v| v.as_bool()) == Some(true)
-              && extra.own_turn == Some(false)
-            {
-              return false;
-            }
-            if let Some(al) = when.get("attackLeader").and_then(|v| v.as_bool()) {
-              return al == (extra.attack_leader == Some(true));
-            }
-            true
-          })
-          .cloned()
-          .collect();
-        if usable.is_empty() {
-          continue;
-        }
-        let usable_flags = compute_op_flags(&usable);
-        sim_settle_watcher_ops(
-          owner,
-          foe,
-          &w,
-          Cow::Owned(usable),
-          usable_flags,
-          None,
-          entrant,
-          ruleset,
-          reg,
-        );
-        if let Some(ref s) = wk {
-          fired_now.get_or_insert_with(HashSet::new).insert(s.clone());
-          actor_sim_fired_mark(&w, owner, phase_key);
-        }
-      }
-    }
-  };
-
-  if let Some(vec) = heap_buf {
-    for w in vec {
-      iter_handle(w);
-    }
-  } else {
-    for slot in &mut stack_buf[..stack_len] {
-      if let Some(w) = slot.take() {
-        iter_handle(w);
-      }
-    }
-  }
-}
-
-fn sim_apply_hand_passives(
-  owner: &mut PlayerState,
-  phase: &str,
-  entrant: Option<&Unit>,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  let want_mask = hand_active_bits::bit_for_phase(phase) | hand_active_bits::OTHER;
-  let any_ha = owner.hand.as_ref().is_some_and(|hand| {
-    hand.iter().any(|hc| {
-      !hc.silenced
-        && (hc.custom_effects.is_some()
-          || hc
-            .card_idx
-            .and_then(|idx| reg.cards.get(idx as usize))
-            .or_else(|| reg.get_by_id(&hc.card_id))
-            .is_some_and(|sc| {
-              (sc.phase_mask & phase_bits::HAND_ACTIVE) != 0
-                && (sc.hand_active_phase_mask & want_mask) != 0
-            }))
-    })
-  });
-  if !any_ha {
-    return;
-  }
-  let Some(mut hand_arc) = owner.hand.take() else {
-    return;
-  };
-  let hand = Arc::make_mut(&mut hand_arc);
-  for hc in hand.iter_mut() {
-    if hc.silenced {
-      continue;
-    }
-    if hc.custom_effects.is_none() {
-      let has_ha = hc
-        .card_idx
-        .and_then(|idx| reg.cards.get(idx as usize))
-        .or_else(|| reg.get_by_id(&hc.card_id))
-        .is_some_and(|sc| {
-          (sc.phase_mask & phase_bits::HAND_ACTIVE) != 0
-            && (sc.hand_active_phase_mask & want_mask) != 0
-        });
-      if !has_ha {
-        continue;
-      }
-    }
-    let Some(ha) = effects_of_card(hc, reg)
-      .and_then(|e| e.get("handActive"))
-      .and_then(|p| p.get(phase))
-      .and_then(|v| v.as_object())
-      .cloned()
-    else {
-      continue;
-    };
-    if let Some(when) = ha.get("when").filter(|v| !v.is_null()) {
-      if !entrant_matches(when, entrant, ruleset) {
-        continue;
-      }
-    }
-    let hc_mut = Arc::make_mut(hc);
-    if ha.get("swapStats").and_then(|v| v.as_bool()) == Some(true) {
-      std::mem::swap(&mut hc_mut.attack, &mut hc_mut.health);
-    }
-    let ba = ha.get("attackBuff").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
-    let bh = ha.get("healthBuff").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
-    if ba != 0 || bh != 0 {
-      hc_mut.attack += ba;
-      hc_mut.health += bh;
-    }
-    if let Some(c) = ha.get("cost").and_then(|v| v.as_object()) {
-      let now = hc_mut.cost;
-      if let Some(set_to) = c.get("set").and_then(|v| v.as_f64()).filter(|f| f.is_finite()) {
-        hc_mut.cost = (set_to as i32).max(0);
-      } else if let Some(delta) = c
-        .get("delta")
-        .and_then(|v| v.as_f64())
-        .filter(|f| f.is_finite() && *f != 0.0)
-      {
-        hc_mut.cost = (now + (delta as i32)).max(0);
-      }
-    }
-  }
-  owner.hand = Some(hand_arc);
-}
-
-fn sim_fire_unit_enter(
-  me: &mut PlayerState,
-  opp: &mut PlayerState,
-  entrant: &ActorRef,
-  only_emblems: Option<&EmblemIdSet>,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  sim_sweep_watchers(
-    me,
-    opp,
-    "onUnitEnter",
-    &["allyOther", "ally"],
-    Some(entrant),
-    SweepExtra {
-      only_emblems,
-      ..SweepExtra::default()
-    },
-    ruleset,
-    reg,
-  );
-  // 对手视角看到的入场者如果来自 me.board，映射成 FoeBoard；如果是 Detached，直接复用
-  let opp_ent = match entrant {
-    ActorRef::SelfBoard(uid) => ActorRef::FoeBoard(uid.clone()),
-    ActorRef::SelfAmulet(uid) => ActorRef::FoeAmulet(uid.clone()),
-    other => other.clone(),
-  };
-  sim_sweep_watchers(
-    opp,
-    me,
-    "onUnitEnter",
-    &["enemy"],
-    Some(&opp_ent),
-    SweepExtra {
-      only_emblems,
-      own_turn: Some(false),
-      attack_leader: None,
-    },
-    ruleset,
-    reg,
-  );
-}
-
-fn sim_fire_play_minion(
-  me: &mut PlayerState,
-  opp: &mut PlayerState,
-  entrant: &ActorRef,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  sim_sweep_watchers(
-    me,
-    opp,
-    "onPlayMinion",
-    &["allyOther", "ally"],
-    Some(entrant),
-    SweepExtra::default(),
-    ruleset,
-    reg,
-  );
-  let opp_ent = match entrant {
-    ActorRef::SelfBoard(uid) => ActorRef::FoeBoard(uid.clone()),
-    other => other.clone(),
-  };
-  sim_sweep_watchers(
-    opp,
-    me,
-    "onPlayMinion",
-    &["enemy"],
-    Some(&opp_ent),
-    SweepExtra::default(),
-    ruleset,
-    reg,
-  );
-}
-
-fn sim_fire_attack_watchers(
-  me: &mut PlayerState,
-  opp: &mut PlayerState,
-  attacker: &ActorRef,
-  attack_leader: bool,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  let extra = SweepExtra {
-    only_emblems: None,
-    own_turn: None,
-    attack_leader: Some(attack_leader),
-  };
-  sim_sweep_watchers(
-    me,
-    opp,
-    "onAttack",
-    &["allyOther", "ally"],
-    Some(attacker),
-    extra,
-    ruleset,
-    reg,
-  );
-  let opp_att = match attacker {
-    ActorRef::SelfBoard(uid) => ActorRef::FoeBoard(uid.clone()),
-    other => other.clone(),
-  };
-  sim_sweep_watchers(
-    opp,
-    me,
-    "onAttack",
-    &["enemy"],
-    Some(&opp_att),
-    extra,
-    ruleset,
-    reg,
-  );
-}
-
-fn sim_undead_return(
-  me: &mut PlayerState,
-  opp: &mut PlayerState,
-  ops: &[Value],
-  emblems_before: &EmblemIdSet,
-  ruleset: &Ruleset,
-  reg: &CardRegistry,
-) {
-  let mut revived_here: Vec<Unit> = Vec::new();
-  let cap = if ruleset.board_max > 0 {
-    ruleset.board_max
-  } else {
-    5
-  };
-
-  for o in ops {
-    if o.get("op").and_then(|v| v.as_str()) != Some("undeadReturn") {
-      continue;
-    }
-    let Some(limit) = o.get("cost").and_then(|v| v.as_f64()).filter(|f| f.is_finite()) else {
-      continue;
-    };
-    let mut slots = cap.saturating_sub(me.board.len() + me.amulets.len());
-    let mut best: HashMap<String, usize> = HashMap::new();
-    for (idx, r) in me.cold.cemetery_entries.iter().enumerate() {
-      if (r.cost as f64) > limit || r.name.is_empty() {
-        continue;
-      }
-      let replace = match best.get(&r.name) {
-        None => true,
-        Some(&prev_idx) => me.cold.cemetery_entries[prev_idx].cost < r.cost,
-      };
-      if replace {
-        best.insert(r.name.clone(), idx);
-      }
-    }
-    let mut entries: Vec<usize> = best.into_values().collect();
-    entries.sort_by(|&a, &b| {
-      me.cold.cemetery_entries[b]
-        .cost
-        .cmp(&me.cold.cemetery_entries[a].cost)
-    });
-    let want = match o.get("count").and_then(|v| v.as_f64()) {
-      Some(f) if f.is_finite() && f > 0.0 => f as usize,
-      _ => 1,
-    };
-    for got in 0..want {
-      if slots == 0 || got >= entries.len() {
-        break;
-      }
-      slots -= 1;
-      let r = &me.cold.cemetery_entries[entries[got]];
-      revived_here.push(Unit {
-        uid: empty_arc_str(),
-        card_id: Arc::from(r.card_id.as_str()),
-        card_id_num: parse_card_id_num(&r.card_id),
-        card_idx: reg.by_id.get(&r.card_id).copied(),
-        name: Arc::from(r.name.as_str()),
-        cost: r.cost,
-        original_cost: r.cost,
-        attack: r.attack,
-        health: r.max_health,
-        max_health: r.max_health,
-        tribe: Arc::new(r.tribe.clone()),
-        ..Unit::default()
-      });
-    }
-  }
-
-  for u in revived_here {
-    let ent = ActorRef::Detached(u);
-    sim_fire_unit_enter(me, opp, &ent, Some(emblems_before), ruleset, reg);
-  }
-}
-
-fn sim_end_turn(state: &mut GameState, ruleset: &Ruleset, reg: &CardRegistry) {
-  let me = &mut state.me;
-  let opp = Arc::make_mut(&mut state.opponent);
-
-  let mut snapshot: Vec<ActorRef> = Vec::with_capacity(me.board.len() + me.amulets.len() + me.emblems.len());
+  let me = &state.me;
   for u in me.board.iter() {
-    snapshot.push(ActorRef::SelfBoard(u.uid.clone()));
+    if u.health <= 0 {
+      continue;
+    }
+    if (unit_phase_mask(u, reg) & phase_bits::ON_TURN_END) != 0
+      || turn_end_hurt_of(u).is_some()
+      || u.temp_grants != 0
+      || u.temp_attack_times != 0
+      || !u.temp_buffs().is_empty()
+      || u.expire().is_some_and(|ex| ex.at == "ownTurnEnd")
+    {
+      return true;
+    }
   }
   for a in me.amulets.iter() {
-    snapshot.push(ActorRef::SelfAmulet(a.uid.clone()));
+    if !a.destroyed && (unit_phase_mask(a, reg) & phase_bits::ON_TURN_END) != 0 {
+      return true;
+    }
   }
   for e in me.emblems.iter() {
-    snapshot.push(ActorRef::SelfEmblem(e.eid));
+    if (emblem_phase_mask(e, reg) & phase_bits::ON_TURN_END) != 0 {
+      return true;
+    }
   }
 
-  for r in &snapshot {
-    if !actor_is_on_field(r, me) {
+  let opp = &state.opponent;
+  if opp.deck_count.is_some_and(|d| d <= 0) {
+    return true;
+  }
+  const OPP_TIMING: u32 = phase_bits::ON_OPPONENT_TURN_END | phase_bits::ON_TURN_START;
+  for u in opp.board.iter() {
+    if u.health <= 0 {
       continue;
     }
-    let ts_raw = expand_actor_cached_flags(r, me, "onTurnStart", None, reg).0.into_owned();
-    let ts_ops = resolve_unfired_for_actor(ts_raw, r, me);
-    if ts_ops.is_empty() {
-      continue;
-    }
-    let mut ts_spent = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut ts_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    let ts_deaths = apply_damage_ops(me, opp, &ts_ops, Some(r), ruleset, reg, &mut dmg_opts);
-    let base_len = me.board.len();
-    let su_snap = read_actor_unit(r, me, opp).cloned();
-    let cid_s = su_snap
-      .as_ref()
-      .map_or("x", |u| u.card_id.as_ref())
-      .to_string();
-    let mut next_uid = || format!("sim-ts-{}-{}", cid_s, base_len);
-    apply_summon_ops(me, opp, &ts_ops, ruleset, reg, &mut next_uid, Some(r), &mut ts_spent, &mut None);
-    sim_to_hand_with_unit(me, &ts_ops, ruleset, reg, su_snap.as_ref(), Some(opp), &ts_spent);
-    sim_draw(me, Some(opp), &ts_ops, su_snap.as_ref(), ruleset, reg, &ts_spent);
-    sim_last_words(me, opp, ts_deaths, ruleset, reg, 0);
-  }
-
-  for r in &snapshot {
-    if !actor_is_on_field(r, me) {
-      continue;
-    }
-    let te_ops = expand_actor_cached_flags(r, me, "onTurnEnd", None, reg).0;
-    if te_ops.is_empty() {
-      continue;
-    }
-    let mut te_spent = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut te_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    let te_deaths = apply_damage_ops(me, opp, &te_ops, Some(r), ruleset, reg, &mut dmg_opts);
-    let base_len = me.board.len();
-    let su_snap = read_actor_unit(r, me, opp).cloned();
-    let cid_s = su_snap
-      .as_ref()
-      .map_or("x", |u| u.card_id.as_ref())
-      .to_string();
-    let mut next_uid = || format!("sim-te-{}-{}", cid_s, base_len);
-    apply_summon_ops(me, opp, &te_ops, ruleset, reg, &mut next_uid, Some(r), &mut te_spent, &mut None);
-    sim_to_hand_with_unit(me, &te_ops, ruleset, reg, su_snap.as_ref(), Some(opp), &te_spent);
-    sim_draw(me, Some(opp), &te_ops, su_snap.as_ref(), ruleset, reg, &te_spent);
-    sim_last_words(me, opp, te_deaths, ruleset, reg, 0);
-  }
-
-  for r in &snapshot {
-    if !actor_is_on_field(r, me) {
-      continue;
-    }
-    let ote_ops = expand_actor_cached_flags(r, me, "onOpponentTurnEnd", None, reg).0;
-    if ote_ops.is_empty() {
-      continue;
-    }
-    let mut ote_spent = HashSet::new();
-    let mut dmg_opts = DamageOpts {
-      card: None,
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: &mut ote_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target: None,
-      chosen_zone: None,
-    };
-    let ote_deaths = apply_damage_ops(me, opp, &ote_ops, Some(r), ruleset, reg, &mut dmg_opts);
-    let base_len = me.board.len();
-    let su_snap = read_actor_unit(r, me, opp).cloned();
-    let cid_s = su_snap
-      .as_ref()
-      .map_or("emb", |u| if u.card_id.is_empty() { "emb" } else { u.card_id.as_ref() })
-      .to_string();
-    let mut next_uid = || format!("sim-ote-{}-{}", cid_s, base_len);
-    apply_summon_ops(me, opp, &ote_ops, ruleset, reg, &mut next_uid, Some(r), &mut ote_spent, &mut None);
-    sim_to_hand_with_unit(me, &ote_ops, ruleset, reg, su_snap.as_ref(), Some(opp), &ote_spent);
-    sim_draw(me, Some(opp), &ote_ops, su_snap.as_ref(), ruleset, reg, &ote_spent);
-    sim_last_words(me, opp, ote_deaths, ruleset, reg, 0);
-  }
-
-  if me.amulets.iter().any(|a| a.countdown.is_some()) {
-    let mut dying = Vec::new();
-    let ams = me.amulets_mut();
-    let mut i = 0;
-    while i < ams.len() {
-      if let Some(cd) = ams[i].countdown {
-        let next = cd - 1;
-        ams[i].countdown = Some(next);
-        if next <= 0 {
-          dying.push(ams.remove(i));
-          continue;
-        }
-      }
-      i += 1;
-    }
-    if !dying.is_empty() {
-      sim_last_words(
-        me,
-        opp,
-        DamageOpsResult {
-          foe_deaths: Vec::new(),
-          self_deaths: dying,
-          damaged: Vec::new(),
-        },
-        ruleset,
-        reg,
-        0,
-      );
-    }
-  }
-
-  {
-    let expired = tick_emblems(me);
-    if !expired.is_empty() {
-      let carriers: Vec<Unit> = expired
-        .into_iter()
-        .map(|e| {
-          let eff = e
-            .effects
-            .or_else(|| reg.emblem_by_name(&e.name).and_then(|d| d.raw_effects.clone()));
-          Unit {
-            name: Arc::from(e.name.as_str()),
-            card_type: CardType::Emblem,
-            vanished: false,
-            rare: eff.map(|v| {
-              Box::new(UnitRare {
-                custom_effects: Some(Arc::new(v)),
-                ..UnitRare::default()
-              })
-            }),
-            ..Unit::default()
-          }
-        })
-        .collect();
-      sim_last_words(
-        me,
-        opp,
-        DamageOpsResult {
-          foe_deaths: Vec::new(),
-          self_deaths: carriers,
-          damaged: Vec::new(),
-        },
-        ruleset,
-        reg,
-        0,
-      );
-    }
-  }
-
-  me.cold_mut().attacked_leader_last_turn = me.attacked_leader_this_turn;
-  me.attacked_leader_this_turn = false;
-
-  if me.board.iter().any(|u| u.health > 0 && turn_end_hurt_of(u).is_some()) {
-    let mut hurt_uids: HashSet<Arc<str>> = HashSet::new();
-    for i in 0..me.board.len() {
-      if me.board[i].health <= 0 {
-        continue;
-      }
-      let Some(debt) = turn_end_hurt_of(&me.board[i]) else {
-        continue;
-      };
-      hurt_uids.insert(me.board[i].uid.clone());
-      if debt.leader > 0 {
-        hurt_leader(me, debt.leader);
-        me.health = me.health.max(0);
-      }
-      let brd = me.board_mut();
-      if debt.unit > 0 {
-        damage_unit(&mut brd[i], debt.unit);
-      }
-      if brd[i].turn_end_hurt().is_some() {
-        brd[i].rare_mut().turn_end_hurt = None;
-      }
-    }
-    if !hurt_uids.is_empty() {
-      let mut dead = Vec::new();
-      if me.board.iter().any(|u| hurt_uids.contains(&u.uid) && u.health <= 0) {
-        let brd = me.board_mut();
-        let mut i = 0;
-        while i < brd.len() {
-          if hurt_uids.contains(&brd[i].uid) && brd[i].health <= 0 {
-            dead.push(brd.remove(i));
-          } else {
-            i += 1;
-          }
-        }
-      }
-      if !dead.is_empty() {
-        sim_last_words(
-          me,
-          opp,
-          DamageOpsResult {
-            foe_deaths: Vec::new(),
-            self_deaths: dead,
-            damaged: Vec::new(),
-          },
-          ruleset,
-          reg,
-          0,
-        );
-      }
-    }
-  }
-
-  revert_temp_buffs(me);
-  if !me.board.is_empty() {
-    for u in me.board_mut().iter_mut() {
-      u.summoned_this_turn = Some(false);
-      u.has_attacked_this_turn = false;
-      u.attacked_this_turn = false;
-      u.attacks_left = u.attacks_per_turn.max(1);
-      u.can_attack = u.attack > 0;
-    }
-  }
-  me.attacked_this_turn = false;
-
-  {
-    let expiring = expire_marked_deaths(me, "ownTurnEnd");
-    if !expiring.is_empty() {
-      sim_last_words(
-        me,
-        opp,
-        DamageOpsResult {
-          foe_deaths: Vec::new(),
-          self_deaths: expiring,
-          damaged: Vec::new(),
-        },
-        ruleset,
-        reg,
-        0,
-      );
-    }
-  }
-  reset_turn_counters(me, ruleset);
-  state.active_player = match state.active_player {
-    ActivePlayer::Me => ActivePlayer::Opponent,
-    ActivePlayer::Opponent => ActivePlayer::Me,
-  };
-}
-
-#[derive(Default)]
-struct ShallowEnv {
-  pending_play_deaths: Option<DamageOpsResult>,
-  uid_seq: usize,
-}
-
-impl StepEnv for ShallowEnv {
-  fn strict_checks(&self) -> bool {
-    false
-  }
-
-  fn seat(&self) -> &str {
-    "first"
-  }
-
-  fn destroy_before_activate_watchers(&self) -> bool {
-    true
-  }
-
-  fn pay_resource(&self, self_side: &mut PlayerState, pay: i32, _ruleset: &Ruleset) {
-    self_side.resource -= pay;
-  }
-
-  fn next_uid(&mut self, _tag: &str, _card_id: &str, self_side: &PlayerState) -> Arc<str> {
-    alloc_fast_uid(self_side, &mut self.uid_seq)
-  }
-
-  fn set_pending_play_deaths(&mut self, deaths: DamageOpsResult) {
-    self.pending_play_deaths = Some(deaths);
-  }
-
-  fn expand_play_ops<'a>(
-    &self,
-    as_card: &HandCard,
-    action: &Action,
-    enhanced: Option<i32>,
-    reg: &'a CardRegistry,
-  ) -> (Cow<'a, [Value]>, u16, Option<&'a CompiledBatch>) {
-    let sc_opt = if as_card.silenced || as_card.custom_effects.is_some() {
-      None
-    } else {
-      as_card
-        .card_idx
-        .and_then(|i| reg.cards.get(i as usize))
-        .or_else(|| {
-          if as_card.card_id.is_empty() {
-            None
-          } else {
-            reg.get_by_id(&as_card.card_id)
-          }
-        })
-    };
-
-    if let Some(sc) = sc_opt {
-      let cached = if enhanced.is_none() {
-        if let Some(mis) = action.mode_indexes.as_deref() {
-          if sc
-            .modes_spec
-            .as_ref()
-            .is_some_and(|ms| ms.live_indices.as_slice() == mis)
-          {
-            sc.pre_expanded_all_modes.as_ref()
-          } else {
-            None
-          }
-        } else if !sc.has_modes {
-          find_pre_expanded(&sc.pre_expanded, "onPlay", None)
-        } else {
-          let mi = action.mode_index.unwrap_or(0);
-          let idx = if mi < sc.pre_expanded_modes.len() {
-            mi
-          } else {
-            0
-          };
-          sc.pre_expanded_modes.get(idx)
-        }
-      } else {
-        None
-      };
-      if let Some(entry) = cached {
-        if (entry.flags & op_flags::HAS_RANDOM_PICK) == 0 {
-          return (
-            Cow::Borrowed(entry.ops.as_slice()),
-            entry.flags,
-            entry.fast.as_deref(),
-          );
-        }
-        let resolved =
-          resolve_random_pick_ops_cow(Cow::Borrowed(entry.ops.as_slice()), &mut None, None);
-        let fl = match &resolved {
-          Cow::Borrowed(_) => entry.flags,
-          Cow::Owned(v) => compute_op_flags(v),
-        };
-        return (resolved, fl, None);
-      }
-      if let Some(paid) = enhanced {
-        if action.mode_index.is_none() && action.mode_indexes.is_none() && !sc.has_modes {
-          if let Some(e) = sc.pre_expanded_enhances.iter().find(|e| e.cost == paid) {
-            if (e.flags & op_flags::HAS_RANDOM_PICK) == 0 {
-              return (Cow::Borrowed(e.ops.as_slice()), e.flags, e.fast.as_deref());
-            }
-            let resolved =
-              resolve_random_pick_ops_cow(Cow::Borrowed(e.ops.as_slice()), &mut None, None);
-            let fl = match &resolved {
-              Cow::Borrowed(_) => e.flags,
-              Cow::Owned(v) => compute_op_flags(v),
-            };
-            return (resolved, fl, None);
-          }
-        }
-      }
-    }
-
-    let raw = expand_effects(
-      effects_of_card(as_card, reg),
-      &ExpandOpts {
-        chosen_target: action.target_index,
-        chosen_zone: action.target_zone.as_deref(),
-        mode_index: action.mode_index,
-        mode_indexes: action.mode_indexes.as_deref(),
-        enhance_paid: enhanced,
-        enhance_bool: enhanced.is_some(),
-        ..ExpandOpts::default()
-      },
-      reg,
-    );
-    let resolved = resolve_random_pick_ops_cow(Cow::Owned(raw), &mut None, None);
-    let fl = compute_op_flags(&resolved);
-    (resolved, fl, None)
-  }
-
-  fn run_play_damage(
-    &mut self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    ops: &[Value],
-    card: &HandCard,
-    self_unit: Option<&ActorRef>,
-    chosen_target: Option<usize>,
-    chosen_zone: Option<&str>,
-    batch_spent: &mut HashSet<String>,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    let mut dmg_opts = DamageOpts {
-      card: Some(card),
-      entrant: None,
-      attack_target: None,
-      attack_leader: false,
-      skip_after_undead_return: false,
-      spent: batch_spent,
-      hand_cards_own: None,
-      hand_cards_foe: None,
-      chosen_target,
-      chosen_zone,
-    };
-    self.pending_play_deaths = Some(apply_damage_ops(
-      me,
-      opp,
-      ops,
-      self_unit,
-      ruleset,
-      reg,
-      &mut dmg_opts,
-    ));
-  }
-
-  fn after_play_summon(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    added: &[Unit],
-    ops: &[Value],
-    emblems_before: &EmblemIdSet,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    for u in added {
-      if u.card_type == CardType::Amulet || u.health <= 0 {
-        continue;
-      }
-      let ent = ActorRef::SelfBoard(u.uid.clone());
-      sim_fire_unit_enter(me, opp, &ent, Some(emblems_before), ruleset, reg);
-    }
-    sim_undead_return(me, opp, ops, emblems_before, ruleset, reg);
-  }
-
-  fn after_play_to_hand(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    ops: &[Value],
-    batch_spent: &HashSet<String>,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    sim_draw(me, Some(opp), ops, None, ruleset, reg, batch_spent);
-  }
-
-  fn flush_play_deaths(
-    &mut self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    if let Some(deaths) = self.pending_play_deaths.take() {
-      sim_last_words(me, opp, deaths, ruleset, reg, 0);
-    }
-  }
-
-  fn settle_deaths(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    role: &str,
-    deaths: DamageOpsResult,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    if deaths.foe_deaths.is_empty()
-      && deaths.self_deaths.is_empty()
-      && (deaths.damaged.is_empty()
-        || (!sim_side_has_on_damaged(me, reg) && !sim_side_has_on_damaged(opp, reg)))
+    if (unit_phase_mask(u, reg) & OPP_TIMING) != 0
+      || u.expire().is_some_and(|ex| ex.at == "opponentTurnEnd")
     {
-      return;
-    }
-    if role == "foe" {
-      sim_last_words(opp, me, deaths, ruleset, reg, 0);
-    } else {
-      sim_last_words(me, opp, deaths, ruleset, reg, 0);
+      return true;
     }
   }
-
-  fn fire_unit_enter(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    entrant: &ActorRef,
-    only_emblems: Option<&EmblemIdSet>,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    sim_fire_unit_enter(me, opp, entrant, only_emblems, ruleset, reg);
-  }
-
-  fn fire_play_minion(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    entrant: &ActorRef,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    sim_fire_play_minion(me, opp, entrant, ruleset, reg);
-  }
-
-  fn fire_attack_watchers(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    attacker: &ActorRef,
-    attack_leader: bool,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    sim_fire_attack_watchers(me, opp, attacker, attack_leader, ruleset, reg);
-  }
-
-  fn sweep_watchers(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    phase_key: &str,
-    buckets: &[&str],
-    entrant: Option<&ActorRef>,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    sim_sweep_watchers(
-      me,
-      opp,
-      phase_key,
-      buckets,
-      entrant,
-      SweepExtra::default(),
-      ruleset,
-      reg,
-    );
-  }
-
-  fn apply_hand_passives(
-    &self,
-    owner: &mut PlayerState,
-    phase: &str,
-    entrant: Option<&ActorRef>,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    let ent_u = entrant.and_then(|r| match r {
-      ActorRef::Detached(u) => Some(u),
-      _ => None,
-    });
-    sim_apply_hand_passives(owner, phase, ent_u, ruleset, reg);
-  }
-
-  fn on_earth_rite_self(
-    &self,
-    me: &mut PlayerState,
-    _foe_arc: &mut Arc<PlayerState>,
-    delta: i32,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    // `role == "self"` 分支只碰己方手牌被动，`_opp` 从未被读，
-    // 因此无需 `Arc::make_mut(&mut state.opponent)` 触发对手态 COW。
-    for _ in 0..delta {
-      sim_apply_hand_passives(me, "onEarthRite", None, ruleset, reg);
+  for a in opp.amulets.iter() {
+    if a.destroyed {
+      continue;
+    }
+    if (unit_phase_mask(a, reg) & OPP_TIMING) != 0
+      || a.countdown.is_some_and(|cd| cd <= 1)
+    {
+      return true;
     }
   }
-
-  fn after_activate_to_hand(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    ops: &[Value],
-    act_spent: &HashSet<String>,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    sim_draw(me, Some(opp), ops, None, ruleset, reg, act_spent);
-  }
-
-  fn after_evolve_summon(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    evo_added: &[Unit],
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    for a in evo_added {
-      if a.card_type != CardType::Amulet {
-        let ent = ActorRef::SelfBoard(a.uid.clone());
-        sim_fire_unit_enter(me, opp, &ent, None, ruleset, reg);
-      }
+  for e in opp.emblems.iter() {
+    let m = emblem_phase_mask(e, reg);
+    if (m & OPP_TIMING) != 0
+      || (e.countdown.is_some_and(|cd| cd <= 1) && (m & phase_bits::LAST_WORDS) != 0)
+    {
+      return true;
     }
   }
-
-  fn after_evolve_to_hand(
-    &self,
-    me: &mut PlayerState,
-    opp: &mut PlayerState,
-    evo_ops: &[Value],
-    evo_spent: &HashSet<String>,
-    evo_deaths: DamageOpsResult,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    sim_draw(me, Some(opp), evo_ops, None, ruleset, reg, evo_spent);
-    sim_last_words(me, opp, evo_deaths, ruleset, reg, 0);
-  }
-
-  fn on_earth_rite(
-    &self,
-    me: &mut PlayerState,
-    _opp: &mut PlayerState,
-    role: &str,
-    delta: i32,
-    ruleset: &Ruleset,
-    reg: &CardRegistry,
-  ) {
-    if role != "self" {
-      return;
-    }
-    for _ in 0..delta {
-      sim_apply_hand_passives(me, "onEarthRite", None, ruleset, reg);
-    }
-  }
-
-  fn on_end_turn(&self, state: &mut GameState, ruleset: &Ruleset, reg: &CardRegistry) {
-    sim_end_turn(state, ruleset, reg);
-  }
+  false
 }
 
-/// 本地浅模拟（对齐 `src/core/legality.js` `applyActionLocally`）。
+pub fn settle_to_opp_draw(state: &GameState, ruleset: &Ruleset, reg: &CardRegistry) -> GameState {
+  crate::core::turn_engine::TurnEngine::projected_step(state, &crate::sim::decider::end_turn_action(), ruleset, reg, true)
+}
+
 pub fn apply_action_locally(
   state: &GameState,
   action: &Action,
   ruleset: &Ruleset,
   reg: &CardRegistry,
 ) -> GameState {
-  let mut next = {
-    let _t = profile::scope(profile::Bucket::ApplyClone);
-    state.clone()
-  };
-  {
-    let _t = profile::scope(profile::Bucket::ApplyExec);
-    let mut env = ShallowEnv::default();
-    execute_turn_action(&mut next, action, ruleset, reg, &mut env);
-  }
-  next
+  crate::core::turn_engine::TurnEngine::projected_step(state,action,ruleset,reg,false)
 }

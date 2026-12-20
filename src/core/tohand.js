@@ -249,18 +249,17 @@ export function applyToHandOps(hand, ops, ruleset, opts = {}) {
         keywords: (() => {
           const kws = Array.isArray(op.keywords) ? op.keywords.slice() : [];
           // 「将1张『X』加入手牌，【连击_3】使其获得【K】」（潜伏者 10912110）：
-          // 「其」指的就是这次新加入的那一张，所以关键词必须落在**本次产物**上，
-          // 不能去改手牌里既有的同名卡。op.gate 已在上面判过，进到这里就是成立。
-          // 与 applyDrawOps 的 `handKeyword` 同一语义、同一复制方式（绝不就地 push，
-          // 那会改到卡库共享的 keywords 数组）。
+          // 「其」指这次新产出的那一张，所以关键词是手牌产物的属性，不是卡库的属性。
+          // 落地在 core/tohand.js 的 intoHand：复制 keywords 再追加，不改卡库共享数组。
           const extra = typeof op.handKeyword === 'string' ? op.handKeyword : '';
           if (extra && !kws.includes(extra)) kws.push(extra);
-          return kws;
+          return op.loseLastWords === true ? kws.filter((k) => k !== '谢幕曲') : kws;
         })(),
         // 身份必须补：op 里通常只内联了费用/类型/身材，tribe 缺失会让
         // 「玛纳利亚·法术费用-1」这类限定降费找不到目标。
         cls: typeof op.cls === 'string' && op.cls ? op.cls : (meta?.cls ?? ''),
         tribe: Array.isArray(op.tribe) ? op.tribe.slice() : [].concat(meta?.tribe ?? []),
+        ...(op.loseLastWords === true ? { noLastWords: true } : {}),
       };
       hand.push(card);
       added.push(card);

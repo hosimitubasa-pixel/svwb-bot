@@ -1,0 +1,89 @@
+{
+  "id": "zzzzz-meta-精灵-异形连击妖",
+  "name": "异形连击妖",
+  "nameJa": "生命蒔く異形コンボエルフ",
+  "class": "精灵",
+  "archetype": "combo",
+  "prior": 0.15,
+  "source": "community-10th",
+  "signature": [
+    "操量的安纳提玛·达斯特迪兹",
+    "冰界鹿王",
+    "离合有终·赛德斯&梅希亚",
+    "播撒生命的异形",
+    "咆哮狼人"
+  ],
+  "winCondition": "前期依靠发芽组员、根延潜伏者与枝叶大姐大低费站场过渡，进化回合拍出操量的安纳提玛·达斯特迪兹叠加纹章强化牌库随从，8 费起利用播撒生命的异形入场与超进化连续从牌库顶直接召唤并展开赛德斯&梅希亚、咆哮狼人、和气蔼蔼的妖精与冰界鹿王完成爆发制胜。",
+  "counterplay": [
+    "前期抢血并清理低费连击垫子，在 8 费播撒生命的异形回合前保持场压与足够血线/守护墙。"
+  ],
+  "avgCost": 3.85,
+  "costCurve": {
+    "1": 8,
+    "2": 11,
+    "3": 6,
+    "4": 3,
+    "5": 3,
+    "6": 6,
+    "7": 3
+  },
+  "totalCards": 40,
+  "cards": [
+    { "id": "10811130", "name": "忧郁少女·莫埃尔", "count": 3 },
+    { "id": "10911110", "name": "发芽组员", "count": 3 },
+    { "id": "11003210", "name": "理想国·涅格尔赫亚", "count": 2 },
+    { "id": "10503210", "name": "大游戏世界", "count": 2 },
+    { "id": "10912110", "name": "根延潜伏者", "count": 3 },
+    { "id": "10913110", "name": "枝叶大姐大", "count": 3 },
+    { "id": "10514120", "name": "虫风花·魅禄", "count": 3 },
+    { "id": "10914110", "name": "烟管的罪人·曲千代", "count": 3 },
+    { "id": "10714110", "name": "操量的安纳提玛·达斯特迪兹", "count": 3 },
+    { "id": "10512120", "name": "和气蔼蔼的妖精", "count": 3 },
+    { "id": "10612120", "name": "咆哮狼人", "count": 3 },
+    { "id": "10714120", "name": "冰界鹿王", "count": 3 },
+    { "id": "10814110", "name": "离合有终·赛德斯&梅希亚", "count": 3 },
+    { "id": "11014120", "name": "播撒生命的异形", "count": 3 }
+  ],
+  "actionTuning": {
+    "evolveKeyCards": [
+      "11014120",
+      "10714120",
+      "10914110"
+    ],
+    "superKeyBias": 10,
+    "innerComboBias": 60,
+    "comboFiredBias": 12,
+    "earlyAtkTradeWeight": 0,
+    "endTurnBiasPerAtk": -8,
+    "comboGateDrawWait": 25,
+    "anathemaCards": [
+      "10714110"
+    ],
+    "anathemaPlayAnaBias": 20,
+    "anathemaEvoMissingBias": 20,
+    "moelReturnPreferBias": 5,
+    "moelReturnPreferMaxTurn": 2,
+    "moelReturnTierPenalty": 8,
+    "moelReturnHighCostGap": -1,
+    "moelReturnTierUntilEvolve": 1,
+    "moelReturnTierCards": [
+      "10814110",
+      "11014120"
+    ],
+    "moelReturnForceUnbuffedCards": [
+      "10814110",
+      "11014120"
+    ],
+    "moelReturnForceMaxTurn": 5,
+    "comboBlankPenalty": 150,
+    "emblemComboBias": 0,
+    "anathemaPlayAnaMinTurn": 5,
+    "anathemaPlayAnaMinTurnSecond": 4
+  },
+  "phiKeyCards": [
+    "11014120",
+    "10714120",
+    "10814110",
+    "10914110"
+  ]
+}

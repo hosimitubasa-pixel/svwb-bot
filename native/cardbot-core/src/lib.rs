@@ -1,6 +1,12 @@
+mod decision_api;
+pub use decision_api::{check_action, decide_action, rank_candidates};
+pub use sim::compare::compare_evaluations;
 pub mod core;
 pub mod decide;
 pub mod profile;
+pub mod sim;
+pub mod allstar;
+pub mod twopick;
 
 /// 全局分配器：mimalloc 取代 Windows 默认 LFH 堆。搜索热点里 `GameState::clone()`
 /// （`Arc::make_mut`）与大量短命 `Vec`/`String` 走这条路径，默认堆抖动明显。
@@ -17,7 +23,14 @@ use crate::decide::phi_vector::{phi_vector, phi_vector_score, IDX_TERMINAL};
 use crate::decide::rollout::{decide_rollout, RolloutDecision, RolloutOpts};
 use crate::decide::te_leaf::{eval_te_leaf, TeLeafConfig, TeRootSnapshot};
 use crate::decide::turn_ends::{enumerate_turn_ends, TurnEndsOpts, TurnEndsResult};
-use napi_derive::napi;
+#[cfg(feature = "node")]
+mod node;
+
+type EngineResult<T> = Result<T, String>;
+
+fn engine_error(message: impl Into<String>) -> String {
+  message.into()
+}
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -38,14 +51,14 @@ fn engine_slot() -> &'static RwLock<Option<Arc<EngineHandle>>> {
   ENGINE.get_or_init(|| RwLock::new(None))
 }
 
-fn current_engine() -> napi::Result<Arc<EngineHandle>> {
+fn current_engine() -> EngineResult<Arc<EngineHandle>> {
   let guard = engine_slot()
     .read()
-    .map_err(|_| napi::Error::from_reason("引擎状态锁中毒"))?;
+    .map_err(|_| engine_error("引擎状态锁中毒"))?;
   guard
     .as_ref()
     .cloned()
-    .ok_or_else(|| napi::Error::from_reason("引擎尚未初始化，请先调用 initEngine"))
+    .ok_or_else(|| engine_error("引擎尚未初始化，请先调用 initEngine"))
 }
 
 #[derive(Deserialize, Default)]
@@ -82,18 +95,16 @@ struct EvalBatchResultItem {
   model_scores: HashMap<String, f64>,
 }
 
-#[napi]
 pub fn ping() -> String {
   "cardbot-core ok".to_string()
 }
 
-#[napi]
-pub fn init_engine(cfg_json: String) -> napi::Result<String> {
+pub fn init_engine(cfg_json: String) -> EngineResult<String> {
   let cfg: InitConfig = if cfg_json.trim().is_empty() {
     InitConfig::default()
   } else {
     serde_json::from_str(&cfg_json)
-      .map_err(|e| napi::Error::from_reason(format!("initEngine 配置 JSON 解析失败: {}", e)))?
+      .map_err(|e| engine_error(format!("initEngine 配置 JSON 解析失败: {}", e)))?
   };
 
   let cards_path = cfg
@@ -110,15 +121,15 @@ pub fn init_engine(cfg_json: String) -> napi::Result<String> {
     .unwrap_or("data/rulesets/svwb.json");
 
   let mut registry = CardRegistry::load_from_paths(Path::new(cards_path), Path::new(emblems_path))
-    .map_err(napi::Error::from_reason)?;
+    .map_err(engine_error)?;
   let ruleset = Ruleset::load_from_path(Path::new(ruleset_path))
-    .map_err(napi::Error::from_reason)?;
+    .map_err(engine_error)?;
   registry.compile_fast_batches(&ruleset);
 
   let mut models_map = HashMap::new();
   let mut loaded_keys = Vec::new();
   for (key, path) in cfg.models {
-    let model = PhiModel::load_from_path(Path::new(&path)).map_err(napi::Error::from_reason)?;
+    let model = PhiModel::load_from_path(Path::new(&path)).map_err(engine_error)?;
     models_map.insert(key.clone(), Arc::new(model));
     loaded_keys.push(key);
   }
@@ -138,7 +149,7 @@ pub fn init_engine(cfg_json: String) -> napi::Result<String> {
 
   let mut slot = engine_slot()
     .write()
-    .map_err(|_| napi::Error::from_reason("引擎状态锁中毒"))?;
+    .map_err(|_| engine_error("引擎状态锁中毒"))?;
   *slot = Some(handle);
 
   Ok(
@@ -155,17 +166,16 @@ pub fn init_engine(cfg_json: String) -> napi::Result<String> {
   )
 }
 
-#[napi]
-pub fn load_phi_model(model_key: String, model_path: String) -> napi::Result<String> {
+pub fn load_phi_model(model_key: String, model_path: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let model =
-    PhiModel::load_from_path(Path::new(&model_path)).map_err(napi::Error::from_reason)?;
+    PhiModel::load_from_path(Path::new(&model_path)).map_err(engine_error)?;
   let meta = model.meta().clone();
   {
     let mut guard = eng
       .models
       .write()
-      .map_err(|_| napi::Error::from_reason("模型表锁中毒"))?;
+      .map_err(|_| engine_error("模型表锁中毒"))?;
     guard.insert(model_key.clone(), Arc::new(model));
   }
   Ok(
@@ -181,16 +191,15 @@ pub fn load_phi_model(model_key: String, model_path: String) -> napi::Result<Str
   )
 }
 
-#[napi]
-pub fn eval_phi_batch(req_json: String) -> napi::Result<String> {
+pub fn eval_phi_batch(req_json: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let req: EvalBatchRequest = serde_json::from_str(&req_json)
-    .map_err(|e| napi::Error::from_reason(format!("evalPhiBatch 请求 JSON 解析失败: {}", e)))?;
+    .map_err(|e| engine_error(format!("evalPhiBatch 请求 JSON 解析失败: {}", e)))?;
 
   let models_guard = eng
     .models
     .read()
-    .map_err(|_| napi::Error::from_reason("模型表锁中毒"))?;
+    .map_err(|_| engine_error("模型表锁中毒"))?;
 
   let t0 = Instant::now();
   let mut results = Vec::with_capacity(req.items.len());
@@ -204,13 +213,17 @@ pub fn eval_phi_batch(req_json: String) -> napi::Result<String> {
     for mk in &item.model_keys {
       let model = models_guard
         .get(mk)
-        .ok_or_else(|| napi::Error::from_reason(format!("未加载的模型键: {}", mk)))?;
+        .ok_or_else(|| engine_error(format!("未加载的模型键: {}", mk)))?;
       let score = if term > 0.0 {
         PHI_LEARNED_TERMINAL
       } else if term < 0.0 {
         -PHI_LEARNED_TERMINAL
       } else {
-        phi_learned_score(&vec, model)
+        if model.film().is_none() && model.meta().unified_board == item.opts.unified_board {
+          phi_learned_score(&vec, model)
+        } else {
+          crate::decide::phi_learned::learned_phi_value(&item.state, &item.opts, model, &eng.registry)
+        }
       };
       model_scores.insert(mk.clone(), score);
     }
@@ -229,7 +242,7 @@ pub fn eval_phi_batch(req_json: String) -> napi::Result<String> {
     "elapsedMs": elapsed_ms,
   });
   serde_json::to_string(&out)
-    .map_err(|e| napi::Error::from_reason(format!("evalPhiBatch 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("evalPhiBatch 序列化失败: {}", e)))
 }
 
 #[derive(Deserialize)]
@@ -245,11 +258,10 @@ struct EnumerateActionsBatchItem {
   actions: Vec<Action>,
 }
 
-#[napi]
-pub fn enumerate_actions_batch(req_json: String) -> napi::Result<String> {
+pub fn enumerate_actions_batch(req_json: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let req: EnumerateActionsBatchRequest = serde_json::from_str(&req_json).map_err(|e| {
-    napi::Error::from_reason(format!("enumerateActionsBatch 请求 JSON 解析失败: {}", e))
+    engine_error(format!("enumerateActionsBatch 请求 JSON 解析失败: {}", e))
   })?;
 
   let t0 = Instant::now();
@@ -267,7 +279,7 @@ pub fn enumerate_actions_batch(req_json: String) -> napi::Result<String> {
     "elapsedMs": elapsed_ms,
   });
   serde_json::to_string(&out)
-    .map_err(|e| napi::Error::from_reason(format!("enumerateActionsBatch 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("enumerateActionsBatch 序列化失败: {}", e)))
 }
 
 #[derive(Deserialize)]
@@ -290,11 +302,10 @@ struct ApplyActionBatchItemResult {
   next_action_keys: Vec<String>,
 }
 
-#[napi]
-pub fn apply_action_batch(req_json: String) -> napi::Result<String> {
+pub fn apply_action_batch(req_json: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let req: ApplyActionBatchRequest = serde_json::from_str(&req_json)
-    .map_err(|e| napi::Error::from_reason(format!("applyActionBatch 请求 JSON 解析失败: {}", e)))?;
+    .map_err(|e| engine_error(format!("applyActionBatch 请求 JSON 解析失败: {}", e)))?;
 
   let t0 = Instant::now();
   let mut results = Vec::with_capacity(req.items.len());
@@ -315,11 +326,10 @@ pub fn apply_action_batch(req_json: String) -> napi::Result<String> {
     "elapsedMs": elapsed_ms,
   });
   serde_json::to_string(&out)
-    .map_err(|e| napi::Error::from_reason(format!("applyActionBatch 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("applyActionBatch 序列化失败: {}", e)))
 }
 
-#[napi]
-pub fn inspect_card_flags() -> napi::Result<String> {
+pub fn inspect_card_flags() -> EngineResult<String> {
   let eng = current_engine()?;
   let mut map = serde_json::Map::with_capacity(eng.registry.cards.len());
   for sc in &eng.registry.cards {
@@ -333,18 +343,18 @@ pub fn inspect_card_flags() -> napi::Result<String> {
     );
   }
   serde_json::to_string(&Value::Object(map))
-    .map_err(|e| napi::Error::from_reason(format!("inspectCardFlags 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("inspectCardFlags 序列化失败: {}", e)))
 }
 
 fn resolve_model(
   models_guard: &HashMap<String, Arc<PhiModel>>,
   model_key: Option<&str>,
-) -> napi::Result<Option<Arc<PhiModel>>> {
+) -> EngineResult<Option<Arc<PhiModel>>> {
   match model_key {
     Some(k) if !k.is_empty() => {
       let m = models_guard
         .get(k)
-        .ok_or_else(|| napi::Error::from_reason(format!("未加载的模型键: {}", k)))?;
+        .ok_or_else(|| engine_error(format!("未加载的模型键: {}", k)))?;
       Ok(Some(Arc::clone(m)))
     }
     _ => Ok(None),
@@ -383,16 +393,15 @@ struct EvalTeLeafItemResult {
   value: f64,
 }
 
-#[napi]
-pub fn eval_te_leaf_batch(req_json: String) -> napi::Result<String> {
+pub fn eval_te_leaf_batch(req_json: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let req: EvalTeLeafBatchRequest = serde_json::from_str(&req_json)
-    .map_err(|e| napi::Error::from_reason(format!("evalTeLeafBatch 请求 JSON 解析失败: {}", e)))?;
+    .map_err(|e| engine_error(format!("evalTeLeafBatch 请求 JSON 解析失败: {}", e)))?;
 
   let models_guard = eng
     .models
     .read()
-    .map_err(|_| napi::Error::from_reason("模型表锁中毒"))?;
+    .map_err(|_| engine_error("模型表锁中毒"))?;
   let mut models_for_items: Vec<Option<Arc<PhiModel>>> = Vec::with_capacity(req.items.len());
   for item in &req.items {
     models_for_items.push(resolve_model(&models_guard, item.model_key.as_deref())?);
@@ -407,7 +416,7 @@ pub fn eval_te_leaf_batch(req_json: String) -> napi::Result<String> {
 
     let root_gs = GameState::from_json(&item.root_state, &eng.registry);
     let leaf_gs = GameState::from_json(&item.leaf_state, &eng.registry);
-    let root_snap = TeRootSnapshot::from_state(&root_gs, &te_cfg, &eng.registry);
+    let root_snap = TeRootSnapshot::from_state_with_sigil(&root_gs, &te_cfg, &eng.registry, eng.ruleset.earth_sigil_keyword());
     let base_v = base_leaf_value_gs(&leaf_gs, &eval_opts, model.as_deref(), lambda, &eng.registry);
     let val = eval_te_leaf(
       &leaf_gs,
@@ -453,7 +462,7 @@ pub fn eval_te_leaf_batch(req_json: String) -> napi::Result<String> {
     "elapsedMs": elapsed_ms,
   });
   serde_json::to_string(&out)
-    .map_err(|e| napi::Error::from_reason(format!("evalTeLeafBatch 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("evalTeLeafBatch 序列化失败: {}", e)))
 }
 
 #[derive(Deserialize)]
@@ -480,17 +489,16 @@ struct SearchTurnEndsBatchRequest {
   parallel: Option<bool>,
 }
 
-#[napi]
-pub fn search_turn_ends_batch(req_json: String) -> napi::Result<String> {
+pub fn search_turn_ends_batch(req_json: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let req: SearchTurnEndsBatchRequest = serde_json::from_str(&req_json).map_err(|e| {
-    napi::Error::from_reason(format!("searchTurnEndsBatch 请求 JSON 解析失败: {}", e))
+    engine_error(format!("searchTurnEndsBatch 请求 JSON 解析失败: {}", e))
   })?;
 
   let models_guard = eng
     .models
     .read()
-    .map_err(|_| napi::Error::from_reason("模型表锁中毒"))?;
+    .map_err(|_| engine_error("模型表锁中毒"))?;
   let mut models_for_items: Vec<Option<Arc<PhiModel>>> = Vec::with_capacity(req.items.len());
   for item in &req.items {
     models_for_items.push(resolve_model(&models_guard, item.model_key.as_deref())?);
@@ -547,19 +555,18 @@ pub fn search_turn_ends_batch(req_json: String) -> napi::Result<String> {
     "searchMsTotal": search_ms_total,
   });
   serde_json::to_string(&out)
-    .map_err(|e| napi::Error::from_reason(format!("searchTurnEndsBatch 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("searchTurnEndsBatch 序列化失败: {}", e)))
 }
 
-#[napi]
-pub fn decide_turn_end(req_json: String) -> napi::Result<String> {
+pub fn decide_turn_end(req_json: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let item: SearchTurnEndsItemInput = serde_json::from_str(&req_json)
-    .map_err(|e| napi::Error::from_reason(format!("decideTurnEnd 请求 JSON 解析失败: {}", e)))?;
+    .map_err(|e| engine_error(format!("decideTurnEnd 请求 JSON 解析失败: {}", e)))?;
 
   let models_guard = eng
     .models
     .read()
-    .map_err(|_| napi::Error::from_reason("模型表锁中毒"))?;
+    .map_err(|_| engine_error("模型表锁中毒"))?;
   let model = resolve_model(&models_guard, item.model_key.as_deref())?;
   drop(models_guard);
 
@@ -581,7 +588,7 @@ pub fn decide_turn_end(req_json: String) -> napi::Result<String> {
     None,
   );
   serde_json::to_string(&res)
-    .map_err(|e| napi::Error::from_reason(format!("decideTurnEnd 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("decideTurnEnd 序列化失败: {}", e)))
 }
 
 #[derive(Deserialize)]
@@ -606,16 +613,15 @@ struct EvalRolloutBatchRequest {
   parallel: Option<bool>,
 }
 
-#[napi]
-pub fn eval_rollout_batch(req_json: String) -> napi::Result<String> {
+pub fn eval_rollout_batch(req_json: String) -> EngineResult<String> {
   let eng = current_engine()?;
   let req: EvalRolloutBatchRequest = serde_json::from_str(&req_json)
-    .map_err(|e| napi::Error::from_reason(format!("evalRolloutBatch 请求 JSON 解析失败: {}", e)))?;
+    .map_err(|e| engine_error(format!("evalRolloutBatch 请求 JSON 解析失败: {}", e)))?;
 
   let models_guard = eng
     .models
     .read()
-    .map_err(|_| napi::Error::from_reason("模型表锁中毒"))?;
+    .map_err(|_| engine_error("模型表锁中毒"))?;
   let mut models_for_items: Vec<Option<Arc<PhiModel>>> = Vec::with_capacity(req.items.len());
   for item in &req.items {
     models_for_items.push(resolve_model(&models_guard, item.model_key.as_deref())?);
@@ -661,7 +667,120 @@ pub fn eval_rollout_batch(req_json: String) -> napi::Result<String> {
     "elapsedMs": elapsed_ms,
   });
   serde_json::to_string(&out)
-    .map_err(|e| napi::Error::from_reason(format!("evalRolloutBatch 序列化失败: {}", e)))
+    .map_err(|e| engine_error(format!("evalRolloutBatch 序列化失败: {}", e)))
+}
+
+pub fn eval_matches_batch(req_json: String) -> EngineResult<String> {
+  let handle = current_engine()?;
+  let req: crate::sim::batch::EvalMatchesBatchRequest = serde_json::from_str(&req_json)
+    .map_err(|e| engine_error(format!("evalMatchesBatch 参数解析失败: {}", e)))?;
+  let models = handle
+    .models
+    .read()
+    .map_err(|_| engine_error("读取模型表锁失败"))?;
+  let t0 = std::time::Instant::now();
+  let results = crate::sim::batch::run_eval_matches_batch(&req, &handle.ruleset, &handle.registry, &models)
+    .map_err(engine_error)?;
+  let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+  let out = json!({
+    "results": results,
+    "elapsedMs": elapsed_ms,
+  });
+  serde_json::to_string(&out)
+    .map_err(|e| engine_error(format!("evalMatchesBatch 序列化失败: {}", e)))
+}
+
+pub fn pair_matches_batch(req_json: String) -> EngineResult<String> {
+  let handle = current_engine()?;
+  let req: crate::sim::batch::PairMatchesBatchRequest = serde_json::from_str(&req_json)
+    .map_err(|e| engine_error(format!("pairMatchesBatch 参数解析失败: {}", e)))?;
+  let models = handle
+    .models
+    .read()
+    .map_err(|_| engine_error("读取模型表锁失败"))?;
+  let t0 = std::time::Instant::now();
+  let results = crate::sim::batch::run_pair_matches_batch(&req, &handle.ruleset, &handle.registry, &models)
+    .map_err(engine_error)?;
+  let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+  let out = json!({
+    "results": results,
+    "elapsedMs": elapsed_ms,
+  });
+  serde_json::to_string(&out)
+    .map_err(|e| engine_error(format!("pairMatchesBatch 序列化失败: {}", e)))
+}
+
+pub fn harvest_counterfactual_batch(req_json: String) -> EngineResult<String> {
+  let handle = current_engine()?;
+  let req: crate::sim::batch::HarvestCounterfactualRequest = serde_json::from_str(&req_json)
+    .map_err(|e| engine_error(format!("harvestCounterfactualBatch 参数解析失败: {}", e)))?;
+  let models = handle
+    .models
+    .read()
+    .map_err(|_| engine_error("读取模型表锁失败"))?;
+  let t0 = std::time::Instant::now();
+  let summary = crate::sim::batch::run_harvest_counterfactual_batch(
+    &req,
+    &handle.ruleset,
+    &handle.registry,
+    &models,
+  )
+  .map_err(engine_error)?;
+  let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+  let out = json!({
+    "summary": summary,
+    "elapsedMs": elapsed_ms,
+  });
+  serde_json::to_string(&out)
+    .map_err(|e| engine_error(format!("harvestCounterfactualBatch 序列化失败: {}", e)))
+}
+
+pub fn simulate_game_debug(req_json: String) -> EngineResult<String> {
+  let handle = current_engine()?;
+  let req: crate::sim::batch::SimulateGameDebugRequest = serde_json::from_str(&req_json)
+    .map_err(|e| engine_error(format!("simulateGameDebug 参数解析失败: {}", e)))?;
+  let models = handle
+    .models
+    .read()
+    .map_err(|_| engine_error("读取模型表锁失败"))?;
+  let res = crate::sim::batch::run_simulate_game_debug(
+    &req,
+    &handle.ruleset,
+    &handle.registry,
+    &models,
+  )
+  .map_err(engine_error)?;
+  serde_json::to_string(&res)
+    .map_err(|e| engine_error(format!("simulateGameDebug 序列化失败: {}", e)))
+}
+
+pub fn discover_brilliant_moves_batch(req_json: String) -> EngineResult<String> {
+  let handle = current_engine()?;
+  let req: crate::sim::batch::DiscoverBrilliantMovesRequest = serde_json::from_str(&req_json)
+    .map_err(|e| engine_error(format!("discoverBrilliantMovesBatch 参数解析失败: {}", e)))?;
+  let models = handle
+    .models
+    .read()
+    .map_err(|_| engine_error("读取模型表锁失败"))?;
+  let t0 = std::time::Instant::now();
+  let res = crate::sim::batch::run_discover_brilliant_moves_batch(
+    &req,
+    &handle.ruleset,
+    &handle.registry,
+    &models,
+  )
+  .map_err(engine_error)?;
+  let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+  let out = json!({
+    "scannedDecisions": res.scanned_decisions,
+    "evaluatedForks": res.evaluated_forks,
+    "rejects": res.rejects,
+    "deciderErrors": res.decider_errors,
+    "findings": res.findings,
+    "elapsedMs": elapsed_ms,
+  });
+  serde_json::to_string(&out)
+    .map_err(|e| engine_error(format!("discoverBrilliantMovesBatch 序列化失败: {}", e)))
 }
 
 #[cfg(test)]
@@ -692,7 +811,10 @@ mod tests {
     assert_eq!(reg.cards.len(), 982);
     assert_eq!(reg.emblems.len(), 72);
     let evo_cnt = reg.cards.iter().filter(|c| c.has_evolve_effect).count();
-    assert_eq!(evo_cnt, 281);
+    assert_eq!(evo_cnt, 284);
+    for id in ["10173140","10113120","10173130"] {
+      assert!(reg.get_by_id(id).unwrap().has_evolve_effect);
+    }
     let sb_cost_cnt = reg.cards.iter().filter(|c| c.has_spellboost_cost).count();
     assert_eq!(sb_cost_cnt, 9);
     let sb_x_cnt = reg.cards.iter().filter(|c| c.is_spellboost_x).count();
@@ -717,10 +839,19 @@ mod tests {
       .expect("36维MLP表应成功加载");
     assert_eq!(mlp36.meta().kind, "mlp");
     assert_eq!(mlp36.meta().hidden, 64);
-    assert_eq!(mlp36.meta().grown_from, None);
+    assert_eq!(mlp36.meta().grown_from, Some(36));
 
     let err37 = PhiModel::load_from_path(&repo_path("data/phi-learned-d63e3-pw.json"));
-    assert!(err37.is_err(), "超过36维的旧表必须报错");
+    assert!(err37.is_err(), "不兼容的37维旧表必须报错");
+
+    let too_many = PhiModel::load_from_str(&format!(
+      r#"{{"names":[{}],"w":[{}],"b":0,"mu":[{}],"sd":[{}]}}"#,
+      (0..=PHI_VECTOR_DIM).map(|i| format!(r#""d{}""#, i)).collect::<Vec<_>>().join(","),
+      vec!["0"; PHI_VECTOR_DIM + 1].join(","),
+      vec!["0"; PHI_VECTOR_DIM + 1].join(","),
+      vec!["1"; PHI_VECTOR_DIM + 1].join(",")
+    ));
+    assert!(too_many.is_err(), "超过{}维的表必须报错", PHI_VECTOR_DIM);
 
     let bad_name = PhiModel::load_from_str(r#"{"names":["wrong.name"],"w":[1],"b":0,"mu":[0],"sd":[1]}"#);
     assert!(bad_name.is_err(), "维名不匹配必须报错");

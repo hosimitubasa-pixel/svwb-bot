@@ -4535,15 +4535,21 @@ await testAsync('[40] 效果进化：超进化解禁门槛与 byEffect 语义', 
     ],
     seed: 7,
     gameId: 'smoke-self-evolve',
+    sandbag: { hp: 999, dummy: false },
   });
 
   let sawLocked = false;
   let sawUnlocked = false;
   for (let step = 0; step < 3000 && !ad.isOver() && !(sawLocked && sawUnlocked); step += 1) {
-    const st = await ad.readState();
+    let st = await ad.readState();
+    let unlocked = st.me.superEvolveUnlocked === true;
+    if (unlocked && !sawUnlocked && (st.me.board ?? []).length >= 5) {
+      ad.clearBoard('me');
+      st = await ad.readState();
+    }
     const acts = enumerateActions(st, ruleset);
     if (!acts.length) break;
-    const unlocked = st.me.superEvolveUnlocked === true;
+    unlocked = st.me.superEvolveUnlocked === true;
     const hIdx = (st.me.hand ?? []).findIndex((h) => h.name === FIX_NAME);
     const play = hIdx >= 0 ? acts.find((a) => a.type === 'PLAY_CARD' && a.handIndex === hIdx) : null;
     if (play && (!unlocked || !sawUnlocked)) {
@@ -5984,6 +5990,110 @@ await testAsync('[52] mock-game 实盘校验：10832110对手抽1 / 10853310抽�
     await adJail.doAction(end);
   }
   assert.equal(playedCosts.size, 8, '应在实盘凑齐 1-8 费并完成混沌监狱验证');
+});
+
+await testAsync('[52] SVWB 规则回归：先攻与后攻起手 4 张且 T1 各自抽 1 均以 5 张开打', async () => {
+  const { createMockAdapter } = await import('../src/adapter/mock-game.js');
+  const decks = loadDecks();
+  assert.equal(ruleset.raw.hand.secondPlayerExtra, 0, 'svwb secondPlayerExtra 须为 0');
+  const adFirst = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [decks.decks[0], decks.decks[1]],
+    seed: 91,
+    mySeat: 'first',
+  });
+  const stFirst = await adFirst.readState();
+  assert.equal(stFirst.me.hand.length, 5, '先攻 T1 自己应有 5 张手牌');
+  assert.equal(stFirst.opponent.handCount, 4, '先攻 T1 尚未轮到后攻抽牌，后攻应有 4 张');
+
+  const adSec = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [decks.decks[0], decks.decks[1]],
+    seed: 91,
+    mySeat: 'second',
+  });
+  const stSec = await adSec.readState();
+  assert.equal(stSec.me.hand.length, 5, '后攻 T1 自己应有 5 张手牌（非 6 张）');
+});
+
+await testAsync('[53] 失去【谢幕曲】：10951120 幽冥中尉与 10941110 碎裂的盗匪不再无限循环', async () => {
+  const { createMockAdapter } = await import('../src/adapter/mock-game.js');
+  const decks = loadDecks();
+
+  // Part A: 10951120 幽冥中尉
+  const ad1 = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [decks.decks[0], decks.decks[1]],
+    seed: 153,
+    mySeat: 'first',
+    sandbag: { hp: 999, dummy: true },
+    opponentDecider: () => ({ type: 'END_TURN' }),
+  });
+  ad1.clearBoard('me');
+  ad1.clearBoard('opponent');
+  ad1.putUnit('me', '10951120');
+  ad1.putUnit('opponent', '10754120');
+  ad1.putUnit('opponent', '10754120');
+  await ad1.doAction({ type: 'END_TURN' });
+  let cur = await ad1.readState();
+  // 给敌方两只大随从保证我方撞死，若原场大随从攻击不足 1 也可继续通过 ATTACK 撞死
+  const atk1 = enumerateActions(cur, ruleset).find((a) => a.type === 'ATTACK' && a.targetKind === 'UNIT');
+  assert.ok(atk1, '幽冥中尉下回合应可攻击敌随从');
+  await ad1.doAction(atk1);
+  cur = await ad1.readState();
+  assert.equal(cur.me.board.length, 1, '首次死亡后应召唤 1 只幽冥中尉');
+  assert.equal(cur.me.board[0].cardId, '10951120');
+  assert.equal(cur.me.board[0].attack, 2, '复活体应获得 +1/+0');
+  assert.equal(cur.me.board[0].noLastWords, true, '复活体必须标记 noLastWords=true');
+  assert.ok(!(cur.me.board[0].keywords ?? []).includes('谢幕曲'), '复活体 keywords 不得含谢幕曲');
+  const atk2 = enumerateActions(cur, ruleset).find((a) => a.type === 'ATTACK' && a.targetKind === 'UNIT');
+  assert.ok(atk2, '复活体带突进应可立即再攻击');
+  await ad1.doAction(atk2);
+  cur = await ad1.readState();
+  assert.equal(cur.me.board.length, 0, '失去谢幕曲的幽冥中尉再次死亡后不得再复活');
+
+  // Part B: 10941110 碎裂的盗匪
+  const ad2 = createMockAdapter({
+    ruleset,
+    cards: CARD_LIB,
+    decks: [decks.decks[0], decks.decks[1]],
+    seed: 154,
+    mySeat: 'first',
+    sandbag: { hp: 999, dummy: true },
+    opponentDecider: () => ({ type: 'END_TURN' }),
+  });
+  ad2.clearBoard('me');
+  ad2.clearBoard('opponent');
+  ad2.clearHand('me');
+  ad2.putUnit('me', '10941110');
+  ad2.putUnit('opponent', '10754120');
+  await ad2.doAction({ type: 'END_TURN' });
+  let s2 = await ad2.readState();
+  const bat1 = enumerateActions(s2, ruleset).find((a) => a.type === 'ATTACK' && a.targetKind === 'UNIT');
+  assert.ok(bat1, '碎裂的盗匪应可攻击敌随从');
+  await ad2.doAction(bat1);
+  s2 = await ad2.readState();
+  const ret = s2.me.hand.find((h) => h.cardId === '10941110');
+  assert.ok(ret, '首次死亡应加入 1 张碎裂的盗匪到手牌');
+  assert.equal(ret.noLastWords, true, '回手复制体必须标记 noLastWords=true');
+  assert.ok(!(ret.keywords ?? []).includes('谢幕曲'), '回手复制体 keywords 不得含谢幕曲');
+  const idx = s2.me.hand.indexOf(ret);
+  const playRet = enumerateActions(s2, ruleset).find((a) => a.type === 'PLAY_CARD' && a.handIndex === idx);
+  assert.ok(playRet, '回手碎裂的盗匪应可打出');
+  await ad2.doAction(playRet);
+  s2 = await ad2.readState();
+  assert.equal(s2.me.board[0]?.noLastWords, true, '打出的复制体应继承 noLastWords=true');
+  const bat2 = enumerateActions(s2, ruleset).find((a) => a.type === 'ATTACK' && a.targetKind === 'UNIT');
+  if (bat2) {
+    await ad2.doAction(bat2);
+    s2 = await ad2.readState();
+    assert.equal(s2.me.hand.filter((h) => h.cardId === '10941110').length, 0, '失去谢幕曲后再次死亡不得回手');
+  }
+  const orig = CARD_LIB.byId('10941110');
+  assert.equal(orig.effects?.lastWords?.toHand?.[0]?.loseLastWords, true);
 });
 
 // 恢复经验库原状

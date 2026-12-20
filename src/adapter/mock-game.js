@@ -42,7 +42,7 @@
 //    真正可能走偏的是「哪些效果被触发」——本文件只认入场曲，进化/启动等仍无效果。
 
 import { cloneState } from '../core/types.js';
-import { resetTurnCounters, bumpCounters, initEarthSigil, evolveByEffect, summonHandCopyPool, clsNameMatches, gateSatisfied } from '../core/dynamic.js';
+import { resetTurnCounters, bumpCounters, initEarthSigil, evolveByEffect, summonHandCopyPool, clsNameMatches, gateSatisfied, hasEvidenceAmuletSlot, isEvidenceAmulet, placeAmuletWithStacking } from '../core/dynamic.js';
 import { expandEffects, rememberEffects, effectsFor, effectsOf } from '../core/effects.js';
 import { damageUnit, applyDamageOps, revertTempBuffs, entrantMatches, expireMarkedDeaths, hurtLeader } from '../core/damage.js';
 import { applySummonOps } from '../core/summon.js';
@@ -310,16 +310,46 @@ function settleCopied(g, side, ruleset, ctx, copied) {
   copied.length = 0;
   return landed;}
 
-const clsMatches = clsNameMatches;function resolveSummonDeckOps(g, side, card, ruleset, ctx, modeSel, enhance) {
-  const ops = playOps(card, { ...modeSel, enhance }, ctx);
+const clsMatches = clsNameMatches;function resolveSummonDeckOps(g, side, card, ruleset, ctx, modeSel, enhance, phase = 'onPlay') {
+  const ops = playOps(card, { ...modeSel, enhance, phase }, ctx);
   const picks = ops.filter((op) => op?.op === 'summonDeck');
   if (picks.length === 0) return;
   const self = g.sides[side];
   const pile = ctx.piles[side];
+  const hand = ctx.hands[side];
   if (!Array.isArray(pile) || !Array.isArray(self.board)) return;
   const cap = Number(ruleset?.boardMax ?? 5);
+  const hMax = handMaxOf(ruleset);
   const added = [];
   for (const op of picks) {
+    if (op.fromTop === true) {
+      const wantTop = Math.max(0, Math.trunc(Number(op.count) || 0));
+      for (let i = 0; i < wantTop; i += 1) {
+        if (pile.length === 0) {
+          applyFatigue(g, side, 1);
+          continue;
+        }
+        const entry = pile.shift();
+        const hc = toHandCard(entry, ruleset);
+        if (Array.isArray(hand) && hand.length >= hMax) {
+          g.events.push({ kind: 'DISCARD', by: side, card: hc.name, reason: 'hand_full' });
+          continue;
+        }
+        const matchCls = !op.cls || clsMatches(entry.cls, op.cls);
+        if (entry && isFollower(entry, ruleset) && matchCls && self.board.length < cap) {
+          const u = makeUnit(hc, ruleset, `${side}-${ctx.uidSeq++}`, false, null);
+          u.canAttack = u.attack > 0 && (u.grants.includes('rush') || u.grants.includes('canHitLeader'));
+          if (op.evolve) evolveByEffect(u, op.evolve === 'super' ? 'super' : 'normal', ruleset);
+          self.board.push(u);
+          added.push(u);
+        } else if (Array.isArray(hand)) {
+          hand.push(hc);
+          g.events.push({ kind: 'DRAW', by: side, count: 1 });
+          settleDrawTriggers(g, ctx, ruleset, side, hc);
+        }
+      }
+      continue;
+    }
     // 场面放不下就不再抽：真实规则是「登场失败，牌留在牌组」，不是抽完丢弃。
     const space = cap - self.board.length;
     if (space <= 0) break;
@@ -707,16 +737,18 @@ function resolveSummonAmuletByRosterOps(g, side, card, ruleset, ctx, modeSel, en
       // 卡库查不到（衍生物/已删卡）就跳过：方向是漏召唤，不凭空造卡。
       if (!entry || entry.type !== 'amulet') continue;
       for (let i = 0; i < Math.max(1, Number(o.count) || 1); i += 1) {
-        // 场地放不下就停：真实规则是登场失败，不是「挤掉一个」。
-        if (self.board.length + self.amulets.length >= cap) break;
         const aug = makeUnit(toHandCard(entry, ruleset), ruleset, `${side}-${ctx.uidSeq++}`, false, null);
         aug.cardType = 'amulet';
         aug.canAttack = false;
         const cdv = Number(effectsOf(entry)?.countdown);
         if (Number.isFinite(cdv) && cdv > 0) aug.countdown = cdv;
         initEarthSigil(aug, ruleset);
-        self.amulets.push(aug);
-        added.push(aug);
+        // 【证据】护符合并进已有栏位、不占新格：满场也要放行（其它护符照旧拦）。
+        // 场地放不下就停：真实规则是登场失败，不是「挤掉一个」。
+        const mergesEvidence = isEvidenceAmulet(aug) && hasEvidenceAmuletSlot(self);
+        if (!mergesEvidence && self.board.length + self.amulets.length >= cap) break;
+        const placed = placeAmuletWithStacking(self, aug, ruleset);
+        added.push(placed.unit);
         got += 1;
       }
       names.push(r.name);
@@ -1678,6 +1710,7 @@ function makeMockEnv(g, side, ruleset, ctx) {
       for (const a of evoAdded) {
         if (a.cardType !== 'amulet') fireUnitEnter(g, ctx, ruleset, side, a);
       }
+      resolveSummonDeckOps(g, side, u, ruleset, ctx, undefined, undefined, phase);
       resolveSummonHandCopyOps(g, side, u, ruleset, ctx, phase);
     },
     afterEvolveToHand(gained, morphed, evoOps, u, phase, evoSpent) {
@@ -2307,9 +2340,8 @@ function beginTurn(g, ctx, ruleset, side) {
 
   g.prevEvents = g.events; // 归档上一回合（见 projectState 的 prevEvents）
   g.events = []; // events 是「本回合的增量事件」，跨回合累计的是 playedByOpponent
-  // 先攻方第一个回合不抽（起手已给足），其余每回合抽 1
-  const firstOwnTurn = g.turnBySide[side] === 1 && g.seat[side] === 'first';
-  if (!firstOwnTurn) drawCard(g, ctx, ruleset, side);
+  // SVWB 规则：先攻与后攻起手同为 4 张，且双方第 1 回合开始均抽 1 张（T1 同为 5 张手牌）
+  drawCard(g, ctx, ruleset, side);
 
   // 【瞬念召唤】在「自己的回合开始时」发动，所以排在抽牌之后：卡面允许它在牌组里
   // 发动，先抽牌再拉，抽到手上的那张就自然拉不出来——这与实机顺序一致。
@@ -2363,9 +2395,9 @@ function chooseOpponentAction(g, ruleset, ctx) {
     // 被效果封了攻击（「无法攻击随从或主战者」这类时限授予）的单位不该进候选：
     // 它会挑中一个必然被结算拒绝的动作，而假 AI 一旦拿到失败动作就整回合停摆。
     if (cannotAttackAtAll(a)) continue;
-    // 守护挡路：不解决它就一直打不到脸。同时带【潜行】的守卫不算守护——它自己都
+    // 守护挡路：不解决它就一直打不到脸。同时带【潜行】或【威慑】的守卫不算有效守护——它自己都
     // 不可被指定，若还挑它当目标，假 AI 会拿到一个必然被拒的动作然后整回合停摆。
-    const guards = foe.board.filter((u) => hasGrant(u, 'guard') && !hasGrant(u, 'stealth'));
+    const guards = foe.board.filter((u) => hasGrant(u, 'guard') && !hasGrant(u, 'stealth') && !hasGrant(u, 'ward'));
     if (guards.length > 0) {
       const target =        guards.find((u) => u.health <= a.attack) ??        [...guards].sort((x, y) => x.health - y.health)[0];
       return { type: 'ATTACK', attackerIndex: ai, targetKind: 'UNIT', targetIndex: foe.board.indexOf(target) };
@@ -2796,7 +2828,7 @@ export function createMockAdapter({
 
   // 起手
   const startHand = handSpec.start ?? 4;
-  const secondExtra = handSpec.secondPlayerExtra ?? 1;
+  const secondExtra = handSpec.secondPlayerExtra ?? 0;
   for (const side of ['me', 'opponent']) {
     const n = startHand + (g.seat[side] === 'second' ? secondExtra : 0);
     for (let i = 0; i < n; i += 1) {
@@ -2831,7 +2863,7 @@ export function createMockAdapter({
     const hand = ctx.hands.me;
     const keep = [];
     const toss = [];
-    for (const hc of hand) (mulligan.keep(hc) ? keep : toss).push(hc);
+    for (const hc of hand) (mulligan.keep(hc, g.seat.me) ? keep : toss).push(hc);
     const want = hand.length;
     for (let i = 0; keep.length < want; i += 1) {
       const c = ctx.piles.me.shift();
@@ -3263,6 +3295,15 @@ export function createMockAdapter({
         selfDeaths: isMe ? [] : dying,
       }, ruleset, ctx);
       return dying.length;
+    },
+    shuffleRemainingPiles: (rolloutSeed = 1) => {
+      const rr = makeRng(rolloutSeed);
+      for (const side of ['me', 'opponent']) {
+        const pile = ctx.piles?.[side];
+        if (Array.isArray(pile) && pile.length > 1) ctx.piles[side] = shuffle(pile, rr);
+      }
+      ctx.rng = rr;
+      return true;
     },
     /** 完整内部视图（含双方手牌与牌库），只在离线分析用，绝不能喂给决策层。
  */    snapshot: () => cloneState(project(g, ctx, ruleset)),

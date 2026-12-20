@@ -18,7 +18,10 @@ import {
   projectUnit,
   bumpCounters,
   fusionMaterialOk,
+  hasEvidenceAmuletSlot,
   initEarthSigil,
+  isEvidenceAmuletCard,
+  placeAmuletWithStacking,
   playModesOf,
   playAsCard,
   unitGrantsFor,
@@ -113,6 +116,7 @@ export function buildUnitFromCard(card, ruleset, uid, canActNow, player) {
         }
       : {}),
     ...(timing?.vanishOnLeave === true ? { vanishOnLeave: true } : {}),
+    ...(card.noLastWords === true ? { noLastWords: true } : {}),
   };
 }
 
@@ -199,7 +203,13 @@ function executeTurnActionCore(self, foe, hand, action, ruleset, env) {
       if (env.strictChecks) {
         if (pay > self.resource) return { ok: false, note: 'not_enough_resource' };
         const onField = self.board.length + (self.amulets?.length ?? 0);
-        if ((asCard.type === 'follower' || asCard.type === 'amulet') && onField >= ruleset.boardMax) {
+        // 【证据】护符入场是合并进已有栏位、不占新格：满场时也得放行，否则 5 格满场后
+        // 再打一张证据会被误判成 board_full，与真实规则正好相反。
+        const mergesEvidence = asCard.type === 'amulet'
+          && isEvidenceAmuletCard(asCard.tribe, asCard.keywords, asCard.type)
+          && hasEvidenceAmuletSlot(self);
+        if ((asCard.type === 'follower' || asCard.type === 'amulet')
+          && onField >= ruleset.boardMax && !mergesEvidence) {
           return { ok: false, note: 'board_full' };
         }
       }
@@ -239,9 +249,18 @@ function executeTurnActionCore(self, foe, hand, action, ruleset, env) {
         const cdv = Number(effectsOf(asCard)?.countdown);
         if (Number.isFinite(cdv) && cdv > 0) aug.countdown = cdv;
         initEarthSigil(aug, ruleset);
-        if (!self.amulets) self.amulets = [];
-        self.amulets.push(aug);
-        selfUnit = aug;
+        // 证据护符合并进已有栏位（stack 累加、重置本回合启动锁），其余护符追加新栏位。
+        const placed = placeAmuletWithStacking(self, aug, ruleset);
+        selfUnit = placed.unit;
+        // 异名证据接管栏位时旧卡离场：裁定「自己的战场上有『理想国·涅格尔赫亚』时使用
+        // 『神域的物证』，消失时会发动」⇒ 走正常收尸通道（旧卡已带 vanished 标记）。
+        if (placed.replaced) {
+          env.settleDeaths?.('self', {
+            foeDeaths: [],
+            selfDeaths: [placed.replaced],
+            damaged: [],
+          });
+        }
       }
 
       env.syncProjections?.(self, hand);
@@ -437,10 +456,11 @@ function executeTurnActionCore(self, foe, hand, action, ruleset, env) {
       if (!a) return { ok: false, note: 'attacker_missing' };
       if (!a.canAttack || (Number(a.attack) || 0) <= 0) return { ok: false, note: 'cannot_attack' };
       if (cannotAttackAtAll(a)) return { ok: false, note: 'cannot_attack_by_effect' };
+      const isActiveGuard = (u) => hasGrant(u, 'guard') && !hasGrant(u, 'stealth') && !hasGrant(u, 'ward');
 
       if (action.targetKind === 'LEADER') {
         if (env.strictChecks) {
-          if (!hasGrant(a, 'ignoreGuard') && foe.board.some((u) => hasGrant(u, 'guard') && !hasGrant(u, 'stealth'))) {
+          if (!hasGrant(a, 'ignoreGuard') && foe.board.some(isActiveGuard)) {
             return { ok: false, note: 'guard_blocks_leader' };
           }
           if (!canHitLeader(a)) return { ok: false, note: 'rush_cannot_hit_leader' };
@@ -456,9 +476,11 @@ function executeTurnActionCore(self, foe, hand, action, ruleset, env) {
         }
         env.fireAttackWatchers(a, true);
         const dealt = hurtLeader(foe, a.attack);
-        if (hasGrant(a, 'drain')) {
+        if (hasGrant(a, 'drain') && dealt > 0) {
           const cap = Math.max(Number(self.maxHealth ?? ruleset?.leaderHealth ?? 20), self.health);
           self.health = Math.min(self.health + dealt, cap);
+          self.leaderHealPulse = (Number(self.leaderHealPulse) || 0) + 1;
+          env.settleLeaderHealWatchers?.('self');
         }
         self.attackedLeaderThisTurn = true;
         self.attackedThisTurn = true;
@@ -470,8 +492,8 @@ function executeTurnActionCore(self, foe, hand, action, ruleset, env) {
         if (env.strictChecks) {
           const guards = hasGrant(a, 'ignoreGuard')
             ? []
-            : foe.board.filter((u) => hasGrant(u, 'guard') && !hasGrant(u, 'stealth'));
-          if (guards.length > 0 && !hasGrant(d, 'guard')) return { ok: false, note: 'must_attack_guard' };
+            : foe.board.filter(isActiveGuard);
+          if (guards.length > 0 && !isActiveGuard(d)) return { ok: false, note: 'must_attack_guard' };
           if (hasGrant(d, 'ward') || hasGrant(d, 'stealth')) return { ok: false, note: 'target_untargetable' };
         }
 
@@ -527,9 +549,12 @@ function executeTurnActionCore(self, foe, hand, action, ruleset, env) {
         if (!barrierBlocked && dmgToDefender > 0) clashDamaged.push(d);
         if (!attackerBarrier && dmgToAttacker > 0) clashDamaged.push(a);
 
-        if (hasGrant(a, 'drain') && !barrierBlocked) {
+        const immuneDamage = SUPER_EVOLVE_IMMUNE && hasGrant(d, 'immuneDamage');
+        const actualDrain = (barrierBlocked || immuneDamage) ? 0 : Math.max(0, Number(dmgToDefender) || 0);
+        if (hasGrant(a, 'drain') && actualDrain > 0) {
           const cap = Math.max(Number(self.maxHealth ?? ruleset?.leaderHealth ?? 20), self.health);
-          self.health = Math.min(self.health + a.attack, cap);
+          self.health = Math.min(self.health + actualDrain, cap);
+          self.leaderHealPulse = (Number(self.leaderHealPulse) || 0) + 1;
         }
         if (!defenderDied && (hasGrant(a, 'destroy') || hasGrant(a, 'bane')) && !hasGrant(d, 'immuneDestroy')) {
           d.health = 0;

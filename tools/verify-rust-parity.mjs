@@ -420,6 +420,9 @@ async function main() {
   });
   const ruEnum = JSON.parse(enumerateActionsBatch(JSON.stringify({ states: allSamples.map((s) => s.state) })));
 
+  // Keep the zero-difference exit criterion. In diagnostic mode, continue
+  // through all shared actions even after an intentional Rust rule change.
+  const allDiffs = process.argv.includes('--all-diffs');
   let enumMismatch = 0;
   for (let i = 0; i < allSamples.length; i += 1) {
     const jk = jsEnum[i].keys;
@@ -427,10 +430,10 @@ async function main() {
     if (jk.length !== rk.length || jk.some((k, idx) => k !== rk[idx])) {
       enumMismatch += 1;
       console.error(`❌ 动作枚举差异 state[${i}] ${allSamples[i].name}:`, { jk, rk });
-      if (enumMismatch >= 5) process.exit(1);
+      if (!allDiffs && enumMismatch >= 5) process.exit(1);
     }
   }
-  if (enumMismatch > 0) process.exit(1);
+  if (!allDiffs && enumMismatch > 0) process.exit(1);
 
   // 检查 2 & 3: 全部合法动作单步浅模拟全字段对拍 + 2-ply 枚举集合对拍
   const items = [];
@@ -438,7 +441,9 @@ async function main() {
   const actionTypeCounts = {};
   for (let i = 0; i < allSamples.length; i += 1) {
     const st = allSamples[i].state;
+    const rustKeys = new Set(ruEnum.results[i].keys);
     for (const a of jsEnum[i].acts) {
+      if (allDiffs && !rustKeys.has(actionKey(a))) continue;
       actionTypeCounts[a.type] = (actionTypeCounts[a.type] ?? 0) + 1;
       items.push({ state: st, action: a });
       meta.push({ stateIdx: i, stateName: allSamples[i].name, action: a, key: actionKey(a) });
@@ -472,7 +477,7 @@ async function main() {
     const diff = findFirstDiff(j.norm, rNorm);
     if (diff) {
       stateMismatch += 1;
-      if (mismatchDetails.length < 10) {
+      if (allDiffs || mismatchDetails.length < 10) {
         mismatchDetails.push({
           idx,
           stateIdx: meta[idx].stateIdx,
@@ -488,7 +493,7 @@ async function main() {
     const rSet = new Set(r.nextActionKeys);
     if (j.nextKeys.length !== r.nextActionKeys.length || j.nextKeys.some((k) => !rSet.has(k)) || r.nextActionKeys.some((k) => !jSet.has(k))) {
       ply2Mismatch += 1;
-      if (mismatchDetails.length < 10) {
+      if (allDiffs || mismatchDetails.length < 10) {
         mismatchDetails.push({
           idx,
           kind: '2ply-enum',

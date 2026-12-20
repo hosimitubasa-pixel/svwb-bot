@@ -10,6 +10,12 @@ pub fn has_grant(u: &Unit, flag: u32) -> bool {
   ((u.grants | u.temp_grants) & flag) != 0
 }
 
+/// 有效【守护】：同时持有【潜行】或【威慑】时，自身无法被主动指定，不阻挡攻击也不强制嘲讽。
+#[inline]
+pub fn is_active_guard(u: &Unit) -> bool {
+  has_grant(u, grant_flags::GUARD) && !has_grant(u, grant_flags::STEALTH | grant_flags::WARD)
+}
+
 #[inline]
 pub fn has_grant_name(u: &Unit, name: &str) -> bool {
   let bit = grant_flags::from_name(name);

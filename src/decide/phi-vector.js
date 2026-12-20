@@ -32,6 +32,7 @@ import { boardValue, handValue, boostHandValue, weightsOf } from './heuristic.js
 // 只为 D 段的「key 牌现在打不打得出来」取**实际要付的费**（见下方 x.keyReady）。
 // dynamic.js 只 import effects.js，与本文件无循环依赖。
 import { effectiveCost } from '../core/dynamic.js';
+import { effectsOf } from '../core/effects.js';
 
 /**
  * 分项表。改这个数组等于改 V 的输入语义 ⇒ `PHI_VECTOR_VERSION` 必须一起改，
@@ -95,27 +96,72 @@ export const PHI_VECTOR_NAMES = [
   'x.myEmblemCount', // 我方活跃纹章数（琳库露/审讯/拉拉/安娜等永久引擎）
   'x.handSpellboostSum', // 我方手牌总魔力增幅层数（小憩/萨米/余韵/坦忒拉/阿罗蓄力）
   'x.myBigDrawHeld', // 我方手牌保留的大过牌弹药数（小憩/萨米/余韵/转变），刻画洗前留牌 vs 洗后倾泻节拍
+  // ---- F 段：末尾追加 8 维（先后手与额外 PP、对手进化点与纹章、双方有效守护数）----
+  'x.isSecond', // 我方是否后手（1=后手, 0=先手）
+  'x.extraPpAvail', // 后手额外 PP 本回合是否可启用（0/1）
+  'x.extraPpLeft', // 后手额外 PP 剩余可用次数（先手恒 0，后手 0..2）
+  'x.oppEpRemaining', // 对手剩余普通进化点
+  'x.oppSepRemaining', // 对手剩余超进化点
+  'x.oppEmblemCount', // 对手活跃纹章加权数（同 x.myEmblemCount 口径）
+  'x.myGuardCount', // 我方场上有效【守护】随从数（不含潜行遮蔽）
+  'x.oppGuardCount', // 对手场上有效【守护】随从数（不含潜行遮蔽）
+  // ---- G 段：对手 7 职业 One-Hot（7 维，零维护）----
+  'x.oppClsElf',
+  'x.oppClsRoyal',
+  'x.oppClsWitch',
+  'x.oppClsDragon',
+  'x.oppClsNightmare',
+  'x.oppClsBishop',
+  'x.oppClsNemesis',
+  // ---- H 段：全 7 职业原生核心资源与公开状态（9 维）----
+  'x.myShadow',
+  'x.myCollab',
+  'x.myEvolvedTotal',
+  'x.myCombo',
+  'x.myArtifactTypes',
+  'x.myAttackedFace',
+  'x.myEvidenceStack',
+  'x.myLastWordsCount',
+  'x.myStormHandCount',
+  // ---- I 段：全触发点兼容（入场曲/进化/超进/谢幕曲/爆能）手牌与纹章语义桶（6 维）----
+  'x.myCheapHandCount',
+  'x.myCoreEmblemInHand',
+  'x.myEvoEngineInHand',
+  'x.mySevoCoreInHand',
+  'x.myHighImpactInHand',
+  'x.myPermEmblemCount',
+  // v5 schema for Rust checkpoint validation. Values are computed by cardbot-core.
+  'x.myTimedOffense',
+  'x.myTimedResources',
+  'x.myEventOffense',
+  'x.myEventResources',
+  'x.myLastWordsOffense',
+  'x.myLastWordsResources',
+  'x.oppTimedOffense',
+  'x.oppEventOffense',
+  'x.oppEmblemResources',
+  'x.myMaxUnitAtk',
+  'x.myMaxUnitHp',
+  'x.oppMaxUnitAtk',
+  'x.oppMaxUnitHp',
+  'x.mySuperEvoOnBoard',
+  'x.oppSuperEvoOnBoard',
+  'x.myMinAmuletCd',
+  'x.oppMinAmuletCd',
+  'x.oppAmuletCd1Count',
+  'x.myHandStatBuffSum',
+  'x.myStormHandAtk',
+  'x.myDeckBuffCount',
+  'x.myPlayableNextTurnCount',
+  'x.oppShadow',
+  'x.oppEvolvedTotal',
+  'x.oppEvidenceStack',
+  'x.oppHiddenLethalProb',
+  'x.oppExpectedBurst',
 ];
 
 export const PHI_VECTOR_DIM = PHI_VECTOR_NAMES.length;
-// v2：32 维。曾经加过 5 维变身读数（myRushAtk/myHasteAtk/oppTopUnitSum/oppRushAtk/
-// oppHasteAtk，v3=37 维）想让 V 看见「身材换疾驰」这笔交易，但实测证否：
-// oppHasteAtk 只有 0.7% 样本非零，全局线性模型学不到结构性稀疏维；重训掉 2~3 分，
-// 冻结微调零信号。**改这个数组 = 全部 checkpoint 作废**，所以回退到 32 维与部署表对齐。
-//
-// == 曾试过 v3（34 维：+x.combo / +x.myDeckFollowerBody），已**证否回退** ==
-// 设想：deck 11 连击妖的制胜手段是达斯特迪兹纹章（回合结束时连击 ≥3 ⇒ 牌库所有随从
-// +1/+1），而 A/B/C 段全从场面推，看不见「本回合打了几张牌」和「牌库长到多大」。
-// 靠 `loadPhiModel` 的「前缀校验 + 补零」升级做到了不废旧表（旧表逐位等价，diff=0），
-// 但配对 bench 960 局/臂 × 8 seed 结论是全面退化：
-//   combo 系数 k=0（=部署表）76.61 → k=2 76.60 → k=4 76.35 → k=6 75.67 → k=8 75.76
-//   全新重训表 73.23（−3.38pp, t=−1.51）；方向插值 t=0.5 75.73 / t=0.25 75.29
-// 单调递减且无一点为正，而 holdout pair accuracy 反而 +4.49pp ⇒ pair acc 不能作为
-// 采纳依据（与本卡组 1200→3600 局扩容那次同一类失败）。body 维另有硬伤：12 步
-// rollout 不跨回合边界 ⇒ 同一决策点的兄弟候选牌库完全一样 ⇒ 组内方差恒 0 ⇒ 梯度
-// 恒 0，权重永远是 0（与已置零的 x.myDeckCount 同类）。两维既无信号又加每步开销，
-// 回退到 32 维。训练脚本（tmp_mkcombo.mjs / tmp_fit_pw.mjs 的 34 维兼容）保留备查。
-export const PHI_VECTOR_VERSION = 2;
+export const PHI_VECTOR_VERSION = 5;
 
 const IDX = Object.fromEntries(PHI_VECTOR_NAMES.map((n, i) => [n, i]));
 
@@ -136,6 +182,40 @@ function sigilCount(p) {
   let s = 0;
   for (const u of list) s += Math.max(0, Number(u?.stack) || 0);
   return s;
+}
+
+/** 活跃纹章加权数（消耗型审讯记 0.25，避免兑现回 EP 时倒扣整枚纹章分）。 */
+function emblemScore(p) {
+  let embVal = 0;
+  for (const e of Array.isArray(p?.emblems) ? p.emblems : []) {
+    if (!e || e.expired) continue;
+    embVal += String(e.name ?? '').includes('审讯') ? 0.25 : 1;
+  }
+  return embVal;
+}
+
+function valueHasNonemptyKey(v, targetKey) {
+  if (!v || typeof v !== 'object') return false;
+  if (Array.isArray(v)) return v.some((x) => valueHasNonemptyKey(x, targetKey));
+  if (Object.prototype.hasOwnProperty.call(v, targetKey)) {
+    const sub = v[targetKey];
+    if (sub != null && sub !== false) {
+      if (Array.isArray(sub) ? sub.length > 0 : typeof sub === 'object' ? Object.keys(sub).length > 0 : true) {
+        return true;
+      }
+    }
+  }
+  return Object.values(v).some((child) => valueHasNonemptyKey(child, targetKey));
+}
+
+/** 有效【守护】随从数（同时持有潜行或威慑时守护不生效）。 */
+function guardCount(board) {
+  let cnt = 0;
+  for (const u of board) {
+    const g = Array.isArray(u?.grants) ? u.grants : [];
+    if (g.includes('guard') && !g.includes('stealth') && !g.includes('ward')) cnt += 1;
+  }
+  return cnt;
 }
 
 /**
@@ -238,13 +318,7 @@ export function phiVector(state, opts = {}) {
 
   // ---- E 段：4 维末尾追加特征 ----
   out[IDX['x.oppMaxHp']] = Number(opp.maxHealth ?? 20) || 0;
-  // 消耗型纹章（诺茵华薇儿的审讯，第 3 段回 EP 后自毁）按 0.25 计权，避免兑现回 EP 时倒扣整枚永久纹章分
-  let embVal = 0;
-  for (const e of Array.isArray(me.emblems) ? me.emblems : []) {
-    if (!e || e.expired) continue;
-    embVal += String(e.name ?? '').includes('审讯') ? 0.25 : 1;
-  }
-  out[IDX['x.myEmblemCount']] = embVal;
+  out[IDX['x.myEmblemCount']] = emblemScore(me);
   let sbSum = 0;
   let bigDrawHeld = 0;
   for (const c of Array.isArray(me.hand) ? me.hand : []) {
@@ -257,6 +331,105 @@ export function phiVector(state, opts = {}) {
   }
   out[IDX['x.handSpellboostSum']] = sbSum;
   out[IDX['x.myBigDrawHeld']] = bigDrawHeld;
+
+  // ---- F 段：先后手 / 额外 PP / 对手进化与纹章 / 双方守护 ----
+  const isSecond = state?.mySeat === 'second' ? 1 : 0;
+  const xp = me?.extraPp;
+  const xpAvail = xp?.available === true ? 1 : 0;
+  const xpTotal = Number(xp?.total ?? (isSecond ? 2 : 0)) || 0;
+  const xpUses = Number(xp?.uses ?? 0) || 0;
+  out[IDX['x.isSecond']] = isSecond;
+  out[IDX['x.extraPpAvail']] = xpAvail;
+  out[IDX['x.extraPpLeft']] = isSecond && xp ? Math.max(0, xpTotal - xpUses) : 0;
+  out[IDX['x.oppEpRemaining']] = Number(opp.epRemaining) || 0;
+  out[IDX['x.oppSepRemaining']] = Number(opp.sepRemaining) || 0;
+  out[IDX['x.oppEmblemCount']] = emblemScore(opp);
+  out[IDX['x.myGuardCount']] = guardCount(myBoard);
+  out[IDX['x.oppGuardCount']] = guardCount(oppBoard);
+
+  // ---- G 段：对手 7 职业 One-Hot ----
+  const oppCls = String(opp.heroClass ?? opp.cls ?? '');
+  const oppClasses = ['精灵', '皇家', '巫师', '龙', '梦魇', '主教', '复仇者'];
+  const gNames = ['x.oppClsElf', 'x.oppClsRoyal', 'x.oppClsWitch', 'x.oppClsDragon', 'x.oppClsNightmare', 'x.oppClsBishop', 'x.oppClsNemesis'];
+  for (let i = 0; i < oppClasses.length; i += 1) {
+    if (oppCls.includes(oppClasses[i])) out[IDX[gNames[i]]] = 1;
+  }
+
+  // ---- H / I 段 ----
+  const ctrs = me.counters && typeof me.counters === 'object' ? me.counters : {};
+  out[IDX['x.myShadow']] = Number(ctrs.shadow) || 0;
+  out[IDX['x.myCollab']] = Number(ctrs.collab) || 0;
+  out[IDX['x.myEvolvedTotal']] = Number(ctrs.evolved) || 0;
+  out[IDX['x.myCombo']] = Number(ctrs.combo) || 0;
+  const enterLog = me.enterLog && typeof me.enterLog === 'object' ? Object.values(me.enterLog) : [];
+  out[IDX['x.myArtifactTypes']] = enterLog.filter((tr) => Array.isArray(tr) && tr.includes('创造物')).length;
+  out[IDX['x.myAttackedFace']] = me.attackedLeaderThisTurn ? 1 : 0;
+
+  let evidenceStack = 0;
+  let lastWordsCnt = 0;
+  for (const u of myBoard) {
+    if (!u.silenced && !u.noLastWords) {
+      const kws = Array.isArray(u.keywords) ? u.keywords : [];
+      const eff = effectsOf(u);
+      if (kws.includes('谢幕曲') || (eff?.lastWords && eff.lastWords !== false)) lastWordsCnt += 1;
+    }
+  }
+  for (const a of Array.isArray(me.amulets) ? me.amulets : []) {
+    if (!a || a.expired || a.destroyed) continue;
+    const tr = Array.isArray(a.tribe) ? a.tribe : [];
+    const kws = Array.isArray(a.keywords) ? a.keywords : [];
+    if (tr.includes('证据') || kws.includes('证据')) {
+      evidenceStack += Math.max(1, Number(a.stack) || 1);
+    }
+    if (!a.silenced && !a.noLastWords) {
+      const eff = effectsOf(a);
+      if (kws.includes('谢幕曲') || (eff?.lastWords && eff.lastWords !== false)) lastWordsCnt += 1;
+    }
+  }
+  let stormHand = 0;
+  let cheapHand = 0;
+  let coreEmbHand = 0;
+  let evoEngHand = 0;
+  let sevoCoreHand = 0;
+  let highImpHand = 0;
+  for (const c of Array.isArray(me.hand) ? me.hand : []) {
+    if (!c) continue;
+    const rawCost = Number(c.originalCost ?? c.cost) || 0;
+    const pay = effectiveCost(c, me, null);
+    if ((Number.isFinite(pay) ? pay : Number(c.cost) || 0) <= 1) cheapHand += 1;
+    if (c.silenced) continue;
+    const kws = Array.isArray(c.keywords) ? c.keywords : [];
+    const tr = Array.isArray(c.tribe) ? c.tribe : [];
+    const eff = effectsOf(c);
+    if (kws.includes('疾驰')) stormHand += 1;
+    if (tr.includes('证据') || kws.includes('证据')) evidenceStack += 1;
+    const hasCoreEmb = rawCost >= 4 && valueHasNonemptyKey(eff, 'emblemGain');
+    const hasEvo = Boolean(eff?.onEvolve);
+    const hasSevo = Boolean(eff?.onSuperEvolve);
+    const enhCost = Number(eff?.enhance?.cost) || 0;
+    if (hasCoreEmb) coreEmbHand += 1;
+    else {
+      if (hasEvo) evoEngHand += 1;
+      if (hasSevo) sevoCoreHand += 1;
+      if ((rawCost >= 6 || enhCost >= 6) && !hasEvo && !hasSevo && (eff?.onPlay || eff?.lastWords || eff?.enhance)) {
+        highImpHand += 1;
+      }
+    }
+  }
+  out[IDX['x.myEvidenceStack']] = evidenceStack;
+  out[IDX['x.myLastWordsCount']] = lastWordsCnt;
+  out[IDX['x.myStormHandCount']] = stormHand;
+  out[IDX['x.myCheapHandCount']] = cheapHand;
+  out[IDX['x.myCoreEmblemInHand']] = coreEmbHand;
+  out[IDX['x.myEvoEngineInHand']] = evoEngHand;
+  out[IDX['x.mySevoCoreInHand']] = sevoCoreHand;
+  out[IDX['x.myHighImpactInHand']] = highImpHand;
+  let permEmb = 0;
+  for (const e of Array.isArray(me.emblems) ? me.emblems : []) {
+    if (!e || e.expired || e.countdown != null) continue;
+    if (!String(e.name ?? '').includes('审讯')) permEmb += 1;
+  }
+  out[IDX['x.myPermEmblemCount']] = permEmb;
 
   return out;
 }

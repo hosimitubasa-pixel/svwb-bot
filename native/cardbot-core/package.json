@@ -12,8 +12,8 @@
     }
   },
   "scripts": {
-    "build": "napi build --platform --release",
-    "build:debug": "napi build --platform"
+    "build": "napi build --platform --features node --release",
+    "build:debug": "napi build --platform --features node"
   },
   "devDependencies": {
     "@napi-rs/cli": "^2.18.4"

@@ -149,6 +149,10 @@ impl Default for Weights {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct EvalOpts {
+  pub unified_board: bool,
+  // Static term only. The learned feature stays in its original training units.
+  #[serde(skip)]
+  pub board_scale: Option<f64>,
   pub weights: Option<Weights>,
   pub keywords: Option<HashMap<String, f64>>,
   pub hand_weight: Option<f64>,
@@ -170,6 +174,10 @@ pub struct EvalOpts {
   pub boost_dedup: bool,
   pub early_atk_trade_weight: Option<f64>,
   pub extra_pp_combo_value: Option<bool>,
+  /// 双选模式下禁止查构筑 18 套 `opp-burst-table.json` / `opp-style.json`。
+  pub disable_constructed_burst: bool,
+  /// 双选模式下若同时开启 `disable_constructed_burst`，则查 `data/twopick/burst-table.json`。
+  pub use_twopick_burst: bool,
 }
 
 #[inline]
@@ -235,6 +243,11 @@ pub fn alive_units(board: &[Option<UnitInput>]) -> Vec<&UnitInput> {
 pub fn sigil_count(p: &PlayerInput) -> f64 {
   let mut s = 0.0;
   for a in p.amulets.iter().flatten() {
+    // Legacy compact inputs may specify only a stack. Explicit evidence
+    // has its own feature and must never count twice.
+    if a.tribe.iter().any(|t| t.contains("证据")) {
+      continue;
+    }
     let v = a.stack.unwrap_or(0.0);
     if v.is_finite() && v > 0.0 {
       s += v;
@@ -566,7 +579,9 @@ pub fn position_value(state: &StateInput, opts: &EvalOpts, reg: &CardRegistry) -
 
   let my_alive = alive_units(&me.board);
   let mut base = board_value_units(my_alive.iter().copied(), w, custom_kw) * w.unit_weight
-    - board_value_units(opp_counted.iter().copied(), w, custom_kw)
+    - (if opts.unified_board {
+        opts.board_scale.unwrap_or(1.) * super::te_leaf::opponent_board_value(&state.to_game_state(reg).opponent.board, reg)
+      } else { board_value_units(opp_counted.iter().copied(), w, custom_kw) })
       * w.unit_weight
       * w.opp_unit_discount
     - opp_hp * face_w
@@ -596,7 +611,9 @@ pub fn position_value(state: &StateInput, opts: &EvalOpts, reg: &CardRegistry) -
       let mut s = 0.0;
       for a in p.amulets.iter().flatten() {
         if a.tribe.iter().any(|t| t.contains("证据")) {
-          s += 1.0;
+          // 证据护符合并成一个栏位、层数记在 `stack`：按层计价，否则「证据×3」与
+          // 「证据×1」等价，启发式会把叠起来的那两层当成不存在。
+          s += a.stack.unwrap_or(1.0).max(1.0);
         }
       }
       s
@@ -673,9 +690,10 @@ pub fn position_value(state: &StateInput, opts: &EvalOpts, reg: &CardRegistry) -
 
   let boost_eff_w = opts.boost_effect_weight.unwrap_or(0.0);
   let mut boost = if boost_eff_w.is_finite() && boost_eff_w != 0.0 {
-    boost_effect_hand_value(me.hand.as_ref(), state, w, opts, reg)
+    let gs=state.to_game_state(reg);
+    boost_effect_hand_value_gs(gs.me.hand.as_deref().map(|v|v.as_slice()), &gs, w, opts, reg)
   } else {
-    boost_hand_value(me.hand.as_ref(), w, opts, reg)
+    boost_hand_value_gs(&state.to_game_state(reg).me, w, opts, reg)
   };
 
   let boost_threat_w = opts.boost_threat_weight.unwrap_or(0.0);
@@ -701,7 +719,7 @@ pub fn position_value(state: &StateInput, opts: &EvalOpts, reg: &CardRegistry) -
 // GameState 零中转直读估值通道（Phase 3：搜索与模拟热路径用）
 // =========================================================================
 
-pub const BIT_GRANTS_ORDER: [(u32, &str, f64); 10] = [
+pub const BIT_GRANTS_ORDER: [(u32, &str, f64); 11] = [
   (grant_flags::CAN_HIT_LEADER, "canHitLeader", 2.6),
   (grant_flags::RUSH, "rush", 1.2),
   (grant_flags::GUARD, "guard", 2.0),
@@ -710,7 +728,12 @@ pub const BIT_GRANTS_ORDER: [(u32, &str, f64); 10] = [
   (grant_flags::AURA, "aura", 1.0),
   (grant_flags::BARRIER, "barrier", 1.0),
   (grant_flags::DESTROY, "destroy", 1.5),
-  (grant_flags::DRAIN, "drain", 0.8),
+  // 【必杀】：交换时直接毁灭对方单位（与【毁灭】同源，`step_engine` 里两者一起判）。
+  // 原先 bit8 权重为 0，等于「必杀」在评分里不存在 —— 1 攻必杀突进换掉对面 6/6
+  // 在叶面上与白板 1/1 同价，这类解场牌被系统性低估（Game 4 T4/T11）。
+  (grant_flags::BANE, "bane", 1.5),
+  // 【虹吸】：每次攻击都回血，比【毁灭】更值钱（不需要换掉也能赚）。
+  (grant_flags::DRAIN, "drain", 2.5),
   (grant_flags::CANT_BE_ATTACKED, "cantBeAttacked", 1.0),
 ];
 
@@ -722,8 +745,8 @@ pub struct ResolvedKeywords<'a> {
 
 impl<'a> ResolvedKeywords<'a> {
   pub const DEFAULT: Self = Self {
-    // 槽位与 grant_flags bit0..10 一一对齐（bit8 = BANE 权重为 0，等价于原先落空）
-    bit_weights: [2.6, 1.2, 2.0, 1.5, 1.0, 1.0, 1.0, 1.5, 0.0, 0.8, 1.0],
+    // 槽位与 grant_flags bit0..10 一一对齐（bit8 = BANE 1.5、bit9 = DRAIN 2.5）。
+    bit_weights: [2.6, 1.2, 2.0, 1.5, 1.0, 1.0, 1.0, 1.5, 1.5, 2.5, 1.0],
     custom: None,
   };
 
@@ -743,8 +766,8 @@ impl<'a> ResolvedKeywords<'a> {
   }
 }
 
-/// `BIT_GRANTS_ORDER` 覆盖的 bit 集合（bit0..bit7、bit9、bit10；bit8 是 BANE 无权重）。
-const GRANTS_WEIGHTED_MASK: u32 = 0x6FF;
+/// `BIT_GRANTS_ORDER` 覆盖的 bit 集合（bit0..bit10；bit8 = BANE、bit9 = DRAIN）。
+const GRANTS_WEIGHTED_MASK: u32 = 0x7FF;
 
 #[inline]
 pub fn grants_value_mask_fast(
@@ -808,15 +831,7 @@ pub fn board_value_gs_all(board: &[Unit], w: &Weights, rk: &ResolvedKeywords<'_>
 
 #[inline]
 pub fn sigil_count_gs(p: &PlayerState) -> f64 {
-  let mut s = 0.0;
-  for a in p.amulets.iter() {
-    if let Some(st) = a.stack {
-      if st > 0 {
-        s += st as f64;
-      }
-    }
-  }
-  s
+  crate::core::dynamic::earth_sigil_total(p, Some("土之印")) as f64
 }
 
 #[inline]
@@ -904,111 +919,71 @@ pub fn boost_cap_of_gs(c: &HandCard, opts: &EvalOpts, reg: &CardRegistry) -> f64
   0.0
 }
 
-#[inline]
-pub fn boost_count_of_gs(c: &HandCard, opts: &EvalOpts, reg: &CardRegistry) -> f64 {
-  let n = c
-    .counters
-    .get("spellboost")
-    .copied()
-    .or_else(|| c.counters.get("魔力增幅").copied())
-    .unwrap_or(0);
-  if n <= 0 {
-    return 0.0;
+// Returns the contribution in board-value units and whether a copy is ready.
+fn boost_quote(c:&HandCard, me:&PlayerState, w:&Weights, opts:&EvalOpts, reg:&CardRegistry)->(f64,bool) {
+  use crate::core::registry::UnlockKind::*;
+  let n=c.counters.get("spellboost").or_else(||c.counters.get("魔力增幅")).copied().unwrap_or(0);
+  if n<=0 || c.silenced {return (0.,false)}
+  let step=w.boost_weight;
+  let sc=c.card_idx.and_then(|i|reg.cards.get(i as usize)).or_else(||reg.get_by_id(&c.card_id));
+  let mut value=0.;
+  let mut ready=false;
+  if let Some(sc)=sc {
+    if sc.has_spellboost_cost {
+      let cost=crate::core::dynamic::effective_cost(c,me,reg).max(0);
+      let base=c.original_cost.unwrap_or(c.cost).max(0);
+      value+=step*(n.min(base) as f64 + f64::from(cost<=me.max_resource && base>me.max_resource)
+        + 2.*f64::from(cost==0));
+      ready=cost<=1;
+    }
+    for &(threshold,kind) in &sc.boost_unlocks {
+      let x=n as f64+sc.x_base;
+      let unlock=match kind {
+        Storm=>c.attack.max(0) as f64*w.atk_weight,
+        Cards(k)=>k*(1.+w.hand_weight),
+        Summon(a,h)=>w.unit_weight*(a*w.atk_weight+h*w.hp_weight),
+        Damage(k)=>k*w.face_damage,
+        Restore(k)=>k*w.self_damage,
+      };
+      let p=(x/threshold as f64).clamp(0.,1.);
+      value+=step*threshold as f64*p*p.sqrt();
+      if x>=threshold as f64 {value+=unlock;ready=true}
+    }
+    if sc.has_spellboost_cost || !sc.boost_unlocks.is_empty() {
+      return (value,ready || c.cost<=1)
+    }
   }
-  let nf = n as f64;
-  if opts.boost_linear {
-    return nf;
-  }
-  let cap = boost_cap_of_gs(c, opts, reg);
-  if cap <= 0.0 {
-    return 0.0;
-  }
-  if nf <= cap {
-    return nf;
-  }
-  let decay_raw = opts.boost_cap_decay.unwrap_or(1.0);
-  let decay = if decay_raw.is_finite() && decay_raw > 0.0 {
-    decay_raw
-  } else {
-    0.0
-  };
-  cap + (nf - cap) * decay
+  let nf=n as f64;
+  let cap=boost_cap_of_gs(c,opts,reg);
+  if opts.boost_linear {return (nf*step,c.cost<=1)}
+  if cap<=0. {return (0.,false)}
+  let decay=opts.boost_cap_decay.unwrap_or(1.).max(0.);
+  (step*(nf.min(cap)+(nf-cap).max(0.)*decay),c.cost<=1)
 }
 
-pub fn boost_hand_value_gs(
-  hand: Option<&[Arc<HandCard>]>,
-  w: &Weights,
-  opts: &EvalOpts,
-  reg: &CardRegistry,
-) -> f64 {
-  let unit = if w.boost_weight.is_finite() { w.boost_weight } else { 0.0 };
-  if unit == 0.0 {
-    return 0.0;
+pub fn boost_count_of_gs(c:&HandCard,opts:&EvalOpts,reg:&CardRegistry)->f64 {
+  let mut w=opts.weights.clone().unwrap_or_default();
+  w.boost_weight=1.;
+  boost_quote(c,&PlayerState::default(),&w,opts,reg).0
+}
+
+pub fn boost_hand_value_gs(me:&PlayerState,w:&Weights,opts:&EvalOpts,reg:&CardRegistry)->f64 {
+  if w.boost_weight==0. || !w.boost_weight.is_finite(){return 0.}
+  let mut sum=0.;
+  let mut best=[("",0.0_f64);12];
+  let mut len=0;
+  for c in me.hand_slice() {
+    let (v,ready)=boost_quote(c,me,w,opts,reg);
+    if v==0. {continue}
+    if !opts.boost_dedup || ready {sum+=v;continue}
+    let key=if c.card_id.is_empty(){c.name.as_ref()}else{c.card_id.as_ref()};
+    if let Some(slot)=best[..len].iter_mut().find(|slot|slot.0==key) {
+      slot.1=slot.1.max(v);
+    } else if len<best.len() {
+      best[len]=(key,v);len+=1;
+    } else {sum+=v}
   }
-  let Some(list) = hand else {
-    return 0.0;
-  };
-  if opts.boost_dedup {
-    if list.len() <= 12 {
-      let mut best: [(&str, f64); 12] = [("", 0.0); 12];
-      let mut len = 0_usize;
-      for c in list {
-        let k = if !c.card_id.is_empty() {
-          c.card_id.as_ref()
-        } else if !c.name.is_empty() {
-          c.name.as_ref()
-        } else {
-          "?"
-        };
-        let v = boost_count_of_gs(c, opts, reg);
-        let mut found = false;
-        for slot in &mut best[..len] {
-          if slot.0 == k {
-            if v > slot.1 {
-              slot.1 = v;
-            }
-            found = true;
-            break;
-          }
-        }
-        if !found {
-          best[len] = (k, v);
-          len += 1;
-        }
-      }
-      let mut sum = 0.0;
-      for &(_, v) in &best[..len] {
-        sum += v;
-      }
-      return sum * unit;
-    }
-    let mut best: HashMap<&str, f64> = HashMap::new();
-    for c in list {
-      let k = if !c.card_id.is_empty() {
-        c.card_id.as_ref()
-      } else if !c.name.is_empty() {
-        c.name.as_ref()
-      } else {
-        "?"
-      };
-      let v = boost_count_of_gs(c, opts, reg);
-      best
-        .entry(k)
-        .and_modify(|cur| {
-          if v > *cur {
-            *cur = v;
-          }
-        })
-        .or_insert(v);
-    }
-    let sum: f64 = best.values().sum();
-    return sum * unit;
-  }
-  let mut sum = 0.0;
-  for c in list {
-    sum += boost_count_of_gs(c, opts, reg);
-  }
-  sum * unit
+  sum+best[..len].iter().map(|x|x.1).sum::<f64>()
 }
 
 #[inline]
@@ -1033,6 +1008,12 @@ pub fn boost_effect_value_gs_with_rk(
 ) -> f64 {
   if c.silenced {
     return 0.0;
+  }
+  if c.card_idx.and_then(|i| reg.cards.get(i as usize)).or_else(||reg.get_by_id(&c.card_id))
+    .is_some_and(|sc|sc.has_spellboost_cost || !sc.boost_unlocks.is_empty()) {
+    let mut weights=w.clone();
+    weights.boost_weight=opts.boost_effect_pp_value.unwrap_or(0.5);
+    return boost_quote(c,&state.me,&weights,opts,reg).0;
   }
   let (has_sb_cost, is_sb_x, x_base, has_x_dmg, _) = card_spellboost_flags_gs(c, reg);
   if !has_sb_cost && !is_sb_x {
@@ -1174,7 +1155,9 @@ pub fn position_value_gs_with_ctx(
   let tol_pre = opts.opp_tolerate_atk.unwrap_or(w.opp_tolerate_atk);
   let tol_post = opts.opp_tolerate_atk_after.unwrap_or(w.opp_tolerate_atk_after);
   let tol_cnt = opts.opp_tolerate_count_after.unwrap_or(w.opp_tolerate_count_after);
-  let opp_board_val = if tol_pre > 0.0 || tol_post > 0.0 || tol_cnt > 0.0 {
+  let opp_board_val = if opts.unified_board {
+    opts.board_scale.unwrap_or(1.) * pre_opt.map_or_else(|| super::te_leaf::opponent_board_value(&opp.board, reg), |p| p.opp_board_val)
+  } else if tol_pre > 0.0 || tol_post > 0.0 || tol_cnt > 0.0 {
     let evo_first = if w.opp_evolve_turn_first > 0.0 { w.opp_evolve_turn_first } else { 5.0 };
     let evo_second = if w.opp_evolve_turn_second > 0.0 { w.opp_evolve_turn_second } else { 4.0 };
     let evo_turn = if state.my_seat == Seat::Second { evo_second } else { evo_first };
@@ -1233,7 +1216,8 @@ pub fn position_value_gs_with_ctx(
       let mut s = 0.0;
       for a in p.amulets.iter() {
         if a.tribe.iter().any(|t| t.contains("证据")) {
-          s += 1.0;
+          // 与 `PlayerInput` 那一份同口径：堆叠护符按层计价。
+          s += a.stack.unwrap_or(1).max(1) as f64;
         }
       }
       s
@@ -1301,7 +1285,7 @@ pub fn position_value_gs_with_ctx(
     )
   } else {
     pre_opt.map_or_else(
-      || boost_hand_value_gs(me.hand.as_deref().map(|v| v.as_slice()), w, opts, reg),
+      || boost_hand_value_gs(me, w, opts, reg),
       |p| p.boost_val,
     )
   };

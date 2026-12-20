@@ -1,0 +1,129 @@
+{
+  "id": "z-meta-精灵-连击妖终极5",
+  "name": "连击妖终极5",
+  "class": "精灵",
+  "archetype": "combo",
+  "variant": "combo-moel",
+  "source": "custom",
+  "derivedFrom": "z-meta-精灵-连击妖终极4",
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "发芽组员",
+      "count": 3
+    },
+    {
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "name": "理想国·涅格尔赫亚",
+      "count": 1
+    },
+    {
+      "name": "古旧天枪·萨莎妮德",
+      "count": 1
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "count": 3
+    },
+    {
+      "name": "爱意天使·艾克夏丝",
+      "count": 3
+    },
+    {
+      "name": "根延潜伏者",
+      "count": 3
+    },
+    {
+      "name": "绿风细剑师",
+      "count": 3
+    },
+    {
+      "name": "枝叶大姐大",
+      "count": 3
+    },
+    {
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    },
+    {
+      "name": "操量的安纳提玛·达斯特迪兹",
+      "count": 3
+    },
+    {
+      "name": "绯岸橙醉",
+      "count": 3
+    },
+    {
+      "name": "冰界鹿王",
+      "count": 2
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3
+    }
+  ],
+  "costCurve": {
+    "1": 11,
+    "2": 12,
+    "3": 6,
+    "4": 6,
+    "6": 2,
+    "7": 3
+  },
+  "avgCost": 2.75,
+  "actionTuning": {
+    "evolveKeyCards": [
+      "10714120",
+      "10914110"
+    ],
+    "superKeyBias": 10,
+    "innerComboBias": 60,
+    "comboFiredBias": 12,
+    "earlyAtkTradeWeight": 0,
+    "endTurnBiasPerAtk": -8,
+    "comboGateDrawWait": 25,
+    "anathemaCards": [
+      "10714110"
+    ],
+    "anathemaPlayAnaBias": 20,
+    "anathemaEvoMissingBias": 20,
+    "moelReturnPreferBias": 5,
+    "moelReturnPreferMaxTurn": 2,
+    "moelReturnTierPenalty": 8,
+    "moelReturnHighCostGap": -1,
+    "moelReturnTierUntilEvolve": 1,
+    "moelReturnTierCards": [
+      "10814110"
+    ],
+    "moelReturnForceUnbuffedCards": [
+      "10814110"
+    ],
+    "comboBlankPenalty": 150,
+    "emblemComboBias": 0,
+    "anathemaPlayAnaMinTurn": 5,
+    "anathemaPlayAnaMinTurnSecond": 4
+  },
+  "phiKeyCards": [
+    "10714120",
+    "10814110",
+    "10914110"
+  ],
+  "phiMixLambda": 1,
+  "signature": [
+    "操量的安纳提玛·达斯特迪兹",
+    "冰界鹿王",
+    "理想国·涅格尔赫亚",
+    "离合有终·赛德斯&梅希亚",
+    "古旧天枪·萨莎妮德",
+    "忧郁少女·莫埃尔",
+    "绯岸橙醉"
+  ],
+  "notes": "大游戏世界、忧郁少女·莫埃尔、绯岸橙醉和操量的安纳提玛各3张。相对终极4，天枪与理想国各减2张，去掉优雅的虫风花和咆哮狼人。"
+}

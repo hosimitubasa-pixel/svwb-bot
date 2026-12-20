@@ -1,0 +1,185 @@
+{
+  "id": "wgp2026-beita-tempoelf",
+  "name": "WGP冠军节奏妖",
+  "class": "精灵",
+  "archetype": "tempo",
+  "source": "https://www.shufflephase.com/decks/tempo-forestcraft-beita-wgp-2026-champion",
+  "deckUrl": "https://shadowverse-wb.com/en/deck/detail/?hash=1.1.e3ls.e3ls.e3ls.e4Gg.e4Gg.e4Gg.e6w-.e6w-.e6w-.e6x8.e6x8.e6x8.et1G.et1G.et1G.fFRw.fFRw.fGAU.fGAU.fGAU.fGAe.fGAe.fGAe.fea-.fea-.fea-.g0WE.g0WE.g0WE.g0ZM.g0ZM.g0ZM.g0ls.g0ls.g0ls.g0o-.g0o-.g0o-.g0_U.g0_U",
+  "pilot": "Beita",
+  "event": "Shadowverse World Grand Prix 2026 Grand Finals",
+  "totalCards": 40,
+  "cards": [
+    {
+      "name": "挥毫的怪物",
+      "count": 3
+    },
+    {
+      "name": "大游戏世界",
+      "count": 3
+    },
+    {
+      "name": "精灵陷阱师",
+      "count": 3
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "count": 2
+    },
+    {
+      "name": "好奇的老鼠",
+      "count": 3
+    },
+    {
+      "name": "脚踩天穹的《倒吊人》·罗弗拉德",
+      "count": 3
+    },
+    {
+      "name": "永恒冰晶·蒂亚",
+      "count": 3
+    },
+    {
+      "name": "鸟兽述怀",
+      "count": 3
+    },
+    {
+      "name": "虫风花·魅禄",
+      "count": 3
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "count": 3
+    },
+    {
+      "name": "诺榭的审讯",
+      "count": 3
+    },
+    {
+      "name": "传心搭档犬",
+      "count": 3
+    },
+    {
+      "name": "兽语侦探·诺榭",
+      "count": 2
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3
+    }
+  ],
+  "signature": [
+    "兽语侦探·诺榭",
+    "传心搭档犬",
+    "好奇的老鼠",
+    "鸟兽述怀",
+    "永恒冰晶·蒂亚"
+  ],
+  "costCurve": {
+    "1": 14,
+    "2": 9,
+    "3": 9,
+    "4": 3,
+    "6": 2,
+    "7": 3
+  },
+  "avgCost": 2.6,
+  "decklist": [
+    {
+      "name": "挥毫的怪物",
+      "count": 3,
+      "id": "10501110",
+      "cardId": "10501110",
+      "cost": 1
+    },
+    {
+      "name": "大游戏世界",
+      "count": 3,
+      "id": "10503210",
+      "cardId": "10503210",
+      "cost": 1
+    },
+    {
+      "name": "精灵陷阱师",
+      "count": 3,
+      "id": "10711120",
+      "cardId": "10711120",
+      "cost": 1
+    },
+    {
+      "name": "忧郁少女·莫埃尔",
+      "count": 2,
+      "id": "10811130",
+      "cardId": "10811130",
+      "cost": 1
+    },
+    {
+      "name": "好奇的老鼠",
+      "count": 3,
+      "id": "11012110",
+      "cardId": "11012110",
+      "cost": 1
+    },
+    {
+      "name": "脚踩天穹的《倒吊人》·罗弗拉德",
+      "count": 3,
+      "id": "10514110",
+      "cardId": "10514110",
+      "cost": 2
+    },
+    {
+      "name": "永恒冰晶·蒂亚",
+      "count": 3,
+      "id": "10814120",
+      "cardId": "10814120",
+      "cost": 2
+    },
+    {
+      "name": "鸟兽述怀",
+      "count": 3,
+      "id": "11012310",
+      "cardId": "11012310",
+      "cost": 2
+    },
+    {
+      "name": "虫风花·魅禄",
+      "count": 3,
+      "id": "10514120",
+      "cardId": "10514120",
+      "cost": 3
+    },
+    {
+      "name": "烟管的罪人·曲千代",
+      "count": 3,
+      "id": "10914110",
+      "cardId": "10914110",
+      "cost": 3
+    },
+    {
+      "name": "诺榭的审讯",
+      "count": 3,
+      "id": "11013310",
+      "cardId": "11013310",
+      "cost": 3
+    },
+    {
+      "name": "传心搭档犬",
+      "count": 3,
+      "id": "11013110",
+      "cardId": "11013110",
+      "cost": 4
+    },
+    {
+      "name": "兽语侦探·诺榭",
+      "count": 2,
+      "id": "11014110",
+      "cardId": "11014110",
+      "cost": 6
+    },
+    {
+      "name": "离合有终·赛德斯&梅希亚",
+      "count": 3,
+      "id": "10814110",
+      "cardId": "10814110",
+      "cost": 7
+    }
+  ]
+}

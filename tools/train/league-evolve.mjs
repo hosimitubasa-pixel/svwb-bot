@@ -172,7 +172,7 @@ function renderMatrixMarkdown({ roster, standings, history, meta }) {
   const lines = [
     '# 全 7 职业 Top 10 循环进化战报',
     '',
-    `- 对战配置: \`me=${meta.meArm}\` vs \`opp=${meta.oppArm}\` (\`r1Arm=${meta.r1Arm}\`, \`teNodeCap=${meta.teNodeCap}\`, 每对 \`${meta.rrGames}\` 局)`,
+    `- 对战配置: \`backend=${meta.backend ?? 'rust'}\`, \`me=${meta.meArm}\` vs \`opp=${meta.oppArm}\` (\`r1Arm=${meta.r1Arm}\`, \`teNodeCap=${meta.teNodeCap}\`, 每对 \`${meta.rrGames}\` 局)`,
     `- 拒收: ${standings.totalRejects} | 决策错误: ${standings.totalErrors}`,
     '',
     '## 当前 10 强排名与 7 职业覆盖',
@@ -222,6 +222,7 @@ export async function runLeagueEvolve(opts = {}) {
   const r3Games = Math.max(24, Math.trunc(Number(opts.r3 ?? 160)));
   const minT = Number(opts.minT ?? 0.4);
   const workers = Number(opts.workers ?? Math.min(16, Math.max(1, cpus().length - 2)));
+  const backend = String(opts.backend ?? 'rust');
   const seed = Math.trunc(Number(opts.seed ?? 20260401));
   const selectFromAll = Boolean(opts.selectFromAll);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -256,7 +257,7 @@ export async function runLeagueEvolve(opts = {}) {
     for (const [k, v] of Object.entries(st.failStreaks ?? {})) failStreaks.set(Number(k), v);
     for (const [k, v] of Object.entries(st.cooldowns ?? {})) cooldowns.set(Number(k), v);
   } else if (selectFromAll) {
-    const selPool = createEvalPool({ workers, profile: 'strong', oppArm: 'r12mix', oppTeNodeCap: 3000 });
+    const selPool = createEvalPool({ workers, profile: 'strong', oppArm: 'r12mix', oppTeNodeCap: 3000, backend });
     try {
       roster = await selectTop10FromAll22({ evalPool: selPool, meArm: 'r12mix', teNodeCap: 3000, gamesPerDeck: 44, seed });
     } finally {
@@ -274,13 +275,13 @@ export async function runLeagueEvolve(opts = {}) {
     }
   }
 
-  console.log(`[League] 10 强初始阵容已就绪（7 职业全覆盖: ${[...coveredClasses].join('/')}）`);
+  console.log(`[League] 10 强初始阵容已就绪（backend=${backend}, 7 职业全覆盖: ${[...coveredClasses].join('/')}）`);
   for (const r of roster) {
     const mod = describeModelForDeck(r.deck, 'auto');
     const modLabel = mod.modelName ? `${mod.archetype}/${mod.modelName}(λ=${mod.lambda})` : `${mod.archetype}(纯Φ)`;
     console.log(`  #Slot${r.slot} [${normalizeClassName(r.deck)}] ${r.deck.name} -> ${modLabel}`);
   }
-  const rrPool = createEvalPool({ workers, profile: 'strong', oppArm, oppTeNodeCap });
+  const rrPool = createEvalPool({ workers, profile: 'strong', oppArm, oppTeNodeCap, backend });
   const allSchedule = buildRoundRobinSchedule(roster.length, rrGames, seed + 10000);
   let lastUpdatedSlot = -1;
 
@@ -356,6 +357,7 @@ export async function runLeagueEvolve(opts = {}) {
         customPool: customOppPool,
         oppArm,
         oppTeNodeCap,
+        backend,
       });
       const evalPoolR1 = r1Arm === oppArm
         ? evalPoolFinal
@@ -364,6 +366,7 @@ export async function runLeagueEvolve(opts = {}) {
             customPool: customOppPool,
             oppArm: r1Arm,
             oppTeNodeCap: 3000,
+            backend,
           });
 
       let optRes;
@@ -480,7 +483,7 @@ export async function runLeagueEvolve(opts = {}) {
           roster,
           standings,
           history,
-          meta: { meArm, oppArm, r1Arm, teNodeCap, rrGames },
+          meta: { backend, meArm, oppArm, r1Arm, teNodeCap, rrGames },
         }),
         'utf8',
       );
@@ -519,6 +522,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     r3: arg('--r3', 160),
     minT: arg('--min-t', 0.4),
     workers: arg('--workers', Math.min(16, Math.max(1, cpus().length - 2))),
+    backend: arg('--backend', 'rust'),
     seed: arg('--seed', 20260401),
     selectFromAll: process.argv.includes('--select-from-all'),
     lowPriority: process.argv.includes('--low-priority'),

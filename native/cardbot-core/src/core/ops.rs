@@ -348,6 +348,11 @@ pub fn is_valid_expanded_op(op: &CompiledOp) -> bool {
           | "selfLeader"
           | "bothLeader"
           | "lowestLeader"
+          | "otherTargetRandom"
+          | "distributeHandCount"
+          | "byGuardHealth"
+          | "highestHealthFollowers"
+          | "highestHealthLeaders"
           | "enemyFollowerAll"
           | "enemyFollowerRandom"
           | "enemyFollowerChosen"
@@ -374,6 +379,7 @@ pub fn is_valid_expanded_op(op: &CompiledOp) -> bool {
           | "enemyFollowerRandom"
           | "selfFollowerChosen"
           | "selfFollowerRandom"
+          | "selfCardRandom"
           | "attackTarget"
           | "randomEnemyFollowerExceptAttackTarget"
           | "otherFollowerRandom"
@@ -383,6 +389,7 @@ pub fn is_valid_expanded_op(op: &CompiledOp) -> bool {
           | "selfFollowerAll"
           | "selfOtherCardAll"
           | "enemyFollowerSameName"
+          | "enemyInjuredAll"
           | "allAmulet"
           | "enemyAmuletAll"
           | "selfAmuletAll"
@@ -428,6 +435,8 @@ pub fn is_valid_expanded_op(op: &CompiledOp) -> bool {
           | "boardCardChosen"
           | "entrant"
           | "selfDeckFollowerAll"
+          | "selfFollowerRandomRush"
+          | "enemyFollowerRandomCombo"
       )
     }
     CompiledOpKind::Grant | CompiledOpKind::Expire => {
@@ -462,7 +471,7 @@ pub fn is_valid_expanded_op(op: &CompiledOp) -> bool {
     }
     CompiledOpKind::Heal => {
       let to = obj.get("to").and_then(|x| x.as_str()).unwrap_or("");
-      matches!(to, "selfLeader" | "selfUnit" | "selfFollowerAll")
+      matches!(to, "selfLeader" | "selfUnit" | "selfFollowerAll" | "selfUnitAndLeaderByRecovery")
     }
     CompiledOpKind::Restore => {
       let what = obj.get("what").and_then(|x| x.as_str()).unwrap_or("");

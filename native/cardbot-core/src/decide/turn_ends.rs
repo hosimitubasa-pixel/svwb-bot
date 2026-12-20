@@ -1,17 +1,23 @@
-use crate::core::legality::{apply_action_locally, enumerate_actions, enumerate_actions_into};
+use crate::core::legality::{
+  apply_action_locally, enumerate_actions, enumerate_actions_into, needs_settle_to_opp_draw,
+  settle_to_opp_draw,
+};
 use crate::core::registry::CardRegistry;
 use crate::core::ruleset::Ruleset;
-use crate::core::state::{Action, GameState, PlayerState, Unit};
+use crate::core::state::{Action, ActivePlayer, GameState, HandCard, PlayerState, Seat, Unit};
 use crate::decide::combo_gate::combo_need_of_idx;
 use crate::decide::heuristic::{EvalOpts, ResolvedKeywords, Weights};
-use crate::decide::phi_learned::{base_leaf_value_gs_with_ctx, PhiModel};
+use crate::decide::phi_learned::{
+  base_leaf_dual_with_score, base_leaf_value_gs_with_ctx, PhiModel,
+};
 use crate::decide::search::opponent_swing;
-use crate::decide::te_leaf::{eval_te_leaf, TeLeafConfig, TeRootSnapshot};
+use crate::decide::te_leaf::{eval_te_leaf, eval_te_leaf_with_post, TeLeafConfig, TeRootSnapshot};
 use crate::profile::{self, Bucket};
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::hash::{BuildHasherDefault, Hasher};
+use std::sync::Arc;
 use std::time::Instant;
 
 #[derive(Default)]
@@ -25,7 +31,11 @@ impl Hasher for FxHasher {
 
   #[inline]
   fn write(&mut self, bytes: &[u8]) {
-    for &b in bytes {
+    let (words, tail) = bytes.as_chunks::<8>();
+    for &word in words {
+      self.write_u64(u64::from_ne_bytes(word));
+    }
+    for &b in tail {
       self.0 = (self.0.rotate_left(5) ^ (b as u64)).wrapping_mul(0x517cc1b727220a95);
     }
   }
@@ -90,6 +100,15 @@ pub struct TurnEndsOpts {
   pub hash_combo: bool,
   pub use_combo_need: bool,
   pub track_sevo_order: bool,
+  pub reply_top_k: usize,
+  pub reply_weight: f64,
+  pub reply_node_cap: usize,
+  pub reply_threat_ratio: f64,
+  pub key_card_top_k: usize,
+  pub followup_node_cap: usize,
+  pub collect_diag: bool,
+  pub lethal_order: bool,
+  pub evo_reserve_cap: usize,
 }
 
 impl Default for TurnEndsOpts {
@@ -120,6 +139,15 @@ impl Default for TurnEndsOpts {
       hash_combo: false,
       use_combo_need: false,
       track_sevo_order: false,
+      reply_top_k: 0,
+      reply_weight: 0.45,
+      reply_node_cap: 120,
+      reply_threat_ratio: 0.0,
+      key_card_top_k: 0,
+      followup_node_cap: 0,
+      collect_diag: false,
+      lethal_order: false,
+      evo_reserve_cap: 0,
     }
   }
 }
@@ -151,9 +179,26 @@ pub struct PerFirstMinEntry {
   pub moves: Vec<Action>,
 }
 
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchDiag {
+  pub evo_legal_count: usize,
+  pub evo_generated_count: usize,
+  pub evo_expanded_count: usize,
+  pub evo_pruned_count: usize,
+  pub evo_terminal_count: usize,
+  pub best_evo_score: Option<f64>,
+  pub best_no_evo_score: Option<f64>,
+  pub remaining_ep: i32,
+  pub remaining_sep: i32,
+  pub node_cap_hit: bool,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TurnEndsResult {
+  #[serde(skip_serializing_if = "Vec::is_empty")]
+  pub key_forecast: Vec<super::forecast::Forecast>,
   pub index: Option<usize>,
   pub value: f64,
   pub moves: Vec<Action>,
@@ -183,6 +228,8 @@ pub struct TurnEndsResult {
   pub per_first: Vec<PerFirstEntry>,
   #[serde(skip_serializing_if = "Vec::is_empty")]
   pub per_first_min: Vec<PerFirstMinEntry>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub diag: Option<SearchDiag>,
 }
 
 // =========================================================================
@@ -290,10 +337,7 @@ fn alive_count_board(board: &[Unit]) -> usize {
 
 #[inline]
 fn sigil_of_player(p: &PlayerState) -> i32 {
-  p.amulets
-    .iter()
-    .map(|a| a.stack.unwrap_or(0).max(0))
-    .sum()
+  crate::core::dynamic::earth_sigil_total(p, Some("土之印"))
 }
 
 #[inline]
@@ -693,7 +737,10 @@ pub fn hash_state_128(st: &GameState, include_combo: bool) -> u128 {
   h.write_u64(
     ((me.sep_remaining as u32 as u64) << 32)
       | ((me.evolved_this_turn as u64) << 24)
-      | ((me.extra_pp.as_ref().map_or(0, |x| x.uses) as u16 as u64) << 8),
+      | ((me.extra_pp.as_ref().map_or(0, |x| x.uses) as u16 as u64) << 8)
+      | me.extra_pp.as_ref().map_or(0, |x| {
+          (x.available as u64) | ((x.pending as u64) << 1) | ((x.used_this_turn as u64) << 2)
+        }),
   );
   h.write_i32(me.deck_count.unwrap_or(-1));
 
@@ -866,6 +913,33 @@ fn ao_tag_from_state(st: u8) -> u8 {
 }
 
 #[inline]
+fn is_chimera_sigil_play(a: &Action) -> bool {
+  matches!(
+    a.cid_num(),
+    10031210 | 10731120 | 10732120 | 10531110 | 10733310
+  ) || (a.cid_num() == 10732310 && a.mode_index == Some(0))
+    || (a.cid_num() == 11031120 && a.mode_index == Some(1))
+}
+
+#[inline]
+fn chimera_walk_priority(a: &Action, pp_after: i32, unused_expp: bool) -> u8 {
+  if (a.action_type == "ACTIVATE" || a.action_type == "ACTIVATE_AMULET")
+    && matches!(a.cid_num(), 10031210 | 90031210)
+  {
+    0
+  } else if a.action_type == "PLAY_CARD"
+    && is_chimera_sigil_play(a)
+    && (pp_after >= 8 || (pp_after >= 7 && unused_expp))
+  {
+    1
+  } else if a.action_type == "PLAY_CARD" && a.cid_num() == 11034120 {
+    2
+  } else {
+    3
+  }
+}
+
+#[inline]
 fn compose_seen_key(
   first_index: Option<usize>,
   g_val: i32,
@@ -885,6 +959,163 @@ fn compose_seen_key(
   h.finish()
 }
 
+/// 交换 `GameState` 的 `me` 与 `opponent`（适配 `opponent: Arc<PlayerState>`）。
+fn swap_me_opponent_gs(gs: &mut GameState) {
+  let prev_opp = (*gs.opponent).clone();
+  let prev_me = std::mem::replace(&mut gs.me, prev_opp);
+  gs.opponent = Arc::new(prev_me);
+}
+
+#[inline]
+fn moves_eq(a: &[Action], b: &[Action]) -> bool {
+  a.len() == b.len()
+    && a
+      .iter()
+      .zip(b.iter())
+      .all(|(x, y)| x.action_type == y.action_type && turn_ends_action_hash(x) == turn_ends_action_hash(y))
+}
+
+/// 构造对手视角的**纯公开局面**（禁止携带双方任何隐藏手牌与额外 PP 隐秘状态）。
+fn build_public_opp_turn_state(
+  after_end: &GameState,
+) -> (GameState, Option<Arc<Vec<Arc<HandCard>>>>, i32) {
+  let my_hand_saved = after_end.me.hand.clone();
+  let my_hand_cnt_saved = after_end.me.hand_count;
+  let mut opp_st = after_end.clone();
+  swap_me_opponent_gs(&mut opp_st);
+  opp_st.me.hand = None;
+  Arc::make_mut(&mut opp_st.opponent).hand = None;
+  opp_st.my_seat = after_end.my_seat.other();
+  opp_st.turn = if after_end.my_seat == Seat::First {
+    after_end.turn
+  } else {
+    after_end.turn + 1
+  };
+  opp_st.active_player = ActivePlayer::Me;
+  (opp_st, my_hand_saved, my_hand_cnt_saved)
+}
+
+/// 推演给定候选路线后，对手只凭公开场面与 EP/SEP 的 1-ply 最优反击，返回修正后的综合评分。
+#[allow(clippy::too_many_arguments)]
+fn eval_public_reply_score(
+  state0: &GameState,
+  hypothesis: Option<&super::forecast::Forecast>,
+  moves: &[Action],
+  base_val: f64,
+  ruleset: &Ruleset,
+  reg: &CardRegistry,
+  eval_opts: &EvalOpts,
+  eval_w: &Weights,
+  eval_rk: &ResolvedKeywords<'_>,
+  model: Option<&PhiModel>,
+  lambda: f64,
+  te_cfg: &TeLeafConfig,
+  root_snap: &TeRootSnapshot,
+  opts: &TurnEndsOpts,
+) -> f64 {
+  if !base_val.is_finite() || base_val.abs() >= opts.lethal {
+    return base_val;
+  }
+  let mut end_st = state0.clone();
+  for a in moves {
+    end_st = apply_action_locally(&end_st, a, ruleset, reg);
+  }
+  let after_end = settle_to_opp_draw(&end_st, ruleset, reg);
+  if after_end.opponent.health <= 0 {
+    return (opts.lethal + 500.0).max(base_val);
+  }
+  if after_end.me.health <= 0 {
+    return -opts.lethal - 500.0;
+  }
+
+  let (mut opp_st, my_hand_saved, my_hand_cnt_saved) =
+    build_public_opp_turn_state(&after_end);
+  if let Some(card) = hypothesis.and_then(|h| reg.get_by_id(&h.card_id)) {
+    let assumed = crate::core::deck::DeckCard::from_static(card).to_hand_card(ruleset);
+    opp_st.me.hand = Some(Arc::new(vec![Arc::new(assumed)]));
+    opp_st.me.hand_count = 1;
+  }
+  let opp_acts = enumerate_actions(&opp_st, ruleset, reg);
+  if opp_acts.len() <= 1 && opts.followup_node_cap == 0 {
+    return base_val;
+  }
+
+  let opp_eval_opts = EvalOpts {
+    weights: eval_opts.weights.clone(),
+    keywords: eval_opts.keywords.clone(),
+    ..EvalOpts::default()
+  };
+  let opp_te_opts = TurnEndsOpts {
+    node_cap: opts.reply_node_cap.max(48),
+    per_first_cap: 0,
+    max_moves: 8,
+    threat_weight: 0.0,
+    lethal: opts.lethal,
+    prune: 1,
+    dedupe: 1,
+    draw_cap: 0,
+    top_k: 0,
+    reply_top_k: 0,
+    ..TurnEndsOpts::default()
+  };
+  let opp_res = enumerate_turn_ends(
+    &opp_st,
+    ruleset,
+    reg,
+    &opp_eval_opts,
+    None,
+    0.0,
+    &TeLeafConfig::default(),
+    &opp_te_opts,
+    None,
+  );
+  let mut opp_end = opp_st;
+  for oa in &opp_res.moves {
+    opp_end = apply_action_locally(&opp_end, oa, ruleset, reg);
+  }
+  if opts.followup_node_cap > 0 && opp_end.me.health > 0 && opp_end.opponent.health > 0 {
+    let ended = settle_to_opp_draw(&opp_end, ruleset, reg);
+    let (mut next, _, _) = build_public_opp_turn_state(&ended);
+    next.me.hand = my_hand_saved.clone();
+    next.me.hand_count = my_hand_cnt_saved;
+    // Only retained cards are known. Do not inspect either actual next draw.
+    if next.me.health > 0 && next.opponent.health > 0 {
+      let follow = TurnEndsOpts {
+        node_cap: opts.followup_node_cap.clamp(16, 2000),
+        max_moves: 8,
+        draw_cap: 0,
+        ..TurnEndsOpts::default()
+      };
+      let plan = enumerate_turn_ends(&next, ruleset, reg, eval_opts, model, lambda, te_cfg, &follow, None);
+      for a in &plan.moves {
+        next = apply_action_locally(&next, a, ruleset, reg);
+      }
+    }
+    let future = if next.me.health <= 0 { -opts.lethal - 500.0 }
+      else if next.opponent.health <= 0 { opts.lethal + 500.0 }
+      else { base_leaf_value_gs_with_ctx(&next, eval_opts, eval_w, eval_rk, model, lambda, reg) };
+    return base_val + opts.reply_weight.clamp(0.0, 1.0) * (future - base_val);
+  }
+  swap_me_opponent_gs(&mut opp_end);
+  opp_end.my_seat = after_end.my_seat;
+  opp_end.turn = after_end.turn;
+  opp_end.active_player = ActivePlayer::Me;
+  opp_end.me.hand = my_hand_saved;
+  opp_end.me.hand_count = my_hand_cnt_saved;
+
+  let reply_v = if opp_end.me.health <= 0 {
+    -opts.lethal - 500.0
+  } else if opp_end.opponent.health <= 0 {
+    opts.lethal + 500.0
+  } else {
+    let base_r =
+      base_leaf_value_gs_with_ctx(&opp_end, eval_opts, eval_w, eval_rk, model, lambda, reg);
+    eval_te_leaf(&opp_end, moves, base_r, te_cfg, root_snap, ruleset, reg)
+  };
+  let w = opts.reply_weight.clamp(0.0, 1.0);
+  (1.0 - w) * base_val + w * reply_v
+}
+
 pub fn enumerate_turn_ends(
   state0: &GameState,
   ruleset: &Ruleset,
@@ -896,12 +1127,29 @@ pub fn enumerate_turn_ends(
   opts: &TurnEndsOpts,
   custom_leaf: Option<&dyn Fn(&GameState, &[Action]) -> f64>,
 ) -> TurnEndsResult {
+  // Bind once per search. The unified static penalty already includes large followers.
+  let scoped = model.filter(|_| lambda > 0.).map(|m| m.eval_opts(eval_opts));
+  let eval_opts = scoped.as_deref().unwrap_or(eval_opts);
+  let mut adjusted;
+  let restore = lambda > 0. && model.is_some_and(|m| m.meta().restore_big_left);
+  let te_cfg = if eval_opts.unified_board && !restore && te_cfg.big_left_w != 0. {
+    adjusted = te_cfg.clone();
+    adjusted.big_left_w = 0.;
+    &adjusted
+  } else { te_cfg };
+  // A caller may supply an omniscient replay. Never search its hidden opponent hand.
+  let mut sanitized;
+  let state0 = if state0.opponent.hand.is_some() {
+    sanitized = state0.clone();
+    sanitized.opponent_mut().hand = None;
+    &sanitized
+  } else { state0 };
   let _p_func = profile::scope(Bucket::Func);
   profile::bump_calls(1);
   let t0 = Instant::now();
   let root_snap = {
     let _p_snap = profile::scope(Bucket::RootSnap);
-    TeRootSnapshot::from_state(state0, te_cfg, reg)
+    TeRootSnapshot::from_state_with_sigil(state0, te_cfg, reg, ruleset.earth_sigil_keyword())
   };
   let default_eval_w = Weights::default();
   let eval_w = eval_opts.weights.as_ref().unwrap_or(&default_eval_w);
@@ -921,22 +1169,73 @@ pub fn enumerate_turn_ends(
     };
   }
 
+  // The model is fixed for this search. Different paths often share the same
+  // feature vector even when their full states and path bonuses differ.
+  // All candidate leaves share the public history at the decision root.
+  let film_context=model.and_then(|m|m.context(state0));
+  const MAX_MODEL_SCORES: usize = 8192;
+  let scores = std::cell::RefCell::new(FxHashMap::default());
+  let score = |features: &[f32; super::phi_vector::PHI_VECTOR_DIM], m: &PhiModel| {
+    let infer = || super::phi_learned::conditioned_score(features,m,film_context.as_ref());
+    if matches!(m, PhiModel::DeepMlp { .. } | PhiModel::Mlp { .. }) {
+      let mut cache = scores.borrow_mut();
+      let key = features.map(f32::to_bits);
+      if cache.len() < MAX_MODEL_SCORES {
+        return *cache.entry(key).or_insert_with(infer);
+      }
+      if let Some(&v) = cache.get(&key) {
+        return v;
+      }
+    }
+    infer()
+  };
+
   let eval_leaf = |s: &GameState, path: &[Action]| -> f64 {
     let _p_eval = profile::scope(Bucket::NodeEval);
     profile::bump_leaves(1);
+    let mut post_holder: Option<GameState> = None;
     let raw_v = if let Some(f) = custom_leaf {
       f(s, path)
     } else {
-      let base_v =
-        base_leaf_value_gs_with_ctx(s, eval_opts, eval_w, &eval_rk, model, lambda, reg);
-      let _p_te = profile::scope(Bucket::LeafTe);
-      eval_te_leaf(s, path, base_v, te_cfg, &root_snap, ruleset, reg)
+      if s.opponent.health > 0 && s.me.health > 0 && needs_settle_to_opp_draw(s, reg) {
+        post_holder = Some(settle_to_opp_draw(s, ruleset, reg));
+      }
+      let view = post_holder.as_ref().unwrap_or(s);
+      if view.opponent.health <= 0 {
+        opts.lethal
+      } else if view.me.health <= 0 {
+        -opts.lethal
+      } else {
+        let base_v = base_leaf_dual_with_score(
+          s,
+          view,
+          eval_opts,
+          eval_w,
+          &eval_rk,
+          model,
+          lambda,
+          reg,
+          score,
+        );
+        let _p_te = profile::scope(Bucket::LeafTe);
+        eval_te_leaf_with_post(
+          s,
+          post_holder.as_ref(),
+          path,
+          base_v,
+          te_cfg,
+          &root_snap,
+          ruleset,
+          reg,
+        )
+      }
     };
+    let view = post_holder.as_ref().unwrap_or(s);
     let after_threat = if opts.threat_weight > 0.0 {
       if raw_v.abs() >= opts.lethal {
         raw_v
       } else {
-        let sw = opponent_swing(s);
+        let sw = opponent_swing(view);
         if sw.lethal {
           raw_v - opts.lethal
         } else {
@@ -952,7 +1251,7 @@ pub fn enumerate_turn_ends(
       }
       let mut d = 0.0;
       if opp_atk_w != 0.0 {
-        d += (sum_atk_board(&s.opponent.board) as f64) * opp_atk_w;
+        d += (sum_atk_board(&view.opponent.board) as f64) * opp_atk_w;
       }
       if waste_pp_w != 0.0 {
         d += (pp_of(s) as f64) * waste_pp_w;
@@ -1023,7 +1322,33 @@ pub fn enumerate_turn_ends(
   let shallow_index: Option<usize> = None;
   let shallow_moves: Option<Vec<Action>> = None;
 
-  let top_k = opts.top_k;
+  let key_forecast = super::forecast::forecast(&state0.opponent, ruleset, reg, opts.key_card_top_k);
+  let reply_gate_ok = if opts.reply_top_k > 0 && custom_leaf.is_none() {
+    if opts.reply_threat_ratio <= 0.0 {
+      true
+    } else {
+      let opp_non_evo = state0
+        .opponent
+        .board
+        .iter()
+        .any(|u| u.health > 0 && !u.evolved);
+      let evo_bonus = if !opp_non_evo {
+        0
+      } else {
+        super::search::public_evo_bonus(state0)
+      };
+      let pub_threat = threat_root.threat_atk + evo_bonus;
+      threat_root.must_clear
+        || (pub_threat as f64) >= (state0.me.health.max(1) as f64) * opts.reply_threat_ratio
+    }
+  } else {
+    false
+  };
+  let top_k = if reply_gate_ok {
+    opts.top_k.max(opts.reply_top_k)
+  } else {
+    opts.top_k
+  };
   let top_vals: Vec<TopValEntry> = if top_k > 0 {
     Vec::with_capacity(top_k + 1)
   } else {
@@ -1145,6 +1470,8 @@ pub fn enumerate_turn_ends(
     aborted: bool,
     budget: usize,
     any_stop: bool,
+    root_pending: bool,
+    best_lethal: bool,
     best_val: f64,
     best_index: Option<usize>,
     best_moves: Option<Vec<Action>>,
@@ -1162,6 +1489,7 @@ pub fn enumerate_turn_ends(
     per_first_best: HashMap<isize, PerFirstEntry>,
     per_first_min_best: HashMap<isize, PerFirstMinEntry>,
     act_bufs: Vec<Vec<Action>>,
+    diag: Option<SearchDiag>,
   }
 
   fn walk<F: Fn(&GameState, &[Action]) -> f64>(
@@ -1185,10 +1513,25 @@ pub fn enumerate_turn_ends(
       return;
     }
 
-    let stop_val = (ctx.eval_leaf)(st, moves);
+    // Reserving PP alone cannot improve a turn end. Explore the continuation,
+    // but only score the reservation once a payment actually consumes it.
+    let unused_reservation = !ctx.root_pending && st.opponent.health > 0
+      && st.me.extra_pp.as_ref().is_some_and(|xp| xp.pending);
+    let stop_val = if unused_reservation { f64::NEG_INFINITY } else { (ctx.eval_leaf)(st, moves) };
     let mut p_book = profile::scope(Bucket::NodeBook);
     ctx.ends += 1;
-    if ctx.track_clear {
+    if let Some(d) = ctx.diag.as_mut() {
+      if !unused_reservation && stop_val.is_finite() {
+        let used_evo = moves.iter().any(|m| m.action_type == "EVOLVE");
+        if used_evo {
+          d.evo_terminal_count += 1;
+          d.best_evo_score = Some(d.best_evo_score.map_or(stop_val, |cur| cur.max(stop_val)));
+        } else {
+          d.best_no_evo_score = Some(d.best_no_evo_score.map_or(stop_val, |cur| cur.max(stop_val)));
+        }
+      }
+    }
+    if !unused_reservation && ctx.track_clear {
       note_clear_fast(
         stop_val,
         st,
@@ -1200,7 +1543,7 @@ pub fn enumerate_turn_ends(
         &mut ctx.clear_best,
       );
     }
-    if ctx.top_k > 0 {
+    if !unused_reservation && ctx.top_k > 0 {
       push_top_fast(ctx.top_k, stop_val, depth, moves, first_index, &mut ctx.top_vals);
     }
     if ctx.per_first_enabled && stop_val.is_finite() {
@@ -1221,7 +1564,7 @@ pub fn enumerate_turn_ends(
         );
       }
     }
-    if ctx.per_first_min_enabled {
+    if !unused_reservation && ctx.per_first_min_enabled {
       let k = first_index.map_or(-1_isize, |i| i as isize);
       let fa = sum_atk_board(&st.opponent.board);
       let replace = ctx
@@ -1267,7 +1610,7 @@ pub fn enumerate_turn_ends(
     };
 
     let mut p_stop = profile::scope(Bucket::NodeBook);
-    if can_stop {
+    if can_stop && !unused_reservation {
       ctx.any_stop = true;
       ctx.stops += 1;
       let foe_atk = if ctx.tie_break == TieBreak::First {
@@ -1275,15 +1618,24 @@ pub fn enumerate_turn_ends(
       } else {
         sum_atk_board(&st.opponent.board)
       };
-      if is_better(
-        ctx.tie_break,
-        stop_val,
-        depth,
-        foe_atk,
-        ctx.best_val,
-        ctx.best_depth,
-        ctx.best_foe_atk,
-      ) {
+      // Winning on board takes precedence over speculative scores. Avoid
+      // optional activations/draws which would force a fresh search.
+      let lethal = st.opponent.health <= 0 && st.me.health > 0;
+      let better = if lethal || ctx.best_lethal {
+        lethal && (!ctx.best_lethal || (depth as isize) < ctx.best_depth)
+      } else {
+        is_better(
+          ctx.tie_break,
+          stop_val,
+          depth,
+          foe_atk,
+          ctx.best_val,
+          ctx.best_depth,
+          ctx.best_foe_atk,
+        )
+      };
+      if better {
+        ctx.best_lethal = lethal;
         ctx.best_val = stop_val;
         ctx.best_index = first_index;
         ctx.best_moves = Some(moves.clone());
@@ -1312,6 +1664,29 @@ pub fn enumerate_turn_ends(
     }
 
     if ctx.opts.prune == 0 {
+      if raw.len() > 2
+        && raw
+          .iter()
+          .any(|a| a.action_type == "PLAY_CARD" && a.cid_num() == 11034120)
+      {
+        let pp0 = pp_of(st);
+        let hand_slice = st.me.hand_slice();
+        let unused_expp = st
+          .me
+          .extra_pp
+          .as_ref()
+          .is_some_and(|xp| xp.available && !xp.used_this_turn);
+        raw.sort_by_key(|a| {
+          let cost = if a.action_type == "PLAY_CARD" {
+            a.hand_index
+              .and_then(|hi| hand_slice.get(hi))
+              .map_or(0, |c| c.cost.max(0))
+          } else {
+            0
+          };
+          chimera_walk_priority(a, pp0 - cost, unused_expp)
+        });
+      }
       let need_dedupe = raw.len() > 1;
       let mut eq_stack = [0_u128; 24];
       let mut eq_stack_len = 0_usize;
@@ -1322,6 +1697,11 @@ pub fn enumerate_turn_ends(
       };
 
       for a in raw.drain(..) {
+        if let Some(d) = ctx.diag.as_mut() {
+          if a.action_type == "EVOLVE" {
+            d.evo_generated_count += 1;
+          }
+        }
         if need_dedupe {
           let k = profile::scoped(Bucket::NodeHash, || equiv_action_hash(&a, st));
           let is_new = if let Some(set) = eq_heap.as_mut() {
@@ -1335,6 +1715,11 @@ pub fn enumerate_turn_ends(
           };
           if !is_new {
             ctx.pruned += 1;
+            if let Some(d) = ctx.diag.as_mut() {
+              if a.action_type == "EVOLVE" {
+                d.evo_pruned_count += 1;
+              }
+            }
             continue;
           }
         }
@@ -1350,6 +1735,7 @@ pub fn enumerate_turn_ends(
         let g_next = gate_fire + gate_inc_fast(ctx.opts.use_combo_need, ctx.reg, &a, n_play_now);
         let next_sevo = next_sevo_state(sevo_st, &a, ctx.opts.track_sevo_order);
         let next_ao = next_ao_state(ao_st, &a);
+        let is_evo = a.action_type == "EVOLVE";
         moves.push(a);
 
         if let Some(seen_set) = ctx.seen.as_mut() {
@@ -1365,11 +1751,21 @@ pub fn enumerate_turn_ends(
           drop(p_hash.take());
           if !is_new {
             ctx.deduped += 1;
+            if is_evo {
+              if let Some(d) = ctx.diag.as_mut() {
+                d.evo_pruned_count += 1;
+              }
+            }
             moves.pop();
             continue;
           }
         }
 
+        if is_evo {
+          if let Some(d) = ctx.diag.as_mut() {
+            d.evo_expanded_count += 1;
+          }
+        }
         walk(
           ctx,
           &ns,
@@ -1410,6 +1806,11 @@ pub fn enumerate_turn_ends(
     let mut min_clear_cost = i32::MAX;
     let mut kids: Vec<(Action, GameState, ChildKind, i32)> = Vec::with_capacity(raw.len());
     for a in raw.drain(..) {
+      if let Some(d) = ctx.diag.as_mut() {
+        if a.action_type == "EVOLVE" {
+          d.evo_generated_count += 1;
+        }
+      }
       if need_dedupe {
         let k = profile::scoped(Bucket::NodeHash, || equiv_action_hash(&a, st));
         let is_new = if let Some(set) = eq_heap.as_mut() {
@@ -1423,6 +1824,11 @@ pub fn enumerate_turn_ends(
         };
         if !is_new {
           ctx.pruned += 1;
+          if let Some(d) = ctx.diag.as_mut() {
+            if a.action_type == "EVOLVE" {
+              d.evo_pruned_count += 1;
+            }
+          }
           continue;
         }
       }
@@ -1441,20 +1847,74 @@ pub fn enumerate_turn_ends(
       ctx.act_bufs[depth] = raw;
     }
 
+    if ctx.opts.lethal_order && kids.len() > 1 {
+      let opp_guarded = st
+        .opponent
+        .board
+        .iter()
+        .any(|u| u.health > 0 && crate::core::states::is_active_guard(u));
+      kids.sort_by_key(|(a, ns, _, _)| {
+        if ns.opponent.health <= 0 && ns.me.health > 0 {
+          0_u8
+        } else if a.action_type == "ACTIVATE" {
+          1_u8
+        } else if a.action_type == "ATTACK" && a.target_kind.as_deref() == Some("LEADER") {
+          2_u8
+        } else if a.action_type == "ATTACK" && opp_guarded {
+          3_u8
+        } else if a.action_type == "EVOLVE" {
+          4_u8
+        } else if a.action_type == "PLAY_CARD" && ns.opponent.health < st.opponent.health {
+          5_u8
+        } else if a.action_type == "PLAY_CARD" {
+          6_u8
+        } else {
+          7_u8
+        }
+      });
+    } else if kids.len() > 2
+      && kids
+        .iter()
+        .any(|(a, _, _, _)| a.action_type == "PLAY_CARD" && a.cid_num() == 11034120)
+    {
+      let unused_expp = st
+        .me
+        .extra_pp
+        .as_ref()
+        .is_some_and(|xp| xp.available && !xp.used_this_turn);
+      kids.sort_by_key(|(a, ns, _, _)| chimera_walk_priority(a, pp_of(ns), unused_expp));
+    }
+
     for (a, ns, kind, cost) in kids {
+      let is_evo = a.action_type == "EVOLVE";
       if clearing && depth == 0 && ctx.opts.prune_board != 0 && kind == ChildKind::Board {
         ctx.pruned += 1;
+        if is_evo {
+          if let Some(d) = ctx.diag.as_mut() {
+            d.evo_pruned_count += 1;
+          }
+        }
         continue;
       }
       if clearing && kind == ChildKind::Draw && min_clear_cost != i32::MAX {
         let room = pp0 - min_clear_cost - cost;
         if room < 0 {
           ctx.pruned += 1;
+          if is_evo {
+            if let Some(d) = ctx.diag.as_mut() {
+              d.evo_pruned_count += 1;
+            }
+          }
           continue;
         }
       }
       if kind == ChildKind::Draw && draws >= ctx.opts.draw_cap {
         ctx.pruned += 1;
+        if is_evo {
+          if let Some(d) = ctx.diag.as_mut() {
+            d.evo_pruned_count += 1;
+          }
+        }
         continue;
       }
 
@@ -1482,11 +1942,21 @@ pub fn enumerate_turn_ends(
         drop(p_hash.take());
         if !is_new {
           ctx.deduped += 1;
+          if is_evo {
+            if let Some(d) = ctx.diag.as_mut() {
+              d.evo_pruned_count += 1;
+            }
+          }
           moves.pop();
           continue;
         }
       }
 
+      if is_evo {
+        if let Some(d) = ctx.diag.as_mut() {
+          d.evo_expanded_count += 1;
+        }
+      }
       walk(
         ctx,
         &ns,
@@ -1561,10 +2031,57 @@ pub fn enumerate_turn_ends(
     top_kids.push((a.clone(), ns, kind, cost));
   }
 
-  // 启动优先稳定排序
-  top_kids.sort_by_key(|(a, _, _, _)| if a.action_type == "ACTIVATE" { 0_u8 } else { 1_u8 });
+  // 启动优先稳定排序；启用 lethal_order 时前置直接斩杀、打脸、解守护与进化动作。
+  if opts.lethal_order {
+    let opp_guarded = state0
+      .opponent
+      .board
+      .iter()
+      .any(|u| u.health > 0 && crate::core::states::is_active_guard(u));
+    let fast_face = crate::core::legality::leader_face_damage(state0) >= state0.opponent.health
+      && state0.opponent.health > 0;
+    top_kids.sort_by_key(|(a, ns, _, _)| {
+      if ns.opponent.health <= 0 && ns.me.health > 0 {
+        0_u8
+      } else if fast_face && a.action_type == "ATTACK" && a.target_kind.as_deref() == Some("LEADER") {
+        1_u8
+      } else if a.action_type == "ACTIVATE" {
+        2_u8
+      } else if a.action_type == "ATTACK" && a.target_kind.as_deref() == Some("LEADER") {
+        3_u8
+      } else if a.action_type == "ATTACK" && opp_guarded {
+        4_u8
+      } else if a.action_type == "EVOLVE" {
+        5_u8
+      } else if a.action_type == "PLAY_CARD" && ns.opponent.health < state0.opponent.health {
+        6_u8
+      } else {
+        7_u8
+      }
+    });
+  } else {
+    top_kids.sort_by_key(|(a, _, _, _)| if a.action_type == "ACTIVATE" { 0_u8 } else { 1_u8 });
+  }
 
+  let root_evo_legal = if opts.collect_diag {
+    top_raw.iter().filter(|a| a.action_type == "EVOLVE").count()
+  } else {
+    0
+  };
+  let init_diag = if opts.collect_diag {
+    Some(SearchDiag {
+      evo_legal_count: root_evo_legal,
+      evo_generated_count: root_evo_legal,
+      remaining_ep: state0.me.ep_remaining,
+      remaining_sep: state0.me.sep_remaining,
+      ..SearchDiag::default()
+    })
+  } else {
+    None
+  };
   let mut ctx = SearchCtx {
+    root_pending: state0.me.extra_pp.as_ref().is_some_and(|xp| xp.pending),
+    best_lethal: false,
     ruleset,
     reg,
     opts,
@@ -1603,20 +2120,40 @@ pub fn enumerate_turn_ends(
     per_first_best,
     per_first_min_best,
     act_bufs: (0..(opts.max_moves + 2)).map(|_| Vec::new()).collect(),
+    diag: init_diag,
   };
 
   let mut top_count = 0_usize;
   let n_kids = top_kids.len();
+  let mut reserved_evo_kids: Vec<(Action, GameState, ChildKind, i32)> = Vec::new();
   for (ki, (a, ns, kind, cost)) in top_kids.into_iter().enumerate() {
+    let is_evo = a.action_type == "EVOLVE";
+    if opts.evo_reserve_cap > 0 && ctx.aborted && is_evo {
+      reserved_evo_kids.push((a, ns, kind, cost));
+      continue;
+    }
+    if ctx.aborted {
+      continue;
+    }
     if top_clearing && opts.prune != 0 && kind == ChildKind::Draw && top_min_clear != i32::MAX {
       let room = top_pp - top_min_clear - cost;
       if room < 0 {
         ctx.pruned += 1;
+        if is_evo {
+          if let Some(d) = ctx.diag.as_mut() {
+            d.evo_pruned_count += 1;
+          }
+        }
         continue;
       }
     }
     if opts.prune != 0 && kind == ChildKind::Draw && opts.draw_cap == 0 {
       ctx.pruned += 1;
+      if is_evo {
+        if let Some(d) = ctx.diag.as_mut() {
+          d.evo_pruned_count += 1;
+        }
+      }
       continue;
     }
     let idx = top_index.get(&turn_ends_action_hash(&a)).copied();
@@ -1639,7 +2176,17 @@ pub fn enumerate_turn_ends(
       drop(p_hash.take());
       if !is_new {
         ctx.deduped += 1;
+        if is_evo {
+          if let Some(d) = ctx.diag.as_mut() {
+            d.evo_pruned_count += 1;
+          }
+        }
         continue;
+      }
+    }
+    if is_evo {
+      if let Some(d) = ctx.diag.as_mut() {
+        d.evo_expanded_count += 1;
       }
     }
     top_count += 1;
@@ -1682,8 +2229,81 @@ pub fn enumerate_turn_ends(
       init_ao,
     );
     if ctx.aborted {
-      break;
+      if opts.evo_reserve_cap == 0 {
+        break;
+      }
     }
+  }
+
+  // 若主预算提前耗尽且存在未展开的合法进化根分支，使用有上限的小额外预算覆盖它们。
+  if opts.evo_reserve_cap > 0 && !reserved_evo_kids.is_empty() && !ctx.best_lethal {
+    let saved_budget = ctx.budget;
+    let saved_aborted = ctx.aborted;
+    for (a, ns, kind, cost) in reserved_evo_kids {
+      if top_clearing && opts.prune != 0 && kind == ChildKind::Draw && top_min_clear != i32::MAX {
+        if top_pp - top_min_clear - cost < 0 {
+          ctx.pruned += 1;
+          if let Some(d) = ctx.diag.as_mut() {
+            d.evo_pruned_count += 1;
+          }
+          continue;
+        }
+      }
+      if opts.prune != 0 && kind == ChildKind::Draw && opts.draw_cap == 0 {
+        ctx.pruned += 1;
+        if let Some(d) = ctx.diag.as_mut() {
+          d.evo_pruned_count += 1;
+        }
+        continue;
+      }
+      let idx = top_index.get(&turn_ends_action_hash(&a)).copied();
+      let g_top = gate_inc_fast(
+        opts.use_combo_need,
+        reg,
+        &a,
+        state0.me.counters.get("combo").copied().unwrap_or(0) + 1,
+      );
+      if let Some(seen_set) = ctx.seen.as_mut() {
+        let mut p_hash = profile::scope(Bucket::NodeHash);
+        let h = compose_seen_key(idx, g_top, 0, 0, hash_state_128(&ns, include_combo_hash));
+        let is_new = seen_set.insert(h);
+        drop(p_hash.take());
+        if !is_new {
+          ctx.deduped += 1;
+          if let Some(d) = ctx.diag.as_mut() {
+            d.evo_pruned_count += 1;
+          }
+          continue;
+        }
+      }
+      if let Some(d) = ctx.diag.as_mut() {
+        d.evo_expanded_count += 1;
+      }
+      top_count += 1;
+      let init_sevo = next_sevo_state(0, &a, opts.track_sevo_order);
+      let init_ao = next_ao_state(0, &a);
+      let mut moves_buf = vec![a];
+      let init_draws = if kind == ChildKind::Draw { 1 } else { 0 };
+      ctx.budget = ctx.nodes.saturating_add(opts.evo_reserve_cap);
+      ctx.aborted = false;
+      walk(
+        &mut ctx,
+        &ns,
+        1,
+        &mut moves_buf,
+        init_draws,
+        idx,
+        g_top,
+        init_sevo,
+        init_ao,
+      );
+      any_trunc = true;
+      if ctx.best_lethal {
+        break;
+      }
+    }
+    ctx.budget = saved_budget;
+    ctx.aborted = saved_aborted;
   }
 
   // 顶层 END_TURN 候选
@@ -1750,7 +2370,7 @@ pub fn enumerate_turn_ends(
     } else {
       sum_atk_board(&state0.opponent.board)
     };
-    if is_better(
+    if !ctx.best_lethal && is_better(
       tie_break,
       end_val,
       0,
@@ -1781,6 +2401,74 @@ pub fn enumerate_turn_ends(
     ctx.best_moves = ctx.shallow_moves.take();
   }
 
+  if reply_gate_ok && !ctx.best_lethal {
+    let mut cands: Vec<TopValEntry> = Vec::with_capacity(opts.reply_top_k + 1);
+    if let Some(bm) = ctx.best_moves.as_ref() {
+      cands.push(TopValEntry {
+        v: ctx.best_val,
+        depth: bm.len(),
+        moves: bm.clone(),
+        index: ctx.best_index,
+      });
+    }
+    for e in &ctx.top_vals {
+      if cands.len() >= opts.reply_top_k {
+        break;
+      }
+      let dup = cands
+        .iter()
+        .any(|c| moves_eq(&c.moves, &e.moves) && c.index == e.index);
+      if !dup {
+        cands.push(e.clone());
+      }
+    }
+    let mut best_adj = f64::NEG_INFINITY;
+    let mut best_cand: Option<TopValEntry> = None;
+    for c in cands {
+      let evaluate = |hypothesis| eval_public_reply_score(
+        state0,
+        hypothesis,
+        &c.moves,
+        c.v,
+        ruleset,
+        reg,
+        eval_opts,
+        eval_w,
+        &eval_rk,
+        model,
+        lambda,
+        te_cfg,
+        &root_snap,
+        opts,
+      );
+      let public = evaluate(None);
+      let mut adj = public;
+      if !key_forecast.is_empty() && c.v.is_finite() && c.v.abs() < opts.lethal {
+        // Mutually exclusive single-card hypotheses. Reserve weight for the
+        // public-only line even when multiple key cards often appear together.
+        let total: f64 = key_forecast.iter().map(|f|f.play_rate).sum();
+        let scale = 0.8 / total.max(0.8);
+        for f in &key_forecast {
+          adj += scale * f.play_rate * (evaluate(Some(f)) - public);
+        }
+      }
+      if best_cand.is_none() || adj > best_adj {
+        best_adj = adj;
+        best_cand = Some(TopValEntry {
+          v: adj,
+          depth: c.depth,
+          moves: c.moves,
+          index: c.index,
+        });
+      }
+    }
+    if let Some(bc) = best_cand {
+      ctx.best_val = bc.v;
+      ctx.best_index = bc.index;
+      ctx.best_moves = Some(bc.moves);
+    }
+  }
+
   let mut per_first_vec: Vec<PerFirstEntry> = if per_first_enabled {
     ctx.per_first_best.into_values().collect()
   } else {
@@ -1801,8 +2489,20 @@ pub fn enumerate_turn_ends(
     !ctx.aborted
   };
   drop(p_tail.take());
+  let out_diag = ctx.diag.map(|mut d| {
+    d.node_cap_hit = !exact;
+    d
+  });
+  let out_top_vals = if opts.top_k > 0 {
+    let mut tv = ctx.top_vals;
+    tv.truncate(opts.top_k);
+    tv
+  } else {
+    Vec::new()
+  };
 
   TurnEndsResult {
+    key_forecast,
     index: ctx.best_index,
     value: ctx.best_val,
     moves: ctx.best_moves.unwrap_or_default(),
@@ -1830,9 +2530,10 @@ pub fn enumerate_turn_ends(
     clear_best: if track_clear { ctx.clear_best } else { None },
     penalty_gate_on: penalty_on,
     threat_gap: threat_root.threat_atk - threat_root.my_board_atk,
-    top_vals: ctx.top_vals,
+    top_vals: out_top_vals,
     per_first: per_first_vec,
     per_first_min: per_first_min_vec,
+    diag: out_diag,
   }
 }
 
@@ -1899,6 +2600,7 @@ impl TurnPlanCache {
     };
     if first_act.action_type != "END_TURN" && self.plan_queue.is_empty() {
       self.plan_queue.push(Action {
+        fresh_storm_damage: 0,
         action_type: Cow::Borrowed("END_TURN"),
         hand_index: None,
         card_id: None,

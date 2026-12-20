@@ -378,16 +378,24 @@ export function effectsOf(cardOrId) {
   // 刻意**不删** unit.effects / 不改 cardId：沉默是可恢复的状态标记，删字段会把
   // 「沉默前是什么」也一起丢掉，回放与调试都对不上。
   if (cardOrId.silenced === true) return undefined;
+  let res;
   if (cardOrId.effects) {
     const key = String(cardOrId.cardId ?? cardOrId.id ?? '');
     // 库内原卡 / 测试辅助若直拷了未打补丁的 card.effects，命中补丁表时优先返回补丁版；
     // 若调用方传入了自定义合成对象（!== CARD_EFFECTS.get(key)），保留其自定义声明。
     if (key && CARD_EFFECT_PATCH.has(key) && cardOrId.effects === CARD_EFFECTS.get(key)) {
-      return effectsFor(key);
+      res = effectsFor(key);
+    } else {
+      res = cardOrId.effects;
     }
-    return cardOrId.effects;
+  } else {
+    res = effectsFor(cardOrId.cardId ?? cardOrId.id);
   }
-  return effectsFor(cardOrId.cardId ?? cardOrId.id);
+  if (cardOrId.noLastWords === true && res && typeof res === 'object' && res.lastWords !== undefined) {
+    const { lastWords: _dropped, ...rest } = res;
+    return rest;
+  }
+  return res;
 }
 
 /** 引擎必须认识的 damage target 词表。提取器的输出必须全部落在这里面。 */
@@ -1344,6 +1352,7 @@ export function expandEffects(effects, opts = {}) {
         : {}),
       // 「该随从和本随从进化」：本随从也是这条效果的对象。
       ...(evolve && s.alsoSelf === true ? { alsoSelf: true } : {}),
+      ...(s.loseLastWords === true ? { loseLastWords: true } : {}),
       keywords: Array.isArray(s.keywords) ? s.keywords : [],
       // 种族同样要内联：衍生物的 tribeIds 在卡库里，而 core 侧没有卡库可查。
       // 「自己的巨像·随从进入战场时」（元素支配者）判的就是召唤出来的衍生物，
@@ -1393,6 +1402,7 @@ export function expandEffects(effects, opts = {}) {
     const op = { op: 'summonDeck', count, maxCost, distinct: s.distinct === true, ...gateOf(s) };
     if (typeof s.cls === 'string' && s.cls) op.cls = s.cls;
     if (s.evolve === 'super') op.evolve = 'super';
+    if (s.fromTop === true) op.fromTop = true;
     ops.push(op);
   }
 
@@ -1529,6 +1539,7 @@ export function expandEffects(effects, opts = {}) {
       // 「其」指这次新产出的那一张，所以关键词是手牌产物的属性，不是卡库的属性。
       // 落地在 core/tohand.js 的 intoHand：复制 keywords 再追加，不改卡库共享数组。
       ...(typeof t.handKeyword === 'string' && t.handKeyword ? { handKeyword: t.handKeyword } : {}),
+      ...(t.loseLastWords === true ? { loseLastWords: true } : {}),
       ...gateOf(t),
     });
   }

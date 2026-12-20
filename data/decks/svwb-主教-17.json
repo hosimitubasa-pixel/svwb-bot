@@ -18,15 +18,15 @@
   "counterplay": [],
   "costCurve": {
     "2": 9,
-    "3": 12,
+    "3": 13,
     "4": 3,
     "5": 6,
     "6": 3,
     "7": 3,
-    "8": 3,
+    "8": 2,
     "9": 1
   },
-  "avgCost": 4.2,
+  "avgCost": 4.08,
   "numSpell": 6,
   "numMinion": 31,
   "numAmulet": 3,
@@ -89,7 +89,7 @@
     {
       "id": "11063110",
       "name": "地害矫正者",
-      "count": 3
+      "count": 2
     },
     {
       "id": "11063310",
@@ -100,6 +100,11 @@
       "id": "11064110",
       "name": "地害三恶·拉碧妲赫特",
       "count": 3
+    },
+    {
+      "id": "10863110",
+      "name": "圣洁驱魔人·珂蕾特",
+      "count": 1
     }
   ],
   "cards": [
@@ -231,9 +236,9 @@
       "cls": "主教",
       "cost": 8,
       "type": "minion",
-      "count": 3,
+      "count": 2,
       "presence": 1,
-      "avgCount": 3
+      "avgCount": 2
     },
     {
       "id": "11063310",
@@ -256,6 +261,17 @@
       "count": 3,
       "presence": 1,
       "avgCount": 3
+    },
+    {
+      "id": "10863110",
+      "name": "圣洁驱魔人·珂蕾特",
+      "nameJa": "セイントエクソシスト・コレット",
+      "cls": "主教",
+      "cost": 3,
+      "type": "minion",
+      "count": 1,
+      "presence": 1,
+      "avgCount": 1
     }
   ]
 }

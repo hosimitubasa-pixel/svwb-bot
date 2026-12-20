@@ -1,11 +1,13 @@
 use crate::core::dynamic::{
-  bump_counters, evolve_by_effect, gate_satisfied, init_earth_sigil, pay_consume_gate, GateCtx,
+  bump_counters, evolve_by_effect, gate_satisfied, has_evidence_amulet_slot, init_earth_sigil,
+  has_earth_sigil_slot, is_earth_sigil_amulet_card, is_evidence_amulet_card, pay_consume_gate,
+  place_amulet_with_stacking, GateCtx,
 };
 use crate::core::registry::CardRegistry;
 use crate::core::ruleset::Ruleset;
 use crate::core::state::{
-  empty_arc_str, empty_arc_vec, grant_flags, parse_card_id_num, ActorRef, CardType, PlayerState,
-  Unit, UnitRare,
+  empty_arc_str, empty_arc_vec, grant_flags, parse_card_id_num, ActorRef, CardType, ExpireMark,
+  PlayerState, Unit, UnitRare,
 };
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
@@ -86,6 +88,19 @@ pub fn collapse_random_summons(
   out
 }
 
+const INHERENT_SUMMON_KEYWORDS: &[&str] = &[
+  "守护",
+  "突进",
+  "疾驰",
+  "毁灭",
+  "必杀",
+  "吸血",
+  "虹吸",
+  "灵气",
+  "威慑",
+  "屏障",
+];
+
 fn value_id_string(v: Option<&Value>) -> Option<String> {
   match v? {
     Value::String(s) => Some(s.clone()),
@@ -160,21 +175,56 @@ pub fn apply_summon_ops(
       None
     };
 
-    let is_amulet = copy_src.is_none() && op.get("type").and_then(|v| v.as_str()) == Some("amulet");
-    let keywords: Arc<Vec<String>> = if let Some(cs) = copy_src.as_ref() {
-      cs.keywords.clone()
+    let sc_meta_for_op = if copy_src.is_none() {
+      let cid_opt = value_id_string(op.get("cardId"));
+      cid_opt.as_deref().and_then(|s| reg.get_by_id(s))
     } else {
-      op.get("keywords")
+      None
+    };
+
+    let is_amulet = copy_src.is_none()
+      && (op.get("type").and_then(|v| v.as_str()) == Some("amulet")
+        || sc_meta_for_op.is_some_and(|sc| sc.card_type == "amulet"));
+    let no_last_words = op.get("loseLastWords").and_then(|v| v.as_bool()) == Some(true)
+      || copy_src.as_ref().is_some_and(|cs| cs.no_last_words);
+    let keywords: Arc<Vec<String>> = if let Some(cs) = copy_src.as_ref() {
+      if no_last_words && cs.keywords.iter().any(|k| k == "谢幕曲") {
+        Arc::new(
+          cs.keywords
+            .iter()
+            .filter(|k| k.as_str() != "谢幕曲")
+            .cloned()
+            .collect(),
+        )
+      } else {
+        cs.keywords.clone()
+      }
+    } else {
+      let mut kws: Vec<String> = op
+        .get("keywords")
         .and_then(|v| v.as_array())
         .map(|arr| {
-          Arc::new(
-            arr
-              .iter()
-              .filter_map(|x| x.as_str().map(|s| s.to_string()))
-              .collect(),
-          )
+          arr
+            .iter()
+            .filter_map(|x| x.as_str().map(|s| s.to_string()))
+            .filter(|k| !no_last_words || k != "谢幕曲")
+            .collect()
         })
-        .unwrap_or_else(empty_arc_vec)
+        .unwrap_or_default();
+      if let Some(sc) = sc_meta_for_op {
+        for kw in &sc.keywords {
+          if INHERENT_SUMMON_KEYWORDS.contains(&kw.as_str())
+            && !kws.iter().any(|existing| existing == kw)
+          {
+            kws.push(kw.clone());
+          }
+        }
+      }
+      if kws.is_empty() {
+        empty_arc_vec()
+      } else {
+        Arc::new(kws)
+      }
     };
 
     let (marks, temp_marks, extra_grants) = if let Some(cs) = copy_src.as_ref() {
@@ -345,12 +395,16 @@ pub fn apply_summon_ops(
         .map(|sc| sc.id_arc.clone())
         .unwrap_or_else(|| Arc::from(cid_s));
       let raw_c = op.get("cost").and_then(|v| v.as_f64()).unwrap_or(0.0) as i32;
-      let def_c = if raw_c == 0 && cid_s == "90001210" {
+      let def_c = if raw_c > 0 {
+        raw_c
+      } else if let Some(sc) = sc_opt {
+        sc.cost.max(0)
+      } else if cid_s == "90001210" {
         1
       } else {
         raw_c
       };
-      let tr_vec: Vec<String> = op
+      let op_tr_vec: Vec<String> = op
         .get("tribe")
         .and_then(|v| v.as_array())
         .map(|arr| {
@@ -359,24 +413,23 @@ pub fn apply_summon_ops(
             .filter_map(|x| x.as_str().map(|s| s.to_string()))
             .collect::<Vec<_>>()
         })
-        .filter(|v| !v.is_empty())
-        .unwrap_or_else(|| {
-          if cid_s == "90001210" {
-            vec!["证据".to_string()]
-          } else {
-            Vec::new()
-          }
-        });
-      let tr = if tr_vec.is_empty() {
-        empty_arc_vec()
+        .unwrap_or_default();
+      let tr = if !op_tr_vec.is_empty() {
+        Arc::new(op_tr_vec)
+      } else if let Some(sc) = sc_opt.filter(|sc| !sc.tribe.is_empty()) {
+        sc.tribe_arc.clone()
+      } else if cid_s == "90001210" {
+        Arc::new(vec!["证据".to_string()])
       } else {
-        Arc::new(tr_vec)
+        empty_arc_vec()
       };
       let cls_s = op.get("cls").and_then(|v| v.as_str()).unwrap_or("");
-      let cls_v = if cls_s.is_empty() {
-        empty_arc_str()
-      } else {
+      let cls_v = if !cls_s.is_empty() {
         Arc::from(cls_s)
+      } else if let Some(sc) = sc_opt.filter(|sc| !sc.cls.is_empty()) {
+        sc.cls_arc.clone()
+      } else {
+        empty_arc_str()
       };
       (cid, nm, def_c, def_c, tr, cls_v)
     };
@@ -394,26 +447,64 @@ pub fn apply_summon_ops(
       .as_ref()
       .is_some_and(|cs| !pre_evo && cs.super_evolved);
     let card_idx = reg.by_id.get(id_card_id.as_ref()).copied();
-    let card_id_num = card_idx
-      .and_then(|i| reg.cards.get(i as usize))
+    let sc_meta = card_idx.and_then(|i| reg.cards.get(i as usize));
+    let card_id_num = sc_meta
       .map(|sc| sc.id)
       .unwrap_or_else(|| parse_card_id_num(&id_card_id));
+    let (expire_mark, vanish_on_leave) = if is_amulet {
+      (None, sc_meta.is_some_and(|sc| sc.vanish_on_leave))
+    } else if let Some(cs) = copy_src.as_ref() {
+      (cs.expire().cloned(), cs.vanish_on_leave)
+    } else {
+      let sc_expire = sc_meta
+        .and_then(|sc| sc.raw_effects.as_ref())
+        .and_then(|e| e.get("selfTiming"))
+        .and_then(|t| t.get("expire"))
+        .and_then(|ev| ev.as_object())
+        .map(|em| ExpireMark {
+          at: em
+            .get("at")
+            .and_then(|v| v.as_str())
+            .unwrap_or("ownTurnEnd")
+            .to_string(),
+          mode: if em.get("mode").and_then(|v| v.as_str()) == Some("destroy") {
+            "destroy".to_string()
+          } else {
+            "vanish".to_string()
+          },
+        });
+      let sc_vanish = sc_meta.is_some_and(|sc| sc.vanish_on_leave);
+      (sc_expire, sc_vanish)
+    };
+
+    // 【证据】/【土之印】护符是合并进已有栏位（不占新格）：满场时也必须放行。
+    let earth_kw = ruleset.earth_sigil_keyword();
+    let evid_card = is_amulet
+      && is_evidence_amulet_card(Some(id_tribe.as_slice()), keywords.as_slice(), Some(CardType::Amulet));
+    let earth_card = is_amulet
+      && is_earth_sigil_amulet_card(keywords.as_slice(), Some(CardType::Amulet), earth_kw);
 
     for _ in 0..count {
-      if side.board.len() + side.amulets.len() >= cap {
+      // 逐次判：本次召唤自己就可能把「没有同类栏位」变成「有」，下一次它就能合并了。
+      let merge_into_slot = (evid_card && has_evidence_amulet_slot(side))
+        || (earth_card && has_earth_sigil_slot(side, earth_kw));
+      if !merge_into_slot && side.board.len() + side.amulets.len() >= cap {
         break;
       }
       let can_act_now = (marks & (grant_flags::RUSH | grant_flags::CAN_HIT_LEADER)) != 0
         || (temp_marks & (grant_flags::RUSH | grant_flags::CAN_HIT_LEADER)) != 0;
 
       let mut u = Unit {
-        uid: Arc::from(next_uid()),
-        card_id: id_card_id.clone(),
+        identity: std::sync::Arc::new(crate::core::state::UnitIdentity {
+          uid: Arc::from(next_uid()),
+          card_id: id_card_id.clone(),
+          name: id_name.clone(),
+          cls: id_cls.clone(),
+          tribe: id_tribe.clone(),
+          keywords: keywords.clone(),
+        }),
         card_id_num,
         card_idx,
-        name: id_name.clone(),
-        cls: id_cls.clone(),
-        tribe: id_tribe.clone(),
         card_type: if is_amulet {
           CardType::Amulet
         } else {
@@ -432,30 +523,40 @@ pub fn apply_summon_ops(
         attacks_left: per_turn,
         grants: marks,
         temp_grants: temp_marks,
-        keywords: keywords.clone(),
+        no_last_words,
         evolved: copied_evolved,
         super_evolved: copied_super_evolved,
-        rare: if extra_grants.is_empty() {
+        rare: if extra_grants.is_empty() && expire_mark.is_none() {
           None
         } else {
           Some(Box::new(UnitRare {
             extra_grants: extra_grants.clone(),
+            expire: expire_mark.clone(),
             ..UnitRare::default()
           }))
         },
+        vanish_on_leave,
         ..Unit::default()
       };
 
       if is_amulet {
-        let cdv = op.get("countdown").and_then(|v| v.as_f64());
-        if let Some(f) = cdv {
-          if f.is_finite() && f > 0.0 {
-            u.countdown = Some(f as i32);
-          }
+        let cdv = op
+          .get("countdown")
+          .and_then(|v| v.as_f64())
+          .filter(|f| f.is_finite() && *f > 0.0)
+          .map(|f| f as i32)
+          .or_else(|| sc_meta.and_then(|sc| sc.static_countdown).filter(|c| *c > 0));
+        if let Some(c) = cdv {
+          u.countdown = Some(c);
         }
         init_earth_sigil(&mut u, ruleset);
-        side.amulets_mut().push(u.clone());
-        added.push(u);
+        // 证据护符合并进已有栏位（stack 累加、重置本回合启动锁），其余护符追加新栏位。
+        let (slot_idx, _, replaced) = place_amulet_with_stacking(side, u, ruleset);
+        let slot_unit = side.amulets[slot_idx].clone();
+        added.push(slot_unit);
+        // 异名证据接管栏位时旧卡离场：这条通道（效果召唤）拿不到收尸回调，旧卡的
+        // 【消失时】不会结算——已知偏差，与「效果召唤」本身不发动入场曲同一取舍。
+        let _ = replaced;
       } else {
         let board_idx = side.board.len();
         side.board_mut().push(u);
